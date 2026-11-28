@@ -17,7 +17,7 @@ from pathlib import Path
 
 import anthropic
 
-from roles import ROLES, roster_text
+from roles import ROLES, profile_text, roster_text
 
 MODEL = "claude-opus-5-5"
 BETAS = ["server-side-fallback-2026-07-01"]  # 거절(refusal) 시 서버에서 대체 모델로 재시도
@@ -283,7 +283,14 @@ class CrewMeeting:
     # ---------- 모델 호출 ----------
     def _speak(self, role: str, instruction: str, effort: str, max_tokens: int) -> str:
         name = ROLES[role]["name"]
-        prompt = f"[이번 발언]\n당신은 지금 '{name}'입니다.\n할 일: {instruction}"
+        prompt = (
+            f"[이번 발언]\n당신은 지금 '{name}'입니다. 아래는 당신의 역할 프로필입니다.\n\n"
+            f"{profile_text(role)}\n\n"
+            "발언 원칙: 프로필의 '항상 스스로 묻는 질문'으로 앞선 논의를 점검하고, "
+            "가능하면 '당신만 낼 수 있는 창작 제안' 중 하나를 구체적인 아이디어로 내놓으세요. "
+            "무난한 동의보다 작품을 더 낫게 만드는 과감한 제안이 환영받습니다.\n\n"
+            f"할 일: {instruction}"
+        )
         print(f"\n\033[1m▶ {name}\033[0m")
         if self.dry_run:
             text = f"({name}의 모의 발언) {instruction[:60]}…"
