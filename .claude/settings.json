@@ -10,7 +10,8 @@
       "mcp__Higgsfield__gpu_generate",
       "mcp__Higgsfield__gpu_lora_import",
       "mcp__Higgsfield__participate_in_contest",
-      "mcp__Imagine_MCP__auto_topup"
+      "mcp__Imagine_MCP__auto_topup",
+      "mcp__Runway__show_plans_and_credits"
     ],
     "ask": [
       "mcp__Higgsfield__generate_image",
@@ -44,7 +45,36 @@
       "mcp__TapNow__create_audio",
       "mcp__TapNow__create_product_shots",
       "mcp__TapNow__create_deck_visuals",
-      "mcp__TapNow__tapnow_submit_task"
+      "mcp__TapNow__tapnow_submit_task",
+      "mcp__Runway__generate_image",
+      "mcp__Runway__generate_video",
+      "mcp__Runway__generate_multishot_video",
+      "mcp__Runway__generate_speech",
+      "mcp__Runway__generate_music",
+      "mcp__Runway__generate_sound_effect",
+      "mcp__Runway__generate_talking_video",
+      "mcp__Runway__generate_product_marketing_video",
+      "mcp__Runway__generate_3d_model",
+      "mcp__Runway__edit_video",
+      "mcp__Runway__expand_video",
+      "mcp__Runway__upscale_video",
+      "mcp__Runway__upscale_image",
+      "mcp__Runway__enhance_video_draft",
+      "mcp__Runway__enhance_frame_rate",
+      "mcp__Runway__convert_video_to_hdr",
+      "mcp__Runway__remove_image_background",
+      "mcp__Runway__remove_video_background",
+      "mcp__Runway__localize_ad",
+      "mcp__Runway__create_ad",
+      "mcp__Runway__run_workflow",
+      "mcp__Runway__stitch_videos",
+      "mcp__KlingAI__text_to_image",
+      "mcp__KlingAI__image_to_image",
+      "mcp__KlingAI__text_to_video",
+      "mcp__KlingAI__image_to_video",
+      "mcp__KlingAI__motion_control",
+      "mcp__KlingAI__omni_ref_video",
+      "mcp__KlingAI__element_create"
     ]
   }
 }

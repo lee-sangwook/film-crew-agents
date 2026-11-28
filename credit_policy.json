@@ -13,20 +13,95 @@
       "never_purchase": true,
       "never_use_unlim_without_asking": true
     },
-    "kling_web": {"connection": "web_manual", "note": "Kling 구독 계정: media/export/manual/kling.csv로 웹에서 생성 → media.py import"},
-    "runway_web": {"connection": "web_manual", "note": "Runway 구독 계정: media/export/manual/runway.csv로 웹에서 생성 → media.py import"}
+    "kling": {
+      "connection": "mcp",
+      "plan": "ultra (SSSVIP)",
+      "reserve_credits": 2000,
+      "project_cap_credits": 3000,
+      "max_credits_per_job": 150,
+      "approve_stage_over_credits": 300,
+      "never_purchase": true,
+      "estimate": "no_quote_tool",
+      "_note": "견적 도구가 없음: 생성 전후 query_membership_and_credits 잔액 차이로 실제 비용을 기록하고, price_table을 갱신한다"
+    },
+    "runway": {
+      "connection": "mcp",
+      "plan": "paid (2250 plan credits)",
+      "reserve_credits": 300,
+      "project_cap_credits": 800,
+      "max_credits_per_job": 120,
+      "approve_stage_over_credits": 200,
+      "never_purchase": true,
+      "estimate": "price_table",
+      "_note": "도구 설명의 공개 단가로 견적. whoami.credits로 잔액 확인. 구매분 크레딧도 함께 차감될 수 있음"
+    }
   },
   "mcp_routing": {
-    "reference_image": {"service": "higgsfield", "tool": "generate_image", "model": "nano_banana_pro", "params": {}},
-    "storyboard_image": {"service": "higgsfield", "tool": "generate_image", "model": "nano_banana_pro", "params": {}},
-    "video_general": {"service": "higgsfield", "tool": "generate_video", "model": "minimax_hailuo",
-                      "params": {"variant": "minimax-2.3-fast", "resolution": "768"}, "durations": [6, 10]},
-    "video_key": {"service": "higgsfield", "tool": "generate_video", "model": "kling3_0",
-                  "params": {"mode": "pro", "sound": "off"}, "durations": [3, 15]},
-    "voice": {"service": "higgsfield", "tool": "generate_audio", "model": "auto", "params": {}},
-    "music": {"service": "higgsfield", "tool": "generate_audio", "model": "auto", "params": {}},
-    "ambience": {"service": "higgsfield", "tool": "generate_audio", "model": "auto", "params": {}},
-    "sfx": {"service": "higgsfield", "tool": "generate_audio", "model": "auto", "params": {}}
+    "reference_image": {
+      "service": "higgsfield",
+      "tool": "generate_image",
+      "model": "nano_banana_pro",
+      "params": {}
+    },
+    "storyboard_image": {
+      "service": "higgsfield",
+      "tool": "generate_image",
+      "model": "nano_banana_pro",
+      "params": {}
+    },
+    "video_general": {
+      "service": "higgsfield",
+      "tool": "generate_video",
+      "model": "minimax_hailuo",
+      "params": {
+        "variant": "minimax-2.3-fast",
+        "resolution": "768"
+      },
+      "durations": [
+        6,
+        10
+      ]
+    },
+    "video_key": {
+      "service": "kling",
+      "tool": "image_to_video",
+      "model": "kling-video-v3_0_turbo",
+      "params": {
+        "resolution": "1080p"
+      },
+      "durations": [
+        3,
+        15
+      ]
+    },
+    "voice": {
+      "service": "runway",
+      "tool": "generate_speech",
+      "model": "eleven_v4",
+      "params": {
+        "languageCode": "ko"
+      }
+    },
+    "music": {
+      "service": "runway",
+      "tool": "generate_music",
+      "model": "lyria-3-clip",
+      "params": {}
+    },
+    "ambience": {
+      "service": "runway",
+      "tool": "generate_sound_effect",
+      "model": "sound-effects",
+      "params": {
+        "loop": true
+      }
+    },
+    "sfx": {
+      "service": "runway",
+      "tool": "generate_sound_effect",
+      "model": "sound-effects",
+      "params": {}
+    }
   },
   "reference_estimates_credits": {
     "_note": "2026-11-28 Higgsfield 견적 도구로 확인한 값 (실제 생성 전 매번 다시 견적)",
@@ -36,5 +111,100 @@
     "kling3_0 pro 무음 5초": 7.5,
     "seedance_2_5_flash 720p 무음 5초": 25,
     "seedance_2_5 720p 무음 5초": 35
+  },
+  "price_table": {
+    "_note": "MCP 도구 설명·견적 도구에서 확인한 단가 (2026-11-28). kling 항목은 첫 생성 후 실측값으로 갱신",
+    "higgsfield": {
+      "nano_banana_pro/image": 2,
+      "minimax_hailuo:2.3-fast:768/6s": 4,
+      "kling3_0_turbo:720p/5s": 7.5,
+      "kling3_0:pro:silent/5s": 7.5,
+      "seedance_2_5_flash:720p:silent/5s": 25,
+      "seedance_2_5:720p:silent/5s": 35
+    },
+    "runway": {
+      "seedance-2.5:720p/s": 30,
+      "seedance-2.5-flash:720p/s": 20,
+      "kling-4:720p/s": 15.7,
+      "kling-4-flash/s": 9.4,
+      "minimax-h3-highspeed:768p/s": 6,
+      "minimax-h3-lite:768p/s": 4,
+      "gen-4-turbo/s": 5,
+      "grok-imagine-1.5-lite:720p/s": 3,
+      "nano-banana-2.1:1K/image": 4,
+      "seedream-5-flash/image": 2,
+      "muse-image/image": 1,
+      "eleven_v4/1000chars": 2.2,
+      "sound-effects/s": 1,
+      "lyria-3-clip/track": 4,
+      "lyria-3-pro/track": 8,
+      "eleven-music-v2.5/30s": 10,
+      "generate_talking_video/3s": 1
+    },
+    "kling": {
+      "_measure_first": "단가 미확인 — 첫 작업에서 잔액 차이로 측정"
+    }
+  },
+  "routing_alternatives": {
+    "_note": "작품 폴더 credit_policy.json에서 바꿀 수 있는 대안",
+    "video_key": [
+      {
+        "service": "kling",
+        "tool": "image_to_video",
+        "model": "kling-video-v4_0",
+        "params": {
+          "resolution": "1080p"
+        }
+      },
+      {
+        "service": "runway",
+        "tool": "generate_video",
+        "model": "kling-4-flash"
+      },
+      {
+        "service": "higgsfield",
+        "tool": "generate_video",
+        "model": "kling3_0",
+        "params": {
+          "mode": "pro",
+          "sound": "off"
+        }
+      }
+    ],
+    "video_general": [
+      {
+        "service": "runway",
+        "tool": "generate_video",
+        "model": "minimax-h3-lite"
+      },
+      {
+        "service": "kling",
+        "tool": "image_to_video",
+        "model": "kling-video-v4_0_flash"
+      }
+    ],
+    "lipsync": [
+      {
+        "service": "higgsfield",
+        "tool": "generate_video",
+        "model": "sync_so"
+      },
+      {
+        "service": "runway",
+        "tool": "generate_talking_video"
+      }
+    ],
+    "music": [
+      {
+        "service": "higgsfield",
+        "tool": "generate_audio",
+        "model": "suno_music"
+      },
+      {
+        "service": "runway",
+        "tool": "generate_music",
+        "model": "lyria-3-pro"
+      }
+    ]
   }
 }

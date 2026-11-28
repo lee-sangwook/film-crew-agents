@@ -128,12 +128,15 @@ class Pipeline:
 작업 목록: `media/mcp_jobs/{stage}.json` (남은 것: `python credits.py pending {self.out} --stage {stage}`)
 현재 크레딧: {json.dumps(st, ensure_ascii=False)}
 
-순서 (mcp-production 스킬):
-1. `mcp__Higgsfield__balance` → `python credits.py balance {self.out} higgsfield <잔액>`
-2. 작업마다 `estimate_*_cost`(작업의 params + prompt) → 단계 합계를 내서 `python credits.py check {self.out} higgsfield <최대 단가> --stage-total <합계>`
-   - exit 2(⛔)면 멈추고 사용자에게 알림, exit 3(✋)이면 합계를 보여 주고 사용자 승인 후 진행
-3. 승인된 견적의 `quote_ref`로 생성 (start_image가 있으면 media_upload로 올려 start_image 역할로). 유료 구매·자동 충전·플랜 변경은 절대 하지 않는다.
-4. 결과를 `target` 경로로 내려받고 `python credits.py record {self.out} higgsfield <name> <크레딧> --balance-after <잔액> --job-id <id>`
+순서 (mcp-production 스킬 — 작업마다 service 필드의 서비스를 쓴다):
+1. 잔액 확인 → `python credits.py balance {self.out} <서비스> <잔액>`
+   higgsfield: `balance` · kling: `query_membership_and_credits` · runway: `whoami`의 credits.total
+2. 견적 → 단계 합계로 `python credits.py check {self.out} <서비스> <최대 단가> --stage-total <합계>`
+   higgsfield: estimate_*_cost · runway: credit_policy.json의 price_table · kling: price_table 실측값(없으면 첫 1건만 시험 승인)
+   exit 2(⛔)면 멈추고 알림, exit 3(✋)이면 합계를 보여 주고 사용자 승인 후 진행
+3. 생성 (start_image는 각 서비스 업로드 도구로 올림). 유료 구매·충전·플랜 변경은 절대 하지 않는다.
+4. 결과를 `target`으로 내려받고 잔액을 다시 확인해
+   `python credits.py record {self.out} <서비스> <name> <실제 차감> --balance-after <잔액> --job-id <id>`
 """)
 
     # ---------- 단계

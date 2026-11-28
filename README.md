@@ -108,11 +108,12 @@ python sound.py import output/내작품 --from ~/Downloads   # 파일명에 M1 /
 ## 💳 구독 모드 (권장): Claude 구독 + MCP 구독 크레딧, 유료 과금 없음
 `credit_policy.json`의 기본값은 **API 키 없이** 진행하는 구독 모드입니다.
 - **Claude**: 회의·검수·PD 판단·컴플라이언스·배급 문구는 Claude Code 세션 안의 Claude와 `crew-*` 서브에이전트가 맡습니다 (Anthropic API 키 불필요).
-- **생성**: Higgsfield MCP(구독 크레딧)로 — Higgsfield 안의 Kling·Hailuo·Seedance·Nano Banana 등을 씁니다. 따로 구독 중인 Kling·Runway 계정은 MCP가 없어 웹 수동 시트(`media/export/manual/`)로 만들고 `media.py import`로 가져옵니다.
+- **생성**: Higgsfield·Kling AI·Runway MCP(각 구독 크레딧). 기본 배정 — 콘티 Higgsfield Nano Banana Pro, 일반 컷 Higgsfield Hailuo 2.3 Fast, 핵심 컷 Kling 3.0 Turbo, 대사 Runway Eleven v4(한국어), 음악 Runway Lyria, 효과음·배경음 Runway Sound Effects. 대안은 `credit_policy.json`의 `routing_alternatives`.
 - **크레딧 관리 (`credits.py`)**: 생성마다 견적 → 검사 → (단계 합계가 크면) 사용자 승인 → 견적 그대로 생성 → 기록.
-  - 예비 크레딧(`reserve_credits`, 기본 500) 아래로는 쓰지 않음 · 작품 한도(`project_cap_credits`, 기본 800) · 작업당 상한(`max_credits_per_job`, 기본 40) · 단계 합계 100 초과 시 승인
+  - 서비스별 예비 크레딧 아래로는 쓰지 않음 · 작품 한도 · 작업당 상한 · 단계 합계 승인 기준 (Higgsfield 500/800/40/100, Kling 2000/3000/150/300, Runway 300/800/120/200)
+  - 견적: Higgsfield는 견적 도구, Runway는 공개 단가표(`price_table`), Kling은 견적 도구가 없어 첫 작업의 잔액 차이로 단가를 실측
   - `python credits.py status|balance|plan|pending|check|record output/<작품>`
-- **결제 차단**: `.claude/settings.json`이 크레딧 구매·요금제 화면·GPU 대여·자동 충전 도구를 막고(deny), 모든 생성 도구는 매번 승인(ask)을 받게 합니다.
+- **결제 차단**: `.claude/settings.json`이 Higgsfield·Runway 요금제/구매 화면, GPU 대여, 자동 충전 도구를 막고(deny), 세 서비스의 모든 생성 도구는 매번 승인(ask)을 받게 합니다.
 - **진행**: `python pipeline.py --out output/<작품>` → 세션의 Claude·MCP가 할 일이 나오면 멈추고 `media/handoff.md`에 할 일을 씀 → 처리 후 같은 명령으로 이어서. 세션에서는 "영상까지 만들어줘"라고 하면 `mcp-production` 스킬이 이 흐름을 따라갑니다.
 - 기준 견적 (2026-11-28, Higgsfield): 이미지 2 · Hailuo 2.3 Fast 6초 4 · Kling 3.0 Pro 5초 7.5 · Seedance 2.5 5초 35 크레딧
 
