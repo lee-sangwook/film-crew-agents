@@ -1,0 +1,434 @@
+"""제작진 멀티 에이전트 회의 엔진.
+
+구조
+- 모든 에이전트는 같은 회의록(transcript)을 공유한다. 각 발언은 Claude 호출 1회.
+- 시스템 프롬프트(공통 규칙 + 전체 역할표)는 모든 역할이 공유 → 프롬프트 캐시가 잘 맞는다.
+  역할 지정은 매 호출 마지막의 지시문에서 한다.
+- 자유 토론 구간에서는 PD(진행자)가 구조화 출력(JSON)으로 '다음 발언자'를 지명한다.
+- 단계(phase)마다 산출물(기획안, 트리트먼트, 제작 검토 노트, 시나리오 …)을 파일로 저장한다.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import anthropic
+
+from roles import ROLES, roster_text
+
+MODEL = "claude-opus-5-5"
+BETAS = ["server-side-fallback-2026-07-01"]  # 거절(refusal) 시 서버에서 대체 모델로 재시도
+
+SYSTEM_PROMPT = f"""당신은 한 영상 프로젝트의 제작 회의에 참여하는 전문 제작진 중 한 명을 연기합니다.
+매 요청 마지막의 [이번 발언] 지시에서 당신이 맡을 역할과 할 일이 주어집니다.
+
+제작진 구성:
+{roster_text()}
+
+회의 원칙:
+- 반드시 지정된 역할의 전문성과 관점으로만 말합니다. 다른 사람의 발언을 대신 쓰지 않습니다.
+- 앞선 발언을 실제로 듣고 반응합니다. 동의만 하지 말고, 자기 부서 관점의 우려·대안·구체적 아이디어를 냅니다.
+- 상대를 역할명으로 부르며("감독님 말씀처럼…", "작가님께 질문…") 실제 회의처럼 대화합니다.
+- 토론 발언은 핵심 위주로 짧게(대략 3~8문장). 산출물 작성을 요청받았을 때만 길고 완성도 있게 씁니다.
+- 이미 결정된 사항은 되풀이하지 말고 다음 논점으로 나아갑니다.
+- 실존 배우·실존 작품의 장면을 그대로 가져오지 않습니다. 레퍼런스는 '느낌'을 설명하는 데만 씁니다.
+- 출력은 한국어. 발언 앞에 이름표를 붙이지 않습니다(시스템이 붙입니다).
+"""
+
+
+@dataclass
+class Phase:
+    key: str
+    title: str
+    goal: str
+    # (역할, 지시) 고정 순서 발언
+    opening: list[tuple[str, str]] = field(default_factory=list)
+    free_turns: int = 4  # PD가 지명하는 자유 토론 최대 횟수
+    # 산출물: (작성 역할, 파일명, 지시)
+    deliverable: tuple[str, str, str] | None = None
+
+
+PHASES: list[Phase] = [
+    Phase(
+        key="concept",
+        title="1차 기획 회의",
+        goal="작품의 콘셉트, 장르, 타깃, 플랫폼·포맷, 로그라인을 확정한다.",
+        opening=[
+            ("pd", "프로젝트 개요를 바탕으로 기획 의도, 타깃, 포맷·분량, 예산 규모 가정을 제시하고 회의를 연다."),
+            ("writer", "이 개요로 가능한 이야기 방향 2~3가지를 로그라인 형태로 제안한다."),
+            ("director", "작가의 제안 중 연출적으로 가장 매력적인 방향과 톤앤매너를 제시한다."),
+        ],
+        free_turns=4,
+        deliverable=(
+            "pd", "01_기획안_v1.md",
+            "지금까지의 논의를 정리해 '기획안 v1'을 마크다운으로 작성한다. 포함: 제목(가제), 장르, 포맷·분량, "
+            "타깃, 기획 의도, 로그라인, 핵심 콘셉트, 톤앤매너, 주요 인물 개요, 예산 규모 가정, 미결 사항.",
+        ),
+    ),
+    Phase(
+        key="story",
+        title="스토리·캐릭터 개발 회의",
+        goal="인물, 구조, 시놉시스를 구체화한다.",
+        opening=[
+            ("writer", "기획안 v1을 바탕으로 주요 인물(욕망·결핍·변화)과 3막(또는 회차) 구조 초안을 제시한다."),
+            ("director", "구조에서 시각적으로 가장 강한 장면과 약한 지점을 짚고 보완을 제안한다."),
+            ("casting", "주요 인물별 배우 유형과 캐스팅 현실성, 인물 설정에서 조정이 필요한 점을 말한다."),
+        ],
+        free_turns=4,
+        deliverable=(
+            "writer", "02_트리트먼트.md",
+            "논의를 반영해 트리트먼트를 작성한다. 포함: 로그라인, 인물 소개(인물별 단락), "
+            "시놉시스(시작-전개-위기-절정-결말), 씬 리스트(번호, 장소, 시간대, 한 줄 내용).",
+        ),
+    ),
+    Phase(
+        key="prepro",
+        title="프리프로덕션 부서 검토 회의",
+        goal="각 부서가 트리트먼트를 제작 관점에서 검토하고 요구사항·리스크·아이디어를 낸다.",
+        opening=[
+            ("ad", "씬 리스트를 브레이크다운해 예상 촬영 회차, 난이도 높은 씬, 일정 리스크를 짚는다."),
+            ("location", "씬별 장소 유형, 세트/로케 판단, 장소 통합 방안, 섭외 리스크를 제시한다."),
+            ("art", "공간·소품·의상의 비주얼 콘셉트와 컬러 팔레트, 세트 제작 필요 여부를 제시한다."),
+            ("dop", "촬영 콘셉트(화면비, 렌즈, 무빙)와 핵심 씬의 샷 아이디어, 장비 요구를 말한다."),
+            ("gaffer", "주요 씬의 조명 콘셉트와 야간·실내 등 조명 난이도, 필요한 조건을 말한다."),
+            ("sound", "동시녹음 리스크가 있는 장소, 사운드 디자인·음악 방향을 제안한다."),
+        ],
+        free_turns=5,
+        deliverable=(
+            "ad", "03_제작검토노트.md",
+            "부서 검토를 종합한 '제작 검토 노트'를 작성한다. 포함: 부서별 요구사항 표, 주요 리스크와 대응안, "
+            "작가에게 요청하는 대본 수정 사항 목록, 예상 촬영 회차와 일정 초안.",
+        ),
+    ),
+    Phase(
+        key="script",
+        title="시나리오 집필 및 리딩",
+        goal="트리트먼트와 제작 검토를 반영해 시나리오를 쓰고 감독·부서 피드백으로 다듬는다.",
+        opening=[
+            ("writer",
+             "트리트먼트와 제작 검토 노트의 수정 요청을 반영해 시나리오 초고를 쓴다. 표준 시나리오 형식"
+             "(S#번호. 장소 - 시간 / 지문 / 인물: 대사)을 따르고 씬 리스트 전체를 다룬다. 이번 발언은 길게 써도 된다."),
+            ("director", "초고를 읽고 연출 관점의 노트(살릴 것, 바꿀 것, 대사 톤, 장면 순서)를 구체적 씬 번호와 함께 준다."),
+            ("ad", "초고 기준으로 일정·제작 가능성에 걸리는 씬을 씬 번호와 함께 짚는다."),
+        ],
+        free_turns=3,
+        deliverable=(
+            "writer", "04_시나리오.md",
+            "모든 피드백을 반영한 시나리오 수정고(완성본)를 작성한다. 맨 위에 제목, 등장인물표를 두고 "
+            "표준 시나리오 형식으로 전 씬을 쓴다. 맨 끝에 '수정 내역' 목록을 붙인다.",
+        ),
+    ),
+    Phase(
+        key="final",
+        title="최종 기획 확정",
+        goal="모든 결과를 통합한 최종 기획안을 확정한다.",
+        opening=[
+            ("director", "최종 시나리오 기준 연출 콘셉트를 한 문단으로 확정해 말한다."),
+            ("casting", "최종 시나리오 기준 캐스팅 계획(주연·조연·단역 규모)을 확정해 말한다."),
+        ],
+        free_turns=0,
+        deliverable=(
+            "pd", "05_최종기획안.md",
+            "투자·편성 제안용 '최종 기획안'을 작성한다. 포함: 제목, 장르/포맷, 로그라인, 기획 의도, 시놉시스, "
+            "인물, 연출 콘셉트, 비주얼 콘셉트(촬영·조명·미술), 사운드 콘셉트, 캐스팅 계획, 로케이션 계획, "
+            "제작 일정·회차, 예산 규모 가정, 차별점과 타깃 반응 포인트.",
+        ),
+    ),
+]
+
+
+VISUAL_PHASE = Phase(
+    key="visual",
+    title="비주얼·사운드 개발 회의",
+    goal="최종 시나리오를 영상·이미지·음성 생성이 가능한 샷 단위로 쪼개고, 컷마다 생성 모델 등급(핵심/일반)을 정한다.",
+    opening=[
+        ("director", "비주얼 스타일 바이블(화면 톤, 색감, 질감, 레퍼런스 느낌)을 확정하고, 감정적으로 가장 중요한 '핵심 컷'이 될 장면들을 지목한다."),
+        ("art", "등장인물별 외형(나이, 체형, 헤어, 의상, 소품)과 주요 공간의 비주얼을 AI 이미지 생성이 일관되게 나오도록 구체적으로 정의한다."),
+        ("dop", "씬별 샷 구성(샷 크기, 앵글, 카메라 무빙, 길이)을 제안한다. AI 영상은 한 컷 5~10초가 안정적이라는 점을 고려한다."),
+        ("gaffer", "씬별 조명 무드(시간대, 광원, 색온도)를 프롬프트에 넣을 수 있는 표현으로 정리한다."),
+        ("sound", "인물별 목소리 톤(나이, 음색, 말 빠르기), 씬별 효과음과 음악 큐를 정리한다."),
+        ("ad", "핵심 컷과 일반 컷의 비율, 예상 컷 수와 재생성 여유를 고려해 생성 예산 관점의 의견을 낸다."),
+    ],
+    free_turns=3,
+    deliverable=(
+        "director", "06_비주얼사운드_바이블.md",
+        "논의를 정리한 '비주얼·사운드 바이블'을 작성한다. 포함: 스타일 바이블, 인물별 외형·목소리 설정, "
+        "공간 설정, 조명 무드표, 사운드·음악 방향, 핵심 컷 목록과 선정 이유.",
+    ),
+)
+PHASES.append(VISUAL_PHASE)
+
+SHOTLIST_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "style_prompt": {"type": "string", "description": "모든 이미지·영상 프롬프트에 공통으로 붙일 영어 스타일 문구"},
+        "characters": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "visual_prompt": {"type": "string", "description": "영어 외형 묘사 (캐릭터 시트용)"},
+                    "voice": {"type": "string", "description": "목소리 설정 (한국어)"},
+                },
+                "required": ["name", "visual_prompt", "voice"],
+                "additionalProperties": False,
+            },
+        },
+        "shots": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "shot_id": {"type": "string", "description": "예: S03-02"},
+                    "scene": {"type": "integer"},
+                    "summary": {"type": "string", "description": "한국어 한 줄 설명"},
+                    "tier": {"type": "string", "enum": ["key", "general"]},
+                    "duration_sec": {"type": "integer"},
+                    "characters": {"type": "array", "items": {"type": "string"}},
+                    "image_prompt": {"type": "string", "description": "콘티 이미지용 영어 프롬프트"},
+                    "video_prompt": {"type": "string", "description": "영상 생성용 영어 프롬프트 (동작과 카메라 무빙 포함)"},
+                    "dialogue": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {"character": {"type": "string"}, "line": {"type": "string"}},
+                            "required": ["character", "line"],
+                            "additionalProperties": False,
+                        },
+                    },
+                    "sfx": {"type": "string"},
+                    "music_cue": {"type": "string"},
+                },
+                "required": ["shot_id", "scene", "summary", "tier", "duration_sec", "characters",
+                             "image_prompt", "video_prompt", "dialogue", "sfx", "music_cue"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["style_prompt", "characters", "shots"],
+    "additionalProperties": False,
+}
+
+MODERATOR_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "wrap_up": {
+            "type": "boolean",
+            "description": "이번 단계의 목표가 충분히 논의됐으면 true",
+        },
+        "next_speaker": {"type": "string", "enum": list(ROLES.keys())},
+        "directive": {
+            "type": "string",
+            "description": "다음 발언자에게 던질 구체적 질문이나 요청 (한두 문장)",
+        },
+    },
+    "required": ["wrap_up", "next_speaker", "directive"],
+    "additionalProperties": False,
+}
+
+
+class CrewMeeting:
+    def __init__(
+        self,
+        brief: str,
+        out_dir: Path,
+        discussion_effort: str = "medium",
+        writing_effort: str = "high",
+        dry_run: bool = False,
+        interactive: bool = False,
+    ):
+        self.brief = brief
+        self.out_dir = out_dir
+        self.discussion_effort = discussion_effort
+        self.writing_effort = writing_effort
+        self.dry_run = dry_run
+        self.interactive = interactive
+        self.transcript: list[str] = []
+        self.client = None if dry_run else anthropic.Anthropic()
+        out_dir.mkdir(parents=True, exist_ok=True)
+        self.log_path = out_dir / "회의록.md"
+        if self.log_path.exists():
+            # 기존 결과 폴더에 이어서 진행 (예: 5단계까지 끝난 뒤 --phases visual)
+            prev = self.log_path.read_text(encoding="utf-8")
+            self.transcript.append("### (이전 회의 기록)\n" + prev)
+            print(f"기존 회의록을 이어서 진행합니다: {self.log_path}")
+        else:
+            self.log_path.write_text(f"# 제작 회의록\n\n## 프로젝트 개요\n{brief}\n", encoding="utf-8")
+
+    # ---------- 공통 ----------
+    def _log(self, text: str) -> None:
+        self.transcript.append(text)
+        with self.log_path.open("a", encoding="utf-8") as f:
+            f.write("\n" + text + "\n")
+
+    def _context_block(self) -> str:
+        return "## 프로젝트 개요\n" + self.brief + "\n\n## 지금까지의 회의록\n" + (
+            "\n\n".join(self.transcript) if self.transcript else "(아직 없음)"
+        )
+
+    def _messages(self, instruction: str) -> list[dict]:
+        return [{
+            "role": "user",
+            "content": [
+                # 회의록까지를 캐시 지점으로: 다음 호출은 이 앞부분을 캐시에서 읽는다.
+                {"type": "text", "text": self._context_block(), "cache_control": {"type": "ephemeral"}},
+                {"type": "text", "text": instruction},
+            ],
+        }]
+
+    # ---------- 모델 호출 ----------
+    def _speak(self, role: str, instruction: str, effort: str, max_tokens: int) -> str:
+        name = ROLES[role]["name"]
+        prompt = f"[이번 발언]\n당신은 지금 '{name}'입니다.\n할 일: {instruction}"
+        print(f"\n\033[1m▶ {name}\033[0m")
+        if self.dry_run:
+            text = f"({name}의 모의 발언) {instruction[:60]}…"
+            print(text)
+            return text
+
+        with self.client.beta.messages.stream(
+            model=MODEL,
+            max_tokens=max_tokens,
+            betas=BETAS,
+            fallbacks="default",
+            system=SYSTEM_PROMPT,
+            output_config={"effort": effort},
+            messages=self._messages(prompt),
+        ) as stream:
+            for chunk in stream.text_stream:
+                print(chunk, end="", flush=True)
+            msg = stream.get_final_message()
+        print()
+        if msg.stop_reason == "refusal":
+            return "(이 발언은 생성되지 않았습니다.)"
+        text = "".join(b.text for b in msg.content if b.type == "text").strip()
+        if msg.stop_reason == "max_tokens":
+            text += "\n\n(※ 길이 제한으로 중간에 끊김)"
+        return text
+
+    def _moderate(self, phase: Phase, turns_left: int) -> dict:
+        """PD가 다음 발언자를 지명한다 (구조화 출력)."""
+        if self.dry_run:
+            return {"wrap_up": turns_left <= 1, "next_speaker": random.choice(list(ROLES)),
+                    "directive": "모의 지명: 자기 부서 관점에서 의견을 주세요."}
+        instruction = (
+            f"[진행자 판단]\n당신은 회의 진행자인 PD입니다. 현재 단계: {phase.title} — 목표: {phase.goal}\n"
+            f"남은 자유 발언 기회: {turns_left}회.\n"
+            "회의록을 보고, 아직 해결되지 않은 쟁점이나 의견을 듣지 못한 부서를 고려해 다음 발언자와 "
+            "그에게 던질 질문을 정하세요. 목표가 충분히 달성됐다면 wrap_up을 true로 하세요."
+        )
+        resp = self.client.beta.messages.create(
+            model=MODEL,
+            max_tokens=4000,
+            betas=BETAS,
+            fallbacks="default",
+            system=SYSTEM_PROMPT,
+            output_config={"effort": "low", "format": {"type": "json_schema", "schema": MODERATOR_SCHEMA}},
+            messages=self._messages(instruction),
+        )
+        if resp.stop_reason == "refusal":
+            return {"wrap_up": True, "next_speaker": "pd", "directive": ""}
+        text = next(b.text for b in resp.content if b.type == "text")
+        return json.loads(text)
+
+    # ---------- 진행 ----------
+    def _turn(self, role: str, instruction: str, long: bool = False) -> str:
+        text = self._speak(
+            role, instruction,
+            effort=self.writing_effort if long else self.discussion_effort,
+            max_tokens=64000 if long else 8000,
+        )
+        self._log(f"**{ROLES[role]['name']}**: {text}" if not long else f"### [{ROLES[role]['name']} 작성]\n\n{text}")
+        return text
+
+    def _human_feedback(self, phase: Phase) -> None:
+        if not self.interactive:
+            return
+        print(f"\n\033[33m[{phase.title} 종료] 제작사/클라이언트로서 코멘트할 내용이 있으면 입력하세요 (엔터=건너뛰기):\033[0m")
+        note = input("> ").strip()
+        if note:
+            self._log(f"**제작사(사용자) 코멘트**: {note}")
+
+    def run_phase(self, phase: Phase) -> None:
+        header = f"## {phase.title}\n목표: {phase.goal}"
+        print(f"\n\033[36m{'=' * 60}\n{header}\n{'=' * 60}\033[0m")
+        self._log(header)
+
+        for role, instr in phase.opening:
+            self._turn(role, instr, long=(phase.key == "script" and role == "writer"))
+
+        for i in range(phase.free_turns):
+            decision = self._moderate(phase, phase.free_turns - i)
+            if decision["wrap_up"] and i > 0:
+                break
+            self._log(f"_(PD 진행: {ROLES[decision['next_speaker']]['name']}님 — {decision['directive']})_")
+            self._turn(decision["next_speaker"], decision["directive"])
+
+        if phase.deliverable:
+            role, filename, instr = phase.deliverable
+            doc = self._turn(role, instr, long=True)
+            (self.out_dir / filename).write_text(doc, encoding="utf-8")
+            print(f"\n\033[32m💾 저장: {self.out_dir / filename}\033[0m")
+
+        if phase.key == "visual":
+            self.build_shotlist()
+
+        self._human_feedback(phase)
+
+    def build_shotlist(self) -> dict:
+        """조연출이 비주얼 바이블과 시나리오를 바탕으로 생성용 샷 리스트(JSON)를 만든다."""
+        path = self.out_dir / "06_샷리스트.json"
+        print("\n\033[1m▶ 조연출 (샷 리스트 작성)\033[0m")
+        if self.dry_run:
+            data = {
+                "style_prompt": "cinematic, 35mm film look, muted teal and amber palette",
+                "characters": [{"name": "노인", "visual_prompt": "Korean man in his 70s, grey hair, worn cardigan",
+                                "voice": "70대 남성, 낮고 느린 목소리"}],
+                "shots": [
+                    {"shot_id": f"S01-{i:02d}", "scene": 1, "summary": "모의 샷", "tier": "key" if i == 1 else "general",
+                     "duration_sec": 8, "characters": ["노인"], "image_prompt": "old phone booth at dusk",
+                     "video_prompt": "slow push-in on an old phone booth at dusk",
+                     "dialogue": [{"character": "노인", "line": "아직 여기 있구먼."}] if i == 1 else [],
+                     "sfx": "traffic ambience", "music_cue": "none"}
+                    for i in range(1, 4)
+                ],
+            }
+        else:
+            instruction = (
+                "[이번 발언]\n당신은 지금 '조연출'입니다.\n할 일: 최종 시나리오와 비주얼·사운드 바이블을 바탕으로 "
+                "AI 이미지·영상·음성 생성에 바로 쓸 샷 리스트를 만든다. 시나리오의 모든 씬을 빠짐없이 샷으로 나눈다. "
+                "한 샷은 5~10초. 바이블에서 정한 핵심 컷은 tier를 key로, 나머지는 general로 한다. "
+                "image_prompt와 video_prompt는 영어로 쓰고, 인물 외형은 characters의 visual_prompt와 일치시킨다. "
+                "dialogue의 대사는 시나리오의 한국어 대사를 그대로 쓴다."
+            )
+            with self.client.beta.messages.stream(
+                model=MODEL,
+                max_tokens=64000,
+                betas=BETAS,
+                fallbacks="default",
+                system=SYSTEM_PROMPT,
+                output_config={"effort": self.writing_effort,
+                               "format": {"type": "json_schema", "schema": SHOTLIST_SCHEMA}},
+                messages=self._messages(instruction),
+            ) as stream:
+                msg = stream.get_final_message()
+            if msg.stop_reason != "end_turn":
+                raise RuntimeError(f"샷 리스트 생성이 완료되지 않았습니다 (stop_reason={msg.stop_reason}).")
+            data = json.loads(next(b.text for b in msg.content if b.type == "text"))
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        key = sum(1 for s in data["shots"] if s["tier"] == "key")
+        print(f"샷 {len(data['shots'])}개 (핵심 {key}, 일반 {len(data['shots']) - key})")
+        print(f"\033[32m💾 저장: {path}\033[0m")
+        self._log(f"_(조연출: 샷 리스트 {len(data['shots'])}개 작성 → 06_샷리스트.json)_")
+        return data
+
+    def run(self, only: list[str] | None = None) -> None:
+        for phase in PHASES:
+            if only and phase.key not in only:
+                continue
+            self.run_phase(phase)
+        print(f"\n완료. 결과물 폴더: {self.out_dir}")

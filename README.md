@@ -1,0 +1,68 @@
+# 제작진 멀티 에이전트 (Film Crew Agents)
+
+PD · 작가 · 감독 · 조연출 · 카메라 감독 · 조명감독 · 음향 감독 · 캐스팅 디렉터 · 로케이션 디렉터 · 미술감독,
+이렇게 10명의 Claude 에이전트가 회의하면서 **기획안 → 트리트먼트 → 제작 검토 → 시나리오 → 최종 기획안**을 만듭니다.
+
+## 설치 · 실행
+```bash
+pip install -r requirements.txt
+export ANTHROPIC_API_KEY=...      # 또는 `ant auth login`
+python main.py "서울의 마지막 공중전화 부스를 지키는 노인과 배달 라이더 청년. 30분 단편, 저예산."
+python main.py --brief-file brief.txt --interactive   # 단계마다 내가 코멘트
+python main.py "..." --phases concept,story            # 일부 단계만
+python main.py "..." --dry-run                         # API 없이 흐름만 확인
+```
+
+## 회의 흐름
+| 단계 | 먼저 발언 | 자유 토론 | 산출물 |
+|---|---|---|---|
+| 1차 기획 회의 | PD → 작가 → 감독 | PD가 지명(최대 4회) | `01_기획안_v1.md` (PD) |
+| 스토리·캐릭터 | 작가 → 감독 → 캐스팅 | 최대 4회 | `02_트리트먼트.md` (작가) |
+| 프리프로덕션 검토 | 조연출 → 로케이션 → 미술 → 카메라 → 조명 → 음향 | 최대 5회 | `03_제작검토노트.md` (조연출) |
+| 시나리오 집필·리딩 | 작가 초고 → 감독 노트 → 조연출 | 최대 3회 | `04_시나리오.md` (작가 수정고) |
+| 최종 확정 | 감독 → 캐스팅 | — | `05_최종기획안.md` (PD) |
+| 비주얼·사운드 개발 | 감독 → 미술 → 카메라 → 조명 → 음향 → 조연출 | 최대 3회 | `06_비주얼사운드_바이블.md` (감독), `06_샷리스트.json` (조연출) |
+
+전체 대화는 `회의록.md`에 남습니다.
+
+## 구조
+- `roles.py` — 역할별 전문성·관점. 여기를 고치면 성격이 바뀝니다.
+- `crew.py` — 회의 엔진. `PHASES` 목록을 고쳐 단계·발언 순서·산출물을 바꿀 수 있습니다.
+  - 모든 에이전트가 하나의 회의록을 공유하고, 매 발언이 Claude 호출 1회입니다.
+  - 자유 토론에서는 PD가 JSON 구조화 출력으로 "다음 발언자 + 질문"을 고릅니다 → 실제 회의처럼 흐름이 생깁니다.
+  - 공통 시스템 프롬프트 + 회의록에 프롬프트 캐시를 걸어 비용을 줄입니다.
+- 모델: `claude-opus-5-5`. 토론은 effort `medium`, 문서 작성은 `high` (`--discussion-effort`, `--writing-effort`로 조절).
+- 거절 응답 시 서버 측 대체 모델로 재시도(`fallbacks: "default"`)가 켜져 있습니다.
+
+## 비용 감각
+한 번 전체 실행에 최대 약 54회 호출(고정 발언 17 + PD 지명 16 + 자유 발언 16 + 문서 5)이 들어가고, 시나리오 단계는 출력이 깁니다. 처음엔 `--phases concept`로 짧게 돌려 보세요.
+
+## 구독(Pro/Max)으로 실행하기 — Claude Code 버전
+API 키 없이 Claude 구독 사용량 안에서 돌리는 버전입니다.
+- `.claude/agents/crew-*.md` — 역할 10명 (PD·작가·감독은 Opus, 나머지 부서는 Sonnet)
+- `.claude/skills/production-meeting/SKILL.md` — 회의 진행 순서
+
+```bash
+cd film_crew_agents
+claude                       # 구독 계정으로 로그인
+> /production-meeting 서울의 마지막 공중전화 부스를 지키는 노인과 배달 라이더 청년. 30분 단편.
+```
+
+## 6단계 이후: 이미지·영상·음성 생성 (`media.py`)
+샷 리스트의 컷마다 `tier`(핵심 `key` / 일반 `general`)가 붙고, `media_config.json`의 `routing`대로 서비스가 배정됩니다.
+기본값: 콘티·캐릭터 시트 = BytePlus Seedream, 일반 컷 = MiniMax Hailuo 2.3 Fast, 핵심 컷 = BytePlus Seedance, 대사 = MiniMax 음성.
+핵심 컷을 Kling·Veo·Higgsfield 등에서 직접 만들려면 `video_key`를 `manual_premium`으로 바꾸세요(프롬프트만 내보냄).
+
+```bash
+python main.py "..." --out output/내작품                 # 1~6단계 전체
+python main.py "..." --out output/내작품 --phases visual  # 이미 5단계까지 끝난 폴더에 6단계만 추가
+python media.py estimate output/내작품                    # 비용 견적
+python media.py export   output/내작품                    # 서비스별 프롬프트 CSV (media/export/)
+export ARK_API_KEY=... MINIMAX_API_KEY=... DASHSCOPE_API_KEY=...
+python media.py generate output/내작품 --what images      # 캐릭터 시트 + 콘티
+python media.py generate output/내작품 --what video --tier general --limit 2   # 시험 생성
+python media.py generate output/내작품 --what voice
+```
+- `generate`는 매번 견적을 보여 주고 `y`를 입력해야 실행합니다. 결과는 `media/`, 기록은 `media/manifest.json`과 `비용.md`에 남습니다.
+- ⚠️ `media_config.json`의 API 주소·모델 ID·단가는 공식 문서로 확인하지 못한 값입니다. 첫 사용 전에 각 사 문서에서 확인하고, `--limit 1`로 시험해 보세요.
+- 편집: `media/` 폴더의 영상·음성을 DaVinci Resolve(무료)나 CapCut으로 불러와 `06_샷리스트.json`의 shot_id 순서대로 배치하면 됩니다.
