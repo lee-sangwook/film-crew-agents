@@ -49,3 +49,11 @@ description: PD·작가·감독·조연출·카메라·조명·음향·캐스팅
 3. 사용자가 영상 진행을 승인하면 `echo y | python pipeline.py --out <폴더> --budget <상한>`으로 나머지를 진행한다. 끝나면 요약(누적 지출, 실패 컷, 수동 생성 대상, 러프컷 경로)을 전한다.
 4. 이 세션에 Higgsfield·TapNow·ImagineArt 같은 생성 커넥터가 연결되어 있고 사용자가 그 구독 크레딧을 쓰길 원하면: `media/export/`의 프롬프트로 커넥터에서 생성하고, 결과를 `media/images/<이름>.png`, `media/video/<shot_id>.mp4`로 저장한다(이름은 엘리먼트 북·샷 리스트 기준). 그러면 `pipeline.py`가 이미 있는 파일로 보고 건너뛰고 검수·편집만 이어서 한다. 커넥터 생성 전에도 크레딧 견적을 보여 주고 승인을 받는다.
 5. 웹 수동 생성(Runway·Kling·Hailuo 구독)을 원하면 `media/export/manual/가이드.md`를 안내하고, 사용자가 파일을 내려받으면 `python media.py import <폴더> --from <다운로드폴더> --what video` 후 `--redo assemble`.
+
+## PD 크레딧 지출 검토 (생성이 있는 모든 진행에 적용)
+- `pipeline.py`는 기준 이미지·일반 컷 영상·핵심 컷 영상 직전마다 PD 검토를 자동으로 한다(API 키가 있을 때). 결과는 `09_PD_크레딧검토.md`, 마지막 리포트는 `10_크레딧리포트.md`.
+- 구독 버전에서 API 키 없이 진행할 때는 각 생성 단계 직전에 직접 PD 검토를 한다:
+  1. `python budget.py metrics <폴더> --stage <images|video_general|video_key>`로 지출·효율 지표, 남은 견적, 샷 목록을 얻는다.
+  2. 그 출력을 crew-pd 서브에이전트에게 주고, `budget.py`의 `PD_SCHEMA` 형식(decision, summary, changes[], max_qc_rounds, warnings[])의 JSON으로 판단을 받는다. 원칙: 남은 예산으로 끝낼 수 없으면 절감안, 그래도 안 되면 pause / 첫 3초·감정 정점·마지막 컷은 품질 유지 / 설정·전환 컷은 downgrade·shorten·keep_as_still / 재생성이 반복되는 컷은 정의부터 고치라고 경고.
+  3. 절감안은 사용자에게 보여 주고 승인을 받은 뒤 JSON을 파일로 저장해 `python budget.py apply <폴더> --changes <파일>`로 반영한다. decision이 pause면 멈추고 사용자에게 묻는다.
+  4. 모든 생성이 끝나면 `python budget.py report <폴더>`.

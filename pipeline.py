@@ -11,6 +11,8 @@
 - 예산(--budget, 기본값은 media_config.json)은 누적 예상 지출 기준이며, 넘을 것 같으면 그 단계 전에 멈춥니다.
 - 영상 단계 전에는 기본으로 승인을 묻습니다 (media_config.json의 pipeline.approve_before). --yes면 묻지 않습니다.
 - 실패한 컷은 기록만 하고 다음 단계로 넘어갑니다. 마지막 요약에서 확인하세요.
+- 이미지·일반 컷 영상·핵심 컷 영상 직전마다 PD가 지출 현황과 남은 견적을 검토해 진행/절감안/보류를 결정합니다
+  (09_PD_크레딧검토.md). 마지막에 10_크레딧리포트.md를 씁니다. --pd auto|advise|off.
 """
 
 from __future__ import annotations
@@ -20,21 +22,24 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+import budget as pdbudget
 import media
 from crew import PHASES, CrewMeeting
 
-STAGES = ["meeting", "images", "qc", "video_general", "video_qc", "video_key", "voice", "assemble"]
+STAGES = ["meeting", "images", "qc", "video_general", "video_qc", "video_key", "voice", "assemble", "report"]
+PD_CHECKPOINTS = ["images", "video_general", "video_key"]  # 이 단계 직전에 PD가 크레딧 지출을 검토
 STAGE_KO = {
     "meeting": "제작 회의 (1~6단계)", "images": "기준 이미지·콘티 생성", "qc": "콘티 검수·일관성 루프",
     "video_general": "일반 컷 영상", "video_qc": "영상 프레임 일관성 검사·재생성", "video_key": "핵심 컷 영상",
-    "voice": "대사 음성", "assemble": "러프컷 편집",
+    "voice": "대사 음성", "assemble": "러프컷 편집", "report": "PD 크레딧 효율 리포트",
 }
 PCFG = media.CONFIG.get("pipeline", {})
 
 
 class Pipeline:
     def __init__(self, out: Path, brief: str | None, budget: float, yes: bool, workers: int,
-                 max_qc_rounds: int, dry_run: bool):
+                 max_qc_rounds: int, dry_run: bool, pd_mode: str = "advise"):
+        self.pd_mode = pd_mode
         self.out, self.brief, self.budget, self.yes = out, brief, budget, yes
         self.workers, self.max_qc_rounds, self.dry_run = workers, max_qc_rounds, dry_run
         self.state_path = out / "pipeline_state.json"
@@ -130,6 +135,39 @@ class Pipeline:
     def assemble(self) -> None:
         media.assemble(self.out, self.shotlist)
 
+    def report(self) -> None:
+        pdbudget.report(self.out, self.shotlist, self.budget)
+
+    # ---------- PD 크레딧 검토
+    def pd_checkpoint(self, stage: str) -> bool:
+        """False를 돌려주면 파이프라인을 멈춘다."""
+        if self.pd_mode == "off":
+            return True
+        upcoming = [s for s in STAGES[STAGES.index(stage):] if s in pdbudget.STAGE_WHAT]
+        print(f"\n\033[35m▶ PD 크레딧 검토 ({STAGE_KO[stage]} 직전)\033[0m")
+        d = pdbudget.pd_review(self.out, self.shotlist, stage, self.budget, upcoming, dry_run=self.dry_run)
+        label = {"proceed": "진행", "proceed_with_changes": "절감안 반영 후 진행", "pause": "보류"}[d["decision"]]
+        print(f"  PD 판단: {label} — {d['summary']}")
+        for w in d["warnings"]:
+            print(f"  ⚠️ {w}")
+        if stage == "images" and d.get("max_qc_rounds") is not None:
+            self.max_qc_rounds = max(0, min(self.max_qc_rounds, d["max_qc_rounds"])) if d["max_qc_rounds"] else self.max_qc_rounds
+        if d["changes"]:
+            saving = sum(c["saving_usd"] for c in d["changes"])
+            for c in d["changes"]:
+                print(f"   - {c['shot_id']}: {c['action']}{' → ' + str(c['new_duration_sec']) + '초' if c['new_duration_sec'] else ''}"
+                      f" (절감 {c['saving_usd']:.2f}) {c['reason']}")
+            apply = self.pd_mode == "auto" or self.yes or \
+                input(f"  PD 절감안 {len(d['changes'])}건(약 {saving:.2f}달러 절감)을 반영할까요? (y/N) ").strip().lower() == "y"
+            if apply:
+                pdbudget.apply_changes(self.out, d["changes"])
+                self.note(f"{STAGE_KO[stage]} 직전 PD 절감안 {len(d['changes'])}건 반영 (약 {saving:.2f}달러)")
+        if d["decision"] == "pause":
+            self.note(f"PD가 {STAGE_KO[stage]} 직전에 보류했습니다: {d['summary']} (09_PD_크레딧검토.md 확인 후 "
+                      "다시 실행하거나 --pd off)")
+            return False
+        return True
+
     # ---------- 실행
     def run(self, stop_after: str | None, redo: list[str]) -> None:
         for st in redo:
@@ -138,6 +176,9 @@ class Pipeline:
             if st in self.state["done"]:
                 print(f"✓ {STAGE_KO[st]} (완료됨, 건너뜀)")
             else:
+                if st in PD_CHECKPOINTS and not self.pd_checkpoint(st):
+                    self.save()
+                    return self.summary()
                 print(f"\n\033[36m▶ {STAGE_KO[st]}\033[0m  (누적 예상 지출 {media.ledger(self.out)['spent_usd']:.2f} / "
                       f"상한 {self.budget:.2f}달러)")
                 try:
@@ -160,6 +201,9 @@ class Pipeline:
         print(f"누적 예상 지출: {lg['spent_usd']:.2f}달러 (약 {lg['spent_usd'] * 1400:,.0f}원) / 상한 {self.budget:.2f}")
         for n in self.state["notes"][-10:]:
             print(f"- {n['text']}")
+        for name in ("09_PD_크레딧검토.md", "10_크레딧리포트.md"):
+            if (self.out / name).exists():
+                print(f"{name}: {self.out / name}")
         rc = self.out / "media" / "rough_cut.mp4"
         if rc.exists():
             print(f"러프컷: {rc}")
@@ -176,13 +220,15 @@ def main() -> None:
     ap.add_argument("--max-qc-rounds", type=int, default=PCFG.get("max_qc_rounds", 2))
     ap.add_argument("--stop-after", choices=STAGES)
     ap.add_argument("--redo", default="", help="다시 실행할 단계 (쉼표 구분)")
+    ap.add_argument("--pd", choices=["advise", "auto", "off"], default=PCFG.get("pd_mode", "advise"),
+                    help="PD 크레딧 검토: advise=절감안을 보여 주고 물어봄, auto=자동 반영, off=검토 안 함")
     ap.add_argument("--dry-run", action="store_true", help="회의만 모의 실행 (생성 단계는 --stop-after meeting과 함께 쓰세요)")
     a = ap.parse_args()
     brief = Path(a.brief_file).read_text(encoding="utf-8") if a.brief_file else a.brief
     out = Path(a.out)
     if not brief and not (out / "회의록.md").exists():
         raise SystemExit("새 프로젝트는 개요가 필요합니다.")
-    Pipeline(out, brief, a.budget, a.yes, a.workers, a.max_qc_rounds, a.dry_run).run(
+    Pipeline(out, brief, a.budget, a.yes, a.workers, a.max_qc_rounds, a.dry_run, a.pd).run(
         a.stop_after, [x for x in a.redo.split(",") if x])
 
 

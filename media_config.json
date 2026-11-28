@@ -115,6 +115,7 @@
     "approve_before": [
       "video_general",
       "video_key"
-    ]
+    ],
+    "pd_mode": "advise"
   }
 }

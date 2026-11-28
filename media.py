@@ -114,7 +114,7 @@ def estimate(shotlist: dict, retakes: int | None = None) -> dict:
     for tier in ("general", "key"):
         pname = ROUTING[f"video_{tier}"]
         p = PROVIDERS[pname]
-        tier_shots = [s for s in shots if s["tier"] == tier]
+        tier_shots = [s for s in shots if s["tier"] == tier and not s.get("skip_video")]
         secs = sum(_clip_seconds(p, s["duration_sec"]) for s in tier_shots)
         rows.append((f"영상 ({'핵심' if tier == 'key' else '일반'} 컷 {len(tier_shots)}개 × 재생성 {retakes}회)",
                      pname, secs * retakes, secs * retakes * p["usd_per_second"]))
@@ -298,12 +298,15 @@ def ledger(out_dir: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"spent_usd": 0.0, "entries": []}
 
 
-def _ledger_add(out_dir: Path, what: str, n: int, usd: float) -> None:
+def _ledger_add(out_dir: Path, what: str, n: int, usd: float, by_provider: dict | None = None,
+                failed: int = 0, retake: bool = False) -> None:
     p = out_dir / "media" / "ledger.json"
     p.parent.mkdir(parents=True, exist_ok=True)
     lg = ledger(out_dir)
     lg["spent_usd"] = round(lg["spent_usd"] + usd, 4)
-    lg["entries"].append({"at": datetime.now().isoformat(timespec="seconds"), "what": what, "n": n, "usd": round(usd, 4)})
+    lg["entries"].append({"at": datetime.now().isoformat(timespec="seconds"), "what": what, "n": n, "usd": round(usd, 4),
+                          "failed": failed, "retake": retake,
+                          "by_provider": {k: round(v, 4) for k, v in (by_provider or {}).items()}})
     p.write_text(json.dumps(lg, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
@@ -312,7 +315,7 @@ EXT = {"images": ".png", "video": ".mp4", "voice": ".mp3"}
 
 def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: int | None,
              retake_only: bool = False, assume_yes: bool = False, budget: float | None = None,
-             workers: int = 4, skip_existing: bool = True) -> dict:
+             workers: int = 4, skip_existing: bool = True, plan_only: bool = False) -> dict:
     """생성 실행. 반환: {"done": n, "failed": [이름], "usd": 예상 비용, "manual": [이름]}
     - skip_existing: 이미 파일이 있으면 건너뜀 (중단 후 이어하기). retake_only일 때는 덮어씀.
     - budget: 누적 지출 + 이번 예상 비용이 이 값을 넘으면 실행하지 않고 BudgetExceeded.
@@ -348,6 +351,8 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
             cost += p["usd_per_image"]
     elif what == "video":
         for s in shots:
+            if s.get("skip_video"):  # PD가 콘티 정지 화면으로 처리하기로 한 컷
+                continue
             pname = video_provider_for(s)
             p = PROVIDERS[pname]
             secs = _clip_seconds(p, s["duration_sec"])
@@ -374,16 +379,19 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
     if skip_existing and not retake_only:
         before = len(jobs)
         jobs = [j for j in jobs if not _find_any(media, j[0])]
-        if before - len(jobs):
+        if before - len(jobs) and not plan_only:
             print(f"이미 만들어진 {before - len(jobs)}건은 건너뜁니다.")
     if manual:
         manual = [j for j in manual if not _find_any(media, j[0])]
     cost = sum(job_cost(j) for j in jobs)
     result = {"done": 0, "failed": [], "usd": 0.0, "manual": [j[0] for j in manual]}
-    print(f"\n이번 실행: {what} {len(jobs)}건, 예상 비용 약 {cost:.2f}달러 (약 {cost * 1400:,.0f}원)")
-    if manual:
+    if not plan_only:
+        print(f"\n이번 실행: {what} {len(jobs)}건, 예상 비용 약 {cost:.2f}달러 (약 {cost * 1400:,.0f}원)")
+    if manual and not plan_only:
         print(f"수동(웹) 생성 대상 {len(manual)}건: `export`의 서비스별 시트로 만든 뒤 `import`로 가져오세요.")
-    if not jobs:
+    result["planned_usd"] = cost
+    result["planned_jobs"] = len(jobs)
+    if plan_only or not jobs:
         return result
     if budget is not None:
         spent = ledger(out_dir)["spent_usd"]
@@ -443,7 +451,11 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
                                      "at": datetime.now().isoformat(timespec="seconds")})
                 manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    _ledger_add(out_dir, what, result["done"], result["usd"])
+    by_provider: dict[str, float] = {}
+    for j in jobs:
+        if j[0] not in result["failed"]:
+            by_provider[j[1]] = by_provider.get(j[1], 0) + job_cost(j)
+    _ledger_add(out_dir, what, result["done"], result["usd"], by_provider, len(result["failed"]), retake_only)
     with (out_dir / "비용.md").open("a", encoding="utf-8") as f:
         f.write(f"- {datetime.now():%Y-%m-%d %H:%M} {what} 성공 {result['done']} / 실패 {len(result['failed'])}, "
                 f"예상 {result['usd']:.2f}달러 (누적 {ledger(out_dir)['spent_usd']:.2f})\n")
