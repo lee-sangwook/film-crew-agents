@@ -146,17 +146,20 @@ VISUAL_PHASE = Phase(
     goal="최종 시나리오를 영상·이미지·음성 생성이 가능한 샷 단위로 쪼개고, 컷마다 생성 모델 등급(핵심/일반)을 정한다.",
     opening=[
         ("director", "비주얼 스타일 바이블(화면 톤, 색감, 질감, 레퍼런스 느낌)을 확정하고, 감정적으로 가장 중요한 '핵심 컷'이 될 장면들을 지목한다."),
-        ("art", "등장인물별 외형(나이, 체형, 헤어, 의상, 소품)과 주요 공간의 비주얼을 AI 이미지 생성이 일관되게 나오도록 구체적으로 정의한다."),
-        ("dop", "씬별 샷 구성(샷 크기, 앵글, 카메라 무빙, 길이)을 제안한다. AI 영상은 한 컷 5~10초가 안정적이라는 점을 고려한다."),
-        ("gaffer", "씬별 조명 무드(시간대, 광원, 색온도)를 프롬프트에 넣을 수 있는 표현으로 정리한다."),
-        ("sound", "인물별 목소리 톤(나이, 음색, 말 빠르기), 씬별 효과음과 음악 큐를 정리한다."),
-        ("ad", "핵심 컷과 일반 컷의 비율, 예상 컷 수와 재생성 여유를 고려해 생성 예산 관점의 의견을 낸다."),
+        ("casting", "인물마다 외형 고정 키워드(나이, 얼굴형, 헤어, 눈에 띄는 특징)를 정하고, 인물끼리 실루엣·헤어·의상 색이 확실히 구분되도록 제안한다."),
+        ("art", "작품 팔레트(색 3~5개)와 장면별 컬러 스크립트, 장면 구간별 의상, 핵심 소품의 생김새, 화면에 나오면 안 되는 금지 요소를 정의한다."),
+        ("location", "주요 공간마다 구조·재질·랜드마크 소품·창 위치를 고정 묘사로 정의하고, 공간 수를 줄이는 변주 방안을 낸다."),
+        ("dop", "씬별 샷 구성(샷 크기, 렌즈, 앵글, 무빙 하나, 길이)을 영어 촬영 용어로 제안한다. 한 컷 5~10초, 무빙은 한 컷에 하나, 시선 방향 연결을 지킨다."),
+        ("gaffer", "씬별 조명 문구(광원 위치, 색, 그림자 질감)를 정한다. 같은 씬의 모든 컷에 그대로 쓸 수 있는 한 줄로."),
+        ("sound", "인물별 목소리 설정(나이, 음색, 속도, 감정 톤), 대사별 말투 지시, 씬별 앰비언스·효과음·음악 큐(시작·끝 컷)를 정리한다."),
+        ("ad", "핵심 컷과 일반 컷 비율(보통 2:8), 예상 컷 수, 생성 순서(캐릭터 시트 → 콘티 → 검수 → 일반 컷 시험 → 전체 → 핵심 컷), 편집 여유 길이를 제안한다."),
     ],
     free_turns=3,
     deliverable=(
         "director", "06_비주얼사운드_바이블.md",
-        "논의를 정리한 '비주얼·사운드 바이블'을 작성한다. 포함: 스타일 바이블, 인물별 외형·목소리 설정, "
-        "공간 설정, 조명 무드표, 사운드·음악 방향, 핵심 컷 목록과 선정 이유.",
+        "논의를 정리한 '비주얼·사운드 바이블'을 작성한다. 포함: 스타일 바이블(영어 style_prompt 한 줄 포함), 금지 요소, "
+        "인물별 외형 고정 키워드·의상·목소리, 공간 고정 묘사, 핵심 소품, 컬러 스크립트, 씬별 조명 문구, "
+        "사운드·음악 방향, 핵심 컷 목록과 선정 이유, 컷 연결 원칙.",
     ),
 )
 PHASES.append(VISUAL_PHASE)
@@ -164,7 +167,32 @@ PHASES.append(VISUAL_PHASE)
 SHOTLIST_SCHEMA = {
     "type": "object",
     "properties": {
-        "style_prompt": {"type": "string", "description": "모든 이미지·영상 프롬프트에 공통으로 붙일 영어 스타일 문구"},
+        "style_prompt": {"type": "string", "description": "모든 이미지·영상 프롬프트에 공통으로 붙일 영어 스타일 문구 (톤·질감·필름룩·팔레트)"},
+        "negative_prompt": {"type": "string", "description": "모든 생성에서 피할 요소 (영어). 예: text, watermark, logo, extra fingers, distorted face"},
+        "locations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "visual_prompt": {"type": "string", "description": "구조·재질·랜드마크 소품·창 위치를 담은 고정 묘사 (영어)"},
+                },
+                "required": ["name", "visual_prompt"],
+                "additionalProperties": False,
+            },
+        },
+        "props": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "visual_prompt": {"type": "string", "description": "핵심 소품의 고정 묘사 (영어)"},
+                },
+                "required": ["name", "visual_prompt"],
+                "additionalProperties": False,
+            },
+        },
         "characters": {
             "type": "array",
             "items": {
@@ -189,27 +217,35 @@ SHOTLIST_SCHEMA = {
                     "tier": {"type": "string", "enum": ["key", "general"]},
                     "duration_sec": {"type": "integer"},
                     "characters": {"type": "array", "items": {"type": "string"}},
+                    "location": {"type": "string", "description": "locations의 name 중 하나"},
+                    "props": {"type": "array", "items": {"type": "string"}, "description": "등장하는 props의 name"},
+                    "emotion": {"type": "string", "description": "이 컷의 감정 목표 한 단어 (한국어)"},
+                    "camera": {"type": "string", "description": "샷 크기·렌즈·앵글·무빙 하나 (영어 촬영 용어)"},
+                    "lighting": {"type": "string", "description": "광원 위치·색·그림자 질감 (영어, 같은 씬은 같은 문구)"},
+                    "continuity": {"type": "string", "description": "앞 컷과 맞춰야 할 의상·소품·위치·시선 방향 메모 (한국어)"},
                     "image_prompt": {"type": "string", "description": "콘티 이미지용 영어 프롬프트"},
                     "video_prompt": {"type": "string", "description": "영상 생성용 영어 프롬프트 (동작과 카메라 무빙 포함)"},
                     "dialogue": {
                         "type": "array",
                         "items": {
                             "type": "object",
-                            "properties": {"character": {"type": "string"}, "line": {"type": "string"}},
-                            "required": ["character", "line"],
+                            "properties": {"character": {"type": "string"}, "line": {"type": "string"},
+                                           "delivery": {"type": "string", "description": "말투·감정 지시 (예: 낮게, 망설이며)"}},
+                            "required": ["character", "line", "delivery"],
                             "additionalProperties": False,
                         },
                     },
                     "sfx": {"type": "string"},
                     "music_cue": {"type": "string"},
                 },
-                "required": ["shot_id", "scene", "summary", "tier", "duration_sec", "characters",
+                "required": ["shot_id", "scene", "summary", "tier", "duration_sec", "characters", "location", "props",
+                             "emotion", "camera", "lighting", "continuity",
                              "image_prompt", "video_prompt", "dialogue", "sfx", "music_cue"],
                 "additionalProperties": False,
             },
         },
     },
-    "required": ["style_prompt", "characters", "shots"],
+    "required": ["style_prompt", "negative_prompt", "characters", "locations", "props", "shots"],
     "additionalProperties": False,
 }
 
@@ -393,13 +429,19 @@ class CrewMeeting:
         if self.dry_run:
             data = {
                 "style_prompt": "cinematic, 35mm film look, muted teal and amber palette",
+                "negative_prompt": "text, watermark, logo, extra fingers, distorted face",
+                "locations": [{"name": "공중전화 부스", "visual_prompt": "old red public phone booth on a quiet Seoul street corner"}],
+                "props": [{"name": "동전 지갑", "visual_prompt": "worn brown leather coin purse"}],
                 "characters": [{"name": "노인", "visual_prompt": "Korean man in his 70s, grey hair, worn cardigan",
                                 "voice": "70대 남성, 낮고 느린 목소리"}],
                 "shots": [
                     {"shot_id": f"S01-{i:02d}", "scene": 1, "summary": "모의 샷", "tier": "key" if i == 1 else "general",
-                     "duration_sec": 8, "characters": ["노인"], "image_prompt": "old phone booth at dusk",
+                     "duration_sec": 8, "characters": ["노인"], "location": "공중전화 부스", "props": ["동전 지갑"],
+                     "emotion": "그리움", "camera": "medium shot, 35mm, eye level, slow push-in",
+                     "lighting": "warm sodium streetlight from right, soft shadows", "continuity": "",
+                     "image_prompt": "old phone booth at dusk",
                      "video_prompt": "slow push-in on an old phone booth at dusk",
-                     "dialogue": [{"character": "노인", "line": "아직 여기 있구먼."}] if i == 1 else [],
+                     "dialogue": [{"character": "노인", "line": "아직 여기 있구먼.", "delivery": "낮게, 혼잣말처럼"}] if i == 1 else [],
                      "sfx": "traffic ambience", "music_cue": "none"}
                     for i in range(1, 4)
                 ],
@@ -410,7 +452,14 @@ class CrewMeeting:
                 "AI 이미지·영상·음성 생성에 바로 쓸 샷 리스트를 만든다. 시나리오의 모든 씬을 빠짐없이 샷으로 나눈다. "
                 "한 샷은 5~10초. 바이블에서 정한 핵심 컷은 tier를 key로, 나머지는 general로 한다. "
                 "image_prompt와 video_prompt는 영어로 쓰고, 인물 외형은 characters의 visual_prompt와 일치시킨다. "
-                "dialogue의 대사는 시나리오의 한국어 대사를 그대로 쓴다."
+                "dialogue의 대사는 시나리오의 한국어 대사를 그대로 쓴다.\n"
+                "최종 영상 품질 규칙: (1) 한 컷에는 한 가지 행동과 한 가지 카메라 무빙만. "
+                "(2) video_prompt는 '주체 + 행동 + 카메라 무빙' 순으로 짧고 명확하게, 보이는 것만 쓴다. "
+                "(3) 같은 씬의 lighting 문구는 모든 컷에서 동일하게. "
+                "(4) 인물·장소·소품 외형은 characters/locations/props에 한 번 정의하고 컷에서는 이름으로만 참조. "
+                "(5) continuity에 앞 컷과 맞춰야 할 점을 적는다. "
+                "(6) 컷 길이는 편집 여유를 위해 대사·동작보다 1~2초 길게. "
+                "(7) 각 씬의 첫 컷은 공간을 보여 주는 설정 컷으로."
             )
             with self.client.beta.messages.stream(
                 model=MODEL,

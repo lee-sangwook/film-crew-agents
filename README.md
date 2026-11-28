@@ -66,4 +66,6 @@ python media.py generate output/내작품 --what voice
 ```
 - `generate`는 매번 견적을 보여 주고 `y`를 입력해야 실행합니다. 결과는 `media/`, 기록은 `media/manifest.json`과 `비용.md`에 남습니다.
 - ⚠️ `media_config.json`의 API 주소·모델 ID·단가는 공식 문서로 확인하지 못한 값입니다. 첫 사용 전에 각 사 문서에서 확인하고, `--limit 1`로 시험해 보세요.
+- **콘티 검수**: `python media.py review output/내작품` — Claude가 콘티 이미지와 캐릭터 시트를 직접 보고 인물 일관성, 조명·색 통일, 손·얼굴 왜곡, 이상한 글자, 감정 전달을 검수해 `07_콘티검수.md`를 씁니다. `generate --what images --retake-only`는 재생성 판정된 것만 보완 프롬프트로 다시 만듭니다.
+- **권장 순서**: 캐릭터 시트 → 콘티 → 검수 → 재생성 → 일반 컷 영상 시험 2개 → 전체 영상 → 핵심 컷. 비싼 영상 생성 전에 이미지 단계에서 문제를 거릅니다.
 - 편집: `media/` 폴더의 영상·음성을 DaVinci Resolve(무료)나 CapCut으로 불러와 `06_샷리스트.json`의 shot_id 순서대로 배치하면 됩니다.

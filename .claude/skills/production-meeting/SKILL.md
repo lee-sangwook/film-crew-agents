@@ -26,13 +26,14 @@ description: PD·작가·감독·조연출·카메라·조명·음향·캐스팅
 | 3 | 프리프로덕션 부서 검토 | crew-ad(브레이크다운·회차·리스크) → crew-location → crew-art → crew-dop → crew-gaffer → crew-sound | 최대 5회 | `03_제작검토노트.md` (crew-ad): 부서별 요구사항 표, 리스크·대응안, 대본 수정 요청, 회차·일정 초안 |
 | 4 | 시나리오 집필·리딩 | crew-writer(표준 형식 초고, 전 씬) → crew-director(씬 번호별 노트) → crew-ad(제작 가능성) | 최대 3회 | `04_시나리오.md` (crew-writer): 제목, 등장인물표, 전 씬 수정고, 끝에 수정 내역 |
 | 5 | 최종 확정 | crew-director(연출 콘셉트 확정) → crew-casting(캐스팅 계획 확정) | 없음 | `05_최종기획안.md` (crew-pd): 투자·편성 제안용 최종 기획안 |
-| 6 | 비주얼·사운드 개발 · 시나리오를 생성 가능한 샷 단위로 쪼개고 컷마다 핵심/일반 등급을 정함 | crew-director(스타일 바이블, 핵심 컷 지목) → crew-art(인물·공간 외형 정의) → crew-dop(씬별 샷 구성, 한 컷 5~10초) → crew-gaffer(조명 무드) → crew-sound(목소리·효과음·음악 큐) → crew-ad(컷 수·생성 예산 의견) | 최대 3회 | `06_비주얼사운드_바이블.md` (crew-director), 이어서 `06_샷리스트.json` (crew-ad) |
+| 6 | 비주얼·사운드 개발 · 시나리오를 생성 가능한 샷 단위로 쪼개고 컷마다 핵심/일반 등급을 정함 | crew-director(스타일 바이블, 핵심 컷 지목) → crew-casting(인물 외형 고정 키워드) → crew-art(팔레트·의상·핵심 소품·금지 요소) → crew-location(공간 고정 묘사) → crew-dop(샷 구성, 무빙 한 컷에 하나) → crew-gaffer(씬별 조명 문구) → crew-sound(목소리·말투·앰비언스·음악 큐) → crew-ad(컷 비율·생성 순서·편집 여유) | 최대 3회 | `06_비주얼사운드_바이블.md` (crew-director), 이어서 `06_샷리스트.json` (crew-ad) |
 
 ### 6단계 샷 리스트 형식
-`06_샷리스트.json`은 `crew.py`의 `SHOTLIST_SCHEMA`와 같은 형식이어야 한다: `style_prompt`(영어), `characters[]`(`name`, `visual_prompt` 영어, `voice`), `shots[]`(`shot_id`, `scene`, `summary`, `tier` = `key`|`general`, `duration_sec`, `characters`, `image_prompt` 영어, `video_prompt` 영어, `dialogue[]`(`character`, `line`), `sfx`, `music_cue`). crew-ad가 돌려준 JSON을 그대로 저장하고, 저장 후 `python -c "import json;json.load(open('<폴더>/06_샷리스트.json'))"`로 형식을 확인한다.
+`06_샷리스트.json`은 `crew.py`의 `SHOTLIST_SCHEMA`와 같은 형식이어야 한다: `style_prompt`·`negative_prompt`(영어), `characters[]`(`name`, `visual_prompt` 영어, `voice`), `locations[]`·`props[]`(`name`, `visual_prompt` 영어), `shots[]`(`shot_id`, `scene`, `summary`, `tier` = `key`|`general`, `duration_sec`, `characters`, `location`, `props`, `emotion`, `camera` 영어, `lighting` 영어, `continuity`, `image_prompt` 영어, `video_prompt` 영어, `dialogue[]`(`character`, `line`, `delivery`), `sfx`, `music_cue`). 품질 규칙: 한 컷에 행동 하나·무빙 하나, video_prompt는 '주체 + 행동 + 무빙'으로 보이는 것만, 같은 씬은 같은 lighting 문구, 외형은 characters/locations/props에 한 번만 정의하고 컷에서는 이름으로 참조, 컷 길이는 대사·동작보다 1~2초 길게, 씬 첫 컷은 설정 컷. crew-ad가 돌려준 JSON을 그대로 저장하고, 저장 후 `python -c "import json;json.load(open('<폴더>/06_샷리스트.json'))"`로 형식을 확인한다.
 
 ### 6단계 이후: 생성 (비용이 드는 작업)
 1. `python media.py estimate <폴더>`로 견적을 보여 주고 `python media.py export <폴더>`로 서비스별 프롬프트 CSV를 만든다.
+   권장 생성 순서: 캐릭터 시트 → 콘티 이미지 → `python media.py review <폴더>`(Claude가 이미지를 보고 검수, `07_콘티검수.md`) → `generate --what images --retake-only`로 재생성 → 일반 컷 영상 시험 2개 → 전체 영상 → 핵심 컷.
 2. 실제 생성은 **사용자가 명시적으로 요청했을 때만** 한다. 먼저 `--limit 2`로 시험 생성을 제안한다. `media.py generate`는 y 입력을 요구하므로, 사용자의 승인을 받은 뒤 `echo y | python media.py generate ...`로 실행한다.
 3. 이 세션에 Higgsfield·TapNow·ImagineArt 같은 생성 도구가 연결되어 있고 사용자가 원하면, 핵심 컷(`tier: key`)은 그 도구로 생성할 수 있다. 이때도 먼저 그 도구의 비용 견적을 보여 주고 승인을 받는다.
 
