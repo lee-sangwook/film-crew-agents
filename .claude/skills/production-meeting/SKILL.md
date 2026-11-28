@@ -57,3 +57,8 @@ description: PD·작가·감독·조연출·카메라·조명·음향·캐스팅
   2. 그 출력을 crew-pd 서브에이전트에게 주고, `budget.py`의 `PD_SCHEMA` 형식(decision, summary, changes[], max_qc_rounds, warnings[])의 JSON으로 판단을 받는다. 원칙: 남은 예산으로 끝낼 수 없으면 절감안, 그래도 안 되면 pause / 첫 3초·감정 정점·마지막 컷은 품질 유지 / 설정·전환 컷은 downgrade·shorten·keep_as_still / 재생성이 반복되는 컷은 정의부터 고치라고 경고.
   3. 절감안은 사용자에게 보여 주고 승인을 받은 뒤 JSON을 파일로 저장해 `python budget.py apply <폴더> --changes <파일>`로 반영한다. decision이 pause면 멈추고 사용자에게 묻는다.
   4. 모든 생성이 끝나면 `python budget.py report <폴더>`.
+
+## 웹 제작 보드 동기화 (사용자가 "보드에 동기화", "보드 수정본 반영" 등을 요청한 경우)
+보드 URL: https://claude.ai/artifact/EtRdCTELX3W5ZtAwCzHQWA — 데이터베이스 컬렉션: `projects`, `messages`, `sections`, `edits` (쓰기는 편집자 이상).
+- 올리기: `python board.py export <폴더> --title "<작품명>"` → `<폴더>/board_sync/batches.json`의 각 묶음을 ArtifactData `batch`(각 항목 `file_path`)로 보드 URL에 쓴다. 이미 있는 문서를 덮어쓸 때는 먼저 `list`로 버전을 읽고 `if_version`을 붙인다. 보드에서 이미 편집된 문서(`editedAt` 있음)는 덮어쓰기 전에 사용자에게 확인한다.
+- 반영하기: ArtifactData `query`로 `messages`, `sections`를 `project == <id>` 조건으로 `out_dir`에 내려받은 뒤 `python board.py apply <폴더> <out_dir> --project-id <id>`. 결과(바뀐 파일, 백업 위치)를 사용자에게 알린다.

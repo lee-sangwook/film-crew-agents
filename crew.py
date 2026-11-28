@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 import random
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -265,10 +266,17 @@ class CrewMeeting:
             self.log_path.write_text(f"# 제작 회의록\n\n## 프로젝트 개요\n{brief}\n", encoding="utf-8")
 
     # ---------- 공통 ----------
-    def _log(self, text: str) -> None:
+    def _log(self, text: str, kind: str = "note", role: str | None = None, body: str | None = None) -> None:
+        """회의록.md(사람이 읽는 기록)와 회의록.jsonl(제작 보드·수정용 구조화 기록)에 함께 남긴다."""
         self.transcript.append(text)
         with self.log_path.open("a", encoding="utf-8") as f:
             f.write("\n" + text + "\n")
+        self._seq = getattr(self, "_seq", 0) + 1
+        rec = {"seq": self._seq, "stage": getattr(self, "stage", ""), "kind": kind, "role": role or "",
+               "speaker": ROLES[role]["name"] if role in ROLES else ("제작사" if kind == "client" else ""),
+               "text": body if body is not None else text, "at": datetime.now().isoformat(timespec="seconds")}
+        with (self.out_dir / "회의록.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
     def _context_block(self) -> str:
         return "## 프로젝트 개요\n" + self.brief + "\n\n## 지금까지의 회의록\n" + (
@@ -354,7 +362,8 @@ class CrewMeeting:
             effort=self.writing_effort if long else self.discussion_effort,
             max_tokens=64000 if long else 8000,
         )
-        self._log(f"**{ROLES[role]['name']}**: {text}" if not long else f"### [{ROLES[role]['name']} 작성]\n\n{text}")
+        self._log(f"**{ROLES[role]['name']}**: {text}" if not long else f"### [{ROLES[role]['name']} 작성]\n\n{text}",
+                  kind="document" if long else "turn", role=role, body=text)
         return text
 
     def _human_feedback(self, phase: Phase) -> None:
@@ -363,12 +372,13 @@ class CrewMeeting:
         print(f"\n\033[33m[{phase.title} 종료] 제작사/클라이언트로서 코멘트할 내용이 있으면 입력하세요 (엔터=건너뛰기):\033[0m")
         note = input("> ").strip()
         if note:
-            self._log(f"**제작사(사용자) 코멘트**: {note}")
+            self._log(f"**제작사(사용자) 코멘트**: {note}", kind="client", body=note)
 
     def run_phase(self, phase: Phase) -> None:
         header = f"## {phase.title}\n목표: {phase.goal}"
         print(f"\n\033[36m{'=' * 60}\n{header}\n{'=' * 60}\033[0m")
-        self._log(header)
+        self.stage = phase.key
+        self._log(header, kind="stage", body=f"{phase.title} — {phase.goal}")
 
         for role, instr in phase.opening:
             self._turn(role, instr, long=(phase.key == "script" and role == "writer"))
@@ -377,7 +387,8 @@ class CrewMeeting:
             decision = self._moderate(phase, phase.free_turns - i)
             if decision["wrap_up"] and i > 0:
                 break
-            self._log(f"_(PD 진행: {ROLES[decision['next_speaker']]['name']}님 — {decision['directive']})_")
+            self._log(f"_(PD 진행: {ROLES[decision['next_speaker']]['name']}님 — {decision['directive']})_",
+                      kind="moderator", role="pd", body=f"{ROLES[decision['next_speaker']]['name']}님 — {decision['directive']}")
             self._turn(decision["next_speaker"], decision["directive"])
 
         if phase.deliverable:
