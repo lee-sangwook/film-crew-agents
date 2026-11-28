@@ -33,7 +33,7 @@ description: PD·작가·감독·조연출·카메라·조명·음향·캐스팅
 
 ### 6단계 이후: 생성 (비용이 드는 작업)
 1. `python media.py estimate <폴더>`로 견적을 보여 주고 `python media.py export <폴더>`로 서비스별 프롬프트 CSV를 만든다.
-   권장 생성 순서: 캐릭터 시트 → 콘티 이미지 → `python media.py review <폴더>`(Claude가 이미지를 보고 검수, `07_콘티검수.md`) → `generate --what images --retake-only`로 재생성 → 일반 컷 영상 시험 2개 → 전체 영상 → 핵심 컷.
+   권장 생성 순서: 기준 이미지(캐릭터 시트·장소 전경·소품 기준샷, `--what images`에 포함) → 콘티 이미지 → `python media.py review <폴더>`(Claude가 이미지를 보고 검수, `07_콘티검수.md`) → `python media.py consistency <폴더>`(인물·장소·소품별 일관성 점수, `08_엘리먼트일관성.md`; 영상 생성 후에는 `--include-video`로 프레임까지 검사) → `generate --what images --retake-only`로 재생성 → 일반 컷 영상 시험 2개 → 전체 영상 → 핵심 컷.
 2. 실제 생성은 **사용자가 명시적으로 요청했을 때만** 한다. 먼저 `--limit 2`로 시험 생성을 제안한다. `media.py generate`는 y 입력을 요구하므로, 사용자의 승인을 받은 뒤 `echo y | python media.py generate ...`로 실행한다.
 3. 이 세션에 Higgsfield·TapNow·ImagineArt 같은 생성 도구가 연결되어 있고 사용자가 원하면, 핵심 컷(`tier: key`)은 그 도구로 생성할 수 있다. 이때도 먼저 그 도구의 비용 견적을 보여 주고 승인을 받는다.
 

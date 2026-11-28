@@ -6,6 +6,7 @@
   python media.py generate output/20261128_1200 --what video --tier general --limit 3
   python media.py generate output/20261128_1200 --what voice
   python media.py review   output/20261128_1200           # Claude가 콘티 이미지를 보고 검수 → 07_콘티검수.md
+  python media.py consistency output/20261128_1200 [--include-video]   # 인물·장소·소품별 일관성 → 08_엘리먼트일관성.md
 
 generate는 항상 견적을 먼저 보여 주고 y를 입력해야 실행합니다.
 엔드포인트와 모델 ID는 media_config.json에 있으며, 공식 문서로 확인하지 못한 값이라 첫 사용 전에 확인이 필요합니다.
@@ -58,6 +59,16 @@ def negative(shotlist: dict) -> str:
     return shotlist.get("negative_prompt", "text, watermark, logo, distorted face, extra fingers")
 
 
+def location_ref_prompt(shotlist: dict, l: dict) -> str:
+    return ("establishing wide shot of an empty location, no people, clear view of the whole space and its landmark details, "
+            f"neutral daylight. {l['visual_prompt']}. {shotlist.get('style_prompt', '')}")
+
+
+def prop_ref_prompt(shotlist: dict, p: dict) -> str:
+    return ("product reference shot of a single object, centered, front and three-quarter view, "
+            f"flat even lighting, neutral grey background. {p['visual_prompt']}. {shotlist.get('style_prompt', '')}")
+
+
 def sheet_prompt(shotlist: dict, c: dict) -> str:
     return ("character reference sheet, front view, three-quarter view, side view and back view of the same person, "
             "full body and face close-up, flat even lighting with no shadows, neutral 18% grey background. "
@@ -85,6 +96,8 @@ def estimate(shotlist: dict, retakes: int | None = None) -> dict:
     rows = []
     rows.append(("캐릭터 시트", ROUTING["character_sheet"], len(shotlist["characters"]) * 3,
                  len(shotlist["characters"]) * 3 * sheet["usd_per_image"]))
+    n_ref = len(shotlist.get("locations", [])) + len(shotlist.get("props", []))
+    rows.append(("장소·소품 기준 이미지", ROUTING["character_sheet"], n_ref * 2, n_ref * 2 * sheet["usd_per_image"]))
     rows.append(("콘티 이미지", ROUTING["storyboard_image"], len(shots) * 2,
                  len(shots) * 2 * img["usd_per_image"]))
     for tier in ("general", "key"):
@@ -282,7 +295,10 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
         fixes = {r["name"]: r["prompt_fix"] for r in json.loads(rv.read_text(encoding="utf-8"))
                  if r["verdict"] == "retake"}
         shots = [s for s in shots if s["shot_id"] in fixes]
-        shotlist = {**shotlist, "characters": [c for c in shotlist["characters"] if "sheet_" + c["name"] in fixes]}
+        shotlist = {**shotlist,
+                    "characters": [c for c in shotlist["characters"] if "sheet_" + c["name"] in fixes],
+                    "locations": [l for l in shotlist.get("locations", []) if "loc_" + l["name"] in fixes],
+                    "props": [x for x in shotlist.get("props", []) if "prop_" + x["name"] in fixes]}
     shots = shots[: limit or None]
 
     def fix(name: str, prompt: str) -> str:
@@ -294,6 +310,12 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
         for c in shotlist["characters"]:
             prompt = fix("sheet_" + c["name"], sheet_prompt(shotlist, c))
             jobs.append(("sheet_" + c["name"], ROUTING["character_sheet"], prompt, None))
+            cost += p["usd_per_image"]
+        for l in shotlist.get("locations", []):
+            jobs.append(("loc_" + l["name"], ROUTING["character_sheet"], fix("loc_" + l["name"], location_ref_prompt(shotlist, l)), None))
+            cost += p["usd_per_image"]
+        for x in shotlist.get("props", []):
+            jobs.append(("prop_" + x["name"], ROUTING["character_sheet"], fix("prop_" + x["name"], prop_ref_prompt(shotlist, x)), None))
             cost += p["usd_per_image"]
         p = PROVIDERS[ROUTING["storyboard_image"]]
         for s in shots:
@@ -451,14 +473,202 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12) -> None:
     print(f"저장: {out_dir / '07_콘티검수.md'} (재생성 {len(retakes)}장)")
 
 
+# ---------------------------------------------------------------- 엘리먼트별 일관성 체크
+ELEMENT_ATTRS = {
+    "character": ["얼굴 (이목구비·얼굴형)", "헤어 (길이·색·스타일)", "나이·체형", "의상 (같은 씬 구간 기준)", "고유 특징 (흉터·안경·액세서리)"],
+    "location": ["공간 구조 (창·문 위치, 높이)", "재질·마감", "랜드마크 소품", "색감·시대감"],
+    "prop": ["형태·크기", "색", "재질", "상태 (낡음·파손 정도, 이야기상 변화 반영)"],
+}
+
+CONSISTENCY_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "shots": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string", "description": "검사 대상 이미지 이름 (shot_id)"},
+                    "visible": {"type": "boolean", "description": "이 엘리먼트가 화면에서 확인 가능한가"},
+                    "scores": {
+                        "type": "array",
+                        "description": "속성별 일치 점수 1~5 (5=기준과 동일)",
+                        "items": {
+                            "type": "object",
+                            "properties": {"attribute": {"type": "string"}, "score": {"type": "integer"},
+                                           "note": {"type": "string"}},
+                            "required": ["attribute", "score", "note"],
+                            "additionalProperties": False,
+                        },
+                    },
+                    "verdict": {"type": "string", "enum": ["pass", "retake"]},
+                    "prompt_fix": {"type": "string", "description": "재생성 시 더할 영어 문구 (pass면 빈 문자열)"},
+                },
+                "required": ["name", "visible", "scores", "verdict", "prompt_fix"],
+                "additionalProperties": False,
+            },
+        },
+        "drift": {"type": "string", "description": "컷이 진행되며 서서히 달라지는 경향(드리프트)이 있으면 설명, 없으면 빈 문자열"},
+        "reference_fix": {"type": "string", "description": "기준 묘사(visual_prompt)를 보강할 영어 문구 제안, 없으면 빈 문자열"},
+    },
+    "required": ["shots", "drift", "reference_fix"],
+    "additionalProperties": False,
+}
+
+
+def _image_block(path: Path) -> dict:
+    import base64
+    data = path.read_bytes()
+    return {"type": "image", "source": {"type": "base64", "media_type": _media_type(data),
+                                        "data": base64.b64encode(data).decode()}}
+
+
+def _find(folder: Path, stem: str) -> Path | None:
+    for ext in (".png", ".jpg", ".jpeg", ".webp"):
+        if (folder / f"{stem}{ext}").exists():
+            return folder / f"{stem}{ext}"
+    return None
+
+
+def _video_frames(out_dir: Path, shot_id: str) -> list[Path]:
+    """영상의 시작·중간·끝 프레임을 뽑는다 (ffmpeg 필요). 컷 안에서 얼굴이 변하는지도 잡기 위함."""
+    import shutil
+    import subprocess
+    src = out_dir / "media" / "video" / f"{shot_id}.mp4"
+    if not src.exists() or not shutil.which("ffmpeg"):
+        return []
+    fdir = out_dir / "media" / "frames"
+    fdir.mkdir(parents=True, exist_ok=True)
+    try:
+        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(src)],
+                                   capture_output=True, text=True, check=True).stdout.strip())
+    except Exception:
+        return []
+    frames = []
+    for tag, t in (("a", 0.3), ("b", dur / 2), ("c", max(dur - 0.3, 0))):
+        dst = fdir / f"{shot_id}_{tag}.jpg"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", str(src), "-frames:v", "1", str(dst)],
+                       check=False)
+        if dst.exists():
+            frames.append(dst)
+    return frames
+
+
+def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batch: int = 10) -> None:
+    import anthropic
+
+    img_dir = out_dir / "media" / "images"
+    elements = (
+        [("character", c["name"], c["visual_prompt"], "sheet_" + c["name"]) for c in shotlist["characters"]]
+        + [("location", l["name"], l["visual_prompt"], "loc_" + l["name"]) for l in shotlist.get("locations", [])]
+        + [("prop", x["name"], x["visual_prompt"], "prop_" + x["name"]) for x in shotlist.get("props", [])]
+    )
+    kind_ko = {"character": "인물", "location": "장소", "prop": "소품"}
+    client = anthropic.Anthropic()
+    report = ["# 엘리먼트별 일관성 체크", "",
+              "점수: 5 = 기준 이미지와 동일, 3 = 눈에 띄게 다름, 1 = 다른 대상으로 보임", ""]
+    retakes: dict[str, list[str]] = {}
+
+    for kind, name, desc, ref_stem in elements:
+        field = {"character": "characters", "location": "location", "prop": "props"}[kind]
+        related = [s for s in shotlist["shots"]
+                   if (s.get("location") == name if field == "location" else name in s.get(field, []))]
+        ref = _find(img_dir, ref_stem)
+        targets = []
+        for s in related:
+            img = _find(img_dir, s["shot_id"])
+            if img:
+                targets.append((s, s["shot_id"], img))
+            if include_video:
+                for f in _video_frames(out_dir, s["shot_id"]):
+                    targets.append((s, f.stem, f))
+        report += [f"## {kind_ko[kind]}: {name}", f"기준 묘사: {desc}", ""]
+        if not ref or not targets:
+            report += ["(기준 이미지 또는 검사할 이미지가 없어 건너뜀)", ""]
+            print(f"건너뜀: {kind_ko[kind]} {name}")
+            continue
+        attrs = ELEMENT_ATTRS[kind]
+        schema = json.loads(json.dumps(CONSISTENCY_SCHEMA))
+        schema["properties"]["shots"]["items"]["properties"]["scores"]["items"]["properties"]["attribute"]["enum"] = attrs
+        rows, drifts, ref_fixes = [], [], []
+        for i in range(0, len(targets), batch):
+            chunk = targets[i:i + batch]
+            content = [
+                {"type": "text", "text": (
+                    f"당신은 연속성 담당 검수자입니다. 아래 첫 이미지는 {kind_ko[kind]} '{name}'의 기준 이미지이고, "
+                    f"기준 묘사는 다음과 같습니다: {desc}\n"
+                    f"이어지는 이미지들에서 이 {kind_ko[kind]}만 집중해서 기준과 비교하세요. 다른 요소는 평가하지 않습니다.\n"
+                    f"속성별로 1~5점을 매기세요: {', '.join(attrs)}.\n"
+                    "어느 속성이든 3점 이하이면 retake로 판정하고, 기준에 가깝게 되돌릴 영어 문구를 prompt_fix에 쓰세요. "
+                    "의상은 같은 씬 구간 안에서만 비교하고, 이야기상 의도된 변화(연속성 메모에 적힌 것)는 감점하지 않습니다. "
+                    "엘리먼트가 화면에서 확인되지 않으면 visible=false, verdict=pass로 두세요.")},
+                {"type": "text", "text": f"[기준] {ref_stem}"}, _image_block(ref),
+            ]
+            for s, label, path in chunk:
+                content += [{"type": "text", "text": f"[검사 대상] {label} — 씬 {s['scene']}, {s['summary']} / "
+                                                     f"연속성 메모: {s.get('continuity', '')}"},
+                            _image_block(path)]
+            print(f"일관성 검사: {kind_ko[kind]} {name} ({i + 1}~{i + len(chunk)} / {len(targets)})")
+            resp = client.beta.messages.create(
+                model="claude-opus-5-5", max_tokens=16000,
+                betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+                output_config={"effort": "high", "format": {"type": "json_schema", "schema": schema}},
+                messages=[{"role": "user", "content": content}],
+            )
+            if resp.stop_reason != "end_turn":
+                print(f"  완료되지 않음 (stop_reason={resp.stop_reason})")
+                continue
+            data = json.loads(next(b.text for b in resp.content if b.type == "text"))
+            rows += data["shots"]
+            if data["drift"]:
+                drifts.append(data["drift"])
+            if data["reference_fix"]:
+                ref_fixes.append(data["reference_fix"])
+
+        report += ["| 컷 | " + " | ".join(attrs) + " | 판정 |", "|---|" + "---|" * (len(attrs) + 1)]
+        for r in rows:
+            sc = {x["attribute"]: x["score"] for x in r["scores"]}
+            cells = [str(sc.get(a, "-")) for a in attrs]
+            mark = "—" if not r["visible"] else ("✅" if r["verdict"] == "pass" else "🔁 재생성")
+            report.append(f"| {r['name']} | " + " | ".join(cells) + f" | {mark} |")
+            if r["verdict"] == "retake" and r["visible"]:
+                shot_id = r["name"].rsplit("_", 1)[0] if r["name"].endswith(("_a", "_b", "_c")) else r["name"]
+                retakes.setdefault(shot_id, []).append(r["prompt_fix"])
+                notes = "; ".join(f"{x['attribute']}: {x['note']}" for x in r["scores"] if x["score"] <= 3)
+                report.append(f"|  ↳ {notes} |" + " |" * (len(attrs) + 1))
+        visible = [r for r in rows if r["visible"]]
+        if visible:
+            avg = sum(x["score"] for r in visible for x in r["scores"]) / max(1, sum(len(r["scores"]) for r in visible))
+            report.append(f"\n평균 일치도 {avg:.1f} / 5")
+        if drifts:
+            report += ["", "**드리프트**: " + " ".join(drifts)]
+        if ref_fixes:
+            report += ["", f"**기준 묘사 보강 제안**: `{' '.join(ref_fixes)}`"]
+        report.append("")
+
+    (out_dir / "08_엘리먼트일관성.md").write_text("\n".join(report), encoding="utf-8")
+    # 재생성 목록을 review.json에 합쳐 `generate --retake-only`로 바로 쓰이게 함
+    rv = out_dir / "media" / "review.json"
+    items = json.loads(rv.read_text(encoding="utf-8")) if rv.exists() else []
+    by_name = {x["name"]: x for x in items}
+    for shot_id, fixes in retakes.items():
+        x = by_name.setdefault(shot_id, {"name": shot_id, "verdict": "retake", "issues": [], "prompt_fix": ""})
+        x["verdict"] = "retake"
+        x["issues"].append("엘리먼트 일관성 불일치")
+        x["prompt_fix"] = " ".join(dict.fromkeys(filter(None, [x["prompt_fix"], *fixes])))
+    rv.write_text(json.dumps(list(by_name.values()), ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"저장: {out_dir / '08_엘리먼트일관성.md'} (재생성 대상 {len(retakes)}컷 → review.json에 반영)")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="샷 리스트 기반 이미지·영상·음성 견적/내보내기/생성")
-    ap.add_argument("command", choices=["estimate", "export", "generate", "review"])
+    ap.add_argument("command", choices=["estimate", "export", "generate", "review", "consistency"])
     ap.add_argument("out_dir", help="main.py 결과 폴더")
     ap.add_argument("--what", choices=["images", "video", "voice"])
     ap.add_argument("--tier", choices=["key", "general"])
     ap.add_argument("--limit", type=int, help="앞에서부터 N개 샷만 (시험용)")
     ap.add_argument("--retakes", type=int, help="견적용 재생성 횟수 (기본: 설정값)")
+    ap.add_argument("--include-video", action="store_true", help="consistency: 생성된 영상의 시작·중간·끝 프레임도 검사 (ffmpeg 필요)")
     ap.add_argument("--retake-only", action="store_true", help="review에서 retake 판정된 것만 보완 프롬프트로 다시 생성")
     a = ap.parse_args()
 
@@ -470,6 +680,8 @@ def main() -> None:
         export(out, shotlist)
     elif a.command == "review":
         review(out, shotlist)
+    elif a.command == "consistency":
+        consistency(out, shotlist, a.include_video)
     else:
         if not a.what:
             raise SystemExit("--what images|video|voice 를 지정하세요.")
