@@ -122,10 +122,49 @@ PACK_SCHEMA = {
 }
 
 
-def package_meta(out: Path, disclosure: dict) -> dict:
-    """Claude가 핵심 컷 프레임을 보고 썸네일 프레임을 고르고, 제목·설명·태그를 쓴다."""
+def thumb_candidates(out: Path) -> list[tuple[str, Path]]:
+    """썸네일 후보 프레임 (핵심 컷 위주, 컷마다 2장)."""
     import csv
     m = out / "media"
+    with (m / "편집표.csv").open(encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    pick = [r for r in rows if r["등급"] == "key"] or rows
+    times = []
+    for r in pick[:12]:
+        mm, ss = r["시작"].split(":")
+        st, d = int(mm) * 60 + float(ss), float(r["길이(초)"])
+        times += [(f"{r['shot_id']}_a", st + d * 0.35), (f"{r['shot_id']}_b", st + d * 0.7)]
+    src = m / "master_nosub.mp4" if (m / "master_nosub.mp4").exists() else m / "rough_cut.mp4"
+    return qc._frames_at(src, times, m / "deliver" / "_thumb_candidates")
+
+
+def final_frames(out: Path) -> list[tuple[str, Path]]:
+    """최종 컷 검수용: 컷별 시작·끝 프레임."""
+    import csv
+    m = out / "media"
+    video = m / "master.mp4" if (m / "master.mp4").exists() else m / "rough_cut.mp4"
+    with (m / "편집표.csv").open(encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    times = []
+    for r in rows:
+        mm, ss = r["시작"].split(":")
+        st, d = int(mm) * 60 + float(ss), float(r["길이(초)"])
+        times += [(f"{r['shot_id']}_in", st + 0.15), (f"{r['shot_id']}_out", st + d - 0.2)]
+    return qc._frames_at(video, times, m / "final_frames")
+
+
+def package_meta(out: Path, disclosure: dict) -> dict:
+    """썸네일 프레임·제목·설명·태그. 세션(구독) 모드에서는 Claude가 쓴 metadata_draft.json을, 아니면 API로 만든다."""
+    import csv
+    import os
+    m = out / "media"
+    draft = m / "deliver" / "metadata_draft.json"
+    if draft.exists() or os.environ.get("FILMCREW_SESSION"):
+        if not draft.exists():
+            raise SystemExit("media/deliver/metadata_draft.json이 없습니다 (세션 Claude가 작성).")
+        data = json.loads(draft.read_text(encoding="utf-8"))
+        data["_frames"] = {p.stem: str(p) for p in sorted((m / "deliver" / "_thumb_candidates").glob("*.jpg"))}
+        return data
     sl = json.loads((out / "06_샷리스트.json").read_text(encoding="utf-8"))
     with (m / "편집표.csv").open(encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
@@ -221,7 +260,16 @@ def deliver(out: Path) -> Path:
 def main() -> None:
     ap = argparse.ArgumentParser(description="배급 패키지")
     ap.add_argument("out_dir")
-    deliver(Path(ap.parse_args().out_dir))
+    ap.add_argument("--frames", action="store_true", help="최종 컷 검수용 프레임만 추출 (media/final_frames)")
+    ap.add_argument("--candidates", action="store_true", help="썸네일 후보 프레임만 추출")
+    a = ap.parse_args()
+    out = Path(a.out_dir)
+    if a.frames:
+        print("\n".join(str(p) for _, p in final_frames(out)))
+    elif a.candidates:
+        print("\n".join(str(p) for _, p in thumb_candidates(out)))
+    else:
+        deliver(out)
 
 
 if __name__ == "__main__":

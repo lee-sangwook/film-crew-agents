@@ -1,0 +1,50 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__Higgsfield__show_plans_and_credits",
+      "mcp__Higgsfield__gpu_rent",
+      "mcp__Higgsfield__gpu_rental_prepare",
+      "mcp__Higgsfield__gpu_rental_generate",
+      "mcp__Higgsfield__gpu_rental_exec",
+      "mcp__Higgsfield__gpu_job_start",
+      "mcp__Higgsfield__gpu_generate",
+      "mcp__Higgsfield__gpu_lora_import",
+      "mcp__Higgsfield__participate_in_contest",
+      "mcp__Imagine_MCP__auto_topup"
+    ],
+    "ask": [
+      "mcp__Higgsfield__generate_image",
+      "mcp__Higgsfield__generate_image_batch",
+      "mcp__Higgsfield__generate_video",
+      "mcp__Higgsfield__generate_video_batch",
+      "mcp__Higgsfield__generate_audio",
+      "mcp__Higgsfield__generate_audio_batch",
+      "mcp__Higgsfield__generate_3d",
+      "mcp__Higgsfield__execute_preset",
+      "mcp__Higgsfield__motion_control",
+      "mcp__Higgsfield__upscale_image",
+      "mcp__Higgsfield__upscale_video",
+      "mcp__Higgsfield__outpaint_image",
+      "mcp__Higgsfield__remove_background",
+      "mcp__Higgsfield__reframe",
+      "mcp__Higgsfield__voice_change",
+      "mcp__Higgsfield__separate_stems",
+      "mcp__Higgsfield__create_voice",
+      "mcp__Higgsfield__create_voice_from_confirmed_audio",
+      "mcp__Higgsfield__ads_studio_generate",
+      "mcp__Higgsfield__ai_influencer_generate",
+      "mcp__Higgsfield__soul_train_wizard",
+      "mcp__Higgsfield__editing_room_render_timeline",
+      "mcp__Higgsfield__export_editing_room",
+      "mcp__Higgsfield__scene_builder_3d_generate_video",
+      "mcp__Higgsfield__scene_builder_3d_generate_angles",
+      "mcp__Higgsfield__apps_invoke",
+      "mcp__TapNow__create_image",
+      "mcp__TapNow__create_video",
+      "mcp__TapNow__create_audio",
+      "mcp__TapNow__create_product_shots",
+      "mcp__TapNow__create_deck_visuals",
+      "mcp__TapNow__tapnow_submit_task"
+    ]
+  }
+}

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -57,6 +58,16 @@ class StopPipeline(RuntimeError):
     pass
 
 
+class Handoff(StopPipeline):
+    """세션 안의 Claude(구독)나 MCP 생성이 해야 할 일이 남아 파이프라인을 잠시 멈춘다.
+    할 일을 media/handoff.md에 쓰고, 끝난 뒤 같은 명령으로 다시 실행하면 이어서 진행한다."""
+
+
+def load_policy(out: Path) -> dict:
+    import credits
+    return credits.policy(out)
+
+
 class Pipeline:
     def __init__(self, out: Path, brief: str | None, budget: float, yes: bool, workers: int,
                  max_qc_rounds: int, dry_run: bool, pd_mode: str = "advise"):
@@ -67,6 +78,13 @@ class Pipeline:
         self.state = json.loads(self.state_path.read_text(encoding="utf-8")) if self.state_path.exists() else {
             "done": {}, "notes": []}
         self.approve = set(PCFG.get("approve_before", []))
+        pol = load_policy(out)
+        # 구독 모드: Anthropic API 키 없이 세션 안의 Claude가 판단 단계를 맡는다
+        self.session = pol.get("claude_mode", "session") == "session" or not os.environ.get("ANTHROPIC_API_KEY")
+        # MCP 모드: 생성은 세션의 Claude가 MCP 도구(Higgsfield 등)로, 크레딧 관리(credits.py)를 거쳐 한다
+        self.mcp = pol.get("generation_mode") == "mcp"
+        if self.session:
+            os.environ["FILMCREW_SESSION"] = "1"
 
     # ---------- 공통
     def save(self) -> None:
@@ -86,6 +104,38 @@ class Pipeline:
         return media.generate(self.out, self.shotlist, what, kw.pop("tier", None), None, kw.pop("retake_only", False),
                               assume_yes=yes, budget=self.budget, workers=self.workers, **kw)
 
+    def handoff(self, title: str, body: str) -> None:
+        p = self.out / "media" / "handoff.md"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(f"# 할 일: {title}\n\n{body.strip()}\n\n끝나면 다시 실행: `python pipeline.py --out {self.out}`\n",
+                     encoding="utf-8")
+        raise Handoff(f"{title} → {p}")
+
+    def newer(self, a: str, b: str) -> bool:
+        """a 파일이 있고 b 파일보다 나중에 만들어졌는가 (b가 없으면 a만 있으면 됨)."""
+        pa, pb = self.out / a, self.out / b
+        return pa.exists() and (not pb.exists() or pa.stat().st_mtime >= pb.stat().st_mtime)
+
+    def mcp_stage(self, stage: str) -> None:
+        import credits
+        credits.plan(self.out, stage)
+        todo = credits.pending(self.out, stage)
+        if not todo:
+            print(f"  {stage}: MCP 생성 작업이 모두 끝났습니다.")
+            return
+        st = credits.status(self.out)
+        self.handoff(f"MCP 생성 — {STAGE_KO.get(stage, stage)} {len(todo)}건", f"""
+작업 목록: `media/mcp_jobs/{stage}.json` (남은 것: `python credits.py pending {self.out} --stage {stage}`)
+현재 크레딧: {json.dumps(st, ensure_ascii=False)}
+
+순서 (mcp-production 스킬):
+1. `mcp__Higgsfield__balance` → `python credits.py balance {self.out} higgsfield <잔액>`
+2. 작업마다 `estimate_*_cost`(작업의 params + prompt) → 단계 합계를 내서 `python credits.py check {self.out} higgsfield <최대 단가> --stage-total <합계>`
+   - exit 2(⛔)면 멈추고 사용자에게 알림, exit 3(✋)이면 합계를 보여 주고 사용자 승인 후 진행
+3. 승인된 견적의 `quote_ref`로 생성 (start_image가 있으면 media_upload로 올려 start_image 역할로). 유료 구매·자동 충전·플랜 변경은 절대 하지 않는다.
+4. 결과를 `target` 경로로 내려받고 `python credits.py record {self.out} higgsfield <name> <크레딧> --balance-after <잔액> --job-id <id>`
+""")
+
     # ---------- 단계
     def meeting(self) -> None:
         todo = []
@@ -95,18 +145,39 @@ class Pipeline:
                 todo.append(ph.key)
         if not todo:
             print("  회의 산출물이 모두 있습니다.")
+            if not (self.out / "media" / "export").exists():
+                media.export(self.out, self.shotlist)
             return
+        if self.session:
+            self.handoff("제작 회의 진행", f"""
+`/production-meeting`으로 다음 단계를 진행해 결과 폴더 `{self.out}`에 저장하세요: {', '.join(todo)}
+(6단계까지 끝나면 06_샷리스트.json, 06_엘리먼트북.md, 06_사운드플랜.json이 있어야 합니다)""")
         brief = self.brief or (self.out / "회의록.md").read_text(encoding="utf-8").split("## 프로젝트 개요\n", 1)[-1][:2000]
         print(f"  진행할 회의 단계: {', '.join(todo)}")
         CrewMeeting(brief, self.out, dry_run=self.dry_run).run(only=todo)
         media.export(self.out, self.shotlist)
 
     def images(self) -> None:
+        if self.mcp:
+            return self.mcp_stage("images")
         r = self.gen("images", "images")
         if r["failed"]:
             self.note(f"이미지 실패 {len(r['failed'])}건: {', '.join(r['failed'][:8])}")
 
     def qc(self) -> None:
+        if self.session:
+            rv = self.out / "media" / "review.json"
+            items = json.loads(rv.read_text(encoding="utf-8")) if rv.exists() else None
+            pending_retakes = [x["name"] for x in (items or []) if x.get("verdict") == "retake"]
+            if items is None or not (self.out / "07_콘티검수.md").exists() or pending_retakes:
+                self.handoff("콘티 검수·엘리먼트 일관성 (세션 Claude)", f"""
+1. `media/images/`의 기준 이미지(sheet_/loc_/prop_)와 콘티(S..)를 직접 보고 검수합니다 (media.py의 REVIEW_SCHEMA·CONSISTENCY_SCHEMA 기준,
+   역할별 qc 체크리스트는 roles.py). 엘리먼트 북(06_엘리먼트북.md)의 고정 요소·변형과 비교합니다.
+2. `07_콘티검수.md`, `08_엘리먼트일관성.md`를 쓰고 `media/review.json`에 [{{name, verdict: pass|retake, issues, prompt_fix}}]를 저장합니다.
+3. retake가 있으면 MCP로 다시 생성(크레딧 확인 필수)하고, 다시 본 뒤 verdict를 pass로 바꿉니다. 재생성은 최대 {self.max_qc_rounds}회.
+   그래도 안 되면 verdict를 "accepted"로 두고 이유를 issues에 남깁니다.
+남은 재생성: {', '.join(pending_retakes) or '없음'}""")
+            return
         only = None
         for rnd in range(1, self.max_qc_rounds + 1):
             print(f"  검수 {rnd}회차" + (f" (재생성한 {len(only)}장만)" if only else ""))
@@ -125,11 +196,27 @@ class Pipeline:
             only = retakes
 
     def video_general(self) -> None:
+        if self.mcp:
+            return self.mcp_stage("video_general")
         r = self.gen("video_general", "video", tier="general")
         if r["failed"]:
             self.note(f"일반 컷 영상 실패 {len(r['failed'])}건: {', '.join(r['failed'][:8])}")
 
     def video_qc(self) -> None:
+        if self.session:
+            vids = sorted((self.out / "media" / "video").glob("*.mp4")) if (self.out / "media" / "video").exists() else []
+            if not vids:
+                return
+            latest = max(v.stat().st_mtime for v in vids)
+            rep08 = self.out / "08_엘리먼트일관성.md"
+            if rep08.exists() and rep08.stat().st_mtime >= latest:
+                return
+            for v in vids:
+                media._video_frames(self.out, v.stem)
+            self.handoff("영상 프레임 일관성 검사 (세션 Claude)", """
+`media/frames/<shot>_a|b|c.jpg`(시작·중간·끝 프레임)를 기준 이미지(media/images/sheet_·loc_·prop_)와 비교해
+인물 얼굴·헤어·의상, 장소, 소품이 같은지 확인하고 `08_엘리먼트일관성.md`를 갱신합니다.
+불일치 컷은 MCP로 다시 생성(크레딧 확인)하거나, 사용자에게 보여 주고 그대로 둘지 묻습니다.""")
         if not media.shutil.which("ffmpeg"):
             self.note("ffmpeg가 없어 영상 프레임 검사를 건너뜁니다.")
             return
@@ -141,6 +228,8 @@ class Pipeline:
             self.gen("video_qc", "video", tier="general", retake_only=True)
 
     def video_key(self) -> None:
+        if self.mcp:
+            return self.mcp_stage("video_key")
         r = self.gen("video_key", "video", tier="key")
         if r["manual"]:
             self.note(f"핵심 컷 {len(r['manual'])}개는 웹 수동 생성 대상입니다: media/export/manual/가이드.md 참고 → "
@@ -149,6 +238,8 @@ class Pipeline:
             self.note(f"핵심 컷 영상 실패 {len(r['failed'])}건: {', '.join(r['failed'][:8])}")
 
     def voice(self) -> None:
+        if self.mcp:
+            return self.mcp_stage("voice")
         r = self.gen("voice", "voice")
         if r["failed"]:
             self.note(f"음성 실패 {len(r['failed'])}건")
@@ -157,9 +248,24 @@ class Pipeline:
         media.assemble(self.out, self.shotlist)
         post.edl(self.out)
 
+    def _session_compliance(self, where: str, after: str) -> None:
+        if self.newer("12_컴플라이언스.md", after) and (self.out / "media" / "deliver" / "disclosure.json").exists():
+            txt = (self.out / "12_컴플라이언스.md").read_text(encoding="utf-8")
+            if "배급 보류" in txt.splitlines()[0]:
+                raise StopPipeline("컴플라이언스 보류: 12_컴플라이언스.md의 high 항목을 고친 뒤 다시 실행하세요.")
+            return
+        self.handoff(f"컴플라이언스 점검 — {where} (세션 Claude)", """
+시나리오(04), 엘리먼트 북, 샷 리스트""" + (", 완성본 프레임(media/final_frames 또는 콘티)" if after else "") + """를 보고
+실존 인물 닮음, 상표·로고, 기존 작품 차용, 음악 권리, 민감 요소, 미성년자, 오해 소지, 플랫폼 정책을 점검합니다 (qc.py COMPLIANCE_SCHEMA 기준).
+`12_컴플라이언스.md`(첫 줄에 ✅ 통과 / ⚠️ 수정 필요 / ⛔ 배급 보류)와
+`media/deliver/disclosure.json`({disclosure_ko, disclosure_en, platform_labels:[{platform, setting}], rating_note})을 씁니다.
+법률 자문이 아니라 위험 신호 점검임을 문서에 밝힙니다.""")
+
     def rights_check(self) -> None:
         if self.dry_run:
             return
+        if self.session:
+            return self._session_compliance("대본·엘리먼트 단계", "")
         d = qc.compliance(self.out)
         self._compliance_gate(d, "대본·엘리먼트 단계")
 
@@ -180,6 +286,13 @@ class Pipeline:
 
     def sound(self) -> None:
         import sound as snd
+        if self.session and not snd.load_plan(self.out):
+            self.handoff("사운드 플랜 작성 (음향 감독 서브에이전트)", """
+crew-sound에게 샷 리스트(06_샷리스트.json)와 비주얼·사운드 바이블을 주고, sound.py의 PLAN_SCHEMA 형식
+(ambience, sfx, music_cues, silence, theme, mix_notes)으로 사운드 플랜을 받아 `06_사운드플랜.json`에 저장합니다.
+`06_사운드플랜.md`는 그 JSON을 보고 사람이 읽기 쉽게 정리합니다. (`python sound.py plan`은 API 키가 필요하므로 쓰지 않습니다)""")
+        if self.mcp:
+            return self.mcp_stage("sound")
         if not snd.load_plan(self.out):
             snd.plan(self.out, dry_run=self.dry_run)
         r = snd.generate(self.out, assume_yes=self.yes or "sound" not in self.approve, budget=self.budget,
@@ -196,6 +309,13 @@ class Pipeline:
     def final_review(self) -> None:
         if self.dry_run:
             return
+        if self.session:
+            if self.newer("13_최종컷검수.md", "media/master.mp4"):
+                return
+            self.handoff("최종 컷 검수 (세션 Claude)", """
+`python deliver.py --frames output/<작품>`으로 media/master.mp4의 컷별 시작·끝 프레임을 media/final_frames/에 뽑고 Read로 직접 봅니다.
+흐름·리듬·컷 연결(시선·방향·색 튐)·첫 3초·엔딩·자막 가독성을 평가해 `13_최종컷검수.md`(첫 줄 `# 최종 컷 검수 — N/10`)를 씁니다.
+다시 만들 컷이 있으면 크레딧 견적과 함께 사용자에게 제안합니다.""")
         d = qc.final_review(self.out)
         if d and any(n["action"] == "regenerate" for n in d["notes"]):
             self.note("최종 컷 검수에서 재생성 제안이 있습니다 — 13_최종컷검수.md 확인 후 "
@@ -211,13 +331,33 @@ class Pipeline:
     def compliance(self) -> None:
         if self.dry_run:
             return
+        if self.session:
+            return self._session_compliance("완성본", "media/master.mp4")
         self._compliance_gate(qc.compliance(self.out), "완성본")
 
     def deliver(self) -> None:
+        if self.session and not (self.out / "media" / "deliver" / "metadata_draft.json").exists():
+            dlv.thumb_candidates(self.out)
+            self.handoff("배급 메타데이터 작성 (세션 PD)", """
+`media/deliver/_thumb_candidates/*.jpg`를 보고 썸네일 프레임을 고르고, 최종 기획안·disclosure.json을 바탕으로
+`media/deliver/metadata_draft.json`을 씁니다 (deliver.py PACK_SCHEMA: thumbnail_frames[후보 파일 이름, 확장자 없이], thumbnail_text,
+title_ko, title_en, description_ko(AI 생성 고지 포함), tags, short_caption_ko, hashtags).""")
         dlv.deliver(self.out)
 
     def report(self) -> None:
-        pdbudget.report(self.out, self.shotlist, self.budget)
+        p = pdbudget.report(self.out, self.shotlist, self.budget)
+        if self.mcp:
+            import credits
+            lg = credits.ledger(self.out)
+            by: dict[str, float] = {}
+            for e in lg["entries"]:
+                by[e["service"]] = by.get(e["service"], 0) + e["credits"]
+            add = ["", "## 구독 크레딧 사용 (MCP)", *[f"- {k}: {v:.1f} 크레딧" for k, v in by.items()],
+                   f"- 현재 상태: {json.dumps(credits.status(self.out), ensure_ascii=False)}", "",
+                   "| 시각 | 서비스 | 항목 | 크레딧 |", "|---|---|---|---|",
+                   *[f"| {e['at']} | {e['service']} | {e['name']} | {e['credits']} |" for e in lg["entries"]]]
+            with p.open("a", encoding="utf-8") as f:
+                f.write("\n".join(add) + "\n")
 
     # ---------- PD 크레딧 검토
     def pd_checkpoint(self, stage: str) -> bool:
@@ -226,7 +366,22 @@ class Pipeline:
             return True
         upcoming = [s for s in STAGES[STAGES.index(stage):] if s in pdbudget.STAGE_WHAT]
         print(f"\n\033[35m▶ PD 크레딧 검토 ({STAGE_KO[stage]} 직전)\033[0m")
-        d = pdbudget.pd_review(self.out, self.shotlist, stage, self.budget, upcoming, dry_run=self.dry_run)
+        if self.session and not self.dry_run:
+            dp = self.out / "media" / "pd" / f"{stage}.json"
+            if not dp.exists():
+                if self.mcp and stage in ("images", "video_general", "video_key", "voice", "sound"):
+                    import credits
+                    credits.plan(self.out, stage)
+                self.handoff(f"PD 크레딧 검토 — {STAGE_KO[stage]} 직전 (crew-pd)", f"""
+1. `mcp__Higgsfield__balance` → `python credits.py balance {self.out} higgsfield <잔액>`, `python credits.py status {self.out}`
+2. 이번 단계 작업(`media/mcp_jobs/{stage}.json`)마다 estimate_*_cost로 견적을 내 합계를 구합니다 (생성은 하지 않음).
+3. crew-pd에게 크레딧 현황·견적·샷 목록(`python budget.py metrics {self.out} --stage {stage if stage in pdbudget.STAGE_WHAT else 'video_general'}`)을 주고
+   budget.py PD_SCHEMA 형식(decision, summary, changes[], max_qc_rounds, warnings)으로 판단을 받습니다. saving_usd 칸에는 절감 크레딧을 넣습니다.
+4. 사용자에게 판단과 절감안을 보여 주고 확인을 받은 뒤 `media/pd/{stage}.json`에 저장합니다. (pause면 그대로 저장하면 파이프라인이 멈춥니다)""")
+            d = json.loads(dp.read_text(encoding="utf-8"))
+            d.setdefault("changes", []); d.setdefault("warnings", []); d.setdefault("summary", "")
+        else:
+            d = pdbudget.pd_review(self.out, self.shotlist, stage, self.budget, upcoming, dry_run=self.dry_run)
         label = {"proceed": "진행", "proceed_with_changes": "절감안 반영 후 진행", "pause": "보류"}[d["decision"]]
         print(f"  PD 판단: {label} — {d['summary']}")
         for w in d["warnings"]:
@@ -257,8 +412,14 @@ class Pipeline:
             if st in self.state["done"]:
                 print(f"✓ {STAGE_KO[st]} (완료됨, 건너뜀)")
             else:
-                if st in PD_CHECKPOINTS and not self.pd_checkpoint(st):
+                try:
+                    if st in PD_CHECKPOINTS and not self.pd_checkpoint(st):
+                        self.save()
+                        return self.summary()
+                except StopPipeline as e:
+                    self.note(str(e))
                     self.save()
+                    print(f"\n멈췄습니다: {e}")
                     return self.summary()
                 print(f"\n\033[36m▶ {STAGE_KO[st]}\033[0m  (누적 예상 지출 {media.ledger(self.out)['spent_usd']:.2f} / "
                       f"상한 {self.budget:.2f}달러)")

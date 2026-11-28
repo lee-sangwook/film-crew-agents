@@ -1,0 +1,40 @@
+{
+  "_note": "구독 크레딧만 쓰고 유료 결제(추가 크레딧 구매·자동 충전·플랜 업그레이드)는 절대 하지 않는다. 숫자는 작품마다 output/<작품>/credit_policy.json으로 덮어쓸 수 있다.",
+  "claude_mode": "session",
+  "generation_mode": "mcp",
+  "services": {
+    "higgsfield": {
+      "connection": "mcp",
+      "plan": "ultra",
+      "reserve_credits": 500,
+      "project_cap_credits": 800,
+      "max_credits_per_job": 40,
+      "approve_stage_over_credits": 100,
+      "never_purchase": true,
+      "never_use_unlim_without_asking": true
+    },
+    "kling_web": {"connection": "web_manual", "note": "Kling 구독 계정: media/export/manual/kling.csv로 웹에서 생성 → media.py import"},
+    "runway_web": {"connection": "web_manual", "note": "Runway 구독 계정: media/export/manual/runway.csv로 웹에서 생성 → media.py import"}
+  },
+  "mcp_routing": {
+    "reference_image": {"service": "higgsfield", "tool": "generate_image", "model": "nano_banana_pro", "params": {}},
+    "storyboard_image": {"service": "higgsfield", "tool": "generate_image", "model": "nano_banana_pro", "params": {}},
+    "video_general": {"service": "higgsfield", "tool": "generate_video", "model": "minimax_hailuo",
+                      "params": {"variant": "minimax-2.3-fast", "resolution": "768"}, "durations": [6, 10]},
+    "video_key": {"service": "higgsfield", "tool": "generate_video", "model": "kling3_0",
+                  "params": {"mode": "pro", "sound": "off"}, "durations": [3, 15]},
+    "voice": {"service": "higgsfield", "tool": "generate_audio", "model": "auto", "params": {}},
+    "music": {"service": "higgsfield", "tool": "generate_audio", "model": "auto", "params": {}},
+    "ambience": {"service": "higgsfield", "tool": "generate_audio", "model": "auto", "params": {}},
+    "sfx": {"service": "higgsfield", "tool": "generate_audio", "model": "auto", "params": {}}
+  },
+  "reference_estimates_credits": {
+    "_note": "2026-11-28 Higgsfield 견적 도구로 확인한 값 (실제 생성 전 매번 다시 견적)",
+    "nano_banana_pro 이미지 1장": 2,
+    "minimax_hailuo 2.3-fast 768 6초": 4,
+    "kling3_0_turbo 720p 5초": 7.5,
+    "kling3_0 pro 무음 5초": 7.5,
+    "seedance_2_5_flash 720p 무음 5초": 25,
+    "seedance_2_5 720p 무음 5초": 35
+  }
+}
