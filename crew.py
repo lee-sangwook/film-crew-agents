@@ -191,6 +191,7 @@ SHOTLIST_SCHEMA = {
                     "camera": {"type": "string", "description": "샷 크기·렌즈·앵글·무빙 하나 (영어 촬영 용어)"},
                     "lighting": {"type": "string", "description": "광원 위치·색·그림자 질감 (영어, 같은 씬은 같은 문구)"},
                     "continuity": {"type": "string", "description": "앞 컷과 맞춰야 할 의상·소품·위치·시선 방향 메모 (한국어)"},
+                    "chain_from_previous": {"type": "boolean", "description": "같은 씬의 앞 컷 마지막 프레임에서 이어 생성할지 (동작이 끊기지 않고 이어지는 컷만 true)"},
                     "image_prompt": {"type": "string", "description": "콘티 이미지용 영어 프롬프트"},
                     "video_prompt": {"type": "string", "description": "영상 생성용 영어 프롬프트 (동작과 카메라 무빙 포함)"},
                     "dialogue": {
@@ -207,7 +208,7 @@ SHOTLIST_SCHEMA = {
                     "music_cue": {"type": "string"},
                 },
                 "required": ["shot_id", "scene", "summary", "tier", "duration_sec", "characters", "location", "props",
-                             "emotion", "camera", "lighting", "continuity",
+                             "emotion", "camera", "lighting", "continuity", "chain_from_previous",
                              "image_prompt", "video_prompt", "dialogue", "sfx", "music_cue"],
                 "additionalProperties": False,
             },
@@ -419,7 +420,7 @@ class CrewMeeting:
                     {"shot_id": f"S01-{i:02d}", "scene": 1, "summary": "모의 샷", "tier": "key" if i == 1 else "general",
                      "duration_sec": 8, "characters": ["노인"], "location": "공중전화 부스", "props": ["동전 지갑"],
                      "emotion": "그리움", "camera": "medium shot, 35mm, eye level, slow push-in",
-                     "lighting": "warm sodium streetlight from right, soft shadows", "continuity": "",
+                     "lighting": "warm sodium streetlight from right, soft shadows", "continuity": "", "chain_from_previous": i == 2,
                      "image_prompt": "old phone booth at dusk",
                      "video_prompt": "slow push-in on an old phone booth at dusk",
                      "dialogue": [{"character": "노인", "line": "아직 여기 있구먼.", "delivery": "낮게, 혼잣말처럼"}] if i == 1 else [],
@@ -443,7 +444,8 @@ class CrewMeeting:
                 "인물끼리는 실루엣·헤어·의상 색이 확실히 구분되게 한다. "
                 "(5) continuity에 앞 컷과 맞춰야 할 점을 적는다. "
                 "(6) 컷 길이는 편집 여유를 위해 대사·동작보다 1~2초 길게. "
-                "(7) 각 씬의 첫 컷은 공간을 보여 주는 설정 컷으로."
+                "(7) 각 씬의 첫 컷은 공간을 보여 주는 설정 컷으로. "
+                "(8) 앞 컷의 동작이 그대로 이어지는 컷(같은 위치에서 계속 걷기 등)만 chain_from_previous를 true로, 앵글이 바뀌는 컷은 false."
             )
             with self.client.beta.messages.stream(
                 model=MODEL,

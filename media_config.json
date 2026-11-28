@@ -6,7 +6,8 @@
     "character_sheet": "byteplus_seedream",
     "video_general": "minimax_hailuo_fast",
     "video_key": "byteplus_seedance",
-    "voice": "minimax_tts"
+    "voice": "minimax_tts",
+    "sfx": "elevenlabs_sfx"
   },
   "providers": {
     "byteplus_seedream": {
@@ -38,7 +39,8 @@
         6,
         10
       ],
-      "usd_per_second": 0.032
+      "usd_per_second": 0.032,
+      "first_frame": true
     },
     "minimax_hailuo_1080": {
       "kind": "video",
@@ -50,7 +52,8 @@
       "durations": [
         6
       ],
-      "usd_per_second": 0.082
+      "usd_per_second": 0.082,
+      "first_frame": true
     },
     "alibaba_wan": {
       "kind": "video",
@@ -63,7 +66,10 @@
         5,
         10
       ],
-      "usd_per_second": 0.1
+      "usd_per_second": 0.1,
+      "i2v_model": "wan2.7-i2v",
+      "i2v_resolution": "720P",
+      "supports_negative": true
     },
     "byteplus_seedance": {
       "kind": "video",
@@ -76,7 +82,8 @@
         5,
         10
       ],
-      "usd_per_second": 0.3
+      "usd_per_second": 0.3,
+      "i2v_model": "seedance-1-0-pro-250528"
     },
     "manual_premium": {
       "kind": "video",
@@ -97,6 +104,14 @@
       "language_boost": "Korean",
       "default_voice_id": "Korean_CalmWoman",
       "usd_per_million_chars": 60
+    },
+    "elevenlabs_sfx": {
+      "kind": "sfx",
+      "api": "elevenlabs",
+      "env_key": "ELEVENLABS_API_KEY",
+      "base_url": "https://api.elevenlabs.io/v1",
+      "max_seconds": 22,
+      "usd_per_generation": 0.05
     }
   },
   "voices": {
@@ -106,7 +121,15 @@
     "width": 1280,
     "height": 720,
     "fps": 24,
-    "voice_delay": 0.5
+    "voice_delay": 0.5,
+    "loudness_lufs": -14,
+    "true_peak_db": -1.5,
+    "sfx_gain_db": -10,
+    "music_gain_db": -16,
+    "burn_subtitles": true,
+    "font": "Noto Sans KR",
+    "font_size": 22,
+    "lut": ""
   },
   "pipeline": {
     "budget_usd": 30,
@@ -117,5 +140,6 @@
       "video_key"
     ],
     "pd_mode": "advise"
-  }
+  },
+  "video_first_frame": true
 }

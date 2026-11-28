@@ -15,8 +15,8 @@ from pathlib import Path
 import media
 from roles import profile_text
 
-STAGE_WHAT = {"images": ("images", None), "video_general": ("video", "general"), "video_key": ("video", "key"),
-              "voice": ("voice", None)}
+STAGE_WHAT = {"images": ("images", None), "voice": ("voice", None), "video_general": ("video", "general"),
+              "video_key": ("video", "key"), "sfx": ("sfx", None)}
 
 PD_SCHEMA = {
     "type": "object",

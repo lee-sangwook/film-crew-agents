@@ -23,17 +23,38 @@ from datetime import datetime
 from pathlib import Path
 
 import budget as pdbudget
+import deliver as dlv
 import media
+import post
+import qc
 from crew import PHASES, CrewMeeting
 
-STAGES = ["meeting", "images", "qc", "video_general", "video_qc", "video_key", "voice", "assemble", "report"]
-PD_CHECKPOINTS = ["images", "video_general", "video_key"]  # 이 단계 직전에 PD가 크레딧 지출을 검토
+STAGES = [
+    # 기획·프리프로덕션
+    "meeting", "rights_check",
+    # 프로덕션 (이미지 → 검수 → 음성 → 애니매틱 → 영상)
+    "images", "qc", "voice", "animatic", "video_general", "video_qc", "video_key", "sfx",
+    # 포스트프로덕션
+    "assemble", "master",
+    # QC
+    "final_review", "tech_qc", "compliance",
+    # 배급
+    "deliver", "report",
+]
+PD_CHECKPOINTS = ["images", "video_general", "video_key", "sfx"]  # 이 단계 직전에 PD가 크레딧 지출을 검토
 STAGE_KO = {
     "meeting": "제작 회의 (1~6단계)", "images": "기준 이미지·콘티 생성", "qc": "콘티 검수·일관성 루프",
     "video_general": "일반 컷 영상", "video_qc": "영상 프레임 일관성 검사·재생성", "video_key": "핵심 컷 영상",
     "voice": "대사 음성", "assemble": "러프컷 편집", "report": "PD 크레딧 효율 리포트",
+    "rights_check": "권리·정책 사전 점검 (대본·엘리먼트)", "animatic": "애니매틱 (콘티+음성)", "sfx": "효과음·앰비언스",
+    "master": "마스터링 (사운드 믹스·자막·음량)", "final_review": "최종 컷 검수", "tech_qc": "기술 QC",
+    "compliance": "컴플라이언스 (완성본)", "deliver": "배급 패키지",
 }
 PCFG = media.CONFIG.get("pipeline", {})
+
+
+class StopPipeline(RuntimeError):
+    pass
 
 
 class Pipeline:
@@ -134,6 +155,59 @@ class Pipeline:
 
     def assemble(self) -> None:
         media.assemble(self.out, self.shotlist)
+        post.edl(self.out)
+
+    def rights_check(self) -> None:
+        if self.dry_run:
+            return
+        d = qc.compliance(self.out)
+        self._compliance_gate(d, "대본·엘리먼트 단계")
+
+    def _compliance_gate(self, d: dict | None, where: str) -> None:
+        if not d:
+            return
+        if d["verdict"] == "block":
+            raise StopPipeline(f"컴플라이언스 보류({where}): 12_컴플라이언스.md의 high 항목을 고친 뒤 다시 실행하세요.")
+        if d["verdict"] == "needs_fix":
+            self.note(f"컴플라이언스 수정 필요({where}) {len(d['issues'])}건 — 12_컴플라이언스.md")
+            if not self.yes and input("  수정 필요 항목이 있습니다. 그대로 계속할까요? (y/N) ").strip().lower() != "y":
+                raise StopPipeline("사용자가 컴플라이언스 수정 후 진행하기로 했습니다.")
+
+    def animatic(self) -> None:
+        media.assemble(self.out, self.shotlist, still_only=True, name="animatic.mp4")
+        if not self.yes and "video_general" in self.approve:
+            print("  애니매틱을 확인하세요 (media/animatic.mp4). 이야기 흐름·컷 길이가 괜찮으면 영상 단계로 넘어갑니다.")
+
+    def sfx(self) -> None:
+        r = self.gen("sfx", "sfx")
+        if r["failed"]:
+            self.note(f"효과음 실패 {len(r['failed'])}건")
+
+    def master(self) -> None:
+        post.master(self.out)
+
+    def final_review(self) -> None:
+        if self.dry_run:
+            return
+        d = qc.final_review(self.out)
+        if d and any(n["action"] == "regenerate" for n in d["notes"]):
+            self.note("최종 컷 검수에서 재생성 제안이 있습니다 — 13_최종컷검수.md 확인 후 "
+                      "`python media.py generate <폴더> --what video --retake-only` → `--redo assemble`")
+
+    def tech_qc(self) -> None:
+        st = qc.tech(self.out)
+        if st == "fail":
+            raise StopPipeline("기술 QC 실패: 11_기술QC.md의 ❌ 항목을 해결한 뒤 `--redo master`로 다시 실행하세요.")
+        if st == "warn":
+            self.note("기술 QC 경고 항목이 있습니다 — 11_기술QC.md")
+
+    def compliance(self) -> None:
+        if self.dry_run:
+            return
+        self._compliance_gate(qc.compliance(self.out), "완성본")
+
+    def deliver(self) -> None:
+        dlv.deliver(self.out)
 
     def report(self) -> None:
         pdbudget.report(self.out, self.shotlist, self.budget)
@@ -183,6 +257,11 @@ class Pipeline:
                       f"상한 {self.budget:.2f}달러)")
                 try:
                     getattr(self, st)()
+                except StopPipeline as e:
+                    self.note(str(e))
+                    self.save()
+                    print(f"\n멈췄습니다: {e}")
+                    return self.summary()
                 except media.BudgetExceeded as e:
                     self.note(str(e))
                     self.save()
@@ -201,7 +280,8 @@ class Pipeline:
         print(f"누적 예상 지출: {lg['spent_usd']:.2f}달러 (약 {lg['spent_usd'] * 1400:,.0f}원) / 상한 {self.budget:.2f}")
         for n in self.state["notes"][-10:]:
             print(f"- {n['text']}")
-        for name in ("09_PD_크레딧검토.md", "10_크레딧리포트.md"):
+        for name in ("09_PD_크레딧검토.md", "10_크레딧리포트.md", "11_기술QC.md", "12_컴플라이언스.md",
+                     "13_최종컷검수.md", "14_배급패키지.md"):
             if (self.out / name).exists():
                 print(f"{name}: {self.out / name}")
         rc = self.out / "media" / "rough_cut.mp4"

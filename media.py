@@ -215,16 +215,29 @@ def gen_image(pname: str, prompt: str) -> str:
     raise ValueError(pname)
 
 
-def gen_video(pname: str, prompt: str, seconds: int) -> str:
+def _data_url(path: Path) -> str:
+    import base64
+    data = path.read_bytes()
+    return f"data:{_media_type(data)};base64,{base64.b64encode(data).decode()}"
+
+
+def gen_video(pname: str, prompt: str, seconds: int, first_frame: Path | None = None,
+              negative_prompt: str | None = None) -> str:
+    """first_frame이 있으면 image-to-video(콘티를 첫 프레임으로)로 생성한다. 인물·공간 일관성이 크게 좋아진다.
+    ※ 각 사의 image-to-video 파라미터 이름은 공식 문서로 확인하지 못했다. media_config.json에서 조정."""
     p = PROVIDERS[pname]
     if p["api"] == "manual":
         raise ValueError("manual")
     h = {"Authorization": f"Bearer {_key(p)}", "Content-Type": "application/json"}
     base = p["base_url"]
+    use_ff = first_frame is not None and p.get("first_frame", True)
+    neg = negative_prompt if p.get("supports_negative") else None
 
     if p["api"] == "minimax":
-        r = requests.post(f"{base}/video_generation", headers=h, timeout=60, json={
-            "model": p["model"], "prompt": prompt, "duration": seconds, "resolution": p["resolution"]})
+        body = {"model": p["model"], "prompt": prompt, "duration": seconds, "resolution": p["resolution"]}
+        if use_ff:
+            body["first_frame_image"] = _data_url(first_frame)
+        r = requests.post(f"{base}/video_generation", headers=h, timeout=120, json=body)
         r.raise_for_status()
         task = r.json()["task_id"]
 
@@ -238,10 +251,20 @@ def gen_video(pname: str, prompt: str, seconds: int) -> str:
         return f["file"]["download_url"]
 
     if p["api"] == "dashscope":
+        inp = {"prompt": prompt}
+        if neg:
+            inp["negative_prompt"] = neg
+        params = {"duration": seconds}
+        model = p["model"]
+        if use_ff:
+            inp["img_url"] = _data_url(first_frame)
+            model = p.get("i2v_model", model)
+            params["resolution"] = p.get("i2v_resolution", "720P")
+        else:
+            params["size"] = p["size"]
         r = requests.post(f"{base}/services/aigc/video-generation/video-synthesis",
-                          headers={**h, "X-DashScope-Async": "enable"}, timeout=60, json={
-                              "model": p["model"], "input": {"prompt": prompt},
-                              "parameters": {"size": p["size"], "duration": seconds}})
+                          headers={**h, "X-DashScope-Async": "enable"}, timeout=120, json={
+                              "model": model, "input": inp, "parameters": params})
         r.raise_for_status()
         task = r.json()["output"]["task_id"]
 
@@ -254,8 +277,11 @@ def gen_video(pname: str, prompt: str, seconds: int) -> str:
 
     if p["api"] == "byteplus":
         text = f"{prompt} --resolution {p['resolution']} --duration {seconds}"
-        r = requests.post(f"{base}/contents/generations/tasks", headers=h, timeout=60, json={
-            "model": p["model"], "content": [{"type": "text", "text": text}]})
+        content = [{"type": "text", "text": text}]
+        if use_ff:
+            content.append({"type": "image_url", "image_url": {"url": _data_url(first_frame)}})
+        r = requests.post(f"{base}/contents/generations/tasks", headers=h, timeout=120, json={
+            "model": p.get("i2v_model", p["model"]) if use_ff else p["model"], "content": content})
         r.raise_for_status()
         task = r.json()["id"]
 
@@ -266,6 +292,16 @@ def gen_video(pname: str, prompt: str, seconds: int) -> str:
             return o.get("status") == "succeeded", (o.get("content") or {}).get("video_url")
         return _poll(check)
     raise ValueError(pname)
+
+
+def gen_sfx(pname: str, text: str, seconds: float) -> bytes:
+    """효과음·앰비언스 생성 (ElevenLabs sound generation). ※ 공식 문서로 확인하지 못한 형식 — 설정에서 조정."""
+    p = PROVIDERS[pname]
+    r = requests.post(f"{p['base_url']}/sound-generation", timeout=180,
+                      headers={"xi-api-key": _key(p), "Content-Type": "application/json"},
+                      json={"text": text, "duration_seconds": max(0.5, min(seconds, p.get("max_seconds", 22)))})
+    r.raise_for_status()
+    return r.content
 
 
 def gen_voice(pname: str, text: str, voice_id: str) -> bytes:
@@ -310,7 +346,7 @@ def _ledger_add(out_dir: Path, what: str, n: int, usd: float, by_provider: dict 
     p.write_text(json.dumps(lg, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-EXT = {"images": ".png", "video": ".mp4", "voice": ".mp3"}
+EXT = {"images": ".png", "video": ".mp4", "voice": ".mp3", "sfx": ".mp3"}
 
 
 def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: int | None,
@@ -350,14 +386,29 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
             jobs.append((s["shot_id"], ROUTING["storyboard_image"], fix(s["shot_id"], build_prompt(shotlist, s, "image")), None))
             cost += p["usd_per_image"]
     elif what == "video":
+        prev_shot = {}
+        for a_, b_ in zip(shotlist["shots"], shotlist["shots"][1:]):
+            if a_["scene"] == b_["scene"]:
+                prev_shot[b_["shot_id"]] = a_["shot_id"]
         for s in shots:
             if s.get("skip_video"):  # PD가 콘티 정지 화면으로 처리하기로 한 컷
                 continue
             pname = video_provider_for(s)
             p = PROVIDERS[pname]
             secs = _clip_seconds(p, s["duration_sec"])
-            jobs.append((s["shot_id"], pname, fix(s["shot_id"], build_prompt(shotlist, s, "video")), secs))
+            first = _find(out_dir / "media" / "images", s["shot_id"]) if CONFIG.get("video_first_frame", True) else None
+            prev = prev_shot.get(s["shot_id"]) if s.get("chain_from_previous") else None
+            # 첫 프레임(콘티)이 외형을 잡아 주므로 프롬프트는 동작·무빙 위주로, 외형 고정 묘사는 짧게 덧붙인다
+            prompt = (_motion_prompt(shotlist, s) + " " + build_prompt(shotlist, s, "video").split(". Characters — ")[-1][:600]
+                      if first else build_prompt(shotlist, s, "video"))
+            jobs.append((s["shot_id"], pname, fix(s["shot_id"], prompt), (secs, first, negative(shotlist), prev)))
             cost += secs * p["usd_per_second"]
+    elif what == "sfx":
+        pname = ROUTING.get("sfx", "elevenlabs_sfx")
+        for s in shots:
+            text = (s.get("sfx") or "").strip()
+            if text and text.lower() not in ("none", "없음", "-"):
+                jobs.append((s["shot_id"], pname, f"{text}. ambience for: {s['summary']}", float(s["duration_sec"])))
     elif what == "voice":
         p = PROVIDERS[ROUTING["voice"]]
         for s in shots:
@@ -371,7 +422,9 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
         if what == "images":
             return p.get("usd_per_image", 0)
         if what == "video":
-            return extra * p.get("usd_per_second", 0)
+            return extra[0] * p.get("usd_per_second", 0)
+        if what == "sfx":
+            return p.get("usd_per_generation", 0)
         return len(prompt) / 1_000_000 * p.get("usd_per_million_chars", 0)
 
     manual = [j for j in jobs if PROVIDERS[j[1]]["api"] == "manual"]
@@ -414,7 +467,18 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
                 if what == "images":
                     _download(gen_image(pname, prompt), path)
                 elif what == "video":
-                    _download(gen_video(pname, prompt, extra), path)
+                    secs, first, neg, prev = extra
+                    if prev:  # 앞 컷 마지막 프레임에서 이어 찍기 (컷 사이 동작·위치 연결)
+                        pv = _find_any(media, prev)
+                        if pv:
+                            lf = out_dir / "media" / "frames" / f"{prev}_last.png"
+                            lf.parent.mkdir(parents=True, exist_ok=True)
+                            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-sseof", "-0.1", "-i", str(pv),
+                                            "-frames:v", "1", str(lf)], check=False)
+                            first = lf if lf.exists() else first
+                    _download(gen_video(pname, prompt, secs, first, neg), path)
+                elif what == "sfx":
+                    path.write_bytes(gen_sfx(pname, prompt, extra))
                 else:
                     vid = CONFIG["voices"].get(extra, PROVIDERS[pname]["default_voice_id"])
                     path.write_bytes(gen_voice(pname, prompt, vid))
@@ -432,8 +496,21 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
             time.sleep(5 * (attempt + 1))
         return job, None, last
 
-    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        futures = [pool.submit(run, j) for j in jobs]
+    def waves(js):
+        """이어 찍기 컷은 앞 컷이 끝난 뒤에 생성되도록 단계(wave)로 나눈다."""
+        names = {j[0] for j in js}
+        left, done_names = list(js), set()
+        while left:
+            wave = [j for j in left if not (what == "video" and j[3][3] in names and j[3][3] not in done_names)]
+            if not wave:
+                wave = left
+            yield wave
+            done_names |= {j[0] for j in wave}
+            left = [j for j in left if j not in wave]
+
+    for wave in waves(jobs):
+      with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        futures = [pool.submit(run, j) for j in wave]
         for fut in as_completed(futures):
             job, path, err = fut.result()
             name, pname, prompt, _ = job
@@ -802,6 +879,21 @@ def export_manual(out_dir: Path, shotlist: dict) -> None:
                 row = [f"{s['shot_id']}.mp4", s["shot_id"], s["tier"], min(durs, key=lambda d: abs(d - s["duration_sec"])),
                        str(first.relative_to(out_dir)) if first else "(콘티 이미지 없음: 텍스트로 생성)", prompt]
                 w.writerow(row + ([negative(shotlist)] if has_neg else []))
+    # 음악: 씬 단위 큐시트 (Suno 등). 대사 구간은 믹스에서 자동으로 낮아지므로 보컬 없는 연주곡 권장
+    scenes: dict[int, list[dict]] = {}
+    for s in shotlist["shots"]:
+        scenes.setdefault(s["scene"], []).append(s)
+    with (exp / "music_suno.csv").open("w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f)
+        w.writerow(["저장할 파일명", "씬", "길이(초)", "감정 흐름", "음악 큐", "prompt"])
+        for sc, ss in sorted(scenes.items()):
+            cues = [x.get("music_cue", "") for x in ss if x.get("music_cue") and x["music_cue"].lower() not in ("none", "없음")]
+            if not cues:
+                continue
+            emo = " → ".join(dict.fromkeys(x.get("emotion", "") for x in ss if x.get("emotion")))
+            w.writerow([f"scene_{sc}.mp3", sc, sum(x["duration_sec"] for x in ss), emo, " / ".join(dict.fromkeys(cues)),
+                        f"instrumental, no vocals, {', '.join(dict.fromkeys(cues))}, mood: {emo}, "
+                        f"{shotlist.get('style_prompt', '')[:120]}"])
     guide = ["# 웹 수동 생성 가이드 (구독 크레딧 사용)", "",
              "1. 아래 서비스 중 하나의 CSV를 엽니다. 한 줄이 한 컷입니다.",
              "2. 각 서비스의 Image to Video 화면에 '첫 프레임 이미지'를 올리고 prompt를 붙여 넣습니다.",
@@ -811,7 +903,20 @@ def export_manual(out_dir: Path, shotlist: dict) -> None:
              "5. 이후 `consistency --include-video`, `assemble`이 웹에서 만든 영상에도 그대로 적용됩니다.", ""]
     for svc, (_, _, _, memo) in MANUAL_SERVICES.items():
         guide.append(f"- **{svc}**: `{svc}.csv` — {memo}")
+    guide += ["- **음악 (Suno 등)**: `music_suno.csv` — 씬별 연주곡. `scene_<씬>.mp3`로 저장 → "
+              "`python media.py import <결과폴더> --from <다운로드폴더> --what music`. 곡 하나로 전체를 깔려면 `main.mp3`.",
+              "- **립싱크**: `lipsync.csv` — 대사가 있는 컷. Kling 등의 립싱크 기능에 영상과 대사 음성을 올리고 같은 파일명으로 저장 후 "
+              "`import --what video`로 덮어쓰기."]
     guide.append(f"\n대상 컷: {len(targets)}개 (`media_config.json`의 `video_key`/`video_general`이 `manual_premium`인 컷, 없으면 전체)")
+    with (exp / "lipsync.csv").open("w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f)
+        w.writerow(["저장할 파일명", "shot_id", "영상", "대사 음성 파일", "대사"])
+        for s in shotlist["shots"]:
+            if s.get("dialogue") and not s.get("skip_video"):
+                voices = sorted((out_dir / "media" / "voice").glob(f"{glob_escape(s['shot_id'])}_*.mp3")) \
+                    if (out_dir / "media" / "voice").exists() else []
+                w.writerow([f"{s['shot_id']}.mp4", s["shot_id"], f"media/video/{s['shot_id']}.mp4",
+                            " + ".join(v.name for v in voices) or "(음성 생성 후)", " / ".join(d["line"] for d in s["dialogue"])])
     (exp / "가이드.md").write_text("\n".join(guide), encoding="utf-8")
 
 
@@ -823,10 +928,12 @@ def import_files(out_dir: Path, shotlist: dict, src: Path, what: str = "video", 
     """웹에서 내려받은 파일을 shot_id 이름으로 media/<what>/에 복사한다."""
     dst = out_dir / "media" / what
     dst.mkdir(parents=True, exist_ok=True)
+    audio = {".mp3", ".wav", ".m4a", ".aac", ".flac"}
     exts = {"video": {".mp4", ".mov", ".webm"}, "images": {".png", ".jpg", ".jpeg", ".webp"},
-            "voice": {".mp3", ".wav", ".m4a"}}[what]
+            "voice": audio, "sfx": audio, "music": audio}[what]
     files = sorted([f for f in src.iterdir() if f.suffix.lower() in exts], key=lambda f: f.stat().st_mtime)
-    ids = [s["shot_id"] for s in shotlist["shots"]]
+    ids = ([f"scene_{n}" for n in sorted({s["scene"] for s in shotlist["shots"]})] + ["main"] if what == "music"
+           else [s["shot_id"] for s in shotlist["shots"]])
     norm_ids = sorted(((_norm(i), i) for i in ids), key=lambda t: -len(t[0]))  # 긴 것부터 (S01-1 vs S01-10)
     manifest_path = out_dir / "media" / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else []
@@ -860,8 +967,29 @@ def import_files(out_dir: Path, shotlist: dict, src: Path, what: str = "video", 
     return n
 
 
+def _duration(path: Path) -> float | None:
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        return float(out)
+    except Exception:
+        return None
+
+
+def _ts(sec: float) -> str:
+    ms = int(round(sec * 1000))
+    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+
+def write_srt(path: Path, cues: list[tuple[float, float, str, str]]) -> None:
+    lines = []
+    for i, (a, b, text, _who) in enumerate(cues, 1):
+        lines += [str(i), f"{_ts(a)} --> {_ts(b)}", text, ""]
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
 # ---------------------------------------------------------------- 러프컷 자동 편집
-def assemble(out_dir: Path, shotlist: dict) -> Path:
+def assemble(out_dir: Path, shotlist: dict, still_only: bool = False, name: str = "rough_cut.mp4") -> Path:
     """샷 순서대로 영상(없으면 콘티 이미지를 정지 화면으로)을 이어 붙이고 대사 음성을 얹어 러프컷을 만든다.
     편집 프로그램(DaVinci·Premiere·CapCut)에서 다듬을 수 있도록 컷 목록(편집표 CSV)도 함께 쓴다."""
     if not shutil.which("ffmpeg"):
@@ -871,10 +999,10 @@ def assemble(out_dir: Path, shotlist: dict) -> Path:
     media = out_dir / "media"
     work = media / "edit"
     work.mkdir(parents=True, exist_ok=True)
-    segs, rows, t = [], [], 0.0
+    segs, rows, t, cues = [], [], 0.0, []
     for s in shotlist["shots"]:
         sid, dur = s["shot_id"], float(s["duration_sec"])
-        vid = _find_any(media / "video", sid)
+        vid = None if still_only else _find_any(media / "video", sid)
         img = _find(media / "images", sid)
         if not vid and not img:
             print(f"  건너뜀 {sid}: 영상·콘티 없음")
@@ -903,6 +1031,21 @@ def assemble(out_dir: Path, shotlist: dict) -> Path:
             print(f"  실패 {sid}: {r.stderr.strip()[-300:]}")
             continue
         segs.append(seg)
+        # 자막 타이밍: 컷 시작 + 대사 지연 + 앞 대사 길이 누적 (대사 파일 순서 = 샷 리스트 dialogue 순서)
+        cursor = t + delay
+        for v, d in zip(voices, s.get("dialogue", [])):
+            vd = _duration(v) or max(1.0, len(d["line"]) * 0.18)
+            end = min(cursor + vd, t + dur)
+            if cursor < t + dur:
+                cues.append((cursor, end, d["line"], d["character"]))
+            cursor = end
+        if not voices:  # 음성 없이 정지 화면·영상만 있는 경우에도 자막은 대사 길이로 추정해 넣는다
+            for d in s.get("dialogue", []):
+                vd = max(1.0, len(d["line"]) * 0.18)
+                end = min(cursor + vd, t + dur)
+                if cursor < t + dur:
+                    cues.append((cursor, end, d["line"], d["character"]))
+                cursor = end + 0.2
         rows.append([sid, s["scene"], s["tier"], f"{int(t // 60):02d}:{t % 60:05.2f}", dur,
                      str((vid or img).relative_to(out_dir)), "영상" if vid else "콘티 정지화면",
                      ", ".join(v.name for v in voices), s.get("sfx", ""), s.get("music_cue", "")])
@@ -911,13 +1054,18 @@ def assemble(out_dir: Path, shotlist: dict) -> Path:
         raise SystemExit("이어 붙일 컷이 없습니다.")
     lst = work / "concat.txt"
     lst.write_text("".join(f"file '{p.name}'\n" for p in segs), encoding="utf-8")
-    out = media / "rough_cut.mp4"
+    out = media / name
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(out)],
                    check=True)
+    if still_only:
+        print(f"애니매틱: {out} (콘티 {len(segs)}컷, {t:.0f}초) — 영상 생성 전에 이야기 흐름과 길이를 확인하세요")
+        return out
     with (media / "편집표.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["shot_id", "씬", "등급", "시작", "길이(초)", "소스", "소스 종류", "대사 파일", "효과음", "음악 큐"])
         w.writerows(rows)
+    if not still_only:
+        write_srt(media / "subtitles.srt", cues)
     still = sum(1 for r in rows if r[6] != "영상")
     print(f"러프컷: {out} (컷 {len(segs)}개, {t:.0f}초, 정지화면 {still}컷) · 편집표: {media / '편집표.csv'}")
     return out
@@ -927,7 +1075,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="샷 리스트 기반 이미지·영상·음성 견적/내보내기/생성")
     ap.add_argument("command", choices=["estimate", "export", "generate", "review", "consistency", "import", "assemble"])
     ap.add_argument("out_dir", help="main.py 결과 폴더")
-    ap.add_argument("--what", choices=["images", "video", "voice"])
+    ap.add_argument("--what", choices=["images", "video", "voice", "sfx", "music"])
     ap.add_argument("--tier", choices=["key", "general"])
     ap.add_argument("--limit", type=int, help="앞에서부터 N개 샷만 (시험용)")
     ap.add_argument("--retakes", type=int, help="견적용 재생성 횟수 (기본: 설정값)")

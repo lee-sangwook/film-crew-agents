@@ -57,16 +57,31 @@ python pipeline.py --out output/내작품 --yes        # 승인 질문 없이 �
 python pipeline.py --out output/내작품 --stop-after qc         # 콘티 검수까지만
 python pipeline.py --out output/내작품 --redo video_general    # 특정 단계 다시
 ```
-| 단계 | 하는 일 |
-|---|---|
-| `meeting` | 1~6단계 회의 (산출물이 있는 단계는 건너뜀) + 프롬프트 내보내기 |
-| `images` | 엘리먼트 기준 이미지(인물×의상, 장소×시간대, 소품×상태) + 콘티 |
-| `qc` | 콘티 검수 + 엘리먼트 일관성 → 재생성 → 재생성한 것만 다시 검수 (최대 `max_qc_rounds`회) |
-| `video_general` | 일반 컷 영상 |
-| `video_qc` | 영상의 시작·중간·끝 프레임으로 일관성 검사 → 불일치 컷만 재생성 |
-| `video_key` | 핵심 컷 영상 (웹 수동 생성으로 지정했다면 대상 목록과 가이드만 안내) |
-| `voice` | 대사 음성 |
-| `assemble` | 러프컷 `media/rough_cut.mp4` + 편집표 `media/편집표.csv` (영상이 없는 컷은 콘티 정지 화면으로 채움) |
+| 구분 | 단계 | 하는 일 | 산출물 |
+|---|---|---|---|
+| 기획·프리프로덕션 | `meeting` | 1~6단계 회의 (산출물이 있는 단계는 건너뜀) + 프롬프트 내보내기 | 01~06 문서, 샷 리스트, 엘리먼트 북 |
+| | `rights_check` | 대본·엘리먼트 단계의 권리·정책 사전 점검 (실존 인물, 상표, 기존 작품, 민감 요소) — 돈 쓰기 전에 | `12_컴플라이언스.md` |
+| 프로덕션 | `images` | 엘리먼트 기준 이미지 + 콘티 | `media/images/` |
+| | `qc` | 콘티 검수 + 엘리먼트 일관성 → 재생성 루프 | `07`, `08` |
+| | `voice` | 대사 음성 | `media/voice/` |
+| | `animatic` | 콘티 정지 화면 + 대사로 만든 애니매틱 (영상 생성 전에 흐름·길이 확인) | `media/animatic.mp4` |
+| | `video_general` | 일반 컷 영상 — **콘티를 첫 프레임으로 쓰는 image-to-video**, 금지 요소 전달, 동작이 이어지는 컷은 앞 컷 마지막 프레임에서 이어 생성 | `media/video/` |
+| | `video_qc` | 영상 시작·중간·끝 프레임 일관성 검사 → 불일치 컷만 재생성 | `08` |
+| | `video_key` | 핵심 컷 영상 (웹 수동 생성 지정 시 안내만) | `media/video/` |
+| | `sfx` | 컷별 효과음·앰비언스 | `media/sfx/` |
+| 포스트프로덕션 | `assemble` | 러프컷 + 편집표(CSV·EDL) + 자막 SRT | `rough_cut.mp4`, `편집표.edl`, `subtitles.srt` |
+| | `master` | 사운드 믹스(대사·효과음·음악, 대사 구간 음악 자동 낮춤) + LUT 색 보정(선택) + 자막 입히기 + 2패스 음량 정규화(-14 LUFS) | `master.mp4`, `master_nosub.mp4` |
+| QC | `final_review` | Claude가 완성본의 컷별 시작·끝 프레임을 보고 흐름·리듬·컷 연결·첫 3초·엔딩·자막 가독성 검수 | `13_최종컷검수.md` |
+| | `tech_qc` | 해상도·프레임레이트·코덱·길이, 검은 화면·멈춘 화면(의도한 정지 컷 제외)·무음, 통합 음량·트루 피크, 자막 읽기 속도·길이·겹침, 클립 길이 부족 | `11_기술QC.md` (실패 시 멈춤) |
+| | `compliance` | 완성본 기준 권리·정책 재점검 + AI 생성 고지 문구 + 플랫폼별 표기 설정 + 연령 적합성 | `12_컴플라이언스.md` (block이면 멈춤) |
+| 배급 | `deliver` | 16:9(유튜브) · 9:16(쇼츠·릴스·틱톡, 흐린 배경 채움) · 1:1(피드) 마스터, 화면비별 자막 재배치, AI 고지 엔딩 카드, 썸네일(Claude가 프레임·문구 선택), 제목·설명·태그·캡션·해시태그, 자막 파일, 체크섬, 업로드 체크리스트 | `media/deliver/`, `14_배급패키지.md` |
+| | `report` | PD 크레딧 효율 리포트 | `10_크레딧리포트.md` |
+
+단독 실행: `python post.py master|edl|mix <폴더>` · `python qc.py tech|final|compliance <폴더>` · `python deliver.py <폴더>`
+
+음악은 `media/export/manual/music_suno.csv`(씬별 연주곡 큐시트)로 Suno 등에서 만든 뒤 `python media.py import <폴더> --from <다운로드> --what music` (`scene_<씬>.mp3` 또는 전체용 `main.mp3`). 립싱크가 필요하면 `lipsync.csv`로 웹 서비스에서 처리 후 `import --what video`.
+색 보정은 `media_config.json`의 `edit.lut`에 .cube 파일 경로를 넣으면 마스터에 적용됩니다. 업로드는 각 플랫폼에서 직접 하며, 체크리스트에 AI·합성 콘텐츠 표기 설정이 포함됩니다.
+※ 컴플라이언스 점검은 위험 신호를 찾는 사전 점검이며 법률 자문이 아닙니다.
 
 자동화 안전장치
 - **예산 상한**: `--budget`(기본 `media_config.json`의 `pipeline.budget_usd`) — 누적 예상 지출(`media/ledger.json`) + 다음 단계 예상 비용이 넘으면 그 단계 전에 멈춥니다.
