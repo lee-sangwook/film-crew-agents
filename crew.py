@@ -388,6 +388,11 @@ class CrewMeeting:
 
         if phase.key == "visual":
             self.build_shotlist()
+            import sound
+            print("\n\033[1m▶ 음향 감독 (사운드 플랜 작성)\033[0m")
+            sp = sound.plan(self.out_dir, dry_run=self.dry_run)
+            self._log(f"_(음향 감독: 사운드 플랜 — 음악 큐 {len(sp['music_cues'])}개, 배경음 {len(sp['ambience'])}개, "
+                      f"효과음 {len(sp['sfx'])}개 → 06_사운드플랜.md)_")
 
         self._human_feedback(phase)
 

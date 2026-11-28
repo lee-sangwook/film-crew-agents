@@ -46,7 +46,10 @@ def _edit_rows(out: Path) -> list[dict]:
 
 
 def sound_mix(out: Path) -> Path | None:
-    """러프컷의 대사 위에 효과음과 음악을 깔고 대사 구간에서 음악을 낮춘 믹스를 만든다."""
+    """사운드 플랜(06_사운드플랜.json)이 있으면 sound.py의 스템 믹스를, 없으면 컷별 효과음·음악 파일로 간단 믹스를 만든다."""
+    if (out / "06_사운드플랜.json").exists():
+        import sound
+        return sound.mix(out)
     m = out / "media"
     rough = m / "rough_cut.mp4"
     rows = _edit_rows(out)
@@ -106,7 +109,8 @@ def _loudnorm(src: Path) -> str:
         js = json.loads(log[log.rfind("{"):log.rfind("}") + 1])
         return (f"loudnorm=I={I}:TP={TP}:LRA=11:measured_I={js['input_i']}:measured_TP={js['input_tp']}:"
                 f"measured_LRA={js['input_lra']}:measured_thresh={js['input_thresh']}:offset={js['target_offset']}:"
-                f"linear=true,alimiter=limit={10 ** (TP / 20):.3f}")
+                f"linear=true,aresample=192000,alimiter=limit={10 ** ((TP - 1.5) / 20):.3f}:level=false,aresample=48000")
+    # 4배 오버샘플링한 뒤 리미터를 목표보다 1.5dB 낮게 걸어 AAC 인코딩 후 트루 피크가 넘지 않게 한다
     except Exception:
         return f"loudnorm=I={I}:TP={TP}:LRA=11"
 

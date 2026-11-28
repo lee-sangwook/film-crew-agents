@@ -79,7 +79,23 @@ python pipeline.py --out output/내작품 --redo video_general    # 특정 단�
 
 단독 실행: `python post.py master|edl|mix <폴더>` · `python qc.py tech|final|compliance <폴더>` · `python deliver.py <폴더>`
 
-음악은 `media/export/manual/music_suno.csv`(씬별 연주곡 큐시트)로 Suno 등에서 만든 뒤 `python media.py import <폴더> --from <다운로드> --what music` (`scene_<씬>.mp3` 또는 전체용 `main.mp3`). 립싱크가 필요하면 `lipsync.csv`로 웹 서비스에서 처리 후 `import --what video`.
+### 🎧 사운드 트랙 (`sound.py`)
+6단계 회의 끝에 음향 감독이 **사운드 플랜**(`06_사운드플랜.md/.json`)을 씁니다: 작품 음악 테마, 음악 큐(M1, M2…: 시작·끝 컷, 서사 기능, 분위기·템포·악기, 페이드), 의도적 침묵 구간, 씬별 배경음, 컷별 효과음(행동 시점 offset).
+
+| 트랙 | 배치 방식 | 생성 경로 (`media_config.json` → `routing`) |
+|---|---|---|
+| 음악 | 큐 구간에 깔고 페이드 인/아웃, 짧으면 반복, **대사가 나오면 자동으로 낮춤(더킹)** | `manual_suno`(기본: Suno·MiniMax 웹·ElevenLabs 웹) · `minimax_music`(API, `music-2.5+` 연주곡 — ※2026-08-20 이후 신규 가입 불가) · `elevenlabs_music`(API, 형식 미확인) |
+| 배경음 | 씬 길이만큼 반복, 씬 경계 크로스페이드, 대사 때 살짝 낮춤 → 컷 단절감을 소리로 이어 줌 | `elevenlabs_sfx`(API) · `manual_sfx` |
+| 효과음 | 컷 시작 + offset 시점에 단발로 | `elevenlabs_sfx`(API) · `manual_sfx` |
+
+```bash
+python sound.py plan|estimate|export|generate|import|mix output/내작품
+python sound.py import output/내작품 --from ~/Downloads   # 파일명에 M1 / scene_3 / S03-02_1이 들어 있으면 자동 매칭
+```
+- 결과: 스템 4개(`media/sound/stems/dialogue·ambience·sfx·music.wav` — 편집 프로그램에서 다시 믹스 가능) + `media/mix.wav`. `post.py master`가 자동으로 사용합니다.
+- 웹 수동 시트: `media/export/manual/sound_music.csv`(Suno 스타일 칸·필요 길이 포함), `sound_ambience_sfx.csv`, `sound_가이드.md`
+- 트랙별 레벨·더킹 강도는 `media_config.json`의 `sound`에서 조정합니다.
+- 파이프라인의 `sound` 단계 직전에도 PD 크레딧 검토가 들어갑니다. 립싱크가 필요하면 `lipsync.csv`로 웹 서비스에서 처리 후 `import --what video`.
 색 보정은 `media_config.json`의 `edit.lut`에 .cube 파일 경로를 넣으면 마스터에 적용됩니다. 업로드는 각 플랫폼에서 직접 하며, 체크리스트에 AI·합성 콘텐츠 표기 설정이 포함됩니다.
 ※ 컴플라이언스 점검은 위험 신호를 찾는 사전 점검이며 법률 자문이 아닙니다.
 

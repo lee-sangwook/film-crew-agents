@@ -33,7 +33,7 @@ STAGES = [
     # 기획·프리프로덕션
     "meeting", "rights_check",
     # 프로덕션 (이미지 → 검수 → 음성 → 애니매틱 → 영상)
-    "images", "qc", "voice", "animatic", "video_general", "video_qc", "video_key", "sfx",
+    "images", "qc", "voice", "animatic", "video_general", "video_qc", "video_key", "sound",
     # 포스트프로덕션
     "assemble", "master",
     # QC
@@ -41,12 +41,12 @@ STAGES = [
     # 배급
     "deliver", "report",
 ]
-PD_CHECKPOINTS = ["images", "video_general", "video_key", "sfx"]  # 이 단계 직전에 PD가 크레딧 지출을 검토
+PD_CHECKPOINTS = ["images", "video_general", "video_key", "sound"]  # 이 단계 직전에 PD가 크레딧 지출을 검토
 STAGE_KO = {
     "meeting": "제작 회의 (1~6단계)", "images": "기준 이미지·콘티 생성", "qc": "콘티 검수·일관성 루프",
     "video_general": "일반 컷 영상", "video_qc": "영상 프레임 일관성 검사·재생성", "video_key": "핵심 컷 영상",
     "voice": "대사 음성", "assemble": "러프컷 편집", "report": "PD 크레딧 효율 리포트",
-    "rights_check": "권리·정책 사전 점검 (대본·엘리먼트)", "animatic": "애니매틱 (콘티+음성)", "sfx": "효과음·앰비언스",
+    "rights_check": "권리·정책 사전 점검 (대본·엘리먼트)", "animatic": "애니매틱 (콘티+음성)", "sound": "사운드 트랙 (음악·배경음·효과음)",
     "master": "마스터링 (사운드 믹스·자막·음량)", "final_review": "최종 컷 검수", "tech_qc": "기술 QC",
     "compliance": "컴플라이언스 (완성본)", "deliver": "배급 패키지",
 }
@@ -178,10 +178,17 @@ class Pipeline:
         if not self.yes and "video_general" in self.approve:
             print("  애니매틱을 확인하세요 (media/animatic.mp4). 이야기 흐름·컷 길이가 괜찮으면 영상 단계로 넘어갑니다.")
 
-    def sfx(self) -> None:
-        r = self.gen("sfx", "sfx")
+    def sound(self) -> None:
+        import sound as snd
+        if not snd.load_plan(self.out):
+            snd.plan(self.out, dry_run=self.dry_run)
+        r = snd.generate(self.out, assume_yes=self.yes or "sound" not in self.approve, budget=self.budget,
+                         workers=self.workers)
+        if r["manual"]:
+            self.note(f"사운드 웹 수동 대상 {len(r['manual'])}건 ({', '.join(r['manual'][:6])}): "
+                      "media/export/manual/sound_가이드.md → `python sound.py import <폴더> --from <다운로드>` → `--redo master`")
         if r["failed"]:
-            self.note(f"효과음 실패 {len(r['failed'])}건")
+            self.note(f"사운드 생성 실패 {len(r['failed'])}건: {', '.join(r['failed'][:6])}")
 
     def master(self) -> None:
         post.master(self.out)

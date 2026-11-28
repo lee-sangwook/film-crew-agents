@@ -16,7 +16,7 @@ import media
 from roles import profile_text
 
 STAGE_WHAT = {"images": ("images", None), "voice": ("voice", None), "video_general": ("video", "general"),
-              "video_key": ("video", "key"), "sfx": ("sfx", None)}
+              "video_key": ("video", "key"), "sound": ("sound", None)}
 
 PD_SCHEMA = {
     "type": "object",
@@ -101,6 +101,10 @@ def remaining_plan(out_dir: Path, shotlist: dict, stages: list[str]) -> dict[str
         if st not in STAGE_WHAT:
             continue
         what, tier = STAGE_WHAT[st]
+        if what == "sound":
+            import sound
+            plan[st] = sound.plan_cost(out_dir) if sound.load_plan(out_dir) else 0.0
+            continue
         r = media.generate(out_dir, shotlist, what, tier, None, plan_only=True)
         plan[st] = round(r.get("planned_usd", 0.0), 2)
     return plan

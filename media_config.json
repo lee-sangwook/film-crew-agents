@@ -7,7 +7,9 @@
     "video_general": "minimax_hailuo_fast",
     "video_key": "byteplus_seedance",
     "voice": "minimax_tts",
-    "sfx": "elevenlabs_sfx"
+    "sfx": "elevenlabs_sfx",
+    "music": "manual_suno",
+    "ambience": "elevenlabs_sfx"
   },
   "providers": {
     "byteplus_seedream": {
@@ -112,6 +114,33 @@
       "base_url": "https://api.elevenlabs.io/v1",
       "max_seconds": 22,
       "usd_per_generation": 0.05
+    },
+    "minimax_music": {
+      "kind": "music",
+      "api": "minimax_music",
+      "env_key": "MINIMAX_API_KEY",
+      "base_url": "https://api.minimax.io/v1",
+      "model": "music-2.5+",
+      "usd_per_generation": 0.15,
+      "_note": "2026-08-20부터 신규 가입자는 유료 음악 API 사용 불가 (기존 사용자만). 대안: fal.ai·Replicate 등에서 호스팅하는 MiniMax Music"
+    },
+    "elevenlabs_music": {
+      "kind": "music",
+      "api": "elevenlabs_music",
+      "env_key": "ELEVENLABS_API_KEY",
+      "base_url": "https://api.elevenlabs.io/v1",
+      "max_seconds": 300,
+      "usd_per_minute": 0.5,
+      "_note": "요청 형식·단가 미확인"
+    },
+    "manual_suno": {
+      "kind": "music",
+      "api": "manual",
+      "_note": "Suno·MiniMax 웹·ElevenLabs 웹에서 직접 생성 후 sound.py import"
+    },
+    "manual_sfx": {
+      "kind": "sfx",
+      "api": "manual"
     }
   },
   "voices": {
@@ -141,5 +170,15 @@
     ],
     "pd_mode": "advise"
   },
-  "video_first_frame": true
+  "video_first_frame": true,
+  "sound": {
+    "dialogue_db": 0,
+    "ambience_db": -24,
+    "sfx_db": -8,
+    "music_db": -12,
+    "ambience_loop_sec": 20,
+    "duck_music_ratio": 8,
+    "duck_ambience_ratio": 3,
+    "crossfade_sec": 1.0
+  }
 }
