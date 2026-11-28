@@ -17,6 +17,7 @@ from pathlib import Path
 
 import anthropic
 
+from elements import element_book, element_schema
 from roles import ROLES, profile_text, roster_text
 
 MODEL = "claude-opus-5-5"
@@ -146,9 +147,9 @@ VISUAL_PHASE = Phase(
     goal="최종 시나리오를 영상·이미지·음성 생성이 가능한 샷 단위로 쪼개고, 컷마다 생성 모델 등급(핵심/일반)을 정한다.",
     opening=[
         ("director", "비주얼 스타일 바이블(화면 톤, 색감, 질감, 레퍼런스 느낌)을 확정하고, 감정적으로 가장 중요한 '핵심 컷'이 될 장면들을 지목한다."),
-        ("casting", "인물마다 외형 고정 키워드(나이, 얼굴형, 헤어, 눈에 띄는 특징)를 정하고, 인물끼리 실루엣·헤어·의상 색이 확실히 구분되도록 제안한다."),
-        ("art", "작품 팔레트(색 3~5개)와 장면별 컬러 스크립트, 장면 구간별 의상, 핵심 소품의 생김새, 화면에 나오면 안 되는 금지 요소를 정의한다."),
-        ("location", "주요 공간마다 구조·재질·랜드마크 소품·창 위치를 고정 묘사로 정의하고, 공간 수를 줄이는 변주 방안을 낸다."),
+        ("casting", "인물 엘리먼트를 정의한다. 고정 요소(나이·체형, 얼굴, 헤어, 피부, 고유 특징 1~2개)와 씬 구간별 의상 변형을 정하고, 인물끼리 실루엣·헤어·의상 색이 확실히 구분되게 한다."),
+        ("art", "작품 팔레트(색 3~5개)와 컬러 스크립트, 인물별 의상 변형의 구체 묘사(색·재질·상태), 소품 엘리먼트(형태·크기, 색, 재질, 디테일)와 이야기에 따른 상태 변화, 화면에 나오면 안 되는 금지 요소를 정의한다."),
+        ("location", "장소 엘리먼트를 정의한다. 고정 요소(공간 구조, 재질, 랜드마크, 색감, 시대감)와 씬별 시간대·날씨·조명 변형을 정하고, 공간 수를 줄이는 변주 방안을 낸다."),
         ("dop", "씬별 샷 구성(샷 크기, 렌즈, 앵글, 무빙 하나, 길이)을 영어 촬영 용어로 제안한다. 한 컷 5~10초, 무빙은 한 컷에 하나, 시선 방향 연결을 지킨다."),
         ("gaffer", "씬별 조명 문구(광원 위치, 색, 그림자 질감)를 정한다. 같은 씬의 모든 컷에 그대로 쓸 수 있는 한 줄로."),
         ("sound", "인물별 목소리 설정(나이, 음색, 속도, 감정 톤), 대사별 말투 지시, 씬별 앰비언스·효과음·음악 큐(시작·끝 컷)를 정리한다."),
@@ -158,7 +159,7 @@ VISUAL_PHASE = Phase(
     deliverable=(
         "director", "06_비주얼사운드_바이블.md",
         "논의를 정리한 '비주얼·사운드 바이블'을 작성한다. 포함: 스타일 바이블(영어 style_prompt 한 줄 포함), 금지 요소, "
-        "인물별 외형 고정 키워드·의상·목소리, 공간 고정 묘사, 핵심 소품, 컬러 스크립트, 씬별 조명 문구, "
+        "엘리먼트 정의(인물: 고정 요소·씬별 의상·목소리 / 장소: 고정 요소·시간대·날씨 변형 / 소품: 고정 요소·상태 변화), 컬러 스크립트, 씬별 조명 문구, "
         "사운드·음악 방향, 핵심 컷 목록과 선정 이유, 컷 연결 원칙.",
     ),
 )
@@ -169,43 +170,9 @@ SHOTLIST_SCHEMA = {
     "properties": {
         "style_prompt": {"type": "string", "description": "모든 이미지·영상 프롬프트에 공통으로 붙일 영어 스타일 문구 (톤·질감·필름룩·팔레트)"},
         "negative_prompt": {"type": "string", "description": "모든 생성에서 피할 요소 (영어). 예: text, watermark, logo, extra fingers, distorted face"},
-        "locations": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "name": {"type": "string"},
-                    "visual_prompt": {"type": "string", "description": "구조·재질·랜드마크 소품·창 위치를 담은 고정 묘사 (영어)"},
-                },
-                "required": ["name", "visual_prompt"],
-                "additionalProperties": False,
-            },
-        },
-        "props": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "name": {"type": "string"},
-                    "visual_prompt": {"type": "string", "description": "핵심 소품의 고정 묘사 (영어)"},
-                },
-                "required": ["name", "visual_prompt"],
-                "additionalProperties": False,
-            },
-        },
-        "characters": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "name": {"type": "string"},
-                    "visual_prompt": {"type": "string", "description": "영어 외형 묘사 (캐릭터 시트용)"},
-                    "voice": {"type": "string", "description": "목소리 설정 (한국어)"},
-                },
-                "required": ["name", "visual_prompt", "voice"],
-                "additionalProperties": False,
-            },
-        },
+        "characters": element_schema("character"),
+        "locations": element_schema("location"),
+        "props": element_schema("prop"),
         "shots": {
             "type": "array",
             "items": {
@@ -217,8 +184,8 @@ SHOTLIST_SCHEMA = {
                     "tier": {"type": "string", "enum": ["key", "general"]},
                     "duration_sec": {"type": "integer"},
                     "characters": {"type": "array", "items": {"type": "string"}},
-                    "location": {"type": "string", "description": "locations의 name 중 하나"},
-                    "props": {"type": "array", "items": {"type": "string"}, "description": "등장하는 props의 name"},
+                    "location": {"type": "string", "description": "locations의 name 중 하나 (변형은 씬 번호로 자동 선택)"},
+                    "props": {"type": "array", "items": {"type": "string"}, "description": "등장하는 props의 name (상태는 씬 번호로 자동 선택)"},
                     "emotion": {"type": "string", "description": "이 컷의 감정 목표 한 단어 (한국어)"},
                     "camera": {"type": "string", "description": "샷 크기·렌즈·앵글·무빙 하나 (영어 촬영 용어)"},
                     "lighting": {"type": "string", "description": "광원 위치·색·그림자 질감 (영어, 같은 씬은 같은 문구)"},
@@ -430,10 +397,23 @@ class CrewMeeting:
             data = {
                 "style_prompt": "cinematic, 35mm film look, muted teal and amber palette",
                 "negative_prompt": "text, watermark, logo, extra fingers, distorted face",
-                "locations": [{"name": "공중전화 부스", "visual_prompt": "old red public phone booth on a quiet Seoul street corner"}],
-                "props": [{"name": "동전 지갑", "visual_prompt": "worn brown leather coin purse"}],
-                "characters": [{"name": "노인", "visual_prompt": "Korean man in his 70s, grey hair, worn cardigan",
-                                "voice": "70대 남성, 낮고 느린 목소리"}],
+                "characters": [{
+                    "name": "노인", "summary": "부스를 지키는 마지막 사람", "voice": "70대 남성, 낮고 느린 목소리",
+                    "attributes": {"age_body": "man in his early 70s, short, slightly hunched", "face": "long oval face, deep-set eyes",
+                                   "hair": "short silver-grey hair", "skin": "tanned weathered skin",
+                                   "distinctive": "thin gold-rimmed glasses"},
+                    "outfits": [{"id": "cardigan", "scenes": [1], "description": "faded navy cardigan, white shirt, grey slacks"}]}],
+                "locations": [{
+                    "name": "공중전화 부스", "summary": "사라져 가는 연결의 장소",
+                    "attributes": {"structure": "single phone booth on a narrow street corner", "materials": "rusted red steel, scratched plexiglass",
+                                   "landmarks": "faded payphone sign", "palette": "faded red, concrete grey", "era": "contemporary Seoul"},
+                    "variants": [{"id": "dusk", "scenes": [1], "time_of_day": "dusk", "weather": "clear",
+                                  "lighting": "warm sodium streetlight from right"}]}],
+                "props": [{
+                    "name": "동전 지갑", "summary": "아내의 유품",
+                    "attributes": {"shape_size": "palm-sized coin purse", "color": "dark chestnut brown with brass clasp",
+                                   "material": "cracked leather", "details": "initials embossed in the corner"},
+                    "states": [{"id": "worn", "scenes": [1], "condition": "worn but intact"}]}],
                 "shots": [
                     {"shot_id": f"S01-{i:02d}", "scene": 1, "summary": "모의 샷", "tier": "key" if i == 1 else "general",
                      "duration_sec": 8, "characters": ["노인"], "location": "공중전화 부스", "props": ["동전 지갑"],
@@ -456,7 +436,10 @@ class CrewMeeting:
                 "최종 영상 품질 규칙: (1) 한 컷에는 한 가지 행동과 한 가지 카메라 무빙만. "
                 "(2) video_prompt는 '주체 + 행동 + 카메라 무빙' 순으로 짧고 명확하게, 보이는 것만 쓴다. "
                 "(3) 같은 씬의 lighting 문구는 모든 컷에서 동일하게. "
-                "(4) 인물·장소·소품 외형은 characters/locations/props에 한 번 정의하고 컷에서는 이름으로만 참조. "
+                "(4) 인물·장소·소품은 엘리먼트로 한 번만 정의하고 컷에서는 이름으로만 참조한다. "
+                "엘리먼트는 작품 내내 변하지 않는 고정 요소(attributes)와 씬 구간별 변형(캐릭터 outfits, 장소 variants, 소품 states)으로 나눈다. "
+                "고정 요소는 구체적이고 측정 가능하게(색 이름, 길이, 위치) 쓰고, 변형의 scenes에는 시나리오의 모든 해당 씬 번호를 빠짐없이 넣는다. "
+                "인물끼리는 실루엣·헤어·의상 색이 확실히 구분되게 한다. "
                 "(5) continuity에 앞 컷과 맞춰야 할 점을 적는다. "
                 "(6) 컷 길이는 편집 여유를 위해 대사·동작보다 1~2초 길게. "
                 "(7) 각 씬의 첫 컷은 공간을 보여 주는 설정 컷으로."
@@ -476,6 +459,8 @@ class CrewMeeting:
                 raise RuntimeError(f"샷 리스트 생성이 완료되지 않았습니다 (stop_reason={msg.stop_reason}).")
             data = json.loads(next(b.text for b in msg.content if b.type == "text"))
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        (self.out_dir / "06_엘리먼트북.md").write_text(element_book(data), encoding="utf-8")
+        print(f"\033[32m💾 저장: {self.out_dir / '06_엘리먼트북.md'}\033[0m")
         key = sum(1 for s in data["shots"] if s["tier"] == "key")
         print(f"샷 {len(data['shots'])}개 (핵심 {key}, 일반 {len(data['shots']) - key})")
         print(f"\033[32m💾 저장: {path}\033[0m")

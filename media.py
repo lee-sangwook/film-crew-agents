@@ -28,27 +28,31 @@ CONFIG = json.loads((Path(__file__).parent / "media_config.json").read_text(enco
 PROVIDERS = CONFIG["providers"]
 ROUTING = CONFIG["routing"]
 
+from elements import (SPEC, check_attributes, describe, element_book, elements_of, fixed_text,  # noqa: E402
+                      references, shot_uses, variant_for, variant_text)
+
 
 # ---------------------------------------------------------------- 프롬프트 조립
 def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
     """샷 하나의 최종 생성 프롬프트. kind = 'image' | 'video'.
     순서: 주체·행동(+무빙) → 카메라 → 조명 → 인물·장소·소품 고정 묘사 → 공통 스타일.
     고정 묘사를 매 컷 똑같이 붙여 인물·공간·소품 일관성을 지킨다."""
-    looks = {c["name"]: c["visual_prompt"] for c in shotlist.get("characters", [])}
-    places = {l["name"]: l["visual_prompt"] for l in shotlist.get("locations", [])}
-    things = {p["name"]: p["visual_prompt"] for p in shotlist.get("props", [])}
+    scene = shot.get("scene")
+    chars = {c["name"]: c for c in elements_of(shotlist, "character")}
+    places = {l["name"]: l for l in elements_of(shotlist, "location")}
+    things = {x["name"]: x for x in elements_of(shotlist, "prop")}
     parts = [shot["video_prompt"] if kind == "video" else shot["image_prompt"]]
     if shot.get("camera"):
         parts.append(f"Camera: {shot['camera']}" if kind == "video" else
                      "Framing: " + shot["camera"].split(",")[0])
     if shot.get("lighting"):
         parts.append(f"Lighting: {shot['lighting']}")
-    who = [f"{n}: {looks[n]}" for n in shot.get("characters", []) if n in looks]
+    who = [f"{n}: {describe(chars[n], 'character', scene)}" for n in shot.get("characters", []) if n in chars]
     if who:
         parts.append("Characters — " + "; ".join(who))
     if shot.get("location") in places:
-        parts.append(f"Location: {places[shot['location']]}")
-    props = [things[n] for n in shot.get("props", []) if n in things]
+        parts.append(f"Location: {describe(places[shot['location']], 'location', scene)}")
+    props = [f"{n}: {describe(things[n], 'prop', scene)}" for n in shot.get("props", []) if n in things]
     if props:
         parts.append("Props: " + "; ".join(props))
     parts.append(shotlist.get("style_prompt", ""))
@@ -59,20 +63,23 @@ def negative(shotlist: dict) -> str:
     return shotlist.get("negative_prompt", "text, watermark, logo, distorted face, extra fingers")
 
 
-def location_ref_prompt(shotlist: dict, l: dict) -> str:
-    return ("establishing wide shot of an empty location, no people, clear view of the whole space and its landmark details, "
-            f"neutral daylight. {l['visual_prompt']}. {shotlist.get('style_prompt', '')}")
-
-
-def prop_ref_prompt(shotlist: dict, p: dict) -> str:
+def ref_prompt(shotlist: dict, kind: str, el: dict, v: dict | None) -> str:
+    """엘리먼트 기준 이미지 프롬프트. 고정 요소 + 해당 변형(의상·시간대·상태)."""
+    style = shotlist.get("style_prompt", "")
+    fixed, var = fixed_text(el, kind), variant_text(v, kind)
+    if kind == "character":
+        return ("character reference sheet, front view, three-quarter view, side view and back view of the same person, "
+                "full body and face close-up, neutral expression, flat even lighting with no shadows, neutral 18% grey background. "
+                f"{fixed}{', wearing ' + var if var else ''}. {style}")
+    if kind == "location":
+        return ("establishing wide shot of an empty location, no people, clear view of the whole space and its landmark details. "
+                f"{fixed}{', ' + var if var else ', neutral daylight'}. {style}")
     return ("product reference shot of a single object, centered, front and three-quarter view, "
-            f"flat even lighting, neutral grey background. {p['visual_prompt']}. {shotlist.get('style_prompt', '')}")
+            f"flat even lighting, neutral grey background. {fixed}{', condition: ' + var if var else ''}. {style}")
 
 
-def sheet_prompt(shotlist: dict, c: dict) -> str:
-    return ("character reference sheet, front view, three-quarter view, side view and back view of the same person, "
-            "full body and face close-up, flat even lighting with no shadows, neutral 18% grey background. "
-            f"{c['visual_prompt']}. {shotlist.get('style_prompt', '')}")
+def sheet_prompt(shotlist: dict, c: dict) -> str:  # 이전 버전 호환
+    return ref_prompt(shotlist, "character", c, variant_for(c, "character", None))
 
 
 # ---------------------------------------------------------------- 견적
@@ -94,10 +101,9 @@ def estimate(shotlist: dict, retakes: int | None = None) -> dict:
     tts = PROVIDERS[ROUTING["voice"]]
 
     rows = []
-    rows.append(("캐릭터 시트", ROUTING["character_sheet"], len(shotlist["characters"]) * 3,
-                 len(shotlist["characters"]) * 3 * sheet["usd_per_image"]))
-    n_ref = len(shotlist.get("locations", [])) + len(shotlist.get("props", []))
-    rows.append(("장소·소품 기준 이미지", ROUTING["character_sheet"], n_ref * 2, n_ref * 2 * sheet["usd_per_image"]))
+    n_ref = len(references(shotlist))
+    rows.append(("엘리먼트 기준 이미지 (인물·장소·소품 × 변형, 재생성 2회)", ROUTING["character_sheet"], n_ref * 2,
+                 n_ref * 2 * sheet["usd_per_image"]))
     rows.append(("콘티 이미지", ROUTING["storyboard_image"], len(shots) * 2,
                  len(shots) * 2 * img["usd_per_image"]))
     for tier in ("general", "key"):
@@ -159,19 +165,13 @@ def export(out_dir: Path, shotlist: dict) -> None:
         for s in shotlist["shots"]:
             w.writerow([s["shot_id"], s["sfx"], s["music_cue"]])
 
-    with (exp / "캐릭터_시트_프롬프트.csv").open("w", newline="", encoding="utf-8-sig") as f:
+    with (exp / "엘리먼트_기준이미지_프롬프트.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
-        w.writerow(["인물", "visual_prompt", "목소리"])
-        for c in shotlist["characters"]:
-            w.writerow([c["name"], sheet_prompt(shotlist, c), c["voice"]])
-
-    with (exp / "장소_소품_기준.csv").open("w", newline="", encoding="utf-8-sig") as f:
-        w = csv.writer(f)
-        w.writerow(["구분", "이름", "고정 묘사"])
-        for l in shotlist.get("locations", []):
-            w.writerow(["장소", l["name"], l["visual_prompt"]])
-        for p in shotlist.get("props", []):
-            w.writerow(["소품", p["name"], p["visual_prompt"]])
+        w.writerow(["기준 이미지", "구분", "이름", "변형", "적용 씬", "프롬프트"])
+        for name, kind, el, v in references(shotlist):
+            w.writerow([name, SPEC[kind]["ko"], el["name"], (v or {}).get("id", ""),
+                        ", ".join(map(str, (v or {}).get("scenes", []))), ref_prompt(shotlist, kind, el, v)])
+    (out_dir / "06_엘리먼트북.md").write_text(element_book(shotlist), encoding="utf-8")
     print(f"내보내기 완료: {exp}")
 
 
@@ -295,10 +295,7 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
         fixes = {r["name"]: r["prompt_fix"] for r in json.loads(rv.read_text(encoding="utf-8"))
                  if r["verdict"] == "retake"}
         shots = [s for s in shots if s["shot_id"] in fixes]
-        shotlist = {**shotlist,
-                    "characters": [c for c in shotlist["characters"] if "sheet_" + c["name"] in fixes],
-                    "locations": [l for l in shotlist.get("locations", []) if "loc_" + l["name"] in fixes],
-                    "props": [x for x in shotlist.get("props", []) if "prop_" + x["name"] in fixes]}
+
     shots = shots[: limit or None]
 
     def fix(name: str, prompt: str) -> str:
@@ -307,15 +304,10 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
     jobs, cost = [], 0.0
     if what == "images":
         p = PROVIDERS[ROUTING["character_sheet"]]
-        for c in shotlist["characters"]:
-            prompt = fix("sheet_" + c["name"], sheet_prompt(shotlist, c))
-            jobs.append(("sheet_" + c["name"], ROUTING["character_sheet"], prompt, None))
-            cost += p["usd_per_image"]
-        for l in shotlist.get("locations", []):
-            jobs.append(("loc_" + l["name"], ROUTING["character_sheet"], fix("loc_" + l["name"], location_ref_prompt(shotlist, l)), None))
-            cost += p["usd_per_image"]
-        for x in shotlist.get("props", []):
-            jobs.append(("prop_" + x["name"], ROUTING["character_sheet"], fix("prop_" + x["name"], prop_ref_prompt(shotlist, x)), None))
+        for name, kind, el, v in references(shotlist):
+            if retake_only and name not in fixes:
+                continue
+            jobs.append((name, ROUTING["character_sheet"], fix(name, ref_prompt(shotlist, kind, el, v)), None))
             cost += p["usd_per_image"]
         p = PROVIDERS[ROUTING["storyboard_image"]]
         for s in shots:
@@ -474,12 +466,6 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12) -> None:
 
 
 # ---------------------------------------------------------------- 엘리먼트별 일관성 체크
-ELEMENT_ATTRS = {
-    "character": ["얼굴 (이목구비·얼굴형)", "헤어 (길이·색·스타일)", "나이·체형", "의상 (같은 씬 구간 기준)", "고유 특징 (흉터·안경·액세서리)"],
-    "location": ["공간 구조 (창·문 위치, 높이)", "재질·마감", "랜드마크 소품", "색감·시대감"],
-    "prop": ["형태·크기", "색", "재질", "상태 (낡음·파손 정도, 이야기상 변화 반영)"],
-}
-
 CONSISTENCY_SCHEMA = {
     "type": "object",
     "properties": {
@@ -509,7 +495,7 @@ CONSISTENCY_SCHEMA = {
             },
         },
         "drift": {"type": "string", "description": "컷이 진행되며 서서히 달라지는 경향(드리프트)이 있으면 설명, 없으면 빈 문자열"},
-        "reference_fix": {"type": "string", "description": "기준 묘사(visual_prompt)를 보강할 영어 문구 제안, 없으면 빈 문자열"},
+        "reference_fix": {"type": "string", "description": "기준 엘리먼트 정의(고정 요소·변형)를 보강할 영어 문구 제안, 없으면 빈 문자열"},
     },
     "required": ["shots", "drift", "reference_fix"],
     "additionalProperties": False,
@@ -558,21 +544,21 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
     import anthropic
 
     img_dir = out_dir / "media" / "images"
-    elements = (
-        [("character", c["name"], c["visual_prompt"], "sheet_" + c["name"]) for c in shotlist["characters"]]
-        + [("location", l["name"], l["visual_prompt"], "loc_" + l["name"]) for l in shotlist.get("locations", [])]
-        + [("prop", x["name"], x["visual_prompt"], "prop_" + x["name"]) for x in shotlist.get("props", [])]
-    )
+    # 기준 이미지(엘리먼트 × 변형)마다, 그 변형이 적용되는 씬의 컷들만 비교한다.
+    elements = []
+    for ref_stem, kind, el, v in references(shotlist):
+        label = el["name"] + (f" ({SPEC[kind]['variant_label']}: {v['id']})" if v and len(el.get(SPEC[kind]["variants_key"], [])) > 1 else "")
+        scene = (v or {}).get("scenes", [None])[0] if v and v.get("scenes") else None
+        related = [s for s in shotlist["shots"] if shot_uses(s, kind, el["name"])
+                   and variant_for(el, kind, s.get("scene")) is v]
+        elements.append((kind, label, describe(el, kind, scene), ref_stem, related))
     kind_ko = {"character": "인물", "location": "장소", "prop": "소품"}
     client = anthropic.Anthropic()
     report = ["# 엘리먼트별 일관성 체크", "",
               "점수: 5 = 기준 이미지와 동일, 3 = 눈에 띄게 다름, 1 = 다른 대상으로 보임", ""]
     retakes: dict[str, list[str]] = {}
 
-    for kind, name, desc, ref_stem in elements:
-        field = {"character": "characters", "location": "location", "prop": "props"}[kind]
-        related = [s for s in shotlist["shots"]
-                   if (s.get("location") == name if field == "location" else name in s.get(field, []))]
+    for kind, name, desc, ref_stem, related in elements:
         ref = _find(img_dir, ref_stem)
         targets = []
         for s in related:
@@ -587,7 +573,7 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
             report += ["(기준 이미지 또는 검사할 이미지가 없어 건너뜀)", ""]
             print(f"건너뜀: {kind_ko[kind]} {name}")
             continue
-        attrs = ELEMENT_ATTRS[kind]
+        attrs = check_attributes(kind)
         schema = json.loads(json.dumps(CONSISTENCY_SCHEMA))
         schema["properties"]["shots"]["items"]["properties"]["scores"]["items"]["properties"]["attribute"]["enum"] = attrs
         rows, drifts, ref_fixes = [], [], []
