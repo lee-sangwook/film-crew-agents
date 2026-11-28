@@ -49,6 +49,38 @@ claude                       # 구독 계정으로 로그인
 > /production-meeting 서울의 마지막 공중전화 부스를 지키는 노인과 배달 라이더 청년. 30분 단편.
 ```
 
+## 🚀 자동 파이프라인 (`pipeline.py`) — 기획부터 러프컷까지 한 번에
+```bash
+python pipeline.py "서울의 마지막 공중전화 부스를 지키는 노인과 배달 라이더 청년. 3분 숏폼." --out output/내작품 --budget 30
+python pipeline.py --out output/내작품              # 중단된 곳부터 이어서 (끝난 단계·만든 파일은 건너뜀)
+python pipeline.py --out output/내작품 --yes        # 승인 질문 없이 끝까지 (예산 상한은 유지)
+python pipeline.py --out output/내작품 --stop-after qc         # 콘티 검수까지만
+python pipeline.py --out output/내작품 --redo video_general    # 특정 단계 다시
+```
+| 단계 | 하는 일 |
+|---|---|
+| `meeting` | 1~6단계 회의 (산출물이 있는 단계는 건너뜀) + 프롬프트 내보내기 |
+| `images` | 엘리먼트 기준 이미지(인물×의상, 장소×시간대, 소품×상태) + 콘티 |
+| `qc` | 콘티 검수 + 엘리먼트 일관성 → 재생성 → 재생성한 것만 다시 검수 (최대 `max_qc_rounds`회) |
+| `video_general` | 일반 컷 영상 |
+| `video_qc` | 영상의 시작·중간·끝 프레임으로 일관성 검사 → 불일치 컷만 재생성 |
+| `video_key` | 핵심 컷 영상 (웹 수동 생성으로 지정했다면 대상 목록과 가이드만 안내) |
+| `voice` | 대사 음성 |
+| `assemble` | 러프컷 `media/rough_cut.mp4` + 편집표 `media/편집표.csv` (영상이 없는 컷은 콘티 정지 화면으로 채움) |
+
+자동화 안전장치
+- **예산 상한**: `--budget`(기본 `media_config.json`의 `pipeline.budget_usd`) — 누적 예상 지출(`media/ledger.json`) + 다음 단계 예상 비용이 넘으면 그 단계 전에 멈춥니다.
+- **승인 지점**: 기본으로 영상 단계(`video_general`, `video_key`) 전에만 묻습니다. `pipeline.approve_before`에서 바꾸거나 `--yes`로 생략.
+- **이어하기**: 단계 완료 기록(`pipeline_state.json`)과 파일 존재 여부로 중복 생성·중복 과금을 막습니다.
+- **병렬·재시도**: 생성 요청을 동시에 `workers`개씩 보내고, 네트워크·서버 오류는 최대 3회 자동 재시도합니다. 실패한 컷은 기록 후 계속 진행하고 마지막 요약에 표시합니다.
+
+## 🌐 웹 구독 크레딧 활용 (Runway·Kling·Hailuo 웹에서 직접 생성)
+웹 구독 크레딧은 API로 쓸 수 없으므로, 프롬프트를 자동으로 만들고 결과만 자동으로 가져오는 반자동 방식입니다.
+1. `media_config.json`에서 웹으로 만들 등급을 `manual_premium`으로 (예: `"video_key": "manual_premium"`).
+2. `media/export/manual/`의 `runway.csv`·`kling.csv`·`hailuo.csv`와 `가이드.md` — 컷마다 저장할 파일명, 첫 프레임으로 올릴 콘티 이미지, 서비스별 길이·프롬프트(클링은 제외 요소 칸 포함).
+3. 내려받은 파일을 가져오기: `python media.py import output/내작품 --from ~/Downloads --what video` (파일명에 shot_id가 있으면 자동 매칭, 없으면 `--order`로 컷 순서대로).
+4. `python pipeline.py --out output/내작품 --redo assemble` → 웹에서 만든 컷까지 포함된 러프컷.
+
 ## 6단계 이후: 이미지·영상·음성 생성 (`media.py`)
 샷 리스트의 컷마다 `tier`(핵심 `key` / 일반 `general`)가 붙고, `media_config.json`의 `routing`대로 서비스가 배정됩니다.
 기본값: 콘티·캐릭터 시트 = BytePlus Seedream, 일반 컷 = MiniMax Hailuo 2.3 Fast, 핵심 컷 = BytePlus Seedance, 대사 = MiniMax 음성.

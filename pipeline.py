@@ -1,0 +1,190 @@
+"""원클릭 자동 파이프라인: 회의(1~6단계) → 기준 이미지·콘티 → 검수 루프 → 영상 → 영상 검수 → 핵심 컷 → 음성 → 러프컷.
+
+  python pipeline.py "프로젝트 개요" --out output/내작품 --budget 30
+  python pipeline.py --out output/내작품                  # 중단된 곳부터 이어서
+  python pipeline.py --out output/내작품 --yes            # 승인 질문 없이 끝까지 (예산 상한은 그대로 적용)
+  python pipeline.py --out output/내작품 --stop-after qc  # 콘티 검수까지만
+  python pipeline.py --out output/내작품 --redo video_general
+
+- 단계마다 완료 기록(pipeline_state.json)을 남겨, 다시 실행하면 끝난 단계는 건너뜁니다.
+  생성도 이미 만든 파일은 건너뛰므로 중간에 끊겨도 비용이 두 번 들지 않습니다.
+- 예산(--budget, 기본값은 media_config.json)은 누적 예상 지출 기준이며, 넘을 것 같으면 그 단계 전에 멈춥니다.
+- 영상 단계 전에는 기본으로 승인을 묻습니다 (media_config.json의 pipeline.approve_before). --yes면 묻지 않습니다.
+- 실패한 컷은 기록만 하고 다음 단계로 넘어갑니다. 마지막 요약에서 확인하세요.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime
+from pathlib import Path
+
+import media
+from crew import PHASES, CrewMeeting
+
+STAGES = ["meeting", "images", "qc", "video_general", "video_qc", "video_key", "voice", "assemble"]
+STAGE_KO = {
+    "meeting": "제작 회의 (1~6단계)", "images": "기준 이미지·콘티 생성", "qc": "콘티 검수·일관성 루프",
+    "video_general": "일반 컷 영상", "video_qc": "영상 프레임 일관성 검사·재생성", "video_key": "핵심 컷 영상",
+    "voice": "대사 음성", "assemble": "러프컷 편집",
+}
+PCFG = media.CONFIG.get("pipeline", {})
+
+
+class Pipeline:
+    def __init__(self, out: Path, brief: str | None, budget: float, yes: bool, workers: int,
+                 max_qc_rounds: int, dry_run: bool):
+        self.out, self.brief, self.budget, self.yes = out, brief, budget, yes
+        self.workers, self.max_qc_rounds, self.dry_run = workers, max_qc_rounds, dry_run
+        self.state_path = out / "pipeline_state.json"
+        self.state = json.loads(self.state_path.read_text(encoding="utf-8")) if self.state_path.exists() else {
+            "done": {}, "notes": []}
+        self.approve = set(PCFG.get("approve_before", []))
+
+    # ---------- 공통
+    def save(self) -> None:
+        self.out.mkdir(parents=True, exist_ok=True)
+        self.state_path.write_text(json.dumps(self.state, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def note(self, text: str) -> None:
+        print(f"  ※ {text}")
+        self.state["notes"].append({"at": datetime.now().isoformat(timespec="seconds"), "text": text})
+
+    @property
+    def shotlist(self) -> dict:
+        return json.loads((self.out / "06_샷리스트.json").read_text(encoding="utf-8"))
+
+    def gen(self, stage: str, what: str, **kw) -> dict:
+        yes = self.yes or stage not in self.approve
+        return media.generate(self.out, self.shotlist, what, kw.pop("tier", None), None, kw.pop("retake_only", False),
+                              assume_yes=yes, budget=self.budget, workers=self.workers, **kw)
+
+    # ---------- 단계
+    def meeting(self) -> None:
+        todo = []
+        for ph in PHASES:
+            target = "06_샷리스트.json" if ph.key == "visual" else (ph.deliverable[1] if ph.deliverable else None)
+            if not target or not (self.out / target).exists():
+                todo.append(ph.key)
+        if not todo:
+            print("  회의 산출물이 모두 있습니다.")
+            return
+        brief = self.brief or (self.out / "회의록.md").read_text(encoding="utf-8").split("## 프로젝트 개요\n", 1)[-1][:2000]
+        print(f"  진행할 회의 단계: {', '.join(todo)}")
+        CrewMeeting(brief, self.out, dry_run=self.dry_run).run(only=todo)
+        media.export(self.out, self.shotlist)
+
+    def images(self) -> None:
+        r = self.gen("images", "images")
+        if r["failed"]:
+            self.note(f"이미지 실패 {len(r['failed'])}건: {', '.join(r['failed'][:8])}")
+
+    def qc(self) -> None:
+        only = None
+        for rnd in range(1, self.max_qc_rounds + 1):
+            print(f"  검수 {rnd}회차" + (f" (재생성한 {len(only)}장만)" if only else ""))
+            media.review(self.out, self.shotlist, only=only)
+            media.consistency(self.out, self.shotlist, only=only)
+            items = json.loads((self.out / "media" / "review.json").read_text(encoding="utf-8"))
+            retakes = {x["name"] for x in items if x["verdict"] == "retake"}
+            if not retakes:
+                print("  모든 이미지가 검수를 통과했습니다.")
+                return
+            if rnd == self.max_qc_rounds:
+                self.note(f"검수 {rnd}회 후에도 재생성 판정 {len(retakes)}장이 남았습니다: {', '.join(sorted(retakes)[:8])} "
+                          "(07_콘티검수.md, 08_엘리먼트일관성.md 확인)")
+                return
+            self.gen("qc", "images", retake_only=True)
+            only = retakes
+
+    def video_general(self) -> None:
+        r = self.gen("video_general", "video", tier="general")
+        if r["failed"]:
+            self.note(f"일반 컷 영상 실패 {len(r['failed'])}건: {', '.join(r['failed'][:8])}")
+
+    def video_qc(self) -> None:
+        if not media.shutil.which("ffmpeg"):
+            self.note("ffmpeg가 없어 영상 프레임 검사를 건너뜁니다.")
+            return
+        general = {s["shot_id"] for s in self.shotlist["shots"] if s["tier"] == "general"}
+        rv = self.out / "media" / "review.json"
+        rv.write_text("[]", encoding="utf-8")  # 이번 검사 결과만 남기기
+        n = media.consistency(self.out, self.shotlist, include_video=True, only=general, frames_only=True)
+        if n:
+            self.gen("video_qc", "video", tier="general", retake_only=True)
+
+    def video_key(self) -> None:
+        r = self.gen("video_key", "video", tier="key")
+        if r["manual"]:
+            self.note(f"핵심 컷 {len(r['manual'])}개는 웹 수동 생성 대상입니다: media/export/manual/가이드.md 참고 → "
+                      "`python media.py import ... --from <다운로드폴더>` 후 `--redo assemble`")
+        if r["failed"]:
+            self.note(f"핵심 컷 영상 실패 {len(r['failed'])}건: {', '.join(r['failed'][:8])}")
+
+    def voice(self) -> None:
+        r = self.gen("voice", "voice")
+        if r["failed"]:
+            self.note(f"음성 실패 {len(r['failed'])}건")
+
+    def assemble(self) -> None:
+        media.assemble(self.out, self.shotlist)
+
+    # ---------- 실행
+    def run(self, stop_after: str | None, redo: list[str]) -> None:
+        for st in redo:
+            self.state["done"].pop(st, None)
+        for st in STAGES:
+            if st in self.state["done"]:
+                print(f"✓ {STAGE_KO[st]} (완료됨, 건너뜀)")
+            else:
+                print(f"\n\033[36m▶ {STAGE_KO[st]}\033[0m  (누적 예상 지출 {media.ledger(self.out)['spent_usd']:.2f} / "
+                      f"상한 {self.budget:.2f}달러)")
+                try:
+                    getattr(self, st)()
+                except media.BudgetExceeded as e:
+                    self.note(str(e))
+                    self.save()
+                    print("\n예산 상한에 도달해 멈췄습니다. --budget을 올려 다시 실행하면 이어서 진행합니다.")
+                    return self.summary()
+                self.state["done"][st] = datetime.now().isoformat(timespec="seconds")
+                self.save()
+            if st == stop_after:
+                break
+        self.summary()
+
+    def summary(self) -> None:
+        lg = media.ledger(self.out)
+        print("\n" + "=" * 60)
+        print(f"완료 단계: {', '.join(STAGE_KO[s] for s in STAGES if s in self.state['done']) or '없음'}")
+        print(f"누적 예상 지출: {lg['spent_usd']:.2f}달러 (약 {lg['spent_usd'] * 1400:,.0f}원) / 상한 {self.budget:.2f}")
+        for n in self.state["notes"][-10:]:
+            print(f"- {n['text']}")
+        rc = self.out / "media" / "rough_cut.mp4"
+        if rc.exists():
+            print(f"러프컷: {rc}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="기획부터 러프컷까지 자동 파이프라인")
+    ap.add_argument("brief", nargs="?", help="프로젝트 개요 (새로 시작할 때)")
+    ap.add_argument("--brief-file")
+    ap.add_argument("--out", required=True, help="결과 폴더 (같은 폴더로 다시 실행하면 이어서 진행)")
+    ap.add_argument("--budget", type=float, default=PCFG.get("budget_usd", 30), help="생성 누적 예상 지출 상한(USD)")
+    ap.add_argument("--yes", action="store_true", help="영상 단계 전 승인 질문 생략")
+    ap.add_argument("--workers", type=int, default=PCFG.get("workers", 4))
+    ap.add_argument("--max-qc-rounds", type=int, default=PCFG.get("max_qc_rounds", 2))
+    ap.add_argument("--stop-after", choices=STAGES)
+    ap.add_argument("--redo", default="", help="다시 실행할 단계 (쉼표 구분)")
+    ap.add_argument("--dry-run", action="store_true", help="회의만 모의 실행 (생성 단계는 --stop-after meeting과 함께 쓰세요)")
+    a = ap.parse_args()
+    brief = Path(a.brief_file).read_text(encoding="utf-8") if a.brief_file else a.brief
+    out = Path(a.out)
+    if not brief and not (out / "회의록.md").exists():
+        raise SystemExit("새 프로젝트는 개요가 필요합니다.")
+    Pipeline(out, brief, a.budget, a.yes, a.workers, a.max_qc_rounds, a.dry_run).run(
+        a.stop_after, [x for x in a.redo.split(",") if x])
+
+
+if __name__ == "__main__":
+    main()

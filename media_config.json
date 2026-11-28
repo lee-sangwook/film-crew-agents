@@ -10,55 +10,111 @@
   },
   "providers": {
     "byteplus_seedream": {
-      "kind": "image", "api": "byteplus", "env_key": "ARK_API_KEY",
+      "kind": "image",
+      "api": "byteplus",
+      "env_key": "ARK_API_KEY",
       "base_url": "https://ark.ap-southeast.bytepluses.com/api/v3",
-      "model": "seedream-4-0-250828", "size": "2K",
+      "model": "seedream-4-0-250828",
+      "size": "2K",
       "usd_per_image": 0.045
     },
     "minimax_image": {
-      "kind": "image", "api": "minimax", "env_key": "MINIMAX_API_KEY",
+      "kind": "image",
+      "api": "minimax",
+      "env_key": "MINIMAX_API_KEY",
       "base_url": "https://api.minimax.io/v1",
-      "model": "image-01", "aspect_ratio": "16:9",
+      "model": "image-01",
+      "aspect_ratio": "16:9",
       "usd_per_image": 0.01
     },
     "minimax_hailuo_fast": {
-      "kind": "video", "api": "minimax", "env_key": "MINIMAX_API_KEY",
+      "kind": "video",
+      "api": "minimax",
+      "env_key": "MINIMAX_API_KEY",
       "base_url": "https://api.minimax.io/v1",
-      "model": "MiniMax-Hailuo-2.3-Fast", "resolution": "768P", "durations": [6, 10],
+      "model": "MiniMax-Hailuo-2.3-Fast",
+      "resolution": "768P",
+      "durations": [
+        6,
+        10
+      ],
       "usd_per_second": 0.032
     },
     "minimax_hailuo_1080": {
-      "kind": "video", "api": "minimax", "env_key": "MINIMAX_API_KEY",
+      "kind": "video",
+      "api": "minimax",
+      "env_key": "MINIMAX_API_KEY",
       "base_url": "https://api.minimax.io/v1",
-      "model": "MiniMax-Hailuo-2.3", "resolution": "1080P", "durations": [6],
+      "model": "MiniMax-Hailuo-2.3",
+      "resolution": "1080P",
+      "durations": [
+        6
+      ],
       "usd_per_second": 0.082
     },
     "alibaba_wan": {
-      "kind": "video", "api": "dashscope", "env_key": "DASHSCOPE_API_KEY",
+      "kind": "video",
+      "api": "dashscope",
+      "env_key": "DASHSCOPE_API_KEY",
       "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
-      "model": "wan2.7-t2v", "size": "1280*720", "durations": [5, 10],
-      "usd_per_second": 0.10
+      "model": "wan2.7-t2v",
+      "size": "1280*720",
+      "durations": [
+        5,
+        10
+      ],
+      "usd_per_second": 0.1
     },
     "byteplus_seedance": {
-      "kind": "video", "api": "byteplus", "env_key": "ARK_API_KEY",
+      "kind": "video",
+      "api": "byteplus",
+      "env_key": "ARK_API_KEY",
       "base_url": "https://ark.ap-southeast.bytepluses.com/api/v3",
-      "model": "seedance-1-0-pro-250528", "resolution": "1080p", "durations": [5, 10],
-      "usd_per_second": 0.30
+      "model": "seedance-1-0-pro-250528",
+      "resolution": "1080p",
+      "durations": [
+        5,
+        10
+      ],
+      "usd_per_second": 0.3
     },
     "manual_premium": {
-      "kind": "video", "api": "manual",
+      "kind": "video",
+      "api": "manual",
       "_note": "Kling·Veo·Higgsfield 등에 직접 붙여 넣을 프롬프트만 내보냄",
-      "durations": [5, 10], "usd_per_second": 0.45
+      "durations": [
+        5,
+        10
+      ],
+      "usd_per_second": 0.45
     },
     "minimax_tts": {
-      "kind": "voice", "api": "minimax", "env_key": "MINIMAX_API_KEY",
+      "kind": "voice",
+      "api": "minimax",
+      "env_key": "MINIMAX_API_KEY",
       "base_url": "https://api.minimax.io/v1",
-      "model": "speech-2.8-turbo", "language_boost": "Korean",
+      "model": "speech-2.8-turbo",
+      "language_boost": "Korean",
       "default_voice_id": "Korean_CalmWoman",
       "usd_per_million_chars": 60
     }
   },
   "voices": {
     "_example": "인물 이름별 voice_id를 지정하세요. 예: \"노인\": \"Korean_ElderlyMan\""
+  },
+  "edit": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "voice_delay": 0.5
+  },
+  "pipeline": {
+    "budget_usd": 30,
+    "workers": 4,
+    "max_qc_rounds": 2,
+    "approve_before": [
+      "video_general",
+      "video_key"
+    ]
   }
 }

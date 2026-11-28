@@ -18,7 +18,12 @@ import argparse
 import csv
 import json
 import os
+import re
+import shutil
+import subprocess
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 
@@ -172,6 +177,7 @@ def export(out_dir: Path, shotlist: dict) -> None:
             w.writerow([name, SPEC[kind]["ko"], el["name"], (v or {}).get("id", ""),
                         ", ".join(map(str, (v or {}).get("scenes", []))), ref_prompt(shotlist, kind, el, v)])
     (out_dir / "06_엘리먼트북.md").write_text(element_book(shotlist), encoding="utf-8")
+    export_manual(out_dir, shotlist)
     print(f"내보내기 완료: {exp}")
 
 
@@ -282,8 +288,35 @@ def _download(url: str, path: Path) -> None:
 
 
 # ---------------------------------------------------------------- 생성
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+def ledger(out_dir: Path) -> dict:
+    """누적 지출 기록 (예상 단가 기준). 파이프라인 전체 예산 관리에 쓰인다."""
+    p = out_dir / "media" / "ledger.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"spent_usd": 0.0, "entries": []}
+
+
+def _ledger_add(out_dir: Path, what: str, n: int, usd: float) -> None:
+    p = out_dir / "media" / "ledger.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    lg = ledger(out_dir)
+    lg["spent_usd"] = round(lg["spent_usd"] + usd, 4)
+    lg["entries"].append({"at": datetime.now().isoformat(timespec="seconds"), "what": what, "n": n, "usd": round(usd, 4)})
+    p.write_text(json.dumps(lg, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+EXT = {"images": ".png", "video": ".mp4", "voice": ".mp3"}
+
+
 def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: int | None,
-             retake_only: bool = False) -> None:
+             retake_only: bool = False, assume_yes: bool = False, budget: float | None = None,
+             workers: int = 4, skip_existing: bool = True) -> dict:
+    """생성 실행. 반환: {"done": n, "failed": [이름], "usd": 예상 비용, "manual": [이름]}
+    - skip_existing: 이미 파일이 있으면 건너뜀 (중단 후 이어하기). retake_only일 때는 덮어씀.
+    - budget: 누적 지출 + 이번 예상 비용이 이 값을 넘으면 실행하지 않고 BudgetExceeded.
+    - workers: 동시에 보내는 생성 요청 수. 실패한 요청은 최대 3회까지 자동 재시도."""
     media = out_dir / "media" / what
     media.mkdir(parents=True, exist_ok=True)
     shots = [s for s in shotlist["shots"] if not tier or s["tier"] == tier]
@@ -327,40 +360,107 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
                 jobs.append((f"{s['shot_id']}_{i:02d}_{d['character']}", ROUTING["voice"], d["line"], d["character"]))
                 cost += len(d["line"]) / 1_000_000 * p["usd_per_million_chars"]
 
+    def job_cost(j) -> float:
+        name, pname, prompt, extra = j
+        p = PROVIDERS[pname]
+        if what == "images":
+            return p.get("usd_per_image", 0)
+        if what == "video":
+            return extra * p.get("usd_per_second", 0)
+        return len(prompt) / 1_000_000 * p.get("usd_per_million_chars", 0)
+
     manual = [j for j in jobs if PROVIDERS[j[1]]["api"] == "manual"]
     jobs = [j for j in jobs if PROVIDERS[j[1]]["api"] != "manual"]
+    if skip_existing and not retake_only:
+        before = len(jobs)
+        jobs = [j for j in jobs if not _find_any(media, j[0])]
+        if before - len(jobs):
+            print(f"이미 만들어진 {before - len(jobs)}건은 건너뜁니다.")
+    if manual:
+        manual = [j for j in manual if not _find_any(media, j[0])]
+    cost = sum(job_cost(j) for j in jobs)
+    result = {"done": 0, "failed": [], "usd": 0.0, "manual": [j[0] for j in manual]}
     print(f"\n이번 실행: {what} {len(jobs)}건, 예상 비용 약 {cost:.2f}달러 (약 {cost * 1400:,.0f}원)")
     if manual:
-        print(f"수동 처리 {len(manual)}건은 `export`의 영상_프롬프트.csv를 이용하세요.")
-    if not jobs or input("실행할까요? (y/N) ").strip().lower() != "y":
+        print(f"수동(웹) 생성 대상 {len(manual)}건: `export`의 서비스별 시트로 만든 뒤 `import`로 가져오세요.")
+    if not jobs:
+        return result
+    if budget is not None:
+        spent = ledger(out_dir)["spent_usd"]
+        if spent + cost > budget:
+            raise BudgetExceeded(f"예산 초과: 지금까지 {spent:.2f} + 이번 {cost:.2f} > 상한 {budget:.2f}달러")
+    if not assume_yes and input("실행할까요? (y/N) ").strip().lower() != "y":
         print("취소했습니다.")
-        return
+        return result
 
     manifest_path = out_dir / "media" / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else []
-    for name, pname, prompt, extra in jobs:
-        print(f"  · {name} ({pname}) …", end=" ", flush=True)
-        try:
-            if what == "images":
-                path = media / f"{name}.png"
-                _download(gen_image(pname, prompt), path)
-            elif what == "video":
-                path = media / f"{name}.mp4"
-                _download(gen_video(pname, prompt, extra), path)
-            else:
-                vid = CONFIG["voices"].get(extra, PROVIDERS[pname]["default_voice_id"])
-                path = media / f"{name}.mp3"
-                path.write_bytes(gen_voice(pname, prompt, vid))
-            print("완료")
-            manifest.append({"name": name, "provider": pname, "file": str(path.relative_to(out_dir)),
-                             "prompt": prompt, "at": datetime.now().isoformat(timespec="seconds")})
-        except Exception as e:  # 한 건 실패해도 나머지는 계속
-            print(f"실패: {e}")
-            manifest.append({"name": name, "provider": pname, "error": str(e)})
-        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    lock = threading.Lock()
 
+    def run(job):
+        name, pname, prompt, extra = job
+        path = media / f"{name}{EXT[what]}"
+        last = None
+        for attempt in range(3):
+            try:
+                if what == "images":
+                    _download(gen_image(pname, prompt), path)
+                elif what == "video":
+                    _download(gen_video(pname, prompt, extra), path)
+                else:
+                    vid = CONFIG["voices"].get(extra, PROVIDERS[pname]["default_voice_id"])
+                    path.write_bytes(gen_voice(pname, prompt, vid))
+                return job, path, None
+            except requests.HTTPError as e:
+                last = e
+                code = e.response.status_code if e.response is not None else 0
+                if code not in (408, 409, 429) and code < 500:
+                    break  # 요청 자체가 잘못된 경우는 재시도하지 않음
+            except (requests.ConnectionError, requests.Timeout, TimeoutError) as e:
+                last = e
+            except Exception as e:  # 생성 실패(콘텐츠 거절 등)
+                last = e
+                break
+            time.sleep(5 * (attempt + 1))
+        return job, None, last
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        futures = [pool.submit(run, j) for j in jobs]
+        for fut in as_completed(futures):
+            job, path, err = fut.result()
+            name, pname, prompt, _ = job
+            with lock:
+                if err is None:
+                    print(f"  ✓ {name} ({pname})")
+                    result["done"] += 1
+                    result["usd"] += job_cost(job)
+                    manifest.append({"name": name, "provider": pname, "file": str(path.relative_to(out_dir)),
+                                     "prompt": prompt, "at": datetime.now().isoformat(timespec="seconds")})
+                else:
+                    print(f"  ✗ {name} ({pname}): {err}")
+                    result["failed"].append(name)
+                    manifest.append({"name": name, "provider": pname, "error": str(err),
+                                     "at": datetime.now().isoformat(timespec="seconds")})
+                manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    _ledger_add(out_dir, what, result["done"], result["usd"])
     with (out_dir / "비용.md").open("a", encoding="utf-8") as f:
-        f.write(f"- {datetime.now():%Y-%m-%d %H:%M} {what} {len(jobs)}건, 예상 {cost:.2f}달러\n")
+        f.write(f"- {datetime.now():%Y-%m-%d %H:%M} {what} 성공 {result['done']} / 실패 {len(result['failed'])}, "
+                f"예상 {result['usd']:.2f}달러 (누적 {ledger(out_dir)['spent_usd']:.2f})\n")
+    return result
+
+
+def _find_any(folder: Path, stem: str) -> Path | None:
+    if not folder.exists():
+        return None
+    for f in folder.glob(f"{glob_escape(stem)}.*"):
+        if f.stat().st_size > 0:
+            return f
+    return None
+
+
+def glob_escape(s: str) -> str:
+    return re.sub(r"([\[\]*?])", r"[\1]", s)
 
 
 # ---------------------------------------------------------------- 검수 (Claude가 콘티 이미지를 직접 보고 판단)
@@ -398,7 +498,7 @@ def _media_type(data: bytes) -> str:
     return "image/png"
 
 
-def review(out_dir: Path, shotlist: dict, batch: int = 12) -> None:
+def review(out_dir: Path, shotlist: dict, batch: int = 12, only: set[str] | None = None) -> int:
     import base64
 
     import anthropic
@@ -407,6 +507,8 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12) -> None:
 
     img_dir = out_dir / "media" / "images"
     files = sorted(img_dir.glob("*.*")) if img_dir.exists() else []
+    if only is not None:
+        files = [f for f in files if f.stem in only]
     if not files:
         raise SystemExit("검수할 이미지가 없습니다. 먼저 `generate --what images`를 실행하세요.")
     shots = {s["shot_id"]: s for s in shotlist["shots"]}
@@ -463,6 +565,7 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12) -> None:
     (out_dir / "07_콘티검수.md").write_text("\n".join(lines), encoding="utf-8")
     (out_dir / "media" / "review.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"저장: {out_dir / '07_콘티검수.md'} (재생성 {len(retakes)}장)")
+    return len(retakes)
 
 
 # ---------------------------------------------------------------- 엘리먼트별 일관성 체크
@@ -540,7 +643,8 @@ def _video_frames(out_dir: Path, shot_id: str) -> list[Path]:
     return frames
 
 
-def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batch: int = 10) -> None:
+def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batch: int = 10,
+                only: set[str] | None = None, frames_only: bool = False) -> int:
     import anthropic
 
     img_dir = out_dir / "media" / "images"
@@ -562,8 +666,10 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
         ref = _find(img_dir, ref_stem)
         targets = []
         for s in related:
+            if only is not None and s["shot_id"] not in only:
+                continue
             img = _find(img_dir, s["shot_id"])
-            if img:
+            if img and not frames_only:
                 targets.append((s, s["shot_id"], img))
             if include_video:
                 for f in _video_frames(out_dir, s["shot_id"]):
@@ -644,17 +750,181 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
         x["prompt_fix"] = " ".join(dict.fromkeys(filter(None, [x["prompt_fix"], *fixes])))
     rv.write_text(json.dumps(list(by_name.values()), ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"저장: {out_dir / '08_엘리먼트일관성.md'} (재생성 대상 {len(retakes)}컷 → review.json에 반영)")
+    return len(retakes)
+
+
+# ---------------------------------------------------------------- 웹 수동 생성 (구독 크레딧 활용)
+MANUAL_SERVICES = {
+    # 서비스: (지원 길이, 프롬프트 최대 글자, 제외 요소 칸 여부, 메모)
+    "runway": ([5, 10], 1000, False, "Gen-4 계열: 첫 프레임에 콘티 이미지를 넣고 프롬프트는 동작과 카메라 무빙 위주로"),
+    "kling": ([5, 10], 2500, True, "Image to Video에 콘티 이미지, Negative Prompt 칸에 제외 요소"),
+    "hailuo": ([6, 10], 2000, False, "Image to Video에 콘티 이미지를 첫 프레임으로"),
+}
+
+
+def _motion_prompt(shotlist: dict, shot: dict) -> str:
+    """첫 프레임(콘티)이 외형을 잡아 주므로, 웹 image-to-video에는 동작·무빙·조명 위주의 짧은 프롬프트가 잘 맞는다."""
+    parts = [shot["video_prompt"]]
+    if shot.get("camera"):
+        parts.append(f"Camera: {shot['camera']}")
+    if shot.get("lighting"):
+        parts.append(f"Lighting: {shot['lighting']}")
+    parts.append("keep the exact appearance of the people, place and objects from the first frame")
+    parts.append(shotlist.get("style_prompt", ""))
+    return ". ".join(x.strip().rstrip(".") for x in parts if x) + "."
+
+
+def export_manual(out_dir: Path, shotlist: dict) -> None:
+    exp = out_dir / "media" / "export" / "manual"
+    exp.mkdir(parents=True, exist_ok=True)
+    img_dir = out_dir / "media" / "images"
+    targets = [s for s in shotlist["shots"] if PROVIDERS[video_provider_for(s)]["api"] == "manual"] or shotlist["shots"]
+    for svc, (durs, limit, has_neg, memo) in MANUAL_SERVICES.items():
+        with (exp / f"{svc}.csv").open("w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f)
+            head = ["저장할 파일명", "shot_id", "등급", "길이(초)", "첫 프레임 이미지", "prompt"] + (["negative_prompt"] if has_neg else [])
+            w.writerow(head)
+            for s in targets:
+                first = _find(img_dir, s["shot_id"])
+                prompt = _motion_prompt(shotlist, s)[:limit]
+                row = [f"{s['shot_id']}.mp4", s["shot_id"], s["tier"], min(durs, key=lambda d: abs(d - s["duration_sec"])),
+                       str(first.relative_to(out_dir)) if first else "(콘티 이미지 없음: 텍스트로 생성)", prompt]
+                w.writerow(row + ([negative(shotlist)] if has_neg else []))
+    guide = ["# 웹 수동 생성 가이드 (구독 크레딧 사용)", "",
+             "1. 아래 서비스 중 하나의 CSV를 엽니다. 한 줄이 한 컷입니다.",
+             "2. 각 서비스의 Image to Video 화면에 '첫 프레임 이미지'를 올리고 prompt를 붙여 넣습니다.",
+             "3. 결과를 **'저장할 파일명'(예: S03-02.mp4)으로 저장**합니다. 이름만 맞으면 순서는 상관없습니다.",
+             "4. `python media.py import <결과폴더> --from <다운로드폴더> --what video`로 가져옵니다.",
+             "   파일명에 shot_id가 들어 있으면 자동으로 맞춰지고, 이름을 못 바꿨다면 `--order`로 컷 순서대로 배정할 수 있습니다.",
+             "5. 이후 `consistency --include-video`, `assemble`이 웹에서 만든 영상에도 그대로 적용됩니다.", ""]
+    for svc, (_, _, _, memo) in MANUAL_SERVICES.items():
+        guide.append(f"- **{svc}**: `{svc}.csv` — {memo}")
+    guide.append(f"\n대상 컷: {len(targets)}개 (`media_config.json`의 `video_key`/`video_general`이 `manual_premium`인 컷, 없으면 전체)")
+    (exp / "가이드.md").write_text("\n".join(guide), encoding="utf-8")
+
+
+def _norm(x: str) -> str:
+    return re.sub(r"[^0-9a-z]", "", x.lower())
+
+
+def import_files(out_dir: Path, shotlist: dict, src: Path, what: str = "video", by_order: bool = False) -> int:
+    """웹에서 내려받은 파일을 shot_id 이름으로 media/<what>/에 복사한다."""
+    dst = out_dir / "media" / what
+    dst.mkdir(parents=True, exist_ok=True)
+    exts = {"video": {".mp4", ".mov", ".webm"}, "images": {".png", ".jpg", ".jpeg", ".webp"},
+            "voice": {".mp3", ".wav", ".m4a"}}[what]
+    files = sorted([f for f in src.iterdir() if f.suffix.lower() in exts], key=lambda f: f.stat().st_mtime)
+    ids = [s["shot_id"] for s in shotlist["shots"]]
+    norm_ids = sorted(((_norm(i), i) for i in ids), key=lambda t: -len(t[0]))  # 긴 것부터 (S01-1 vs S01-10)
+    manifest_path = out_dir / "media" / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else []
+    used, unmatched, n = set(), [], 0
+    for f in files:
+        nf = _norm(f.stem)
+        hit = next((i for k, i in norm_ids if k and k in nf and i not in used), None)
+        if hit:
+            used.add(hit)
+            target = dst / f"{hit}{f.suffix.lower()}"
+            shutil.copy2(f, target)
+            manifest.append({"name": hit, "provider": "manual", "file": str(target.relative_to(out_dir)),
+                             "source": f.name, "at": datetime.now().isoformat(timespec="seconds")})
+            n += 1
+        else:
+            unmatched.append(f)
+    if by_order and unmatched:
+        missing = [i for i in ids if i not in used and not _find_any(dst, i)]
+        for f, i in zip(unmatched, missing):
+            target = dst / f"{i}{f.suffix.lower()}"
+            shutil.copy2(f, target)
+            manifest.append({"name": i, "provider": "manual", "file": str(target.relative_to(out_dir)),
+                             "source": f.name, "at": datetime.now().isoformat(timespec="seconds")})
+            n += 1
+        unmatched = unmatched[len(missing):]
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"가져오기 {n}건 → {dst}")
+    if unmatched:
+        print(f"이름으로 맞추지 못한 파일 {len(unmatched)}개: {', '.join(f.name for f in unmatched[:5])}"
+              + (" …" if len(unmatched) > 5 else "") + "  (파일명에 shot_id를 넣거나 --order 사용)")
+    return n
+
+
+# ---------------------------------------------------------------- 러프컷 자동 편집
+def assemble(out_dir: Path, shotlist: dict) -> Path:
+    """샷 순서대로 영상(없으면 콘티 이미지를 정지 화면으로)을 이어 붙이고 대사 음성을 얹어 러프컷을 만든다.
+    편집 프로그램(DaVinci·Premiere·CapCut)에서 다듬을 수 있도록 컷 목록(편집표 CSV)도 함께 쓴다."""
+    if not shutil.which("ffmpeg"):
+        raise SystemExit("ffmpeg가 필요합니다.")
+    ed = {"width": 1280, "height": 720, "fps": 24, "voice_delay": 0.5, **CONFIG.get("edit", {})}
+    W, H, F, delay = ed["width"], ed["height"], ed["fps"], ed["voice_delay"]
+    media = out_dir / "media"
+    work = media / "edit"
+    work.mkdir(parents=True, exist_ok=True)
+    segs, rows, t = [], [], 0.0
+    for s in shotlist["shots"]:
+        sid, dur = s["shot_id"], float(s["duration_sec"])
+        vid = _find_any(media / "video", sid)
+        img = _find(media / "images", sid)
+        if not vid and not img:
+            print(f"  건너뜀 {sid}: 영상·콘티 없음")
+            continue
+        voices = sorted((media / "voice").glob(f"{glob_escape(sid)}_*.mp3")) if (media / "voice").exists() else []
+        seg = work / f"{sid}.mp4"
+        cmd = ["ffmpeg", "-y", "-loglevel", "error"]
+        cmd += (["-i", str(vid)] if vid else ["-loop", "1", "-framerate", str(F), "-i", str(img)])
+        for v in voices:
+            cmd += ["-i", str(v)]
+        vf = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2,"
+              f"setsar=1,fps={F},tpad=stop_mode=clone:stop_duration={dur},trim=duration={dur},setpts=PTS-STARTPTS[v]")
+        if voices:
+            ins = "".join(f"[{i + 1}:a]" for i in range(len(voices)))
+            ms = int(delay * 1000)
+            af = (f"{ins}concat=n={len(voices)}:v=0:a=1,aresample=44100,aformat=channel_layouts=stereo,"
+                  f"adelay={ms}|{ms},apad,atrim=duration={dur}[a]")
+            cmd += ["-filter_complex", f"{vf};{af}", "-map", "[v]", "-map", "[a]"]
+        else:
+            cmd += ["-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=44100:cl=stereo",
+                    "-filter_complex", vf, "-map", "[v]", "-map", f"{len(voices) + 1}:a"]
+        cmd += ["-t", str(dur), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
+                "-c:a", "aac", "-b:a", "160k", str(seg)]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode != 0:
+            print(f"  실패 {sid}: {r.stderr.strip()[-300:]}")
+            continue
+        segs.append(seg)
+        rows.append([sid, s["scene"], s["tier"], f"{int(t // 60):02d}:{t % 60:05.2f}", dur,
+                     str((vid or img).relative_to(out_dir)), "영상" if vid else "콘티 정지화면",
+                     ", ".join(v.name for v in voices), s.get("sfx", ""), s.get("music_cue", "")])
+        t += dur
+    if not segs:
+        raise SystemExit("이어 붙일 컷이 없습니다.")
+    lst = work / "concat.txt"
+    lst.write_text("".join(f"file '{p.name}'\n" for p in segs), encoding="utf-8")
+    out = media / "rough_cut.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(out)],
+                   check=True)
+    with (media / "편집표.csv").open("w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f)
+        w.writerow(["shot_id", "씬", "등급", "시작", "길이(초)", "소스", "소스 종류", "대사 파일", "효과음", "음악 큐"])
+        w.writerows(rows)
+    still = sum(1 for r in rows if r[6] != "영상")
+    print(f"러프컷: {out} (컷 {len(segs)}개, {t:.0f}초, 정지화면 {still}컷) · 편집표: {media / '편집표.csv'}")
+    return out
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="샷 리스트 기반 이미지·영상·음성 견적/내보내기/생성")
-    ap.add_argument("command", choices=["estimate", "export", "generate", "review", "consistency"])
+    ap.add_argument("command", choices=["estimate", "export", "generate", "review", "consistency", "import", "assemble"])
     ap.add_argument("out_dir", help="main.py 결과 폴더")
     ap.add_argument("--what", choices=["images", "video", "voice"])
     ap.add_argument("--tier", choices=["key", "general"])
     ap.add_argument("--limit", type=int, help="앞에서부터 N개 샷만 (시험용)")
     ap.add_argument("--retakes", type=int, help="견적용 재생성 횟수 (기본: 설정값)")
     ap.add_argument("--include-video", action="store_true", help="consistency: 생성된 영상의 시작·중간·끝 프레임도 검사 (ffmpeg 필요)")
+    ap.add_argument("--from", dest="src", help="import: 내려받은 파일이 있는 폴더")
+    ap.add_argument("--order", action="store_true", help="import: 이름으로 못 맞춘 파일을 컷 순서대로 배정")
+    ap.add_argument("--yes", action="store_true", help="generate: 확인 질문 없이 실행")
+    ap.add_argument("--budget", type=float, help="generate: 누적 예상 지출 상한(USD)")
+    ap.add_argument("--workers", type=int, default=4, help="generate: 동시 요청 수")
     ap.add_argument("--retake-only", action="store_true", help="review에서 retake 판정된 것만 보완 프롬프트로 다시 생성")
     a = ap.parse_args()
 
@@ -668,10 +938,20 @@ def main() -> None:
         review(out, shotlist)
     elif a.command == "consistency":
         consistency(out, shotlist, a.include_video)
+    elif a.command == "import":
+        if not a.src:
+            raise SystemExit("--from <폴더>를 지정하세요.")
+        import_files(out, shotlist, Path(a.src).expanduser(), a.what or "video", a.order)
+    elif a.command == "assemble":
+        assemble(out, shotlist)
     else:
         if not a.what:
             raise SystemExit("--what images|video|voice 를 지정하세요.")
-        generate(out, shotlist, a.what, a.tier, a.limit, a.retake_only)
+        try:
+            generate(out, shotlist, a.what, a.tier, a.limit, a.retake_only,
+                     assume_yes=a.yes, budget=a.budget, workers=a.workers)
+        except BudgetExceeded as e:
+            raise SystemExit(str(e))
 
 
 if __name__ == "__main__":
