@@ -159,6 +159,16 @@
       "ok": true,
       "input_tokens": 30994,
       "output_tokens": 999
+    },
+    {
+      "at": "2026-11-29T10:59:25",
+      "kind": "compliance_first",
+      "phase": "compliance",
+      "role": "",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 43084,
+      "output_tokens": 5800
     }
   ]
 }
