@@ -11,12 +11,20 @@ description: PD·작가·감독·조연출·카메라·조명·음향·캐스팅
 1. 결과 폴더 `output/<YYYYMMDD_HHMM>/`을 만든다.
 2. `회의록.md`를 만들고 맨 위에 `# 제작 회의록`과 `## 프로젝트 개요`(인자 원문)를 쓴다.
 
-## PD의 LLM 배분 (MiniMax ↔ Claude) — 회의 전에 먼저
-1. `python llm.py plan <폴더>`로 배분표를 만든다(기본 모드는 credit_policy.json의 `llm.pd_mode`). crew-pd에게 개요와 배분표를 보여 주고 모드(save/balanced/quality)나 개별 조정(`--override kind:phase:role=claude`)이 필요한지 판단을 받아, 바뀌면 다시 실행한다. 배분표 요약을 사용자에게 한 줄로 알린다.
-2. 각 발언·진행·산출물 전에 `python llm.py route <폴더> --kind <opening|discussion|moderator|deliverable> --phase <단계키> --role <역할키>`.
-   - `minimax`: 발언은 `python llm.py turn <폴더> --phase <키> --role <역할> --instruction "<할 일>"`, 산출물은 같은 명령에 `--doc <파일명>`(파일 저장·회의록 기록까지 스크립트가 한다), 진행자 지명은 `python llm.py moderate <폴더> --phase <키> --turns-left <n>`(JSON, 회의록에는 직접 기록). 출력을 확인해 회의 흐름에 맞지 않으면(엉뚱한 역할 대행, 반복) 그 발언만 crew-* 서브에이전트로 다시 받는다.
-   - `claude` 또는 종료 코드 4(MiniMax 사용 불가: 구독 키 미확인·잔액 부족·할당량 한도): 아래 방식대로 crew-* 서브에이전트로 받는다. 종량제로 넘어가는 시도는 하지 않는다.
-3. 단계가 끝날 때 `python llm.py status <폴더>`로 MiniMax/Claude 처리 건수를 확인해 진행 보고에 한 줄 넣는다.
+## PD의 LLM 배분 — 핵심 결정만 Claude, 나머지는 MiniMax (회의 전에 먼저)
+기본 모드 `decision`:
+| 담당 | 일 |
+|---|---|
+| **Claude** | 단계마다 **PD 핵심 결정**(확정 사항·수정 지시·미결), `04_시나리오.md` 최종고, `06_샷리스트.json`(핵심/일반 컷 = 크레딧 배분), 이미지 검수 |
+| **MiniMax** | 모든 부서 발언·자유 토론·진행자 지명, 01·02·03·05·06 바이블 문서 초안, 사운드 플랜(`python sound.py plan <폴더>`) |
+
+1. `python llm.py plan <폴더>`로 배분표를 만들어 사용자에게 한 줄로 알린다. 다른 모드(save/balanced/quality)나 개별 조정(`--override kind:phase:role=claude`)은 사용자나 crew-pd가 원할 때만.
+2. 각 발언·진행·산출물 전에 `python llm.py route <폴더> --kind <opening|discussion|moderator|decision|deliverable> --phase <단계키> --role <역할키>`.
+   - `minimax`: 발언 `python llm.py turn <폴더> --phase <키> --role <역할> --instruction "<할 일>"`, 산출물은 `--doc <파일명>`을 붙인다(저장·회의록 기록까지 스크립트가 한다). 진행자 지명은 `python llm.py moderate <폴더> --phase <키> --turns-left <n>`(JSON → 회의록에 `_(PD 진행: …)_`으로 기록).
+   - `claude`, 또는 종료 코드 4(MiniMax 사용 불가·출력 품질 문제): crew-* 서브에이전트로 받는다. 종량제로 넘어가는 시도는 하지 않는다.
+3. **PD 핵심 결정 (단계마다, 자유 토론 뒤·산출물 앞)**: crew-pd에게 회의록을 읽고 `crew.py`의 `DECISION_INSTRUCTION` 형식(1 확정 사항 — 한 줄 결정+이유, 버린 안 / 2 수정 지시 — 틀렸거나 어색한 MiniMax 발언 바로잡기 / 3 미결)으로 결정하게 한다. 결과를 `00_결정사항.md`에 `## <단계명>` 아래 덧붙이고 회의록에 `### [PD 결정 사항 — <단계명>]`으로 기록한다. 이어지는 산출물은 이 결정을 따라야 한다.
+4. MiniMax 발언이 엉뚱하면(다른 역할 대행, 반복, 어색한 한국어) 그 발언을 다시 받지 말고 다음 PD 결정의 '수정 지시'에서 바로잡는다 — 다시 받는 것보다 싸다. 문서 초안이 결정과 어긋나면 그 문서만 Claude로 다시 쓴다.
+5. 단계가 끝날 때 `python llm.py status <폴더>`의 MiniMax/Claude 처리 건수를 진행 보고에 한 줄 넣는다.
 
 ## 발언 받는 법
 - 서브에이전트 프롬프트에는 다음을 넣는다: 결과 폴더 경로, 현재 단계와 목표, 그 역할이 이번에 할 일.

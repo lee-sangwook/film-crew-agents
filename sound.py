@@ -126,7 +126,18 @@ def plan(out: Path, dry_run: bool = False) -> dict:
             "작품 테마 선율·악기를 큐 사이에 반복해 통일감을 준다. 모든 장면에 음악을 깔지 말고 침묵(silence)도 설계한다.\n"
             "- 생성 비용을 아끼기 위해 큐 수는 꼭 필요한 만큼만.\n\n"
             f"## 바이블\n{bible}\n\n## 샷 리스트\n{shots}")}]
-        data = qc._claude(content, PLAN_SCHEMA)
+        data = None
+        import llm
+        if llm.route("sound_plan", "visual", "sound", out) == "minimax":
+            try:
+                data = llm.chat_json("당신은 영상 제작의 음향 감독입니다. 한국어 설명, 영어 프롬프트.", content[0]["text"],
+                                     PLAN_SCHEMA, out=out, meta={"kind": "sound_plan", "phase": "visual", "role": "sound"},
+                                     max_tokens=12000)
+                print("  사운드 플랜: MiniMax 작성")
+            except llm.MinimaxUnavailable as e:
+                print(f"  ⚠ MiniMax 사용 불가 → Claude로: {e}")
+        if not data:
+            data = qc._claude(content, PLAN_SCHEMA)
         if not data:
             raise SystemExit("사운드 플랜을 만들지 못했습니다.")
     (out / "06_사운드플랜.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")

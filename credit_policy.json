@@ -208,8 +208,8 @@
     ]
   },
   "llm": {
-    "_note": "PD의 LLM 배분. Claude는 구독 세션(서브에이전트)·API 키 모두 가능, MiniMax는 M Plan 키(sk-cp-, 구매 크레딧 차감)로만. 선택자 형식 kind:phase:role ('*'·생략 = 전체). kind: opening, discussion, moderator, deliverable, shotlist, sound_plan, review, metadata",
-    "pd_mode": "balanced",
+    "_note": "PD의 LLM 배분. Claude는 구독 세션(서브에이전트)·API 키 모두 가능, MiniMax는 M Plan 키(sk-cp-, 구매 크레딧 차감)로만. 선택자 형식 kind:phase:role ('*'·생략 = 전체). kind: opening, decision, discussion, moderator, deliverable, shotlist, sound_plan, review, metadata",
+    "pd_mode": "decision",
     "minimax": {
       "enabled": true,
       "plan_confirmed": true,
@@ -225,6 +225,16 @@
       "credits_purchased": 25000
     },
     "modes": {
+      "decision": {
+        "_desc": "기본: 핵심 결정만 Claude — 단계마다 PD 결정(확정·수정 지시), 시나리오 최종고, 샷 리스트(핵심/일반 컷 = 크레딧 배분), 이미지 검수. 발언·토론·진행·기획안/트리트먼트/검토노트/최종기획안/바이블 초안·사운드 플랜은 MiniMax",
+        "default": "minimax",
+        "claude": [
+          "decision",
+          "deliverable:script",
+          "shotlist",
+          "review"
+        ]
+      },
       "save": {
         "_desc": "최대 절감: 시나리오 최종고·샷 리스트·이미지 검수만 Claude",
         "default": "minimax",

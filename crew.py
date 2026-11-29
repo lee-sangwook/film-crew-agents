@@ -43,6 +43,15 @@ SYSTEM_PROMPT = f"""당신은 한 영상 프로젝트의 제작 회의에 참여
 """
 
 
+DECISION_INSTRUCTION = (
+    "[핵심 결정] 당신은 최종 결정권자로서 '{title}'(목표: {goal})의 논의를 마무리합니다. "
+    "회의록을 읽고 이번 단계에서 확정할 사항을 정하세요. 형식: "
+    "1) 확정 사항 — 번호 목록, 각 항목 한 줄 결정 + 짧은 이유 (복수 안이 있었다면 무엇을 택하고 무엇을 버렸는지) "
+    "2) 수정 지시 — 앞선 발언 중 틀렸거나 어색하거나 작품 방향과 어긋난 내용과 그 바로잡음 "
+    "3) 미결·다음 단계로 넘길 것. 새 아이디어를 길게 늘어놓지 말고 결정만 간결하게."
+)
+
+
 def turn_prompt(role: str, instruction: str) -> str:
     """한 역할의 발언 지시문 (Claude·MiniMax 공통)."""
     return (
@@ -289,7 +298,7 @@ class CrewMeeting:
         rec = {"seq": self._seq, "stage": getattr(self, "stage", ""), "kind": kind, "role": role or "",
                "speaker": ROLES[role]["name"] if role in ROLES else ("제작사" if kind == "client" else ""),
                "text": body if body is not None else text, "at": datetime.now().isoformat(timespec="seconds"),
-               "llm": getattr(self, "_last_llm", "claude") if kind in ("turn", "document") else ""}
+               "llm": getattr(self, "_last_llm", "claude") if kind in ("turn", "document", "decision") else ""}
         with (self.out_dir / "회의록.jsonl").open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
@@ -320,8 +329,11 @@ class CrewMeeting:
                                 meta={"kind": kind, "phase": getattr(self, "stage", ""), "role": role},
                                 max_tokens=16000 if kind == "deliverable" else 3000, dry_run=self.dry_run)
                 print(text)
-                self._last_llm = "minimax"
-                return text
+                bad = llm.looks_bad(text)
+                if not bad:
+                    self._last_llm = "minimax"
+                    return text
+                print(f"  ⚠ MiniMax 출력 품질 문제({bad}) → 이 발언은 Claude로 다시")
             except llm.MinimaxUnavailable as e:
                 print(f"  ⚠ MiniMax 사용 불가 → Claude로: {e}")
         self._last_llm = "claude"
@@ -396,6 +408,16 @@ class CrewMeeting:
                   kind="document" if long else "turn", role=role, body=text)
         return text
 
+    def _decide(self, phase: Phase) -> str:
+        """단계 끝의 핵심 결정: 토론(주로 MiniMax)을 읽고 무엇을 확정할지 정한다 (기본 Claude)."""
+        instr = DECISION_INSTRUCTION.format(title=phase.title, goal=phase.goal)
+        text = self._speak("pd", instr, effort=self.writing_effort, max_tokens=8000, kind="decision")
+        self._log(f"### [PD 결정 사항 — {phase.title}]\n\n{text}", kind="decision", role="pd", body=text)
+        p = self.out_dir / "00_결정사항.md"
+        prev = p.read_text(encoding="utf-8") if p.exists() else "# 결정 사항\n"
+        p.write_text(prev + f"\n## {phase.title}\n\n{text}\n", encoding="utf-8")
+        return text
+
     def _human_feedback(self, phase: Phase) -> None:
         if not self.interactive:
             return
@@ -421,8 +443,11 @@ class CrewMeeting:
                       kind="moderator", role="pd", body=f"{ROLES[decision['next_speaker']]['name']}님 — {decision['directive']}")
             self._turn(decision["next_speaker"], decision["directive"])
 
+        self._decide(phase)
+
         if phase.deliverable:
             role, filename, instr = phase.deliverable
+            instr += " 반드시 이번 단계의 'PD 결정 사항'(00_결정사항.md)을 그대로 반영하고, 결정과 다른 내용은 쓰지 않는다."
             doc = self._turn(role, instr, long=True, kind="deliverable")
             (self.out_dir / filename).write_text(doc, encoding="utf-8")
             print(f"\n\033[32m💾 저장: {self.out_dir / filename}\033[0m")

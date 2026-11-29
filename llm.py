@@ -31,7 +31,7 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).parent
-KINDS = ["opening", "discussion", "moderator", "deliverable", "shotlist", "sound_plan", "review", "metadata"]
+KINDS = ["opening", "discussion", "moderator", "decision", "deliverable", "shotlist", "sound_plan", "review", "metadata"]
 
 
 class MinimaxUnavailable(RuntimeError):
@@ -106,11 +106,12 @@ def plan(out: Path, mode: str | None = None, overrides: list | None = None) -> d
         row = {"phase": ph.key, "title": ph.title,
                "opening": {role: r("opening", ph.key, role) for role, _ in ph.opening},
                "discussion": r("discussion", ph.key), "moderator": r("moderator", ph.key),
+               "decision": r("decision", ph.key, "pd"),
                "deliverable": {ph.deliverable[1]: r("deliverable", ph.key, ph.deliverable[0])} if ph.deliverable else {}}
         if ph.key == "visual":
             row["shotlist"] = r("shotlist", "visual", "ad")
             row["sound_plan"] = r("sound_plan", "visual", "sound")
-        calls = list(row["opening"].values()) + [row["discussion"], row["moderator"]] * ph.free_turns \
+        calls = list(row["opening"].values()) + [row["discussion"], row["moderator"]] * ph.free_turns + [row["decision"]] \
             + list(row["deliverable"].values()) + [row.get("shotlist"), row.get("sound_plan")]
         mm += sum(1 for c in calls if c == "minimax")
         cl += sum(1 for c in calls if c == "claude")
@@ -134,7 +135,8 @@ def plan_text(data: dict) -> str:
         op = ", ".join(f"{k}={v}" for k, v in row["opening"].items())
         dv = ", ".join(f"{k}={v}" for k, v in row["deliverable"].items())
         extra = "".join(f" · {k} {row[k]}" for k in ("shotlist", "sound_plan") if k in row)
-        lines.append(f"- {row['title']}: 발언[{op}] · 토론 {row['discussion']} · 진행 {row['moderator']} · 산출물[{dv}]{extra}")
+        lines.append(f"- {row['title']}: 발언[{op}] · 토론 {row['discussion']} · 진행 {row['moderator']} · "
+                     f"결정 {row['decision']} · 산출물[{dv}]{extra}")
     if not data["minimax_ready"]:
         lines.append(f"⚠ MiniMax 사용 불가 → 모두 Claude로 진행: {data['minimax_note']}")
     return "\n".join(lines)
@@ -245,6 +247,21 @@ def chat_json(system: str, prompt: str, schema: dict, **kw) -> dict:
     raise MinimaxUnavailable("JSON 형식 응답을 받지 못함")
 
 
+def looks_bad(text: str) -> str:
+    """MiniMax 출력의 흔한 문제(빈 응답, 중국어 섞임, 영어 단어 과다 섞임)를 잡는다. 문제가 없으면 ''."""
+    t = text.strip()
+    if len(t) < 20:
+        return "빈 응답"
+    han = len(re.findall(r"[\u4e00-\u9fff]", t))
+    if han > max(3, len(t) * 0.01):
+        return f"한자/중국어 {han}자"
+    hangul = len(re.findall(r"[\uac00-\ud7a3]", t))
+    latin_words = re.findall(r"(?<![A-Za-z])[A-Za-z]{3,}(?![A-Za-z])", re.sub(r"`[^`]*`|\([^)]*\)", "", t))
+    if hangul > 200 and len(latin_words) > hangul / 25:
+        return f"영어 단어 과다 {len(latin_words)}개"
+    return ""
+
+
 # ---------- 회의 (구독 세션용) ----------
 def _context(out: Path, limit: int = 60000) -> str:
     log = (out / "회의록.md").read_text(encoding="utf-8") if (out / "회의록.md").exists() else "(아직 없음)"
@@ -272,9 +289,14 @@ def _append_log(out: Path, phase: str, role: str, kind: str, text: str, model: s
 def turn(out: Path, phase: str, role: str, instruction: str, doc: str | None = None, dry_run: bool = False) -> str:
     from crew import SYSTEM_PROMPT, turn_prompt
     kind = "document" if doc else "turn"
+    if doc:
+        instruction += " 반드시 이번 단계의 'PD 결정 사항'(00_결정사항.md)을 그대로 반영하고, 결정과 다른 내용은 쓰지 않는다."
     text = chat(SYSTEM_PROMPT, _context(out) + "\n\n" + turn_prompt(role, instruction), out=out,
                 meta={"kind": "deliverable" if doc else "discussion", "phase": phase, "role": role},
                 max_tokens=16000 if doc else 3000, dry_run=dry_run)
+    bad = "" if dry_run else looks_bad(text)
+    if bad:  # 기록하지 않고 Claude로 넘긴다
+        raise MinimaxUnavailable(f"출력 품질 문제({bad}) — 이 발언은 Claude로 다시 받으세요")
     _append_log(out, phase, role, kind, text, "minimax")
     if doc:
         (out / doc).write_text(text, encoding="utf-8")
@@ -324,7 +346,7 @@ def status(out: Path | None = None) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description="PD의 LLM 배분 (MiniMax ↔ Claude)")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    a = sub.add_parser("plan"); a.add_argument("out"); a.add_argument("--mode", choices=["save", "balanced", "quality"])
+    a = sub.add_parser("plan"); a.add_argument("out"); a.add_argument("--mode", choices=["decision", "save", "balanced", "quality"])
     a.add_argument("--override", action="append", default=[], help="kind:phase:role=backend (예: opening:story:writer=claude)")
     a = sub.add_parser("route"); a.add_argument("out"); a.add_argument("--kind", required=True, choices=KINDS)
     a.add_argument("--phase", default=""); a.add_argument("--role", default="")

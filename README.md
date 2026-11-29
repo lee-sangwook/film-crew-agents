@@ -177,8 +177,9 @@ python media.py generate output/내작품 --what voice
 - 편집: `media/` 폴더의 영상·음성을 DaVinci Resolve(무료)나 CapCut으로 불러와 `06_샷리스트.json`의 shot_id 순서대로 배치하면 됩니다.
 
 ## PD의 LLM 배분: MiniMax(기획 토론·초안) ↔ Claude(품질 결정)
-- 기획 단계부터 PD가 일을 나눕니다. 모드는 `credit_policy.json`의 `llm.pd_mode`로 정하고, 작품마다 `python llm.py plan output/<작품> --mode save|balanced|quality`로 바꿀 수 있습니다. 결과는 `media/pd/llm_plan.json`에 저장됩니다.
-  - **balanced**(기본): 부서 발언, 자유 토론, 진행자 지명, 01~03 문서 초안은 MiniMax가 맡습니다. 04 시나리오, 05 최종 기획안, 06 바이블, 샷 리스트, 사운드 플랜, 이미지 검수는 Claude가 맡습니다.
+- 기획 단계부터 PD가 일을 나눕니다. 모드는 `credit_policy.json`의 `llm.pd_mode`로 정하고, 작품마다 `python llm.py plan output/<작품> --mode decision|save|balanced|quality`로 바꿀 수 있습니다. 결과는 `media/pd/llm_plan.json`에 저장됩니다.
+  - **decision**(기본): 핵심 결정만 Claude가 합니다. 단계마다 PD 결정(확정 사항·수정 지시·미결 → `00_결정사항.md`), 04 시나리오 최종고, 샷리스트(핵심/일반 컷 = 크레딧 배분), 이미지 검수가 Claude입니다. 부서 발언, 토론, 진행, 01·02·03·05 문서와 06 바이블 초안, 사운드 플랜은 MiniMax가 합니다. MiniMax 출력에 중국어가 섞이거나 빈 응답이 오면 그 발언은 자동으로 Claude로 넘깁니다.
+  - **balanced**: 부서 발언, 자유 토론, 진행자 지명, 01~03 문서 초안은 MiniMax가 맡습니다. 04 시나리오, 05 최종 기획안, 06 바이블, 샷 리스트, 사운드 플랜, 이미지 검수는 Claude가 맡습니다.
   - **save**: 시나리오 최종고, 샷 리스트, 검수만 Claude가 하고 나머지는 모두 MiniMax가 합니다.
   - **quality**: 진행자 지명과 프리프로덕션 토론만 MiniMax가 하고 나머지는 Claude가 합니다.
 - **과금 방지**
