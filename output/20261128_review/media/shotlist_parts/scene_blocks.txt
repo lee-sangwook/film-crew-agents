@@ -1,0 +1,41 @@
+101: Hotel Room/morning
+102: Lobby Gate/gate_morning
+103: Floor14 Open Plan/day
+104: Emergency Stairwell/stair_day
+201: Floor14 Open Plan/night_team
+202: Corridor/night
+203: Marcus Office/night
+204: Corridor/night
+205: Floor14 Open Plan/night_empty
+301: Floor14 Open Plan/dawn
+302: Floor14 Open Plan/day
+303: Team Meeting Room/day
+304: Floor14 Open Plan/day
+305: Corridor/day
+306: Elevator/stalled
+401: Floor14 Open Plan/day
+402: Subway Two Cars/evening
+403: Team Meeting Room/day
+501: Copy Room/lit
+502: Floor14 Open Plan/evening, Copy Room/lit
+503: Copy Room/lights_out
+601: Floor14 Open Plan/weekend_empty
+602: Building Entrance/rain_night
+603: Apartment Hallway/rain_night
+701: Nora Living Room/morning
+702: HR Office/day
+703: Small Meeting Room/evening
+704: Lobby Gate/lobby_evening
+705: Building Entrance/evening_dry
+801: Emergency Stairwell/stair_day
+802: Corridor/day
+803: Marcus Office/late_day
+804: Corridor/day
+805: Floor14 Open Plan/night_empty
+901: Floor14 Open Plan/night_empty
+902: Server Room/night
+903: Floor14 Open Plan/night_empty
+904: Nora Living Room/night_sofa
+905: Floor14 Open Plan/dawn
+1001: Auditorium/stage
+1002: Auditorium/aisle
