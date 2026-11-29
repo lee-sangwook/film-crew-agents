@@ -9,8 +9,8 @@
       "at": "2026-11-29T11:03:18"
     },
     "runway": {
-      "credits": 2261.0,
-      "at": "2026-11-29T11:03:19"
+      "credits": 2186.0,
+      "at": "2026-11-29T15:50:07"
     }
   },
   "entries": [
@@ -1000,6 +1000,13 @@
       "name": "audio_test_E03_c09",
       "credits": 5.0,
       "job_id": "e3e8cd00-9ac9-410c-84b7-bce5750c75c4"
+    },
+    {
+      "at": "2026-11-29T15:50:07",
+      "service": "runway",
+      "name": "runway_test_E01_c10",
+      "credits": 75.0,
+      "job_id": "f569f088-d096-421f-a47b-27bd0a7636a8"
     }
   ]
 }
