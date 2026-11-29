@@ -169,6 +169,56 @@
       "ok": true,
       "input_tokens": 43084,
       "output_tokens": 5800
+    },
+    {
+      "at": "2026-11-29T15:25:32",
+      "kind": "discussion",
+      "phase": "review",
+      "role": "sound",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 29877,
+      "output_tokens": 495
+    },
+    {
+      "at": "2026-11-29T15:25:33",
+      "kind": "discussion",
+      "phase": "review",
+      "role": "writer",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 29799,
+      "output_tokens": 608
+    },
+    {
+      "at": "2026-11-29T15:25:33",
+      "kind": "discussion",
+      "phase": "review",
+      "role": "ad",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 29626,
+      "output_tokens": 605
+    },
+    {
+      "at": "2026-11-29T15:25:34",
+      "kind": "discussion",
+      "phase": "review",
+      "role": "dop",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 29724,
+      "output_tokens": 659
+    },
+    {
+      "at": "2026-11-29T15:25:38",
+      "kind": "discussion",
+      "phase": "review",
+      "role": "director",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 29826,
+      "output_tokens": 616
     }
   ]
 }
