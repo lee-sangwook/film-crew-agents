@@ -6,18 +6,34 @@
    }
   },
   "video_general": {
+   "service": "higgsfield",
+   "tool": "generate_video",
+   "model": "seedance_2_0_mini",
    "params": {
-    "variant": "minimax-2.3-fast",
-    "resolution": "768",
+    "resolution": "720p",
+    "generate_audio": true,
     "aspect_ratio": "9:16"
-   }
+   },
+   "durations": [
+    5
+   ],
+   "est_credits": 5
   },
   "video_key": {
+   "service": "higgsfield",
+   "tool": "generate_video",
+   "model": "kling3_0",
    "params": {
-    "resolution": "1080p",
+    "mode": "std",
+    "sound": "on",
     "aspect_ratio": "9:16"
-   }
+   },
+   "durations": [
+    5
+   ],
+   "est_credits": 8.75
   }
  },
- "_note": "이 작품은 9:16 세로(6단계 PD 결정). 콘티·영상 생성 비율을 9:16으로 덮어쓴다. 인물 시트·장소 기준 이미지는 기본(16:9) 유지."
+ "_note": "이 작품은 9:16 세로(6단계 PD 결정). 콘티·영상 생성 비율을 9:16으로 덮어쓴다. 인물 시트·장소 기준 이미지는 기본(16:9) 유지.",
+ "_note_audio": "2026-11-29 클라이언트 결정: 영상 생성 때 대사·동기 효과음 포함(음악 금지), 음악·보강 효과음은 편집에서. 14_영상오디오_워크플로우.md"
 }
