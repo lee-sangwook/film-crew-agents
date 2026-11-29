@@ -1,0 +1,23 @@
+{
+ "mcp_routing": {
+  "storyboard_image": {
+   "params": {
+    "aspect_ratio": "9:16"
+   }
+  },
+  "video_general": {
+   "params": {
+    "variant": "minimax-2.3-fast",
+    "resolution": "768",
+    "aspect_ratio": "9:16"
+   }
+  },
+  "video_key": {
+   "params": {
+    "resolution": "1080p",
+    "aspect_ratio": "9:16"
+   }
+  }
+ },
+ "_note": "이 작품은 9:16 세로(6단계 PD 결정). 콘티·영상 생성 비율을 9:16으로 덮어쓴다. 인물 시트·장소 기준 이미지는 기본(16:9) 유지."
+}

@@ -1,6 +1,6 @@
 {
  "style_prompt": "Cinematic live-action vertical 9:16 frame, contemporary New York office romance with quiet suspense, restrained corporate realism, tactile close-ups of hands, pens, paper and door handles, shallow depth of field with a single point of focus, low-saturation palette of graphite, navy, concrete gray, brass and cold white, natural skin tones kept warmer than the cool surroundings, rich deep blacks with retained shadow detail, soft highlight roll-off, fine subtle film texture, clean uncluttered backgrounds, composition built top to bottom with dark negative space above and the key object or hands in the lower middle of the frame, blank surfaces wherever text would appear.",
- "negative_prompt": "explicit nudity, sexual content, visible nipples, lingerie, fetish framing, seductive posing, sensual lip close-up, kissing, bodies pressed together, readable text, letters, numbers, captions, subtitles, logos, brand names, signage, app interface, watermark, red ink, red pen, red props, goldfish, aquarium, fireworks, neon lights, oversaturated colors, orange and teal grading, letterbox bars, horizontal framing, crushed blacks, blown highlights, flat bright lighting, plastic skin, beauty filter, heavy film grain, strong vignette, fisheye distortion, duplicate faces, extra fingers, deformed hands",
+ "negative_prompt": "explicit nudity, sexual content, visible nipples, lingerie, fetish framing, seductive posing, sensual lip close-up, kissing, bodies pressed together, readable text, letters, numbers, captions, subtitles, logos, brand names, signage, app interface, watermark, red ink, red pen, red props, goldfish, aquarium, fireworks, neon lights, oversaturated colors, orange and teal grading, letterbox bars, horizontal framing, crushed blacks, blown highlights, flat bright lighting, plastic skin, beauty filter, heavy film grain, strong vignette, fisheye distortion, duplicate faces, extra fingers, deformed hands, bare shoulders, bare chest, bare back, exposed skin below the collarbone, teenager, boyish face, school uniform, childlike features",
  "characters": [
   {
    "name": "Nora",
@@ -47,7 +47,7 @@
       1001,
       1002
      ],
-     "description": "tailored charcoal or navy suit jacket and trousers over a plain pale blouse, low-heeled shoes, matte and unadorned; at home in scene 904 the jacket is off and draped nearby, same blouse"
+     "description": "tailored charcoal or navy suit jacket and trousers over a plain pale blouse, low-heeled shoes, matte and unadorned"
     },
     {
      "id": "weekend",
@@ -80,7 +80,7 @@
     "face": "narrow rounded-square face",
     "hair": "short textured dark brown-black hair",
     "skin": "light olive skin with warm undertone",
-    "distinctive": "messenger bag across the body, sleeve cuffs always cover the wrists, no visible wristwatch, rubs the tip of his nose after a lie"
+    "distinctive": "messenger bag across the body, sleeve cuffs always cover the wrists, no visible wristwatch"
    },
    "outfits": [
     {
@@ -120,7 +120,7 @@
       905,
       1001
      ],
-     "description": "oversized gray suit, pale shirt, narrow dark tie, scuffed dark shoes, round thin dark-frame non-prescription glasses, shoulders slightly rounded and folded in to look smaller; in scene 101 the glasses are folded on the nightstand"
+     "description": "oversized gray suit, pale shirt, narrow dark tie, scuffed dark shoes, round thin dark-frame non-prescription glasses, shoulders slightly rounded and folded in to look smaller"
     },
     {
      "id": "no_glasses",
@@ -382,7 +382,7 @@
       903
      ],
      "time_of_day": "night",
-     "weather": "dark windows with distant out-of-focus city lights",
+     "weather": "dark windows with distant out-of-focus city lights; all desks unoccupied, chairs pushed in, most monitors off",
      "lighting": "overhead practicals, cool fluorescent ambience, dark eye sockets, soft pool of desk light"
     },
     {
@@ -504,7 +504,7 @@
       801
      ],
      "time_of_day": "daytime",
-     "weather": "not applicable, interior",
+     "weather": "interior",
      "lighting": "warm amber emergency source above the landing, hard downward shadows, cold-gray concrete bounce"
     },
     {
@@ -513,7 +513,7 @@
       105
      ],
      "time_of_day": "daytime",
-     "weather": "not applicable, interior",
+     "weather": "interior",
      "lighting": "single phone-screen glow in darkness, cool soft light on hands only, surroundings falling to black"
     }
    ]
@@ -536,7 +536,7 @@
       204
      ],
      "time_of_day": "night",
-     "weather": "not applicable, interior",
+     "weather": "interior",
      "lighting": "overhead practicals, cool fluorescent ambience, dark eye sockets, soft pool of desk light"
     },
     {
@@ -547,7 +547,7 @@
       804
      ],
      "time_of_day": "daytime",
-     "weather": "not applicable, interior",
+     "weather": "interior",
      "lighting": "cool daylight from camera-left windows, soft gray bounce, restrained contrast, neutral skin tones"
     }
    ]
@@ -601,7 +601,7 @@
       502
      ],
      "time_of_day": "day to evening, interior",
-     "weather": "not applicable, interior",
+     "weather": "interior",
      "lighting": "single overhead fluorescent panel, hard-edged pool of light, surrounding gray falloff, fluorescent green-gray skin cast"
     },
     {
@@ -610,7 +610,7 @@
       503
      ],
      "time_of_day": "evening, interior",
-     "weather": "not applicable, interior",
+     "weather": "interior",
      "lighting": "darkness broken only by a moving copier scan light, cold sweep across hands and paper"
     }
    ]
@@ -655,7 +655,7 @@
       306
      ],
      "time_of_day": "evening",
-     "weather": "not applicable, interior",
+     "weather": "interior",
      "lighting": "cool-white ceiling panel, even metallic reflections"
     },
     {
@@ -664,7 +664,7 @@
       307
      ],
      "time_of_day": "evening",
-     "weather": "not applicable, interior",
+     "weather": "interior",
      "lighting": "very low amber emergency light from above, narrow vertical falloff, near-black steel reflections"
     }
    ]
@@ -708,7 +708,7 @@
       902
      ],
      "time_of_day": "night",
-     "weather": "not applicable, interior",
+     "weather": "interior",
      "lighting": "cold rack LEDs, hard blue-steel highlights, deep black cable shadows, narrow face illumination"
     }
    ]
@@ -730,7 +730,7 @@
       1001
      ],
      "time_of_day": "daytime event",
-     "weather": "not applicable, interior",
+     "weather": "interior",
      "lighting": "cool-white stage wash from above, narrow warm key on Henry, dark raked seating falloff, restrained contrast"
     },
     {
@@ -739,7 +739,7 @@
       1002
      ],
      "time_of_day": "daytime event",
-     "weather": "not applicable, interior",
+     "weather": "interior",
      "lighting": "cool-white stage wash from above, narrow warm key on Henry, dark raked seating falloff, restrained contrast"
     }
    ]
@@ -836,7 +836,7 @@
       703
      ],
      "time_of_day": "evening",
-     "weather": "not applicable, interior",
+     "weather": "interior",
      "lighting": "dim evening room light, a flashlight beam sweeping above the frosted glass band"
     }
    ]
@@ -2388,7 +2388,7 @@
    "lighting": "cool daylight from camera-left windows, soft gray bounce, restrained contrast, neutral skin tones",
    "continuity": "[6.5초] c8과 같은 복도·같은 위치에서 두 사람이 멈춤. Eli 손에 서류철(c8에서 받음). Nora가 몸을 돌려 정면 반측면. 180도 규칙 유지.",
    "chain_from_previous": false,
-   "image_prompt": "Two-shot in a bright office corridor, a woman in a charcoal suit with a neat low bun stops and turns back to a tall lean man in round glasses and an oversized gray suit holding a slate gray folder, soft daylight from the end window, dark negative space above",
+   "image_prompt": "Two-shot in a bright office corridor, a woman in a charcoal suit with a neat low bun stops and turns back to a tall lean man in round glasses and an oversized gray suit holding a slate gray folder, dark negative space above",
    "video_prompt": "The woman stops and turns to the man as he answers, locked-off camera",
    "dialogue": [
     {
