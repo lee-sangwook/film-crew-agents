@@ -14,8 +14,10 @@
    "prompt": "character reference sheet, front view, three-quarter view, side view and back view of the same person, full body and face close-up, neutral expression, flat even lighting with no shadows, neutral 18% grey background. woman in her early 30s, average height, upright vertical posture, long oval face, steady level gaze, minimal makeup, dark brown hair in a neat low bun, fair skin with cool undertone, precise steady hands, upright posture like a vertical line, no heavy makeup, no power-heel styling, wearing tailored charcoal or navy suit jacket and trousers over a plain pale blouse, low-heeled shoes, matte and unadorned. Cinematic live-action vertical 9:16 frame, contemporary New York office romance with quiet suspense, restrained corporate realism, tactile close-ups of hands, pens, paper and door handles, shallow depth of field with a single point of focus, low-saturation palette of graphite, navy, concrete gray, brass and cold white, natural skin tones kept warmer than the cool surroundings, rich deep blacks with retained shadow detail, soft highlight roll-off, fine subtle film texture, clean uncluttered backgrounds, composition built top to bottom with dark negative space above and the key object or hands in the lower middle of the frame, blank surfaces wherever text would appear.",
    "start_image": null,
    "target": "media/images/sheet_Nora__suit.png",
-   "status": "todo",
-   "est_credits": null
+   "status": "done",
+   "est_credits": null,
+   "credits": 2.0,
+   "job_id": "7dd8799c-f36f-41fe-8aa3-d4f008c443d5"
   },
   {
    "name": "sheet_Nora__weekend",
@@ -59,8 +61,10 @@
    "prompt": "character reference sheet, front view, three-quarter view, side view and back view of the same person, full body and face close-up, neutral expression, flat even lighting with no shadows, neutral 18% grey background. man in his late 20s, tall lean frame, narrow rounded-square face, short textured dark brown-black hair, light olive skin with warm undertone, messenger bag across the body, sleeve cuffs always cover the wrists, no visible wristwatch, wearing oversized gray suit, pale shirt, narrow dark tie, scuffed dark shoes, round thin dark-frame non-prescription glasses, shoulders slightly rounded and folded in to look smaller. Cinematic live-action vertical 9:16 frame, contemporary New York office romance with quiet suspense, restrained corporate realism, tactile close-ups of hands, pens, paper and door handles, shallow depth of field with a single point of focus, low-saturation palette of graphite, navy, concrete gray, brass and cold white, natural skin tones kept warmer than the cool surroundings, rich deep blacks with retained shadow detail, soft highlight roll-off, fine subtle film texture, clean uncluttered backgrounds, composition built top to bottom with dark negative space above and the key object or hands in the lower middle of the frame, blank surfaces wherever text would appear.",
    "start_image": null,
    "target": "media/images/sheet_Eli__glasses.png",
-   "status": "todo",
-   "est_credits": null
+   "status": "done",
+   "est_credits": null,
+   "credits": 2.0,
+   "job_id": "d42380d3-67d0-482d-ac7a-bfd66f02ea20"
   },
   {
    "name": "sheet_Eli__no_glasses",
@@ -254,8 +258,10 @@
    "prompt": "establishing wide shot of an empty location, no people, clear view of the whole space and its landmark details. glass-partition corporate floor, pale oak, brushed aluminum, warm gray carpet, rectangular ceiling lights, single structural column, city-facing window wall, neutral stone and charcoal palette, restrained corporate realism, late-2010s finishes, night, dark windows with distant out-of-focus city lights; all desks unoccupied, chairs pushed in, most monitors off, overhead practicals, cool fluorescent ambience, dark eye sockets, soft pool of desk light. Cinematic live-action vertical 9:16 frame, contemporary New York office romance with quiet suspense, restrained corporate realism, tactile close-ups of hands, pens, paper and door handles, shallow depth of field with a single point of focus, low-saturation palette of graphite, navy, concrete gray, brass and cold white, natural skin tones kept warmer than the cool surroundings, rich deep blacks with retained shadow detail, soft highlight roll-off, fine subtle film texture, clean uncluttered backgrounds, composition built top to bottom with dark negative space above and the key object or hands in the lower middle of the frame, blank surfaces wherever text would appear.",
    "start_image": null,
    "target": "media/images/loc_Floor14 Open Plan__night_empty.png",
-   "status": "todo",
-   "est_credits": null
+   "status": "done",
+   "est_credits": null,
+   "credits": 2.0,
+   "job_id": "da250a2e-fec6-4560-9f8b-97dd92c6fe94"
   },
   {
    "name": "loc_Floor14 Open Plan__dawn",
@@ -434,8 +440,10 @@
    "prompt": "establishing wide shot of an empty location, no people, clear view of the whole space and its landmark details. long office corridor, pale oak veneer, smoked glass meeting-room doors, low ceiling grid, linear wall lights, dark end wall, warm gray and black palette, restrained corporate realism, daytime, interior, cool daylight from camera-left windows, soft gray bounce, restrained contrast, neutral skin tones. Cinematic live-action vertical 9:16 frame, contemporary New York office romance with quiet suspense, restrained corporate realism, tactile close-ups of hands, pens, paper and door handles, shallow depth of field with a single point of focus, low-saturation palette of graphite, navy, concrete gray, brass and cold white, natural skin tones kept warmer than the cool surroundings, rich deep blacks with retained shadow detail, soft highlight roll-off, fine subtle film texture, clean uncluttered backgrounds, composition built top to bottom with dark negative space above and the key object or hands in the lower middle of the frame, blank surfaces wherever text would appear.",
    "start_image": null,
    "target": "media/images/loc_Corridor__day.png",
-   "status": "todo",
-   "est_credits": null
+   "status": "done",
+   "est_credits": null,
+   "credits": 2.0,
+   "job_id": "23e8cf1e-c500-4183-b6d1-5414e42d3b6b"
   },
   {
    "name": "loc_Marcus Office__night",
@@ -899,8 +907,10 @@
    "prompt": "product reference shot of a single object, centered, front and three-quarter view, flat even lighting, neutral grey background. matte black smartphone with no case, matte black, matte metal body, screen showing a blank softly glowing surface, content added in post, condition: screen lit, held in Eli's hand, lying on his lap, or lying on the desk; in scene 100 the alarm glow, in scene 205 lying on the desk with his hand beside it. Cinematic live-action vertical 9:16 frame, contemporary New York office romance with quiet suspense, restrained corporate realism, tactile close-ups of hands, pens, paper and door handles, shallow depth of field with a single point of focus, low-saturation palette of graphite, navy, concrete gray, brass and cold white, natural skin tones kept warmer than the cool surroundings, rich deep blacks with retained shadow detail, soft highlight roll-off, fine subtle film texture, clean uncluttered backgrounds, composition built top to bottom with dark negative space above and the key object or hands in the lower middle of the frame, blank surfaces wherever text would appear.",
    "start_image": null,
    "target": "media/images/prop_Eli Second Phone.png",
-   "status": "todo",
-   "est_credits": null
+   "status": "done",
+   "est_credits": null,
+   "credits": 2.0,
+   "job_id": "604b2867-7410-4201-892a-d9bf15836bf6"
   },
   {
    "name": "prop_Eli Phone",
@@ -1394,8 +1404,10 @@
    "prompt": "Wide shot of a dark empty open-plan office at night, a tall lean man in round dark-frame glasses and an oversized gray suit sits at a desk lit only by cool monitor glow holding a matte black smartphone with no case to his ear, empty chairs and desks falling into deep shadow, empty floor, no other people, dark negative space above. Framing: wide shot. Lighting: overhead practicals, cool fluorescent ambience, dark eye sockets, soft pool of desk light. Characters — Eli: man in his late 20s, tall lean frame, narrow rounded-square face, short textured dark brown-black hair, light olive skin with warm undertone, messenger bag across the body, sleeve cuffs always cover the wrists, no visible wristwatch, wearing oversized gray suit, pale shirt, narrow dark tie, scuffed dark shoes, round thin dark-frame non-prescription glasses, shoulders slightly rounded and folded in to look smaller. Location: glass-partition corporate floor, pale oak, brushed aluminum, warm gray carpet, rectangular ceiling lights, single structural column, city-facing window wall, neutral stone and charcoal palette, restrained corporate realism, late-2010s finishes, night, dark windows with distant out-of-focus city lights; all desks unoccupied, chairs pushed in, most monitors off, overhead practicals, cool fluorescent ambience, dark eye sockets, soft pool of desk light. Props: Eli Second Phone: matte black smartphone with no case, matte black, matte metal body, screen showing a blank softly glowing surface, content added in post, condition: screen lit, held in Eli's hand, lying on his lap, or lying on the desk; in scene 100 the alarm glow, in scene 205 lying on the desk with his hand beside it. Cinematic live-action vertical 9:16 frame, contemporary New York office romance with quiet suspense, restrained corporate realism, tactile close-ups of hands, pens, paper and door handles, shallow depth of field with a single point of focus, low-saturation palette of graphite, navy, concrete gray, brass and cold white, natural skin tones kept warmer than the cool surroundings, rich deep blacks with retained shadow detail, soft highlight roll-off, fine subtle film texture, clean uncluttered backgrounds, composition built top to bottom with dark negative space above and the key object or hands in the lower middle of the frame, blank surfaces wherever text would appear.",
    "start_image": null,
    "target": "media/images/E02_c06.png",
-   "status": "todo",
-   "est_credits": null
+   "status": "done",
+   "est_credits": null,
+   "credits": 2.0,
+   "job_id": "350b0970-1051-49a3-9174-ab5ea2926fed"
   },
   {
    "name": "E02_c07",
@@ -1649,8 +1661,10 @@
    "prompt": "Two-shot in a bright office corridor, a woman in a charcoal suit with a neat low bun stops and turns back to a tall lean man in round glasses and an oversized gray suit holding a slate gray folder, dark negative space above. Framing: medium two-shot. Lighting: cool daylight from camera-left windows, soft gray bounce, restrained contrast, neutral skin tones. Characters — Eli: man in his late 20s, tall lean frame, narrow rounded-square face, short textured dark brown-black hair, light olive skin with warm undertone, messenger bag across the body, sleeve cuffs always cover the wrists, no visible wristwatch, wearing oversized gray suit, pale shirt, narrow dark tie, scuffed dark shoes, round thin dark-frame non-prescription glasses, shoulders slightly rounded and folded in to look smaller; Nora: woman in her early 30s, average height, upright vertical posture, long oval face, steady level gaze, minimal makeup, dark brown hair in a neat low bun, fair skin with cool undertone, precise steady hands, upright posture like a vertical line, no heavy makeup, no power-heel styling, wearing tailored charcoal or navy suit jacket and trousers over a plain pale blouse, low-heeled shoes, matte and unadorned. Location: long office corridor, pale oak veneer, smoked glass meeting-room doors, low ceiling grid, linear wall lights, dark end wall, warm gray and black palette, restrained corporate realism, daytime, interior, cool daylight from camera-left windows, soft gray bounce, restrained contrast, neutral skin tones. Cinematic live-action vertical 9:16 frame, contemporary New York office romance with quiet suspense, restrained corporate realism, tactile close-ups of hands, pens, paper and door handles, shallow depth of field with a single point of focus, low-saturation palette of graphite, navy, concrete gray, brass and cold white, natural skin tones kept warmer than the cool surroundings, rich deep blacks with retained shadow detail, soft highlight roll-off, fine subtle film texture, clean uncluttered backgrounds, composition built top to bottom with dark negative space above and the key object or hands in the lower middle of the frame, blank surfaces wherever text would appear.",
    "start_image": null,
    "target": "media/images/E03_c09.png",
-   "status": "todo",
-   "est_credits": null
+   "status": "done",
+   "est_credits": null,
+   "credits": 2.0,
+   "job_id": "8b74ae8d-97f6-4c41-9aea-4c9ab0647531"
   },
   {
    "name": "E03_c10",
