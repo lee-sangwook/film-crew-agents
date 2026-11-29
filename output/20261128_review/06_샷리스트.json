@@ -1371,7 +1371,7 @@
    "emotion": "방어",
    "camera": "wide shot, 35mm lens, eye level, slow push-in",
    "lighting": "soft early-morning window light from camera-left, low warm-neutral fill, controlled highlights",
-   "continuity": "[6.5초] L5 상한 정의 준수: 어깨선 위만 프레임에 보이고 그 아래는 침구뿐, 두 사람 사이 손 한 뼘 빈 침구. 침구(muted gray)는 목선(쇄골)까지 덮임. Eli의 둥근 안경은 협탁 위에 접어 둔 상태. 판정 절차(콘티 가판정, 키프레임 대조, 클립 후 최종 판정)를 거친 뒤에만 영상 생성. c1과 같은 침구·협탁 위치. Nora는 머리를 낮은 번 상태로 두되 베개에 눌린 흐트러짐 없이 단정.",
+   "continuity": "[5.5초 + 플래시 1초] L5 상한 정의 준수: 어깨선 위만 프레임에 보이고 그 아래는 침구뿐, 두 사람 사이 손 한 뼘 빈 침구. 침구(muted gray)는 목선(쇄골)까지 덮임. Eli의 둥근 안경은 협탁 위에 접어 둔 상태. 판정 절차(콘티 가판정, 키프레임 대조, 클립 후 최종 판정)를 거친 뒤에만 영상 생성. c1과 같은 침구·협탁 위치. Nora는 머리를 낮은 번 상태로 두되 베개에 눌린 흐트러짐 없이 단정.",
    "chain_from_previous": false,
    "image_prompt": "Wide shot of a hotel bed in cool morning window light, two people lying under muted gray bedding drawn up to their collarbones, only heads and necks visible above the shoulder line, one hand-span of empty gray bedding between their shoulders, contact limited to hands, above the shoulder line, one hand-span apart, the woman with a neat low bun has her eyes open looking at the ceiling, the man with short dark hair lies still beside her, round glasses folded on the nightstand beside a small lamp, sheer curtain at the tall window on the left, dark negative space above, clean composition",
    "video_prompt": "The woman's eyes open and her gaze turns slowly toward the ceiling while the man stays still beside her, slow push-in",
@@ -1388,7 +1388,18 @@
     }
    ],
    "sfx": "알람이 꺼짐, 린넨 스치는 소리",
-   "music_cue": "없음"
+   "music_cue": "없음",
+   "flash_insert": {
+    "id": "E01_f1",
+    "duration_sec": 1,
+    "position": "Nora가 눈을 뜬 직후(대사 사이)",
+    "summary": "어젯밤 조각 ①: Nora가 침대 위에 무릎을 꿇고 Eli의 셔츠 깃을 잡아끈다. 키스 직전.",
+    "image": "media/images/E01_f1.png",
+    "job_id": "69a7d65a-3a65-4fab-837f-0d95c48f7e69",
+    "lighting": "warm amber bedside lamp, deep shadows, night window — 아침 장면의 차가운 톤과 대비",
+    "video_prompt": "brief handheld movement, breath, no camera cut, 1 second",
+    "sound": "숨소리와 낮은 저음 한 번, 음악 없음, 대사 없음"
+   }
   },
   {
    "shot_id": "E01_c03",
@@ -1406,7 +1417,7 @@
    "emotion": "단호",
    "camera": "insert, 50mm lens, high angle, locked-off camera",
    "lighting": "soft early-morning window light from camera-left, low warm-neutral fill, controlled highlights",
-   "continuity": "[6.5초] 손만 프레임에 들어옴: Nora의 차콜 정장 재킷 소매와 정확한 손, 브라스 문손잡이. 얼굴은 프레임 밖(대사는 프레임 밖이라 립싱크 없음). 문 앞 바닥 가장자리에 c4에서 Eli가 줍는 검은 펜이 보여야 한다(무광 검정, 은색 클립, 닳은 그립). 카펫은 저파일 그레이지. 침대는 프레임 밖(Eli 없음).",
+   "continuity": "[5.5초 + 플래시 1초] 손만 프레임에 들어옴: Nora의 차콜 정장 재킷 소매와 정확한 손, 브라스 문손잡이. 얼굴은 프레임 밖(대사는 프레임 밖이라 립싱크 없음). 문 앞 바닥 가장자리에 c4에서 Eli가 줍는 검은 펜이 보여야 한다(무광 검정, 은색 클립, 닳은 그립). 카펫은 저파일 그레이지. 침대는 프레임 밖(Eli 없음).",
    "chain_from_previous": false,
    "image_prompt": "Insert from a high angle of a woman's hand with a charcoal suit jacket cuff pulling down a brass door handle of a hotel room door, the edge of low-pile greige carpet at the base of the door with a matte black click pen with a silver clip lying on it, soft cool morning light from the left, dark negative space above, hand in the lower middle of the frame",
    "video_prompt": "The hand pulls the brass door handle down and the door swings open, locked-off camera",
@@ -1418,7 +1429,18 @@
     }
    ],
    "sfx": "문 닫히는 소리",
-   "music_cue": "없음"
+   "music_cue": "없음",
+   "flash_insert": {
+    "id": "E01_f2",
+    "duration_sec": 1,
+    "position": "문손잡이를 당기는 순간",
+    "summary": "어젯밤 조각 ②: Eli의 흰 셔츠 등을 움켜쥐는 Nora의 손, 얼굴은 프레임 밖.",
+    "image": "media/images/E01_f2.png",
+    "job_id": "244ba51c-c783-4815-89c5-54823c547b57",
+    "lighting": "warm amber bedside lamp, deep shadows, night window — 아침 장면의 차가운 톤과 대비",
+    "video_prompt": "brief handheld movement, breath, no camera cut, 1 second",
+    "sound": "숨소리와 낮은 저음 한 번, 음악 없음, 대사 없음"
+   }
   },
   {
    "shot_id": "E01_c04",
@@ -1683,7 +1705,7 @@
    "emotion": "경고",
    "camera": "medium two-shot, 35mm lens, eye level, locked-off camera",
    "lighting": "warm amber emergency source above the landing, hard downward shadows, cold-gray concrete bounce",
-   "continuity": "[6.5초] L1: Nora의 손바닥은 Eli의 어깨 옆 콘크리트 벽에 닿고 둘 사이 몸 접촉 없음, 한 뼘 간격. Eli는 안경·큰 회색 정장·메신저백, 어깨를 접음. 계단 문은 오른쪽(문의 창은 투명 wire-glass, 서리 유리는 층계참 창만). 대사 중 Nora 시선은 Eli 눈높이.",
+   "continuity": "[5.5초 + 플래시 1초] L1: Nora의 손바닥은 Eli의 어깨 옆 콘크리트 벽에 닿고 둘 사이 몸 접촉 없음, 한 뼘 간격. Eli는 안경·큰 회색 정장·메신저백, 어깨를 접음. 계단 문은 오른쪽(문의 창은 투명 wire-glass, 서리 유리는 층계참 창만). 대사 중 Nora 시선은 Eli 눈높이.",
    "chain_from_previous": false,
    "image_prompt": "Two-shot in a concrete emergency stairwell, a woman in a charcoal suit steps close and presses one flat palm on the wall beside the shoulder of a tall man in round glasses and an oversized gray suit, contact limited to hands, above the shoulder line, one hand-span apart, charcoal steel handrail, recessed wall light, dark negative space above",
    "video_prompt": "The woman steps forward and presses her palm against the wall beside the man's shoulder while she speaks, locked-off camera",
@@ -1695,7 +1717,18 @@
     }
    ],
    "sfx": "계단 잔향",
-   "music_cue": "없음"
+   "music_cue": "없음",
+   "flash_insert": {
+    "id": "E01_f3",
+    "duration_sec": 1,
+    "position": "\"Last night never happened.\" 대사 직후",
+    "summary": "어젯밤 조각 ③: 반쯤 어둠에 묻힌 두 사람의 키스 옆모습. 안경 없는 Eli.",
+    "image": "media/images/E01_f3.png",
+    "job_id": "b06a3d7f-0d72-40c6-a3a6-9229b8212444",
+    "lighting": "warm amber bedside lamp, deep shadows, night window — 아침 장면의 차가운 톤과 대비",
+    "video_prompt": "brief handheld movement, breath, no camera cut, 1 second",
+    "sound": "숨소리와 낮은 저음 한 번, 음악 없음, 대사 없음"
+   }
   },
   {
    "shot_id": "E01_c13",
