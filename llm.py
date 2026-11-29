@@ -3,7 +3,7 @@
 원칙 (credit_policy.json의 "llm")
 - 토론 발언·진행·초안처럼 양이 많은 일은 MiniMax, 작품의 질을 정하는 문서(시나리오·최종 기획안·
   바이블·샷 리스트)와 이미지 검수는 Claude. 배분은 PD가 정하는 모드(save/balanced/quality)로 바꾼다.
-- 유료 과금 금지: MiniMax는 구독(Token Plan/Coding Plan) 키로만 쓴다. 정책의 plan_confirmed가
+- 유료 과금 금지: MiniMax는 M Plan(sk-cp-) 키로만 쓴다. 정책의 plan_confirmed가
   true가 아니면 부르지 않고 Claude로 돌린다. 잔액 부족(1008)·인증 오류가 나면 그 즉시 Claude로 돌리고
   잠시 다시 부르지 않는다. 프로젝트·5시간 창 호출 한도를 넘기지 않는다.
 
@@ -146,7 +146,7 @@ def available(out: Path | None = None) -> tuple[bool, str]:
     if not mm.get("enabled", True):
         return False, "정책에서 꺼짐 (llm.minimax.enabled=false)"
     if not mm.get("plan_confirmed"):
-        return False, ("구독(Token Plan/Coding Plan) 키 확인 전: 종량제 키로 과금될 수 있어 부르지 않음. "
+        return False, ("M Plan(sk-cp-) 키 확인 전: 종량제 키로 과금될 수 있어 부르지 않음. "
                        "구독 키를 등록한 뒤 credit_policy.json의 llm.minimax.plan_confirmed를 true로")
     st = _read_json(_status_path(), {})
     if st.get("blocked_until", 0) > time.time():

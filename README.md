@@ -182,7 +182,7 @@ python media.py generate output/내작품 --what voice
   - **save**: 시나리오 최종고, 샷 리스트, 검수만 Claude가 하고 나머지는 모두 MiniMax가 합니다.
   - **quality**: 진행자 지명과 프리프로덕션 토론만 MiniMax가 하고 나머지는 Claude가 합니다.
 - **과금 방지**
-  - MiniMax는 구독(Token Plan/Coding Plan) 키로만 씁니다. `llm.minimax.plan_confirmed`가 `true`일 때만 호출하고, 기본값은 `false`입니다.
+  - MiniMax는 M Plan(sk-cp-) 키로만 씁니다. `llm.minimax.plan_confirmed`가 `true`일 때만 호출하고, 기본값은 `false`입니다.
   - 잔액 부족(1008), 인증 오류, 할당량 초과가 나면 Claude로 넘기고 잠시 MiniMax를 부르지 않습니다.
   - 호출 횟수 한도는 작품당 300회, 5시간 창마다 80회입니다.
 - **사용 기록**: 작품별 `media/llm_ledger.json`에 남고, `python llm.py status output/<작품>`으로 확인합니다. 회의록.jsonl에는 발언마다 `llm` 필드가 붙고, 크레딧 리포트에도 요약이 들어갑니다.

@@ -208,19 +208,21 @@
     ]
   },
   "llm": {
-    "_note": "PD의 LLM 배분. Claude는 구독 세션(서브에이전트)·API 키 모두 가능, MiniMax는 구독(Token/Coding Plan) 키로만. 선택자 형식 kind:phase:role ('*'·생략 = 전체). kind: opening, discussion, moderator, deliverable, shotlist, sound_plan, review, metadata",
+    "_note": "PD의 LLM 배분. Claude는 구독 세션(서브에이전트)·API 키 모두 가능, MiniMax는 M Plan 키(sk-cp-, 구매 크레딧 차감)로만. 선택자 형식 kind:phase:role ('*'·생략 = 전체). kind: opening, discussion, moderator, deliverable, shotlist, sound_plan, review, metadata",
     "pd_mode": "balanced",
     "minimax": {
       "enabled": true,
-      "plan_confirmed": false,
-      "_plan_confirmed": "종량제 키는 호출마다 과금된다. 구독 플랜 키를 등록했을 때만 true로 바꾼다 (false면 MiniMax를 부르지 않고 Claude로 진행)",
+      "plan_confirmed": true,
+      "_plan_confirmed": "M Plan 키(sk-cp-)는 플랜 할당량→구매 크레딧(2026-11-29 기준 25,000) 순으로만 차감되고 종량제 잔액을 쓰지 않는다. 종량제 키(잔액 $0, 자동 충전 Off)로 바뀌면 1008로 거절되어 Claude로 넘어간다. 구독(Subscribe)·추가 구매(Add more)는 하지 않는다.",
       "base_url": "https://api.minimax.io/anthropic",
       "model": "MiniMax-M3",
       "fast_model": "MiniMax-M3.1-Flash",
       "max_calls_per_project": 300,
       "max_calls_per_5h": 80,
       "max_output_tokens_per_call": 16000,
-      "on_unavailable": "claude"
+      "on_unavailable": "claude",
+      "key_type": "m_plan (sk-cp-)",
+      "credits_purchased": 25000
     },
     "modes": {
       "save": {
