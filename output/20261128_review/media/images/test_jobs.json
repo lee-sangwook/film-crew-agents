@@ -158,7 +158,8 @@
  },
  "201": {
   "name": "E01_c02",
-  "job_id": "1fb91002-4a02-4d83-8cc8-047e00c2f6b5"
+  "job_id": "1fb91002-4a02-4d83-8cc8-047e00c2f6b5",
+  "status": "replaced: client asked for more exposure (v1 kept as E01_c02_v1_collarbone.png)"
  },
  "202": {
   "name": "E01_c03",
@@ -317,5 +318,10 @@
   "name": "E03_c10",
   "job_id": "94db85a2-bd64-4ce8-a8f5-06bc74f3b93d",
   "note": "round 2"
+ },
+ "201v2": {
+  "name": "E01_c02",
+  "job_id": "375240a8-db1a-434b-b85b-c9a5b31db67b",
+  "note": "v2 bare shoulders, client decision"
  }
 }

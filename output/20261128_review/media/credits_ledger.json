@@ -1,7 +1,7 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 4404.98,
+      "credits": 4402.98,
       "at": "2026-11-29T14:42:37"
     },
     "kling": {
@@ -566,6 +566,13 @@
       "name": "balance_sync",
       "credits": 0.0,
       "job_id": ""
+    },
+    {
+      "at": "2026-11-29T14:47:02",
+      "service": "higgsfield",
+      "name": "E01_c02_v2_bare_shoulders",
+      "credits": 2.0,
+      "job_id": "375240a8-db1a-434b-b85b-c9a5b31db67b"
     }
   ]
 }
