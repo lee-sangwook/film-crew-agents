@@ -243,7 +243,7 @@
     },
     "gemini": {
       "_note": "영상을 통째로 보는 1차 검수(video_qc_first·final_first)만 맡는다. via=cli: Gemini CLI를 개인 Google 계정 로그인(oauth-personal)으로 부른다 — API 키 불필요, PC에서 사용, API 키·Vertex·회사 프로젝트 환경 변수는 CLI에 넘기지 않음. via=api: 결제 계정 없는 AI Studio 키. 무료 사용분 입력은 Google이 제품 개선에 쓸 수 있으므로 미공개 작품을 보내도 되는지 사용자가 확인한 뒤 free_tier_confirmed를 true로. 쓸 수 없으면 기존 MiniMax 프레임 검수로 돌아간다.",
-      "enabled": true,
+      "enabled": false,
       "via": "cli",
       "free_tier_confirmed": false,
       "cli_model": null,
@@ -255,7 +255,8 @@
       ],
       "max_calls_per_project": 60,
       "max_calls_per_day": 40,
-      "max_output_tokens_per_call": 16000
+      "max_output_tokens_per_call": 16000,
+      "_hold": "2026-11-29 보류: Google이 개인 계정 로그인 Gemini CLI를 종료(PC 실측). 다시 쓸 때는 via를 api(AI Studio 무료 키, GEMINI_API_KEY)로 바꾸고 enabled를 true로."
     },
     "codex": {
       "_note": "교차 검수(시나리오 최종고·컴플라이언스 판정)에 다른 계열 모델의 2차 의견을 붙인다. 판정은 바꾸지 않고 의견만 남기며 결정은 Claude(PD)가 한다. ChatGPT 구독 로그인(codex login)일 때만 부르고, API 키 로그인(종량제)이면 부르지 않는다. 현재 프로젝트 폴더만 읽기 전용으로 연다.",
