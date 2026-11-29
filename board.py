@@ -165,8 +165,26 @@ def split_sections(text: str) -> list[dict]:
 
 
 # ---------------------------------------------------------------- export
-def export(out: Path, pid: str | None, title: str | None) -> Path:
-    pid = slug(pid or out.name)
+BOARD_URL = json.loads((Path(__file__).parent / "board_config.json").read_text(encoding="utf-8"))["url"] \
+    if (Path(__file__).parent / "board_config.json").exists() else ""
+
+
+def _sent_path(out: Path) -> Path:
+    return out / "media" / "board_sent.json"
+
+
+def export(out: Path, pid: str | None, title: str | None, changed_only: bool = True,
+           skip: set[str] | None = None) -> Path:
+    """보드에 올릴 문서를 만든다. changed_only면 지난번 올린 뒤 바뀐 문서만 (media/board_sent.json 기준).
+    skip: 보드에서 사람이 고친 문서 ID — 덮어쓰지 않는다. 올린 뒤 `board.py sent`로 기록을 확정한다."""
+    import hashlib
+    import projects
+    pinfo = projects.info(out)
+    pid = slug(pid or pinfo.get("board_id") or out.name)
+    title = title or pinfo.get("title")
+    sent = json.loads(_sent_path(out).read_text(encoding="utf-8")) if changed_only and _sent_path(out).exists() else {}
+    skip = skip or set()
+    hashes: dict[str, str] = {}
     dst = out / "board_sync"
     if dst.exists():
         shutil.rmtree(dst)
@@ -175,6 +193,13 @@ def export(out: Path, pid: str | None, title: str | None) -> Path:
     writes = []
 
     def put(collection: str, doc_id: str, data: dict) -> None:
+        h = hashlib.sha1(json.dumps(data, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+        key = f"{collection}/{doc_id}"
+        if doc_id in skip or key in skip:  # 보드에서 사람이 고친 문서: 덮어쓰지 않고 '보냄'으로도 기록하지 않음
+            return
+        hashes[key] = h
+        if collection != "projects" and sent.get(key) == h:
+            return
         f = docs_dir / f"{collection}__{doc_id}.json"
         f.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         writes.append({"op": "set", "collection": collection, "doc_id": doc_id, "file_path": str(f), "_size": f.stat().st_size})
@@ -204,6 +229,18 @@ def export(out: Path, pid: str | None, title: str | None) -> Path:
             put("sections", f"{pid}~d~{key}~{i:03d}", {
                 "project": pid, "stage": stage, "file": fname, "fileKey": key, "idx": i, "count": len(secs),
                 "heading": sct["heading"], "body": sct["body"], "editable": editable})
+
+    dp = out / "00_결정사항.md"  # PD 핵심 결정: 회의 단계별로 나눠 각 단계 결과물 탭에
+    if dp.exists():
+        for i, part in enumerate(dp.read_text(encoding="utf-8").split("\n## ")[1:]):
+            head, _, body = part.partition("\n")
+            stage = TITLE_TO_STAGE.get(head.strip())
+            if not stage:
+                continue
+            doc_stats.setdefault(stage, []).append("00_결정사항.md")
+            put("sections", f"{pid}~d~00~{stage}", {
+                "project": pid, "stage": stage, "file": "00_결정사항.md", "fileKey": "00", "idx": -1, "count": 1,
+                "heading": f"PD 결정 사항 — {head.strip()}", "body": body.strip()[:MAX_SECTION], "editable": False})
 
     state = {}
     sp = out / "pipeline_state.json"
@@ -241,10 +278,11 @@ def export(out: Path, pid: str | None, title: str | None) -> Path:
         size += w["_size"]
     if cur:
         batches.append(cur)
-    (dst / "batches.json").write_text(json.dumps({"project": pid, "batches": batches}, ensure_ascii=False, indent=1),
-                                      encoding="utf-8")
-    print(f"보드 동기화 준비: 프로젝트 '{pid}' · 발언 {sum(counts.values())} · 섹션 "
-          f"{sum(1 for w in writes if w['collection'] == 'sections')} · 묶음 {len(batches)}개 → {dst / 'batches.json'}")
+    (dst / "batches.json").write_text(json.dumps({"project": pid, "board_url": BOARD_URL, "batches": batches},
+                                                 ensure_ascii=False, indent=1), encoding="utf-8")
+    (dst / "pending_hashes.json").write_text(json.dumps(hashes), encoding="utf-8")
+    print(f"보드 동기화 준비: 프로젝트 '{title}' ({pid}) · 이번에 올릴 문서 {len(writes)}건"
+          f"{' (바뀐 것만)' if changed_only else ''} · 묶음 {len(batches)}개 → {dst / 'batches.json'}")
     return dst
 
 
@@ -328,7 +366,9 @@ def apply(out: Path, bundle: Path, pid: str | None = None) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="제작 보드 동기화")
-    ap.add_argument("command", choices=["export", "apply"])
+    ap.add_argument("command", choices=["export", "apply", "sent"])
+    ap.add_argument("--all", action="store_true", help="바뀌지 않은 문서도 모두 다시 올림")
+    ap.add_argument("--skip", help="보드에서 사람이 고친 문서 ID 목록(JSON 배열 파일) — 덮어쓰지 않음")
     ap.add_argument("out_dir")
     ap.add_argument("bundle", nargs="?")
     ap.add_argument("--project-id")
@@ -336,7 +376,17 @@ def main() -> None:
     a = ap.parse_args()
     out = Path(a.out_dir)
     if a.command == "export":
-        export(out, a.project_id, a.title)
+        skip = set(json.loads(Path(a.skip).read_text(encoding="utf-8"))) if a.skip else set()
+        export(out, a.project_id, a.title, changed_only=not a.all, skip=skip)
+    elif a.command == "sent":  # 보드에 실제로 쓴 뒤 호출: 이번에 올린 내용을 '보냄'으로 기록
+        ph = out / "board_sync" / "pending_hashes.json"
+        if not ph.exists():
+            raise SystemExit("먼저 export를 실행하세요.")
+        prev = json.loads(_sent_path(out).read_text(encoding="utf-8")) if _sent_path(out).exists() else {}
+        prev.update(json.loads(ph.read_text(encoding="utf-8")))
+        _sent_path(out).parent.mkdir(parents=True, exist_ok=True)
+        _sent_path(out).write_text(json.dumps(prev), encoding="utf-8")
+        print(f"보드 동기화 기록: {len(prev)}건")
     else:
         if not a.bundle:
             raise SystemExit("수정본 파일(또는 폴더)을 지정하세요.")

@@ -219,7 +219,7 @@ footer.status { position: sticky; bottom: 0; z-index: 5; background: var(--surfa
   ].map(([key,label,group]) => ({key,label,group,goal:"",status:"todo",messages:0,docs:[]}));
   const ROLE_COLOR = { pd:"#0f6b5c", writer:"#7a4bb3", director:"#b3372b", ad:"#4f6b85", dop:"#2f6fb3", gaffer:"#a86410",
     sound:"#2c8a8a", casting:"#b0477e", location:"#5f7f2f", art:"#9a5a2e" };
-  const KIND_LABEL = { turn:"발언", document:"문서 작성", moderator:"진행", client:"제작사 코멘트" };
+  const KIND_LABEL = { turn:"발언", document:"문서 작성", moderator:"진행", client:"제작사 코멘트", decision:"PD 결정" };
 
   const S = { projects: [], pid: null, project: null, msgs: [], secs: [], edits: [], stage: null, tab: "talk",
     canEdit: false, uid: null, names: {}, editing: null, showOrig: new Set(), loaded: { projects: false } };

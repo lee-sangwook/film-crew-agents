@@ -30,7 +30,8 @@ description: Claude 구독 세션에서 API 키 없이 제작 파이프라인을
 - 사용자가 바꾸라고 하면 작품 폴더의 `credit_policy.json`에 덮어쓴다. 크레딧이 가장 많은 Kling을 영상에 우선 쓰는 것도 선택지.
 
 ## 진행 순서
-`python pipeline.py --out output/<작품>`을 실행한다. 세션 모드에서는 Claude·MCP가 해야 할 일이 나오면 멈추고 `media/handoff.md`에 할 일을 쓴다. 그 일을 하고 같은 명령을 다시 실행하면 이어진다. 끝난 단계와 이미 만든 파일은 건너뛴다.
+현재 프로젝트를 확인한다(`python projects.py current`, 없으면 `projects.py use`). `python pipeline.py`(`--out` 생략 시 현재 프로젝트)를 실행한다.
+멈출 때마다 `media/handoff.md` 맨 아래의 "제작 보드 자동 업데이트"를 먼저 한다(CLAUDE.md 절차). 세션 모드에서는 Claude·MCP가 해야 할 일이 나오면 멈추고 `media/handoff.md`에 할 일을 쓴다. 그 일을 하고 같은 명령을 다시 실행하면 이어진다. 끝난 단계와 이미 만든 파일은 건너뛴다.
 
 원칙: **MiniMax가 1차 작업(이미지 포함 검수·컴플라이언스 초안·최종 시사 초안·사운드 플랜·메타데이터·다국어 자막)을 자동으로 하고,
 세션 Claude는 핵심 결정(재생성 확정·PD 크레딧 판단·컴플라이언스 판정·최종 컷 재생성)만 한다.** 그래서 멈추는 횟수가 줄고,

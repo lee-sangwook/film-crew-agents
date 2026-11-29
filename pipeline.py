@@ -104,10 +104,25 @@ class Pipeline:
         return media.generate(self.out, self.shotlist, what, kw.pop("tier", None), None, kw.pop("retake_only", False),
                               assume_yes=yes, budget=self.budget, workers=self.workers, **kw)
 
+    def board_prep(self) -> str:
+        """멈출 때마다 제작 보드에 올릴 '바뀐 문서'를 준비한다 (실제 쓰기는 세션 Claude가 ArtifactData로)."""
+        if self.dry_run:
+            return ""
+        try:
+            import board
+            board.export(self.out, None, None, changed_only=True)
+            n = sum(len(b) for b in json.loads((self.out / "board_sync" / "batches.json").read_text(encoding="utf-8"))["batches"])
+        except Exception as e:  # 보드 준비 실패가 제작을 막지 않게
+            return f"\n\n(보드 동기화 준비 실패: {e})"
+        if not n:
+            return ""
+        return (f"\n\n## 제작 보드 자동 업데이트 (먼저)\n바뀐 문서 {n}건: `{self.out}/board_sync/batches.json`의 묶음마다 ArtifactData batch로 "
+                f"보드에 쓰고 `python board.py sent {self.out}`. 보드에서 사람이 고친 문서는 덮어쓰지 않는다(production-meeting 스킬 참고).")
+
     def handoff(self, title: str, body: str) -> None:
         p = self.out / "media" / "handoff.md"
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(f"# 할 일: {title}\n\n{body.strip()}\n\n끝나면 다시 실행: `python pipeline.py --out {self.out}`\n",
+        p.write_text(f"# 할 일: {title}\n\n{body.strip()}{self.board_prep()}\n\n끝나면 다시 실행: `python pipeline.py --out {self.out}`\n",
                      encoding="utf-8")
         raise Handoff(f"{title} → {p}")
 
@@ -524,6 +539,9 @@ title_ko, title_en, description_ko(AI 생성 고지 포함), tags, short_caption
                      "13_최종컷검수.md", "14_배급패키지.md"):
             if (self.out / name).exists():
                 print(f"{name}: {self.out / name}")
+        bp = self.board_prep()
+        if bp:
+            print(bp.strip())
         rc = self.out / "media" / "rough_cut.mp4"
         if rc.exists():
             print(f"러프컷: {rc}")
@@ -533,7 +551,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="기획부터 러프컷까지 자동 파이프라인")
     ap.add_argument("brief", nargs="?", help="프로젝트 개요 (새로 시작할 때)")
     ap.add_argument("--brief-file")
-    ap.add_argument("--out", required=True, help="결과 폴더 (같은 폴더로 다시 실행하면 이어서 진행)")
+    ap.add_argument("--out", help="결과 폴더 (생략하면 현재 프로젝트: python projects.py current)")
     ap.add_argument("--budget", type=float, default=PCFG.get("budget_usd", 30), help="생성 누적 예상 지출 상한(USD)")
     ap.add_argument("--yes", action="store_true", help="영상 단계 전 승인 질문 생략")
     ap.add_argument("--workers", type=int, default=PCFG.get("workers", 4))
@@ -545,7 +563,10 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="회의만 모의 실행 (생성 단계는 --stop-after meeting과 함께 쓰세요)")
     a = ap.parse_args()
     brief = Path(a.brief_file).read_text(encoding="utf-8") if a.brief_file else a.brief
-    out = Path(a.out)
+    import projects
+    out = Path(a.out) if a.out else projects.current()
+    if out is None:
+        raise SystemExit("프로젝트를 먼저 정하세요: python projects.py new \"제목\" 또는 use <id>")
     if not brief and not (out / "회의록.md").exists():
         raise SystemExit("새 프로젝트는 개요가 필요합니다.")
     Pipeline(out, brief, a.budget, a.yes, a.workers, a.max_qc_rounds, a.dry_run, a.pd).run(
