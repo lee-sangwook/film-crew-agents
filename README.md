@@ -78,9 +78,10 @@ python pipeline.py --out output/내작품 --redo video_general    # 특정 단�
 | | `report` | PD 크레딧 효율 리포트 | `10_크레딧리포트.md` |
 
 ### 다른 계열 모델 연동 (선택)
-- **Gemini 영상 검수**: 영상 일관성·최종 시사 1차 검수를 영상 전체로 한다. 결제 계정이 없는 Google AI Studio 키를 `GEMINI_API_KEY`로 넣고
-  (무료 등급 입력은 Google 제품 개선에 쓰일 수 있음을 확인한 뒤) `credit_policy.json`의 `llm.gemini.free_tier_confirmed`를 `true`로.
-  확인: `python gemini.py ping`. 안 되면 자동으로 MiniMax 프레임 검수로 돌아간다.
+- **Gemini 영상 검수 (Gemini CLI, API 키 불필요)**: 영상 일관성·최종 시사 1차 검수를 영상 전체로 한다. PC에서
+  `npm i -g @google/gemini-cli` → `gemini` 실행 → **Login with Google**(개인 계정). 무료 사용분 입력은 Google 제품 개선에 쓰일 수 있음을
+  확인한 뒤 `credit_policy.json`의 `llm.gemini.free_tier_confirmed`를 `true`로. 확인: `python gemini.py ping`.
+  API 키 방식은 `llm.gemini.via`를 `api`로. 안 되면 자동으로 MiniMax 프레임 검수로 돌아간다. 영상은 파일당 20MB까지(CLI).
 - **Codex 교차 검수**: `npm i -g @openai/codex` → `codex login`(ChatGPT 구독 로그인). 시나리오·컴플라이언스에 2차 의견이 붙는다
   (`python crosscheck.py script|compliance <폴더>`, 파이프라인은 자동). API 키 로그인이면 과금을 막기 위해 부르지 않는다.
 - 상태: `python llm.py status <폴더>`

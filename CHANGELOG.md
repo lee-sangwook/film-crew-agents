@@ -10,7 +10,10 @@
   배분이 적용되지 않던 문제.
 - `llm.py status`가 Gemini·Codex 상태도 보여 주고, MiniMax 호출 수에는 MiniMax만 센다.
 
-- **보류 (기본 꺼짐)**: `llm.gemini.enabled`·`llm.codex.enabled` = false. 코드는 남겨 두고, 켜면 바로 쓸 수 있다.
+- **보류 (기본 꺼짐)**: `llm.codex.enabled` = false. 코드는 남겨 두고, 켜면 바로 쓸 수 있다.
+- **Gemini CLI 연결** (`llm.gemini.via = "cli"`, 기본): API 키 없이 Gemini CLI를 개인 Google 계정 로그인으로 부른다(PC).
+  Google 계정 로그인(oauth-personal)이 아니면 부르지 않고, API 키·Vertex·회사 프로젝트 환경 변수는 CLI에 넘기지 않는다.
+  프로젝트 폴더를 작업 폴더로 읽기 전용(`--approval-mode plan`), 영상·이미지는 `@경로`로. `free_tier_confirmed`는 사용자가 켠다.
 
 ### 알려진 제한
 - Gemini·Codex 실제 호출은 아직 미확인 (모의 테스트만). 클라우드 환경에서 OpenAI 호스트는 막혀 있어 Codex는 PC에서 쓴다.

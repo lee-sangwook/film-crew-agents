@@ -1,5 +1,11 @@
 """Gemini로 영상을 통째로 보는 1차 검수 (video_qc_first · final_first).
 
+연결 방식 (llm.gemini.via)
+- "cli" (기본): Gemini CLI(`npm i -g @google/gemini-cli`)를 Google 계정 로그인(oauth-personal)으로 부른다. API 키가 필요 없다.
+  로그인이 브라우저를 거치므로 PC에서 쓴다. API 키·Vertex·회사 프로젝트 설정은 CLI에 넘기지 않는다(과금 경로 차단).
+  현재 프로젝트 폴더를 작업 폴더로, 읽기 전용(--approval-mode plan)으로 열고 영상·이미지는 @경로로 넘긴다 (파일당 20MB까지).
+- "api": Gemini API 키(무료 등급 AI Studio 프로젝트).
+
 왜: 기존 1차 검수는 컷마다 시작·중간·끝 프레임 3장만 본다. 그래서 컷 안의 움직임·얼굴 변형·립싱크·리듬을 놓친다.
 Gemini는 영상(소리 포함)을 그대로 입력받으므로, 이 두 단계만 Gemini에 맡기고 나머지 배분은 그대로 둔다.
 
@@ -12,8 +18,8 @@ Gemini는 영상(소리 포함)을 그대로 입력받으므로, 이 두 단계�
 
 CLI
   python gemini.py status [<폴더>]
-  python gemini.py ping                  모델 목록 조회로 키·접속 확인 (작품 내용은 보내지 않음)
-키: 환경 변수 GEMINI_API_KEY, 또는 클라우드 환경 Network secret(x-goog-api-key 헤더를 프록시가 붙임).
+  python gemini.py ping                  연결 확인 (작품 내용은 보내지 않음)
+API 방식 키: 환경 변수 GEMINI_API_KEY.
 종료 코드: 0 성공 · 4 Gemini를 쓸 수 없음
 """
 
@@ -67,8 +73,12 @@ def available(out: Path | None = None) -> tuple[bool, str]:
     if not g.get("enabled"):
         return False, "정책에서 꺼짐 (llm.gemini.enabled=false)"
     if not g.get("free_tier_confirmed"):
-        return False, ("무료 등급 확인 전: 결제 계정이 없는 AI Studio 프로젝트 키인지, 무료 등급 입력이 Google 제품 개선에 "
-                       "쓰일 수 있다는 점을 확인한 뒤 credit_policy.json의 llm.gemini.free_tier_confirmed를 true로")
+        return False, ("무료 사용 확인 전: 개인 Google 계정 무료 사용분(CLI) 또는 결제 계정 없는 AI Studio 키(API)인지, 그리고 "
+                       "무료 사용분 입력이 Google 제품 개선에 쓰일 수 있다는 점을 확인한 뒤 llm.gemini.free_tier_confirmed를 true로")
+    if g.get("via", "cli") == "cli":
+        ok, why = cli_ready()
+        if not ok:
+            return False, why
     st = _read_json(_status_path(), {})
     if st.get("blocked_until", 0) > time.time():
         return False, f"최근 오류로 잠시 중지: {st.get('reason')} ({datetime.fromtimestamp(st['blocked_until']):%H:%M}까지)"
@@ -106,6 +116,112 @@ def _record(out: Path | None, meta: dict, usage: dict, ok: bool) -> None:
                              "output_tokens": usage.get("candidatesTokenCount", 0)})
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(led, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+# ---------- Gemini CLI ----------
+CLI_STRIP_ENV = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_CLOUD_PROJECT",
+                 "GOOGLE_CLOUD_LOCATION", "GOOGLE_APPLICATION_CREDENTIALS")
+
+
+def _cli_home() -> Path:
+    return Path(os.environ.get("GEMINI_CLI_HOME") or Path.home()) / ".gemini"
+
+
+def cli_ready() -> tuple[bool, str]:
+    """CLI가 있고, 개인 Google 계정 로그인(oauth-personal)으로 되어 있는가."""
+    import shutil
+    if not shutil.which("gemini"):
+        return False, "gemini CLI 없음 (npm i -g @google/gemini-cli → gemini 실행 → Login with Google)"
+    home = _cli_home()
+    settings = _read_json(home / "settings.json", {})
+    auth = (settings.get("security", {}).get("auth", {}).get("selectedType") or settings.get("selectedAuthType") or "")
+    if auth and auth != "oauth-personal":
+        return False, f"Google 계정 로그인이 아님 (인증 방식 {auth}) — gemini 실행 후 /auth에서 Login with Google"
+    if not (home / "oauth_creds.json").exists():
+        return False, "Google 계정 로그인 안 됨 — gemini를 한 번 실행해 Login with Google"
+    return True, "ok"
+
+
+def _cli_env() -> dict:
+    env = dict(os.environ)
+    for k in CLI_STRIP_ENV:
+        env.pop(k, None)
+    return env
+
+
+def _cli_structured(content: list | str, schema: dict, out: Path, meta: dict, system: str) -> dict:
+    """gemini -p (헤드리스) 한 번. 미디어는 프로젝트 폴더 안 파일을 @상대경로로 넘긴다."""
+    import shutil
+    import subprocess
+    g = policy(out)
+    tmp = out / "media" / "qc" / "_gemini_in"
+    tmp.mkdir(parents=True, exist_ok=True)
+    root = out.resolve()
+    text, n = [], 0
+    if system:
+        text.append(system)
+    for b in ([{"type": "text", "text": content}] if isinstance(content, str) else content):
+        if b["type"] == "text":
+            text.append(b["text"])
+            continue
+        if b["type"] == "image":
+            n += 1
+            ext = b["source"]["media_type"].split("/")[-1].replace("jpeg", "jpg")
+            f = tmp / f"img{n:03d}.{ext}"
+            f.write_bytes(base64.b64decode(b["source"]["data"]))
+        else:
+            f = Path(b["path"]).resolve()
+        if f.stat().st_size > 20 * 1024 * 1024:
+            raise GeminiUnavailable(f"파일이 20MB를 넘어 CLI로 보낼 수 없음: {f.name}")
+        try:
+            rel = f.relative_to(root).as_posix()
+        except ValueError:  # 프로젝트 폴더 밖 파일은 보내지 않는다 (고유성 규칙)
+            raise GeminiUnavailable(f"프로젝트 폴더 밖 파일: {f}")
+        text.append(f"@{rel}")
+    text.append("\n출력은 아래 JSON 스키마를 따르는 JSON 객체 하나만. 설명·코드블록 없이. 파일을 수정하거나 명령을 실행하지 마세요.\n"
+                + json.dumps(schema, ensure_ascii=False))
+    prompt = "\n".join(text)
+    cmd = [shutil.which("gemini"), "-p", prompt, "-o", "json", "--approval-mode", "plan"]
+    if g.get("cli_model"):
+        cmd += ["-m", g["cli_model"]]
+    meta = {**meta, "model": g.get("cli_model") or "cli-default", "via": "cli"}
+    try:
+        for attempt in range(2):
+            try:
+                r = subprocess.run(cmd, cwd=root, capture_output=True, text=True, encoding="utf-8",
+                                   timeout=g.get("cli_timeout_sec", 900), env=_cli_env(), stdin=subprocess.DEVNULL)
+            except subprocess.TimeoutExpired:
+                _record(out, meta, {}, False)
+                raise GeminiUnavailable("CLI 시간 초과")
+            raw = r.stdout.strip()
+            try:
+                env = json.loads(raw)
+                resp = env.get("response") or ""
+                err = env.get("error")
+            except json.JSONDecodeError:
+                resp, err = raw, None
+            low = (r.stderr + raw).lower()
+            if r.returncode != 0 or err:
+                _record(out, meta, {}, False)
+                msg = (err or {}).get("message") if isinstance(err, dict) else (r.stderr.strip().splitlines() or ["?"])[-1]
+                if "quota" in low or "429" in low or "rate limit" in low:
+                    _block("Gemini CLI 무료 한도·속도 제한", 60)
+                elif "auth" in low or "login" in low or "credential" in low:
+                    _block("Gemini CLI 로그인 필요", 60)
+                raise GeminiUnavailable(f"Gemini CLI 오류 (종료 코드 {r.returncode}): {str(msg)[:200]}")
+            m = re.search(r"\{.*\}", resp, re.S)
+            try:
+                obj = json.loads(m.group(0)) if m else None
+            except json.JSONDecodeError:
+                obj = None
+            ok = isinstance(obj, dict) and all(k in obj for k in schema.get("required", []))
+            _record(out, meta, {}, ok)
+            if ok:
+                return obj
+            cmd[2] = prompt + "\n(앞의 출력은 JSON이 아니었습니다. JSON 객체 하나만 다시 출력하세요.)"
+        raise GeminiUnavailable("CLI에서 JSON 형식 응답을 받지 못함")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def _headers() -> dict:
@@ -201,6 +317,10 @@ def structured(content: list | str, schema: dict, out: Path | None = None, meta:
     if not ok:
         raise GeminiUnavailable(why)
     g = policy(out)
+    if g.get("via", "cli") == "cli":
+        if not out:
+            raise GeminiUnavailable("CLI 방식은 프로젝트 폴더가 필요함")
+        return _cli_structured(content, schema, out, meta or {}, system)
     model = g.get("model", "gemini-flash-latest")
     meta = {**(meta or {}), "model": model}
     uploaded: list[str] = []
@@ -249,6 +369,22 @@ def structured(content: list | str, schema: dict, out: Path | None = None, meta:
 
 
 def ping() -> str:
+    if policy().get("via", "cli") == "cli":
+        ok, why = cli_ready()
+        if not ok:
+            raise GeminiUnavailable(why)
+        import shutil
+        import subprocess
+        r = subprocess.run([shutil.which("gemini"), "-p", "연결 확인: '확인'이라고만 답하세요.", "-o", "json",
+                            "--approval-mode", "plan"], capture_output=True, text=True, encoding="utf-8", timeout=180,
+                           env=_cli_env(), stdin=subprocess.DEVNULL)
+        if r.returncode != 0:
+            raise GeminiUnavailable(f"CLI 오류: {(r.stderr.strip().splitlines() or ['?'])[-1][:200]}")
+        try:
+            resp = json.loads(r.stdout).get("response", "")
+        except json.JSONDecodeError:
+            resp = r.stdout.strip()
+        return f"Gemini CLI 연결 확인 (Google 계정 로그인) · 응답: {resp[:60]}"
     r = requests.get(f"{API}/v1beta/models", headers=_headers(), params={"pageSize": 200}, timeout=30)
     if r.status_code != 200:
         raise GeminiUnavailable(_fail(r))
@@ -263,8 +399,9 @@ def ping() -> str:
 def status(out: Path | None = None) -> str:
     ok, why = available(out)
     g = policy(out)
-    lines = [f"Gemini 영상 검수: {'사용 가능' if ok else '사용 안 함'} — {why}",
-             f"  모델 {g.get('model')} · 담당 {', '.join(g.get('use_for', []))} · 작품당 {g.get('max_calls_per_project')}회 · "
+    via = g.get("via", "cli")
+    lines = [f"Gemini 영상 검수({'CLI·Google 계정' if via == 'cli' else 'API 키'}): {'사용 가능' if ok else '사용 안 함'} — {why}",
+             f"  모델 {(g.get('cli_model') or 'CLI 기본') if via == 'cli' else g.get('model')} · 담당 {', '.join(g.get('use_for', []))} · 작품당 {g.get('max_calls_per_project')}회 · "
              f"24시간 {g.get('max_calls_per_day')}회"]
     if out:
         import llm
@@ -278,7 +415,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Gemini 영상 1차 검수")
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("status"); a.add_argument("out", nargs="?")
-    sub.add_parser("ping")
+    sub.add_parser("ping", help="CLI: 짧은 질문 1회 / API: 모델 목록 조회 (작품 내용은 보내지 않음)")
     args = ap.parse_args()
     try:
         if args.cmd == "status":
