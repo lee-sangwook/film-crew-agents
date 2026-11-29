@@ -1,8 +1,8 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 4564.98,
-      "at": "2026-11-29T11:03:18"
+      "credits": 4548.98,
+      "at": "2026-11-29T11:44:36"
     },
     "kling": {
       "credits": 24317.0,
@@ -13,5 +13,62 @@
       "at": "2026-11-29T11:03:19"
     }
   },
-  "entries": []
+  "entries": [
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "sheet_Nora__suit",
+      "credits": 2.0,
+      "job_id": "7dd8799c-f36f-41fe-8aa3-d4f008c443d5"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "sheet_Eli__glasses_r1_reject",
+      "credits": 2.0,
+      "job_id": "ffab723d-7678-47ea-a38c-161b7b53540f"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "loc_Floor14 Open Plan__night_empty",
+      "credits": 2.0,
+      "job_id": "da250a2e-fec6-4560-9f8b-97dd92c6fe94"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "loc_Corridor__day",
+      "credits": 2.0,
+      "job_id": "23e8cf1e-c500-4183-b6d1-5414e42d3b6b"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "prop_Eli Second Phone",
+      "credits": 2.0,
+      "job_id": "604b2867-7410-4201-892a-d9bf15836bf6"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "sheet_Eli__glasses",
+      "credits": 2.0,
+      "job_id": "d42380d3-67d0-482d-ac7a-bfd66f02ea20"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "E02_c06",
+      "credits": 2.0,
+      "job_id": "350b0970-1051-49a3-9174-ab5ea2926fed"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "E03_c09",
+      "credits": 2.0,
+      "job_id": "8b74ae8d-97f6-4c41-9aea-4c9ab0647531"
+    }
+  ]
 }

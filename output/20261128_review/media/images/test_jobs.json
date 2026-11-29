@@ -1,0 +1,46 @@
+{
+ "0": {
+  "name": "sheet_Nora__suit",
+  "job_id": "7dd8799c-f36f-41fe-8aa3-d4f008c443d5"
+ },
+ "1": {
+  "name": "sheet_Eli__glasses",
+  "job_id": "ffab723d-7678-47ea-a38c-161b7b53540f",
+  "status": "reject: illustration style (round 1)"
+ },
+ "2": {
+  "name": "loc_Floor14 Open Plan__night_empty",
+  "job_id": "da250a2e-fec6-4560-9f8b-97dd92c6fe94"
+ },
+ "3": {
+  "name": "loc_Corridor__day",
+  "job_id": "23e8cf1e-c500-4183-b6d1-5414e42d3b6b"
+ },
+ "4": {
+  "name": "prop_Eli Second Phone",
+  "job_id": "604b2867-7410-4201-892a-d9bf15836bf6"
+ },
+ "5": {
+  "name": "sheet_Eli__glasses",
+  "job_id": "d42380d3-67d0-482d-ac7a-bfd66f02ea20",
+  "note": "round 2, photoreal"
+ },
+ "6": {
+  "name": "E02_c06",
+  "job_id": "350b0970-1051-49a3-9174-ab5ea2926fed",
+  "refs": [
+   "sheet_Eli",
+   "loc_Floor14",
+   "prop_phone"
+  ]
+ },
+ "7": {
+  "name": "E03_c09",
+  "job_id": "8b74ae8d-97f6-4c41-9aea-4c9ab0647531",
+  "refs": [
+   "sheet_Nora",
+   "sheet_Eli",
+   "loc_Corridor"
+  ]
+ }
+}
