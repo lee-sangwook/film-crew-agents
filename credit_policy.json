@@ -229,6 +229,10 @@
     "pd_mode": "decision",
     "minimax": {
       "enabled": true,
+      "quality": {
+        "mixed_language": "accept",
+        "_mixed_language": "accept(기본): 영어·한자가 섞인 MiniMax 출력도 받아 회의록에 기록하고(한자는 표시), PD 결정·최종 문서(Claude)에서 한글로 정리한다. reject: 예전처럼 버리고 Claude로 다시 받는다. 빈 응답은 항상 버린다."
+      },
       "plan_confirmed": true,
       "_plan_confirmed": "M Plan 키(sk-cp-)는 플랜 할당량→구매 크레딧(2026-11-29 기준 25,000) 순으로만 차감되고 종량제 잔액을 쓰지 않는다. 종량제 키(잔액 $0, 자동 충전 Off)로 바뀌면 1008로 거절되어 Claude로 넘어간다. 구독(Subscribe)·추가 구매(Add more)는 하지 않는다.",
       "base_url": "https://api.minimax.io/anthropic",

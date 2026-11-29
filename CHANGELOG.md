@@ -1,5 +1,8 @@
 # 변경 기록
 
+## v0.1.1-beta (2026-11-29)
+- MiniMax 외국어 섞임 처리 변경: 영어 원어 작품에서 대사·인물명 때문에 '영어 단어 과다' 검사가 거의 매번 걸려 발언을 버리고 Claude로 다시 받던 문제(실제 프로젝트에서 7회 중 4회). 이제 기본값은 받아서 기록하고(한자 섞임은 회의록에 표시), PD 결정·최종 문서(Claude)에서 한글로 정리한다. 예전 동작은 `credit_policy.json` `llm.minimax.quality.mixed_language: "reject"`.
+
 ## v0.1.0-beta (2026-11-29) — 베타 시작
 - 10개 역할 제작 회의 (Claude 구독 세션 + crew-* 서브에이전트)
 - PD의 LLM 배분: 발언·토론·초안·1차 검수는 MiniMax(M Plan 크레딧), 핵심 결정만 Claude
