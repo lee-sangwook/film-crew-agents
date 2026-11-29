@@ -353,7 +353,7 @@ def main() -> None:
         elif args.cmd == "status":
             print(status(out))
         elif args.cmd == "ping":
-            print(chat("한국어로 짧게 답하세요.", "연결 확인: '확인'이라고만 답하세요.", max_tokens=50, fast=True))
+            print(chat("한국어로 짧게 답하세요.", "연결 확인: '확인'이라고만 답하세요.", max_tokens=400, fast=True))
     except MinimaxUnavailable as e:
         print(f"⚠ MiniMax 사용 불가 → Claude(crew-* 서브에이전트)로 진행: {e}", file=sys.stderr)
         sys.exit(4)
