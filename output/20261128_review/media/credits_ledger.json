@@ -1,7 +1,7 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 4396.98,
+      "credits": 4390.98,
       "at": "2026-11-29T14:42:37"
     },
     "kling": {
@@ -594,6 +594,27 @@
       "name": "E01_f3",
       "credits": 2.0,
       "job_id": "b06a3d7f-0d72-40c6-a3a6-9229b8212444"
+    },
+    {
+      "at": "2026-11-29T15:08:11",
+      "service": "higgsfield",
+      "name": "E01_f1_v2",
+      "credits": 2.0,
+      "job_id": "9b973601-d8d1-4b0e-ad47-76bfe2901704"
+    },
+    {
+      "at": "2026-11-29T15:08:11",
+      "service": "higgsfield",
+      "name": "E01_f2_v2",
+      "credits": 2.0,
+      "job_id": "0fa61dc8-c42b-44e9-bf29-d0a8c01d76a1"
+    },
+    {
+      "at": "2026-11-29T15:08:11",
+      "service": "higgsfield",
+      "name": "E01_f3_v2",
+      "credits": 2.0,
+      "job_id": "09c8737e-a50b-4195-a58c-6ae77bcc0cf6"
     }
   ]
 }

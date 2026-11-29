@@ -1393,12 +1393,13 @@
     "id": "E01_f1",
     "duration_sec": 1,
     "position": "Nora가 눈을 뜬 직후(대사 사이)",
-    "summary": "어젯밤 조각 ①: Nora가 침대 위에 무릎을 꿇고 Eli의 셔츠 깃을 잡아끈다. 키스 직전.",
+    "summary": "어젯밤 조각 ①: 베개 위 Nora(맨어깨, 머리 풀림)의 목에 얼굴을 묻은 상반신 탈의 Eli, Nora의 손가락이 그의 머리칼로. 쇄골 아래는 그의 어깨와 이불로 가림.",
     "image": "media/images/E01_f1.png",
-    "job_id": "69a7d65a-3a65-4fab-837f-0d95c48f7e69",
+    "job_id": "9b973601-d8d1-4b0e-ad47-76bfe2901704",
     "lighting": "warm amber bedside lamp, deep shadows, night window — 아침 장면의 차가운 톤과 대비",
     "video_prompt": "brief handheld movement, breath, no camera cut, 1 second",
-    "sound": "숨소리와 낮은 저음 한 번, 음악 없음, 대사 없음"
+    "sound": "숨소리와 낮은 저음 한 번, 음악 없음, 대사 없음",
+    "exposure": "암시적 노출(L6): 맨어깨·맨등·상반신 남성, 유두·성기·엉덩이 비노출, 몸·이불·프레임으로 가림"
    }
   },
   {
@@ -1434,12 +1435,14 @@
     "id": "E01_f2",
     "duration_sec": 1,
     "position": "문손잡이를 당기는 순간",
-    "summary": "어젯밤 조각 ②: Eli의 흰 셔츠 등을 움켜쥐는 Nora의 손, 얼굴은 프레임 밖.",
+    "summary": "어젯밤 조각 ②: Eli의 맨등을 끌어당기는 Nora의 손, 얼굴은 프레임 밖.",
     "image": "media/images/E01_f2.png",
-    "job_id": "244ba51c-c783-4815-89c5-54823c547b57",
+    "job_id": "0fa61dc8-c42b-44e9-bf29-d0a8c01d76a1",
     "lighting": "warm amber bedside lamp, deep shadows, night window — 아침 장면의 차가운 톤과 대비",
     "video_prompt": "brief handheld movement, breath, no camera cut, 1 second",
-    "sound": "숨소리와 낮은 저음 한 번, 음악 없음, 대사 없음"
+    "sound": "숨소리와 낮은 저음 한 번, 음악 없음, 대사 없음",
+    "exposure": "암시적 노출(L6): 맨어깨·맨등·상반신 남성, 유두·성기·엉덩이 비노출, 몸·이불·프레임으로 가림",
+    "note": "손톱이 진한 붉은색으로 생성됨 → 그레이딩에서 누드 톤으로 보정, 영상 프롬프트에 neutral nude nails 명시"
    }
   },
   {
@@ -1722,12 +1725,13 @@
     "id": "E01_f3",
     "duration_sec": 1,
     "position": "\"Last night never happened.\" 대사 직후",
-    "summary": "어젯밤 조각 ③: 반쯤 어둠에 묻힌 두 사람의 키스 옆모습. 안경 없는 Eli.",
+    "summary": "어젯밤 조각 ③: 침대에 누운 Nora와 그 위의 Eli(안경 없음, 맨어깨)의 키스, 어깨 아래는 프레임 밖.",
     "image": "media/images/E01_f3.png",
-    "job_id": "b06a3d7f-0d72-40c6-a3a6-9229b8212444",
+    "job_id": "09c8737e-a50b-4195-a58c-6ae77bcc0cf6",
     "lighting": "warm amber bedside lamp, deep shadows, night window — 아침 장면의 차가운 톤과 대비",
     "video_prompt": "brief handheld movement, breath, no camera cut, 1 second",
-    "sound": "숨소리와 낮은 저음 한 번, 음악 없음, 대사 없음"
+    "sound": "숨소리와 낮은 저음 한 번, 음악 없음, 대사 없음",
+    "exposure": "암시적 노출(L6): 맨어깨·맨등·상반신 남성, 유두·성기·엉덩이 비노출, 몸·이불·프레임으로 가림"
    }
   },
   {
