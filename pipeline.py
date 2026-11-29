@@ -165,6 +165,7 @@ class Pipeline:
             print("  회의 산출물이 모두 있습니다.")
             if not (self.out / "media" / "export").exists():
                 media.export(self.out, self.shotlist)
+            self._crosscheck_script()
             return
         if self.session:
             self.handoff("제작 회의 진행", f"""
@@ -176,6 +177,37 @@ class Pipeline:
         print(f"  진행할 회의 단계: {', '.join(todo)}")
         CrewMeeting(brief, self.out, dry_run=self.dry_run).run(only=todo)
         media.export(self.out, self.shotlist)
+        self._crosscheck_script()
+
+    def _crosscheck_script(self) -> None:
+        """시나리오 최종고에 Codex 2차 의견 (의견만, 반영은 PD). 쓸 수 없으면 건너뜀."""
+        if self.dry_run or not (self.out / "04_시나리오.md").exists() or \
+                self.newer("04_시나리오_교차검수.md", "04_시나리오.md"):
+            return
+        import crosscheck
+        try:
+            d = crosscheck.script(self.out)
+        except crosscheck.CodexUnavailable as e:
+            print(f"  (Codex 시나리오 교차 검수 건너뜀: {e})")
+            return
+        hi = [i for i in d["issues"] if i["severity"] == "high"]
+        if hi:
+            self.note(f"시나리오 교차 검수(Codex) high {len(hi)}건 — 04_시나리오_교차검수.md를 PD가 검토해 반영 여부 결정")
+
+    def _crosscheck_compliance(self, where: str) -> None:
+        """컴플라이언스 판정에 Codex 2차 의견. 판정은 바꾸지 않고, 더 엄격한 의견이면 PD 확인을 남긴다."""
+        if self.dry_run or not (self.out / "12_컴플라이언스.md").exists() or \
+                self.newer("media/qc/crosscheck_compliance.json", "12_컴플라이언스.md"):
+            return
+        import crosscheck
+        try:
+            d = crosscheck.compliance(self.out)
+        except crosscheck.CodexUnavailable as e:
+            print(f"  (Codex 컴플라이언스 교차 검수 건너뜀: {e})")
+            return
+        if d["stricter"] or any(i["severity"] == "high" for i in d["missed"]):
+            self.note(f"컴플라이언스 교차 검수(Codex, {where}): {d['verdict']} — 1차 판정({d['first_verdict']})보다 엄격하거나 "
+                      f"high 위험을 추가 지적 → 12_컴플라이언스.md 아래 절을 PD가 확인")
 
     def images(self) -> None:
         if self.mcp:
@@ -191,18 +223,18 @@ class Pipeline:
         items = json.loads(rv.read_text(encoding="utf-8")) if rv.exists() else []
         need_claude = llm.route("review", "qc", "pd", self.out) == "claude"
         retake = [x for x in items if x.get("verdict") == "retake"]
-        flagged = [x["name"] for x in retake if need_claude and x.get("by") == "minimax"]
+        flagged = [x["name"] for x in retake if need_claude and x.get("by") in ("minimax", "gemini")]
         confirmed = [x["name"] for x in retake if x["name"] not in flagged]
         return flagged, confirmed
 
     def _decide_retakes(self, what: str) -> list[str]:
-        """MiniMax 1차 검수의 재생성 후보를 Claude가 확정한다. 확정된 재생성 대상 목록을 돌려준다."""
+        """1차 검수(MiniMax·Gemini)의 재생성 후보를 Claude가 확정한다. 확정된 재생성 대상 목록을 돌려준다."""
         flagged, confirmed = self._flagged()
         if not flagged:
             return confirmed
         if self.session:
             self.handoff(f"{what} 재생성 결정 — 후보 {len(flagged)}개 (세션 Claude, 핵심 결정)", f"""
-MiniMax가 1차 검수를 끝냈습니다 (`07_콘티검수.md`, `08_엘리먼트일관성.md`). 통과 판정은 그대로 두고, 재생성 후보만 결정합니다.
+1차 검수(MiniMax, 영상은 Gemini)가 끝났습니다 (`07_콘티검수.md`, `08_엘리먼트일관성.md`). 통과 판정은 그대로 두고, 재생성 후보만 결정합니다.
 후보: {', '.join(flagged)}
 1. 후보 이미지(media/images/<이름>.* 또는 media/frames/<이름>_a|b|c.jpg)와 기준 이미지(sheet_/loc_/prop_)를 Read로 보고
    `media/review.json`의 해당 항목에 최종 판정을 씁니다: 재생성이 꼭 필요하면 verdict "retake"(prompt_fix 보완),
@@ -272,7 +304,7 @@ mcp-production 스킬대로 크레딧 확인·승인 후 다시 생성해 같은
         if not (rep08.exists() and rep08.stat().st_mtime >= max(v.stat().st_mtime for v in vids)):
             rv = self.out / "media" / "review.json"
             rv.write_text("[]", encoding="utf-8")  # 이번 검사 결과만 남기기
-            try:  # 1차: 영상 프레임 일관성 (MiniMax)
+            try:  # 1차: 영상 일관성 (Gemini 영상 전체 · 안 되면 MiniMax 프레임)
                 media.consistency(self.out, self.shotlist, include_video=True, only=general, frames_only=True)
             except llm.NeedsClaude:
                 for v in vids:
@@ -319,6 +351,7 @@ media/review.json에서 해당 항목을 지운 뒤 다시 실행합니다. 그�
             txt = (self.out / "12_컴플라이언스.md").read_text(encoding="utf-8")
             if "배급 보류" in txt.splitlines()[0]:
                 raise StopPipeline("컴플라이언스 보류: 12_컴플라이언스.md의 high 항목을 고친 뒤 다시 실행하세요.")
+            self._crosscheck_compliance(where)
             return
         try:
             d = qc.compliance(self.out, confirm_always=bool(after))
@@ -331,8 +364,10 @@ MiniMax 1차 점검 결과: `{first}` — 이를 검토해 판정을 확정합�
 점검 항목: 실존 인물 닮음, 상표·로고, 기존 작품 차용, 음악 권리, 민감 요소, 미성년자, 오해 소지, 플랫폼 정책 (qc.py COMPLIANCE_SCHEMA).
 `12_컴플라이언스.md`(첫 줄에 ✅ 통과 / ⚠️ 수정 필요 / ⛔ 배급 보류)와
 `media/deliver/disclosure.json`({disclosure_ko, disclosure_en, platform_labels:[{platform, setting}], rating_note})을 씁니다.
-법률 자문이 아니라 위험 신호 점검임을 문서에 밝힙니다.""")
+법률 자문이 아니라 위험 신호 점검임을 문서에 밝힙니다.
+(다시 실행하면 Codex 교차 검수 의견이 12_컴플라이언스.md 아래에 자동으로 붙습니다 — 판정은 바뀌지 않음)""")
         self._compliance_gate(d, where)
+        self._crosscheck_compliance(where)
 
     def rights_check(self) -> None:
         if self.dry_run:
@@ -388,12 +423,12 @@ crew-sound에게 샷 리스트(06_샷리스트.json)와 비주얼·사운드 바
             return
         if self.session and self.newer("13_최종컷검수.md", "media/master.mp4"):
             return
-        try:  # 1차 시사(MiniMax) → 재생성 제안이 있으면 Claude가 결정
+        try:  # 1차 시사(Gemini 영상 전체 · 안 되면 MiniMax 프레임) → 재생성 제안이 있으면 Claude가 결정
             d = qc.final_review(self.out)
         except llm.NeedsClaude:
             has_first = (self.out / "media" / "qc" / "final_first.json").exists()
             self.handoff("최종 컷 검수 결정 (세션 Claude, 핵심 결정)", ("""
-MiniMax 1차 시사 결과: `media/qc/final_first.json` (프레임: media/final_frames/). 재생성 제안(action: regenerate) 컷만
+1차 시사 결과(MiniMax 또는 Gemini, `_by` 참고): `media/qc/final_first.json` (프레임: media/final_frames/). 재생성 제안(action: regenerate) 컷만
 프레임을 Read로 보고 실제로 다시 만들지 결정합니다 — 불필요하면 action을 바꿉니다.""" if has_first else """
 `python deliver.py --frames output/<작품>`으로 컷별 시작·끝 프레임을 뽑아 Read로 보고 흐름·리듬·컷 연결·첫 3초·엔딩·자막 가독성을 평가합니다.""") + """
 결과를 `13_최종컷검수.md`(첫 줄 `# 최종 컷 검수 — N/10`)로 쓰고, 다시 만들 컷은 크레딧 견적과 함께 사용자에게 제안합니다.""")

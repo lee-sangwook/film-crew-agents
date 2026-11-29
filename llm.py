@@ -74,9 +74,15 @@ def _match(sel: str, kind: str, phase: str, role: str) -> bool:
     return all(p in ("*", "", v) for p, v in zip(parts, (kind, phase, role)))
 
 
-def route(kind: str, phase: str = "", role: str = "", out: Path | None = None, mode: str | None = None) -> str:
-    """이 일을 누가 할지: 'minimax' 또는 'claude'. 작품 폴더의 llm_plan.json(PD 결정)이 있으면 그걸 따른다."""
+def route(kind: str, phase: str = "", role: str = "", out: Path | None = None, mode: str | None = None,
+          skip: tuple = ()) -> str:
+    """이 일을 누가 할지: 'minimax' · 'claude' · 'gemini'. 작품 폴더의 llm_plan.json(PD 결정)이 있으면 그걸 따른다.
+    gemini는 영상을 통째로 보는 1차 검수(llm.gemini.use_for)만 맡고, 쓸 수 없으면 원래 배분으로 돌아간다."""
     pol = policy(out)
+    if "gemini" not in skip and kind in pol.get("gemini", {}).get("use_for", []):
+        import gemini
+        if gemini.available(out)[0]:
+            return "gemini"
     if out:
         plan = _read_json(out / "media" / "pd" / "llm_plan.json", None)
         if plan and not mode:
@@ -163,7 +169,8 @@ def available(out: Path | None = None) -> tuple[bool, str]:
     if mm.get("max_calls_per_5h") and recent >= mm["max_calls_per_5h"]:
         return False, f"5시간 창 호출 한도 {mm['max_calls_per_5h']}회 도달 (구독 할당량 보호)"
     if out:
-        used = len(_read_json(_ledger_path(out), {"calls": []})["calls"])
+        used = sum(1 for c in _read_json(_ledger_path(out), {"calls": []})["calls"]
+                   if c.get("backend", "minimax") == "minimax")
         if mm.get("max_calls_per_project") and used >= mm["max_calls_per_project"]:
             return False, f"작품당 호출 한도 {mm['max_calls_per_project']}회 도달"
     return True, "ok"
@@ -259,9 +266,22 @@ class NeedsClaude(RuntimeError):
 
 
 def structured(content: list | str, schema: dict, kind: str, out: Path | None = None, stage: str = "",
-               role: str = "", max_tokens: int = 16000, system: str = "") -> dict | None:
-    """구조화(JSON) 작업 하나를 PD 배분표대로 처리한다: MiniMax → (안 되면) Claude API → (키 없으면) NeedsClaude."""
-    if route(kind, stage, role, out) == "minimax":
+               role: str = "", max_tokens: int = 16000, system: str = "", gemini_content: list | None = None) -> dict | None:
+    """구조화(JSON) 작업 하나를 PD 배분표대로 처리한다:
+    (영상 1차 검수면) Gemini → MiniMax → (안 되면) Claude API → (키 없으면) NeedsClaude.
+    gemini_content: Gemini용 입력(영상 블록 {"type": "video", "path": ...} 포함). 없으면 content를 그대로 쓴다."""
+    backend = route(kind, stage, role, out)
+    if backend == "gemini":
+        import gemini
+        try:
+            d = gemini.structured(gemini_content or content, schema, out=out, system=system,
+                                  meta={"kind": kind, "phase": stage, "role": role}, max_tokens=max_tokens)
+            d["_by"] = "gemini"
+            return d
+        except gemini.GeminiUnavailable as e:
+            print(f"  ⚠ Gemini 사용 불가({kind}) → 프레임 검수로: {e}")
+            backend = route(kind, stage, role, out, skip=("gemini",))
+    if backend == "minimax":
         try:
             d = chat_json(system or "당신은 영상 제작 전문가입니다. 설명은 한국어, 생성 프롬프트는 영어.", content, schema,
                           out=out, meta={"kind": kind, "phase": stage, "role": role}, max_tokens=max_tokens)
@@ -371,7 +391,8 @@ def status(out: Path | None = None) -> str:
              f"  모델 {mm.get('model')} / 빠른 모델 {mm.get('fast_model')} · 작품당 한도 {mm.get('max_calls_per_project')}회 · "
              f"5시간 한도 {mm.get('max_calls_per_5h')}회"]
     if out:
-        calls = _read_json(_ledger_path(out), {"calls": []})["calls"]
+        calls = [c for c in _read_json(_ledger_path(out), {"calls": []})["calls"]
+                 if c.get("backend", "minimax") == "minimax"]
         good = [c for c in calls if c["ok"]]
         by = {}
         for c in good:
@@ -384,6 +405,9 @@ def status(out: Path | None = None) -> str:
             spoken = [r for r in recs if r.get("kind") in ("turn", "document", "moderator")]
             mmn = sum(1 for r in spoken if r.get("llm") == "minimax")
             lines.append(f"  회의 발언·문서 {len(spoken)}건 중 MiniMax {mmn}건, Claude {len(spoken) - mmn}건")
+    import crosscheck
+    import gemini
+    lines += [gemini.status(out), crosscheck.status(out)]
     return "\n".join(lines)
 
 

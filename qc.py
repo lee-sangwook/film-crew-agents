@@ -241,6 +241,15 @@ def final_review(out: Path) -> dict | None:
             content.append({"type": "text", "text": f"[{sid}] 씬 {s.get('scene')} · {s.get('summary', '')} · 감정: "
                                                       f"{s.get('emotion', '')} · 대사: {' / '.join(d['line'] for d in s.get('dialogue', []))}"})
         content += [{"type": "text", "text": label}, media._image_block(path)]
+    # Gemini용: 프레임 대신 완성본 영상 전체(소리 포함) + 편집표 타임코드
+    table = "\n".join(f"{r['shot_id']} {r['시작']} ({r['길이(초)']}초) · 씬 {shots.get(r['shot_id'], {}).get('scene')} · "
+                      f"{shots.get(r['shot_id'], {}).get('summary', '')} · 대사: "
+                      f"{' / '.join(d['line'] for d in shots.get(r['shot_id'], {}).get('dialogue', []))}" for r in rows)
+    gem = [{"type": "text", "text": content[0]["text"].replace(
+        "아래는 완성본의 컷별 시작/끝 프레임과 편집 정보입니다.",
+        "아래는 완성본 영상 전체(소리 포함)와 편집표입니다. 편집표의 시작 시각으로 컷을 구분해 shot_id를 정확히 쓰세요. "
+        "컷 안의 움직임 끊김·모핑, 립싱크, 대사·효과음·음악 균형, 컷 길이 리듬도 함께 봅니다.") + f"\n\n## 편집표\n{table}"},
+           {"type": "video", "path": str(video)}]
     import llm
     qd = m / "qc"
     qd.mkdir(parents=True, exist_ok=True)
@@ -248,12 +257,12 @@ def final_review(out: Path) -> dict | None:
     if first.exists() and first.stat().st_mtime >= video.stat().st_mtime:
         data = json.loads(first.read_text(encoding="utf-8"))  # 1차 결과 재사용 (결정만 남은 경우)
     else:
-        data = llm.structured(content, FINAL_SCHEMA, "final_first", out, "final_review")
+        data = llm.structured(content, FINAL_SCHEMA, "final_first", out, "final_review", gemini_content=gem)
         if not data:
             return None
         first.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     regen_ids = {n["shot_id"] for n in data["notes"] if n["action"] == "regenerate"}
-    if regen_ids and data.get("_by") == "minimax" and llm.route("final_decision", "final_review", "pd", out) == "claude":
+    if regen_ids and data.get("_by") in ("minimax", "gemini") and llm.route("final_decision", "final_review", "pd", out) == "claude":
         extra = []
         for label, path in frames:
             if label.rsplit("_", 1)[0] in regen_ids:

@@ -1,5 +1,19 @@
 # 변경 기록
 
+## v0.1.1-beta (2026-11-29) — 다른 계열 모델 연동 (Gemini 영상 검수 · Codex 교차 검수)
+- **Gemini 영상 1차 검수** (`gemini.py`): `video_qc_first`(컷 영상 일관성)·`final_first`(완성본 시사)를 프레임 3장 대신
+  영상 전체(소리 포함)로 본다 — 컷 안의 모핑·립싱크·리듬까지. 결과는 기존처럼 Claude가 재생성을 확정한다.
+  무료 등급 키로만(`llm.gemini.free_tier_confirmed`), 429·오류 시 기존 MiniMax 프레임 검수로 자동 복귀, 올린 영상은 검수 뒤 삭제.
+- **Codex 교차 검수** (`crosscheck.py`): 시나리오 최종고(`04_시나리오_교차검수.md`)와 컴플라이언스 판정(`12_컴플라이언스.md` 아래 절)에
+  2차 의견. 판정·원고는 바꾸지 않고, 더 엄격한 의견이면 PD 확인 메모. ChatGPT 구독 로그인일 때만, 현재 프로젝트 폴더만 읽기 전용.
+- 고침: `media.consistency`에서 엘리먼트 종류 변수가 LLM 작업 종류(`kind`)를 덮어써 `video_qc_first`·`consistency_first`
+  배분이 적용되지 않던 문제.
+- `llm.py status`가 Gemini·Codex 상태도 보여 주고, MiniMax 호출 수에는 MiniMax만 센다.
+
+### 알려진 제한
+- Gemini·Codex 실제 호출은 아직 미확인 (모의 테스트만). 클라우드 환경에서 OpenAI 호스트는 막혀 있어 Codex는 PC에서 쓴다.
+- Gemini 무료 등급 입력은 Google이 제품 개선에 쓸 수 있다 — 미공개 작품이면 켜기 전에 확인.
+
 ## v0.1.0-beta (2026-11-29) — 베타 시작
 - 10개 역할 제작 회의 (Claude 구독 세션 + crew-* 서브에이전트)
 - PD의 LLM 배분: 발언·토론·초안·1차 검수는 MiniMax(M Plan 크레딧), 핵심 결정만 Claude

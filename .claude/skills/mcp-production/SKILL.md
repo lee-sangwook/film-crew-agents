@@ -36,6 +36,8 @@ description: Claude 구독 세션에서 API 키 없이 제작 파이프라인을
 원칙: **MiniMax가 1차 작업(이미지 포함 검수·컴플라이언스 초안·최종 시사 초안·사운드 플랜·메타데이터·다국어 자막)을 자동으로 하고,
 세션 Claude는 핵심 결정(재생성 확정·PD 크레딧 판단·컴플라이언스 판정·최종 컷 재생성)만 한다.** 그래서 멈추는 횟수가 줄고,
 멈추면 MiniMax 1차 결과 파일을 읽고 결정만 하면 된다. MiniMax를 쓸 수 없으면 예전처럼 처음부터 세션 Claude가 한다.
+영상 1차 검수(`video_qc_first`·`final_first`)는 Gemini가 켜져 있으면 프레임 대신 영상 전체(소리 포함)를 보고 하며, 안 되면 MiniMax 프레임 검수로 돌아간다
+(`python gemini.py status`). 시나리오·컴플라이언스에는 Codex 교차 의견이 붙는다(`python crosscheck.py status`). 둘 다 1차·의견일 뿐 결정은 Claude.
 
 | 멈추는 지점 | 할 일 |
 |---|---|
@@ -44,8 +46,8 @@ description: Claude 구독 세션에서 API 키 없이 제작 파이프라인을
 | PD 크레딧 검토 (이미지·일반 컷·핵심 컷·사운드 직전) | 서비스별 잔액·견적 → crew-pd 판단 → 사용자 확인 → `media/pd/<단계>.json` |
 | MCP 생성 | `python credits.py pending output/<작품> --stage <단계>`의 작업마다 `service`의 도구로 생성 → `target`에 저장 |
 | 콘티·영상 재생성 결정 | MiniMax가 retake 후보로 올린 이미지만 Read로 보고 `media/review.json`에 확정 판정(`by: "claude"`) |
-| 컴플라이언스 판정 | `media/qc/compliance_first*.json`(MiniMax 초안)을 검토해 `12_컴플라이언스.md`·`disclosure.json` 확정 |
-| 최종 컷 재생성 결정 | `media/qc/final_first.json`의 regenerate 컷만 프레임 보고 결정 → `13_최종컷검수.md` |
+| 컴플라이언스 판정 | `media/qc/compliance_first*.json`(MiniMax 초안)을 검토해 `12_컴플라이언스.md`·`disclosure.json` 확정. 다시 실행하면 Codex 교차 검수 의견이 문서 아래에 붙는다(판정은 그대로) — 더 엄격한 의견이면 PD가 확인 |
+| 최종 컷 재생성 결정 | `media/qc/final_first.json`(`_by`가 gemini면 영상 전체를 보고 낸 1차 결과)의 regenerate 컷만 프레임 보고 결정 → `13_최종컷검수.md` |
 | (MiniMax 불가 시) 콘티 검수·사운드 플랜·메타데이터 | 예전처럼 세션 Claude·crew-sound·crew-pd가 직접 작성 |
 
 결과 파일은 각 도구가 돌려준 URL로 `curl -L -o <target> "<url>"`(서명된 URL은 그대로 복사). 클라우드 세션에서 내려받기 주소가 네트워크에 막히면 막힌 호스트 이름을 사용자에게 알리고 환경 허용 목록 추가를 제안한다.

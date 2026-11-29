@@ -748,7 +748,9 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
     """엘리먼트 일관성 1차 검사 (PD 배분: MiniMax). 불일치 컷은 review.json에 retake 후보로 들어가고,
     재생성 여부는 review 결정 단계(Claude)에서 확정된다."""
     import llm
-    kind = kind or ("video_qc_first" if include_video else "consistency_first")
+    llm_kind = kind or ("video_qc_first" if include_video else "consistency_first")
+    # 영상 1차 검수를 Gemini가 맡으면 프레임 3장 대신 컷 영상을 통째로 보낸다 (안 되면 프레임으로 돌아감)
+    use_video = include_video and llm.route(llm_kind, "qc", "", out_dir) == "gemini"
 
     img_dir = out_dir / "media" / "images"
     # 기준 이미지(엘리먼트 × 변형)마다, 그 변형이 적용되는 씬의 컷들만 비교한다.
@@ -775,8 +777,12 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
             if img and not frames_only:
                 targets.append((s, s["shot_id"], img))
             if include_video:
-                for f in _video_frames(out_dir, s["shot_id"]):
-                    targets.append((s, f.stem, f))
+                vid = out_dir / "media" / "video" / f"{s['shot_id']}.mp4"
+                if use_video and vid.exists():
+                    targets.append((s, s["shot_id"], vid))
+                else:
+                    for f in _video_frames(out_dir, s["shot_id"]):
+                        targets.append((s, f.stem, f))
         report += [f"## {kind_ko[kind]}: {name}", f"기준 묘사: {desc}", ""]
         if not ref or not targets:
             report += ["(기준 이미지 또는 검사할 이미지가 없어 건너뜀)", ""]
@@ -786,8 +792,9 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
         schema = json.loads(json.dumps(CONSISTENCY_SCHEMA))
         schema["properties"]["shots"]["items"]["properties"]["scores"]["items"]["properties"]["attribute"]["enum"] = attrs
         rows, drifts, ref_fixes = [], [], []
-        for i in range(0, len(targets), batch):
-            chunk = targets[i:i + batch]
+        step = 3 if use_video else batch  # 영상은 요청 크기 제한 때문에 3컷씩
+        for i in range(0, len(targets), step):
+            chunk = targets[i:i + step]
             content = [
                 {"type": "text", "text": (
                     f"당신은 연속성 담당 검수자입니다. 아래 첫 이미지는 {kind_ko[kind]} '{name}'의 기준 이미지이고, "
@@ -799,12 +806,25 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
                     "엘리먼트가 화면에서 확인되지 않으면 visible=false, verdict=pass로 두세요.")},
                 {"type": "text", "text": f"[기준] {ref_stem}"}, _image_block(ref),
             ]
+            gem = list(content)
+            if any(p.suffix == ".mp4" for _, _, p in chunk):
+                gem[0] = {"type": "text", "text": content[0]["text"] + (
+                    "\n검사 대상은 컷 영상 전체입니다. 컷이 진행되는 동안 얼굴·헤어·의상·형태가 변하거나 녹아내리는지(모핑)도 보고, "
+                    "한 순간이라도 기준과 달라지면 그 시점(초)을 note에 적으세요. name에는 컷 이름을 그대로 씁니다.")}
             for s, label, path in chunk:
-                content += [{"type": "text", "text": f"[검사 대상] {label} — 씬 {s['scene']}, {s['summary']} / "
-                                                     f"연속성 메모: {s.get('continuity', '')}"},
-                            _image_block(path)]
+                head = {"type": "text", "text": f"[검사 대상] {label} — 씬 {s['scene']}, {s['summary']} / "
+                                                f"연속성 메모: {s.get('continuity', '')}"}
+                if path.suffix == ".mp4":
+                    gem += [head, {"type": "video", "path": str(path)}]
+                    frames = _video_frames(out_dir, s["shot_id"])  # Gemini가 안 될 때 쓸 프레임
+                    content += [b for f in frames for b in (
+                        {"type": "text", "text": f"[검사 대상] {f.stem} — 씬 {s['scene']}, {s['summary']} / "
+                                                 f"연속성 메모: {s.get('continuity', '')}"}, _image_block(f))]
+                else:
+                    gem += [head, _image_block(path)]
+                    content += [head, _image_block(path)]
             print(f"일관성 검사: {kind_ko[kind]} {name} ({i + 1}~{i + len(chunk)} / {len(targets)})")
-            data = llm.structured(content, schema, kind, out_dir, "qc")
+            data = llm.structured(content, schema, llm_kind, out_dir, "qc", gemini_content=gem)
             if not data:
                 print("  완료되지 않음")
                 continue
