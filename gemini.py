@@ -205,11 +205,15 @@ def _cli_structured(content: list | str, schema: dict, out: Path, meta: dict, sy
             if r.returncode != 0 or err:
                 _record(out, meta, {}, False)
                 msg = (err or {}).get("message") if isinstance(err, dict) else (r.stderr.strip().splitlines() or ["?"])[-1]
+                if "no longer supported" in low:
+                    _block("Google이 개인 계정용 Gemini CLI 무료 로그인을 종료함 — via를 api(AI Studio 키)로 바꾸거나 보류", 30 * 24 * 60)
+                    raise GeminiUnavailable("Google이 개인 Google 계정 로그인(Gemini Code Assist for individuals)으로 Gemini CLI를 쓰는 것을 "
+                                            "종료했습니다. llm.gemini.via를 \"api\"(AI Studio 무료 키)로 바꾸거나 보류하세요.")
                 if "quota" in low or "429" in low or "rate limit" in low:
                     _block("Gemini CLI 무료 한도·속도 제한", 60)
                 elif "auth" in low or "login" in low or "credential" in low:
                     _block("Gemini CLI 로그인 필요", 60)
-                raise GeminiUnavailable(f"Gemini CLI 오류 (종료 코드 {r.returncode}): {str(msg)[:200]}")
+                raise GeminiUnavailable(f"Gemini CLI 오류 (종료 코드 {r.returncode}): {str(msg)[:500]}")
             m = re.search(r"\{.*\}", resp, re.S)
             try:
                 obj = json.loads(m.group(0)) if m else None
@@ -380,7 +384,11 @@ def ping() -> str:
                             "--approval-mode", "plan"], capture_output=True, text=True, encoding="utf-8", timeout=180,
                            env=_cli_env(), stdin=subprocess.DEVNULL)
         if r.returncode != 0:
-            raise GeminiUnavailable(f"CLI 오류: {(r.stderr.strip().splitlines() or ['?'])[-1][:200]}")
+            err = (r.stderr.strip().splitlines() or ["?"])[-1]
+            if "no longer supported" in (r.stderr + r.stdout).lower():
+                raise GeminiUnavailable("Google이 개인 Google 계정 로그인으로 Gemini CLI를 쓰는 것을 종료했습니다 — "
+                                        "llm.gemini.via를 \"api\"(AI Studio 무료 키)로 바꾸거나 보류하세요.")
+            raise GeminiUnavailable(f"CLI 오류: {err[:500]}")
         try:
             resp = json.loads(r.stdout).get("response", "")
         except json.JSONDecodeError:

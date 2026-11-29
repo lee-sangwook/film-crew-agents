@@ -15,6 +15,8 @@
   Google 계정 로그인(oauth-personal)이 아니면 부르지 않고, API 키·Vertex·회사 프로젝트 환경 변수는 CLI에 넘기지 않는다.
   프로젝트 폴더를 작업 폴더로 읽기 전용(`--approval-mode plan`), 영상·이미지는 `@경로`로. `free_tier_confirmed`는 사용자가 켠다.
 
+- **확인 결과 (PC 실측)**: Google이 개인 계정 로그인(Gemini Code Assist for individuals)으로 Gemini CLI를 쓰는 것을 종료 — 'This client is no longer supported … migrate to the Antigravity suite'. CLI 방식은 쓸 수 없고, 이 오류를 알아보기 쉽게 표시하고 30일간 다시 부르지 않게 함.
+
 ### 알려진 제한
 - Gemini·Codex 실제 호출은 아직 미확인 (모의 테스트만). 클라우드 환경에서 OpenAI 호스트는 막혀 있어 Codex는 PC에서 쓴다.
 - Gemini 무료 등급 입력은 Google이 제품 개선에 쓸 수 있다 — 미공개 작품이면 켜기 전에 확인.
