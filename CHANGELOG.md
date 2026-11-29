@@ -10,6 +10,8 @@
   배분이 적용되지 않던 문제.
 - `llm.py status`가 Gemini·Codex 상태도 보여 주고, MiniMax 호출 수에는 MiniMax만 센다.
 
+- **보류 (기본 꺼짐)**: `llm.gemini.enabled`·`llm.codex.enabled` = false. 코드는 남겨 두고, 켜면 바로 쓸 수 있다.
+
 ### 알려진 제한
 - Gemini·Codex 실제 호출은 아직 미확인 (모의 테스트만). 클라우드 환경에서 OpenAI 호스트는 막혀 있어 Codex는 PC에서 쓴다.
 - Gemini 무료 등급 입력은 Google이 제품 개선에 쓸 수 있다 — 미공개 작품이면 켜기 전에 확인.
