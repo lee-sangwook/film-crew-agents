@@ -587,10 +587,13 @@ def _media_type(data: bytes) -> str:
     return "image/png"
 
 
-def review(out_dir: Path, shotlist: dict, batch: int = 12, only: set[str] | None = None) -> int:
+def review(out_dir: Path, shotlist: dict, batch: int = 12, only: set[str] | None = None,
+           kind: str = "review_first") -> int:
+    """콘티 검수. 기본은 1차 검수(PD 배분: MiniMax), kind='review'는 재생성 후보에 대한 핵심 결정(Claude).
+    only를 주면 그 이미지만 검수하고 기존 review.json에 합친다."""
     import base64
 
-    import anthropic
+    import llm
 
     from roles import ROLES
 
@@ -605,7 +608,6 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12, only: set[str] | None
                         for k in ("director", "casting", "art", "dop", "gaffer", "location"))
     sheets = [f for f in files if f.stem.startswith("sheet_")]
 
-    client = anthropic.Anthropic()
     results, overall = [], []
     for i in range(0, len(files), batch):
         chunk = files[i:i + batch]
@@ -632,22 +634,31 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12, only: set[str] | None
             content += [{"type": "text", "text": desc},
                         {"type": "image", "source": {"type": "base64", "media_type": _media_type(data),
                                                      "data": base64.b64encode(data).decode()}}]
-        print(f"검수 중: {i + 1}~{i + len(chunk)} / {len(files)}")
-        resp = client.beta.messages.create(
-            model="claude-opus-5-5", max_tokens=16000,
-            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-            output_config={"effort": "high", "format": {"type": "json_schema", "schema": REVIEW_SCHEMA}},
-            messages=[{"role": "user", "content": content}],
-        )
-        if resp.stop_reason != "end_turn":
-            print(f"  이 묶음은 검수가 완료되지 않았습니다 (stop_reason={resp.stop_reason}).")
+        if kind == "review":
+            content.insert(0, {"type": "text", "text": (
+                "[핵심 결정] 아래 이미지들은 1차 검수에서 재생성 후보로 올라온 것입니다. 재생성은 크레딧을 쓰므로, "
+                "영상으로 만들었을 때 실제로 문제가 될 때만 retake로 확정하고 사소한 문제는 pass로 돌리세요.")})
+        print(f"검수 중({kind}): {i + 1}~{i + len(chunk)} / {len(files)}")
+        data = llm.structured(content, REVIEW_SCHEMA, kind, out_dir, "qc")
+        if not data:
+            print("  이 묶음은 검수가 완료되지 않았습니다.")
             continue
-        data = json.loads(next(b.text for b in resp.content if b.type == "text"))
+        for it in data["items"]:
+            it["by"] = data["_by"]
         results += data["items"]
         overall.append(data["overall"])
 
+    rv_path = out_dir / "media" / "review.json"
+    if only is not None and rv_path.exists():  # 일부만 다시 본 경우 기존 결과에 합친다
+        merged = {x["name"]: x for x in json.loads(rv_path.read_text(encoding="utf-8"))}
+        merged.update({x["name"]: x for x in results})
+        results = list(merged.values())
     retakes = [r for r in results if r["verdict"] == "retake"]
-    lines = ["# 콘티 검수 결과", "", f"검수 {len(results)}장 · 통과 {len(results) - len(retakes)} · 재생성 {len(retakes)}", "",
+    by = {}
+    for r in results:
+        by[r.get("by", "?")] = by.get(r.get("by", "?"), 0) + 1
+    lines = ["# 콘티 검수 결과", "", f"검수 {len(results)}장 · 통과 {len(results) - len(retakes)} · 재생성 {len(retakes)} "
+             f"(판정: " + ", ".join(f"{k} {v}" for k, v in by.items()) + ")", "",
              "## 총평", *overall, "", "## 재생성 목록"]
     for r in retakes:
         lines += [f"### {r['name']}", *[f"- {x}" for x in r["issues"]], f"- 프롬프트 보완: `{r['prompt_fix']}`", ""]
@@ -733,8 +744,11 @@ def _video_frames(out_dir: Path, shot_id: str) -> list[Path]:
 
 
 def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batch: int = 10,
-                only: set[str] | None = None, frames_only: bool = False) -> int:
-    import anthropic
+                only: set[str] | None = None, frames_only: bool = False, kind: str | None = None) -> int:
+    """엘리먼트 일관성 1차 검사 (PD 배분: MiniMax). 불일치 컷은 review.json에 retake 후보로 들어가고,
+    재생성 여부는 review 결정 단계(Claude)에서 확정된다."""
+    import llm
+    kind = kind or ("video_qc_first" if include_video else "consistency_first")
 
     img_dir = out_dir / "media" / "images"
     # 기준 이미지(엘리먼트 × 변형)마다, 그 변형이 적용되는 씬의 컷들만 비교한다.
@@ -746,10 +760,10 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
                    and variant_for(el, kind, s.get("scene")) is v]
         elements.append((kind, label, describe(el, kind, scene), ref_stem, related))
     kind_ko = {"character": "인물", "location": "장소", "prop": "소품"}
-    client = anthropic.Anthropic()
     report = ["# 엘리먼트별 일관성 체크", "",
               "점수: 5 = 기준 이미지와 동일, 3 = 눈에 띄게 다름, 1 = 다른 대상으로 보임", ""]
     retakes: dict[str, list[str]] = {}
+    by_backend = "?"
 
     for kind, name, desc, ref_stem, related in elements:
         ref = _find(img_dir, ref_stem)
@@ -790,16 +804,11 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
                                                      f"연속성 메모: {s.get('continuity', '')}"},
                             _image_block(path)]
             print(f"일관성 검사: {kind_ko[kind]} {name} ({i + 1}~{i + len(chunk)} / {len(targets)})")
-            resp = client.beta.messages.create(
-                model="claude-opus-5-5", max_tokens=16000,
-                betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-                output_config={"effort": "high", "format": {"type": "json_schema", "schema": schema}},
-                messages=[{"role": "user", "content": content}],
-            )
-            if resp.stop_reason != "end_turn":
-                print(f"  완료되지 않음 (stop_reason={resp.stop_reason})")
+            data = llm.structured(content, schema, kind, out_dir, "qc")
+            if not data:
+                print("  완료되지 않음")
                 continue
-            data = json.loads(next(b.text for b in resp.content if b.type == "text"))
+            by_backend = data["_by"]
             rows += data["shots"]
             if data["drift"]:
                 drifts.append(data["drift"])
@@ -835,6 +844,7 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
     for shot_id, fixes in retakes.items():
         x = by_name.setdefault(shot_id, {"name": shot_id, "verdict": "retake", "issues": [], "prompt_fix": ""})
         x["verdict"] = "retake"
+        x["by"] = by_backend
         x["issues"].append("엘리먼트 일관성 불일치")
         x["prompt_fix"] = " ".join(dict.fromkeys(filter(None, [x["prompt_fix"], *fixes])))
     rv.write_text(json.dumps(list(by_name.values()), ensure_ascii=False, indent=2), encoding="utf-8")

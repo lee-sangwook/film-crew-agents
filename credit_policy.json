@@ -204,11 +204,28 @@
         "service": "runway",
         "tool": "generate_music",
         "model": "lyria-3-pro"
+      },
+      {
+        "service": "minimax",
+        "connection": "api (M Plan 키)",
+        "model": "music-2.5",
+        "_note": "연주곡 큐. 첫 1건 승인 후 크레딧 차감 확인"
+      }
+    ],
+    "voice": [
+      {
+        "service": "minimax",
+        "connection": "api (M Plan 키)",
+        "model": "speech-2.8-hd",
+        "params": {
+          "language_boost": "Korean"
+        },
+        "_note": "감정·속도 지정이 되는 한국어 TTS. M Plan 크레딧 차감 여부는 첫 1건을 승인받아 콘솔 Credits 변화로 확인한 뒤 기본값으로 바꾼다"
       }
     ]
   },
   "llm": {
-    "_note": "PD의 LLM 배분. Claude는 구독 세션(서브에이전트)·API 키 모두 가능, MiniMax는 M Plan 키(sk-cp-, 구매 크레딧 차감)로만. 선택자 형식 kind:phase:role ('*'·생략 = 전체). kind: opening, decision, discussion, moderator, deliverable, shotlist, sound_plan, review, metadata",
+    "_note": "PD의 LLM 배분. Claude는 구독 세션(서브에이전트)·API 키 모두 가능, MiniMax는 M Plan 키(sk-cp-, 구매 크레딧 차감)로만. 선택자 형식 kind:phase:role ('*'·생략 = 전체). kind: 기획 opening, discussion, moderator, decision, deliverable, shotlist / 제작~배급 review_first, review, consistency_first, video_qc_first, pd_credit, sound_plan, final_first, final_decision, compliance_first, compliance_decision, metadata, translate",
     "pd_mode": "decision",
     "minimax": {
       "enabled": true,
@@ -226,13 +243,16 @@
     },
     "modes": {
       "decision": {
-        "_desc": "기본: 핵심 결정만 Claude — 단계마다 PD 결정(확정·수정 지시), 시나리오 최종고, 샷 리스트(핵심/일반 컷 = 크레딧 배분), 이미지 검수. 발언·토론·진행·기획안/트리트먼트/검토노트/최종기획안/바이블 초안·사운드 플랜은 MiniMax",
+        "_desc": "기본: 핵심 결정만 Claude. 기획 — 단계별 PD 결정·시나리오 최종고·샷 리스트. 프로덕션~배급 — 재생성 확정(review), PD 크레딧 판단, 최종 컷 재생성 결정, 컴플라이언스 판정. 그 밖의 발언·초안·1차 검수(이미지 포함)·사운드 플랜·메타데이터·다국어 자막은 MiniMax",
         "default": "minimax",
         "claude": [
           "decision",
           "deliverable:script",
           "shotlist",
-          "review"
+          "review",
+          "pd_credit",
+          "final_decision",
+          "compliance_decision"
         ]
       },
       "save": {
@@ -241,20 +261,26 @@
         "claude": [
           "deliverable:script",
           "shotlist",
-          "review"
+          "pd_credit",
+          "compliance_decision"
         ]
       },
       "balanced": {
         "_desc": "기본: 토론·진행·초안은 MiniMax, 작품의 질을 정하는 문서와 검수는 Claude",
         "default": "minimax",
         "claude": [
-          "deliverable:script",
+          "compliance_decision",
+          "compliance_first",
           "deliverable:final",
+          "deliverable:script",
           "deliverable:visual",
+          "final_decision",
+          "final_first",
           "opening:script:writer",
           "opening:visual:director",
-          "shotlist",
+          "pd_credit",
           "review",
+          "shotlist",
           "sound_plan"
         ]
       },
@@ -263,7 +289,10 @@
         "default": "claude",
         "minimax": [
           "moderator",
-          "discussion:prepro"
+          "discussion:prepro",
+          "translate",
+          "metadata",
+          "sound_plan"
         ]
       }
     }

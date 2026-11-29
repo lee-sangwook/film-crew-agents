@@ -129,7 +129,6 @@ def pd_review(out_dir: Path, shotlist: dict, checkpoint: str, budget: float, upc
         data = {"decision": "proceed", "summary": "모의 실행: 예산 안에서 진행 가능.", "changes": [],
                 "max_qc_rounds": 2, "warnings": []}
     else:
-        import anthropic
         prompt = (
             f"[크레딧 지출 검토]\n당신은 이 프로젝트의 PD입니다. 아래는 당신의 역할 프로필입니다.\n\n{profile_text('pd')}\n\n"
             f"지금은 '{checkpoint}' 단계 직전입니다. 지출 현황, 남은 단계 견적, 샷 목록을 보고 판단하세요.\n\n"
@@ -147,18 +146,11 @@ def pd_review(out_dir: Path, shotlist: dict, checkpoint: str, budget: float, upc
             "- 실패율이 높으면 서비스·설정 문제를 warnings에 쓴다.\n"
             "- 변경이 없으면 changes는 빈 배열, decision은 proceed."
         )
-        client = anthropic.Anthropic()
-        resp = client.beta.messages.create(
-            model="claude-opus-5-5", max_tokens=16000,
-            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-            output_config={"effort": "high", "format": {"type": "json_schema", "schema": PD_SCHEMA}},
-            messages=[{"role": "user", "content": prompt}],
-        )
-        if resp.stop_reason != "end_turn":
-            data = {"decision": "pause", "summary": f"PD 검토가 완료되지 않았습니다 (stop_reason={resp.stop_reason}).",
-                    "changes": [], "max_qc_rounds": 1, "warnings": []}
-        else:
-            data = json.loads(next(b.text for b in resp.content if b.type == "text"))
+        import llm
+        data = llm.structured(prompt, PD_SCHEMA, "pd_credit", out_dir, checkpoint, role="pd")
+        if not data:
+            data = {"decision": "pause", "summary": "PD 검토가 완료되지 않았습니다.", "changes": [], "max_qc_rounds": 1,
+                    "warnings": []}
     _write_review(out_dir, checkpoint, m, plan, data)
     return data
 

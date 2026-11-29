@@ -169,36 +169,73 @@ class Pipeline:
         if r["failed"]:
             self.note(f"이미지 실패 {len(r['failed'])}건: {', '.join(r['failed'][:8])}")
 
-    def qc(self) -> None:
+    def _flagged(self) -> tuple[list[str], list[str]]:
+        """review.json에서 (Claude 결정이 필요한 재생성 후보, 결정이 끝난 재생성 대상)."""
+        import llm
+        rv = self.out / "media" / "review.json"
+        items = json.loads(rv.read_text(encoding="utf-8")) if rv.exists() else []
+        need_claude = llm.route("review", "qc", "pd", self.out) == "claude"
+        retake = [x for x in items if x.get("verdict") == "retake"]
+        flagged = [x["name"] for x in retake if need_claude and x.get("by") == "minimax"]
+        confirmed = [x["name"] for x in retake if x["name"] not in flagged]
+        return flagged, confirmed
+
+    def _decide_retakes(self, what: str) -> list[str]:
+        """MiniMax 1차 검수의 재생성 후보를 Claude가 확정한다. 확정된 재생성 대상 목록을 돌려준다."""
+        flagged, confirmed = self._flagged()
+        if not flagged:
+            return confirmed
         if self.session:
-            rv = self.out / "media" / "review.json"
-            items = json.loads(rv.read_text(encoding="utf-8")) if rv.exists() else None
-            pending_retakes = [x["name"] for x in (items or []) if x.get("verdict") == "retake"]
-            if items is None or not (self.out / "07_콘티검수.md").exists() or pending_retakes:
-                self.handoff("콘티 검수·엘리먼트 일관성 (세션 Claude)", f"""
+            self.handoff(f"{what} 재생성 결정 — 후보 {len(flagged)}개 (세션 Claude, 핵심 결정)", f"""
+MiniMax가 1차 검수를 끝냈습니다 (`07_콘티검수.md`, `08_엘리먼트일관성.md`). 통과 판정은 그대로 두고, 재생성 후보만 결정합니다.
+후보: {', '.join(flagged)}
+1. 후보 이미지(media/images/<이름>.* 또는 media/frames/<이름>_a|b|c.jpg)와 기준 이미지(sheet_/loc_/prop_)를 Read로 보고
+   `media/review.json`의 해당 항목에 최종 판정을 씁니다: 재생성이 꼭 필요하면 verdict "retake"(prompt_fix 보완),
+   사소하면 verdict "pass". 결정한 항목에는 "by": "claude"를 넣습니다.
+2. 재생성은 크레딧을 쓰므로 영상으로 만들었을 때 실제로 문제가 될 때만 retake로 확정합니다.""")
+        media.review(self.out, self.shotlist, only=set(flagged), kind="review")
+        return self._flagged()[1]
+
+    def qc(self) -> None:
+        import llm
+        rv = self.out / "media" / "review.json"
+        for rnd in range(1, self.max_qc_rounds + 2):
+            if not rv.exists() or not (self.out / "07_콘티검수.md").exists():
+                try:  # 1차 검수 (PD 배분: MiniMax — 세션 모드에서도 자동으로 돈다)
+                    media.review(self.out, self.shotlist)
+                    media.consistency(self.out, self.shotlist)
+                except llm.NeedsClaude:
+                    self.handoff("콘티 검수·엘리먼트 일관성 (세션 Claude)", f"""
 1. `media/images/`의 기준 이미지(sheet_/loc_/prop_)와 콘티(S..)를 직접 보고 검수합니다 (media.py의 REVIEW_SCHEMA·CONSISTENCY_SCHEMA 기준,
    역할별 qc 체크리스트는 roles.py). 엘리먼트 북(06_엘리먼트북.md)의 고정 요소·변형과 비교합니다.
-2. `07_콘티검수.md`, `08_엘리먼트일관성.md`를 쓰고 `media/review.json`에 [{{name, verdict: pass|retake, issues, prompt_fix}}]를 저장합니다.
-3. retake가 있으면 MCP로 다시 생성(크레딧 확인 필수)하고, 다시 본 뒤 verdict를 pass로 바꿉니다. 재생성은 최대 {self.max_qc_rounds}회.
-   그래도 안 되면 verdict를 "accepted"로 두고 이유를 issues에 남깁니다.
-남은 재생성: {', '.join(pending_retakes) or '없음'}""")
-            return
-        only = None
-        for rnd in range(1, self.max_qc_rounds + 1):
-            print(f"  검수 {rnd}회차" + (f" (재생성한 {len(only)}장만)" if only else ""))
-            media.review(self.out, self.shotlist, only=only)
-            media.consistency(self.out, self.shotlist, only=only)
-            items = json.loads((self.out / "media" / "review.json").read_text(encoding="utf-8"))
-            retakes = {x["name"] for x in items if x["verdict"] == "retake"}
+2. `07_콘티검수.md`, `08_엘리먼트일관성.md`를 쓰고 `media/review.json`에 [{{name, verdict: pass|retake, issues, prompt_fix, by: "claude"}}]를 저장합니다.""")
+            else:  # 다시 만든(review.json에서 지운) 이미지만 1차 재검수
+                names = {x["name"] for x in json.loads(rv.read_text(encoding="utf-8"))}
+                imgs = {f.stem for f in (self.out / "media" / "images").glob("*.*")}
+                missing = imgs - names
+                if missing:
+                    try:
+                        media.review(self.out, self.shotlist, only=missing)
+                        media.consistency(self.out, self.shotlist, only=missing)
+                    except llm.NeedsClaude:
+                        self.handoff("재생성 이미지 검수 (세션 Claude)", f"다시 만든 이미지 {', '.join(sorted(missing))}를 보고 "
+                                     "media/review.json에 판정(by: claude)을 추가합니다.")
+            retakes = self._decide_retakes("콘티")
             if not retakes:
                 print("  모든 이미지가 검수를 통과했습니다.")
                 return
-            if rnd == self.max_qc_rounds:
-                self.note(f"검수 {rnd}회 후에도 재생성 판정 {len(retakes)}장이 남았습니다: {', '.join(sorted(retakes)[:8])} "
+            if rnd > self.max_qc_rounds:
+                self.note(f"검수 {self.max_qc_rounds}회 후에도 재생성 대상 {len(retakes)}장이 남았습니다: {', '.join(retakes[:8])} "
                           "(07_콘티검수.md, 08_엘리먼트일관성.md 확인)")
                 return
+            if self.session:
+                self.handoff(f"콘티 재생성 {len(retakes)}장 (MCP, 크레딧 확인)", f"""
+확정된 재생성 대상: {', '.join(retakes)} (media/review.json의 prompt_fix 반영)
+mcp-production 스킬대로 크레딧 확인·승인 후 다시 생성해 같은 이름으로 저장하고, review.json에서 해당 항목을 지운 뒤 다시 실행하면
+그 이미지들만 MiniMax가 다시 1차 검수합니다. 재생성은 최대 {self.max_qc_rounds}회.""")
             self.gen("qc", "images", retake_only=True)
-            only = retakes
+            media.review(self.out, self.shotlist, only=set(retakes))  # 다시 만든 것만 1차 재검수
+            media.consistency(self.out, self.shotlist, only=set(retakes))
 
     def video_general(self) -> None:
         if self.mcp:
@@ -208,29 +245,35 @@ class Pipeline:
             self.note(f"일반 컷 영상 실패 {len(r['failed'])}건: {', '.join(r['failed'][:8])}")
 
     def video_qc(self) -> None:
-        if self.session:
-            vids = sorted((self.out / "media" / "video").glob("*.mp4")) if (self.out / "media" / "video").exists() else []
-            if not vids:
-                return
-            latest = max(v.stat().st_mtime for v in vids)
-            rep08 = self.out / "08_엘리먼트일관성.md"
-            if rep08.exists() and rep08.stat().st_mtime >= latest:
-                return
-            for v in vids:
-                media._video_frames(self.out, v.stem)
-            self.handoff("영상 프레임 일관성 검사 (세션 Claude)", """
-`media/frames/<shot>_a|b|c.jpg`(시작·중간·끝 프레임)를 기준 이미지(media/images/sheet_·loc_·prop_)와 비교해
-인물 얼굴·헤어·의상, 장소, 소품이 같은지 확인하고 `08_엘리먼트일관성.md`를 갱신합니다.
-불일치 컷은 MCP로 다시 생성(크레딧 확인)하거나, 사용자에게 보여 주고 그대로 둘지 묻습니다.""")
+        import llm
         if not media.shutil.which("ffmpeg"):
             self.note("ffmpeg가 없어 영상 프레임 검사를 건너뜁니다.")
             return
+        vids = sorted((self.out / "media" / "video").glob("*.mp4")) if (self.out / "media" / "video").exists() else []
+        if not vids:
+            return
         general = {s["shot_id"] for s in self.shotlist["shots"] if s["tier"] == "general"}
-        rv = self.out / "media" / "review.json"
-        rv.write_text("[]", encoding="utf-8")  # 이번 검사 결과만 남기기
-        n = media.consistency(self.out, self.shotlist, include_video=True, only=general, frames_only=True)
-        if n:
-            self.gen("video_qc", "video", tier="general", retake_only=True)
+        rep08 = self.out / "08_엘리먼트일관성.md"
+        if not (rep08.exists() and rep08.stat().st_mtime >= max(v.stat().st_mtime for v in vids)):
+            rv = self.out / "media" / "review.json"
+            rv.write_text("[]", encoding="utf-8")  # 이번 검사 결과만 남기기
+            try:  # 1차: 영상 프레임 일관성 (MiniMax)
+                media.consistency(self.out, self.shotlist, include_video=True, only=general, frames_only=True)
+            except llm.NeedsClaude:
+                for v in vids:
+                    media._video_frames(self.out, v.stem)
+                self.handoff("영상 프레임 일관성 검사 (세션 Claude)", """
+`media/frames/<shot>_a|b|c.jpg`(시작·중간·끝 프레임)를 기준 이미지(media/images/sheet_·loc_·prop_)와 비교해
+인물 얼굴·헤어·의상, 장소, 소품이 같은지 확인하고 `08_엘리먼트일관성.md`를 갱신합니다.
+불일치 컷은 MCP로 다시 생성(크레딧 확인)하거나, 사용자에게 보여 주고 그대로 둘지 묻습니다.""")
+        retakes = self._decide_retakes("일반 컷 영상")
+        if not retakes:
+            return
+        if self.session:
+            self.handoff(f"일반 컷 영상 재생성 {len(retakes)}컷 (MCP, 크레딧 확인)", f"""
+확정된 재생성 대상: {', '.join(retakes)} — mcp-production 스킬대로 크레딧 확인·승인 후 다시 생성하고
+media/review.json에서 해당 항목을 지운 뒤 다시 실행합니다. 그대로 두기로 하면 verdict를 "accepted"로 바꿉니다.""")
+        self.gen("video_qc", "video", tier="general", retake_only=True)
 
     def video_key(self) -> None:
         if self.mcp:
@@ -253,26 +296,33 @@ class Pipeline:
         media.assemble(self.out, self.shotlist)
         post.edl(self.out)
 
-    def _session_compliance(self, where: str, after: str) -> None:
-        if self.newer("12_컴플라이언스.md", after) and (self.out / "media" / "deliver" / "disclosure.json").exists():
+    def _run_compliance(self, where: str, after: str) -> None:
+        """1차 점검은 MiniMax가 자동으로, 판정 확정(문제가 있거나 완성본일 때)은 Claude."""
+        import llm
+        if self.session and self.newer("12_컴플라이언스.md", after or "04_시나리오.md") and \
+                (self.out / "media" / "deliver" / "disclosure.json").exists():
             txt = (self.out / "12_컴플라이언스.md").read_text(encoding="utf-8")
             if "배급 보류" in txt.splitlines()[0]:
                 raise StopPipeline("컴플라이언스 보류: 12_컴플라이언스.md의 high 항목을 고친 뒤 다시 실행하세요.")
             return
-        self.handoff(f"컴플라이언스 점검 — {where} (세션 Claude)", """
-시나리오(04), 엘리먼트 북, 샷 리스트""" + (", 완성본 프레임(media/final_frames 또는 콘티)" if after else "") + """를 보고
-실존 인물 닮음, 상표·로고, 기존 작품 차용, 음악 권리, 민감 요소, 미성년자, 오해 소지, 플랫폼 정책을 점검합니다 (qc.py COMPLIANCE_SCHEMA 기준).
+        try:
+            d = qc.compliance(self.out, confirm_always=bool(after))
+        except llm.NeedsClaude:
+            first = "media/qc/compliance_first_final.json" if after else "media/qc/compliance_first.json"
+            has_first = (self.out / first).exists()
+            self.handoff(f"컴플라이언스 판정 — {where} (세션 Claude, 핵심 결정)", (f"""
+MiniMax 1차 점검 결과: `{first}` — 이를 검토해 판정을 확정합니다 (놓친 위험은 추가, 과한 지적은 정리).""" if has_first else """
+시나리오(04), 엘리먼트 북, 샷 리스트""" + (", 완성본 프레임(media/final_frames 또는 콘티)" if after else "") + """를 보고 점검합니다.""") + """
+점검 항목: 실존 인물 닮음, 상표·로고, 기존 작품 차용, 음악 권리, 민감 요소, 미성년자, 오해 소지, 플랫폼 정책 (qc.py COMPLIANCE_SCHEMA).
 `12_컴플라이언스.md`(첫 줄에 ✅ 통과 / ⚠️ 수정 필요 / ⛔ 배급 보류)와
 `media/deliver/disclosure.json`({disclosure_ko, disclosure_en, platform_labels:[{platform, setting}], rating_note})을 씁니다.
 법률 자문이 아니라 위험 신호 점검임을 문서에 밝힙니다.""")
+        self._compliance_gate(d, where)
 
     def rights_check(self) -> None:
         if self.dry_run:
             return
-        if self.session:
-            return self._session_compliance("대본·엘리먼트 단계", "")
-        d = qc.compliance(self.out)
-        self._compliance_gate(d, "대본·엘리먼트 단계")
+        self._run_compliance("대본·엘리먼트 단계", "")
 
     def _compliance_gate(self, d: dict | None, where: str) -> None:
         if not d:
@@ -291,6 +341,12 @@ class Pipeline:
 
     def sound(self) -> None:
         import sound as snd
+        import llm
+        if self.session and not snd.load_plan(self.out):
+            try:
+                snd.plan(self.out)  # PD 배분: MiniMax가 작성 (세션 모드에서도 자동)
+            except llm.NeedsClaude:
+                pass
         if self.session and not snd.load_plan(self.out):
             self.handoff("사운드 플랜 작성 (음향 감독 서브에이전트)", """
 crew-sound에게 샷 리스트(06_샷리스트.json)와 비주얼·사운드 바이블을 주고, sound.py의 PLAN_SCHEMA 형식
@@ -312,18 +368,22 @@ crew-sound에게 샷 리스트(06_샷리스트.json)와 비주얼·사운드 바
         post.master(self.out)
 
     def final_review(self) -> None:
+        import llm
         if self.dry_run:
             return
-        if self.session:
-            if self.newer("13_최종컷검수.md", "media/master.mp4"):
-                return
-            self.handoff("최종 컷 검수 (세션 Claude)", """
-`python deliver.py --frames output/<작품>`으로 media/master.mp4의 컷별 시작·끝 프레임을 media/final_frames/에 뽑고 Read로 직접 봅니다.
-흐름·리듬·컷 연결(시선·방향·색 튐)·첫 3초·엔딩·자막 가독성을 평가해 `13_최종컷검수.md`(첫 줄 `# 최종 컷 검수 — N/10`)를 씁니다.
-다시 만들 컷이 있으면 크레딧 견적과 함께 사용자에게 제안합니다.""")
-        d = qc.final_review(self.out)
+        if self.session and self.newer("13_최종컷검수.md", "media/master.mp4"):
+            return
+        try:  # 1차 시사(MiniMax) → 재생성 제안이 있으면 Claude가 결정
+            d = qc.final_review(self.out)
+        except llm.NeedsClaude:
+            has_first = (self.out / "media" / "qc" / "final_first.json").exists()
+            self.handoff("최종 컷 검수 결정 (세션 Claude, 핵심 결정)", ("""
+MiniMax 1차 시사 결과: `media/qc/final_first.json` (프레임: media/final_frames/). 재생성 제안(action: regenerate) 컷만
+프레임을 Read로 보고 실제로 다시 만들지 결정합니다 — 불필요하면 action을 바꿉니다.""" if has_first else """
+`python deliver.py --frames output/<작품>`으로 컷별 시작·끝 프레임을 뽑아 Read로 보고 흐름·리듬·컷 연결·첫 3초·엔딩·자막 가독성을 평가합니다.""") + """
+결과를 `13_최종컷검수.md`(첫 줄 `# 최종 컷 검수 — N/10`)로 쓰고, 다시 만들 컷은 크레딧 견적과 함께 사용자에게 제안합니다.""")
         if d and any(n["action"] == "regenerate" for n in d["notes"]):
-            self.note("최종 컷 검수에서 재생성 제안이 있습니다 — 13_최종컷검수.md 확인 후 "
+            self.note("최종 컷 검수에서 재생성 결정이 있습니다 — 13_최종컷검수.md 확인 후 "
                       "`python media.py generate <폴더> --what video --retake-only` → `--redo assemble`")
 
     def tech_qc(self) -> None:
@@ -336,11 +396,14 @@ crew-sound에게 샷 리스트(06_샷리스트.json)와 비주얼·사운드 바
     def compliance(self) -> None:
         if self.dry_run:
             return
-        if self.session:
-            return self._session_compliance("완성본", "media/master.mp4")
-        self._compliance_gate(qc.compliance(self.out), "완성본")
+        self._run_compliance("완성본", "media/master.mp4")
 
     def deliver(self) -> None:
+        import llm
+        try:  # 메타데이터·썸네일 선택·다국어 자막 (PD 배분: MiniMax)
+            return dlv.deliver(self.out)
+        except llm.NeedsClaude:
+            pass
         if self.session and not (self.out / "media" / "deliver" / "metadata_draft.json").exists():
             dlv.thumb_candidates(self.out)
             self.handoff("배급 메타데이터 작성 (세션 PD)", """
@@ -381,8 +444,9 @@ title_ko, title_en, description_ko(AI 생성 고지 포함), tags, short_caption
                     import credits
                     credits.plan(self.out, stage)
                 self.handoff(f"PD 크레딧 검토 — {STAGE_KO[stage]} 직전 (crew-pd)", f"""
-1. `mcp__Higgsfield__balance` → `python credits.py balance {self.out} higgsfield <잔액>`, `python credits.py status {self.out}`
-2. 이번 단계 작업(`media/mcp_jobs/{stage}.json`)마다 estimate_*_cost로 견적을 내 합계를 구합니다 (생성은 하지 않음).
+1. 이번 단계에 쓰는 서비스의 잔액 확인 → `python credits.py balance {self.out} <서비스> <잔액>`, `python credits.py status {self.out}`
+   (higgsfield `balance` · kling `query_membership_and_credits` · runway `whoami`)
+2. 이번 단계 작업(`media/mcp_jobs/{stage}.json`)의 견적 합계를 구합니다 (higgsfield estimate_*_cost · runway·kling price_table, 생성은 하지 않음).
 3. crew-pd에게 크레딧 현황·견적·샷 목록(`python budget.py metrics {self.out} --stage {stage if stage in pdbudget.STAGE_WHAT else 'video_general'}`)을 주고
    budget.py PD_SCHEMA 형식(decision, summary, changes[], max_qc_rounds, warnings)으로 판단을 받습니다. saving_usd 칸에는 절감 크레딧을 넣습니다.
 4. 사용자에게 판단과 절감안을 보여 주고 확인을 받은 뒤 `media/pd/{stage}.json`에 저장합니다. (pause면 그대로 저장하면 파이프라인이 멈춥니다)""")

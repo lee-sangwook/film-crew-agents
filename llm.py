@@ -31,7 +31,11 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).parent
-KINDS = ["opening", "discussion", "moderator", "decision", "deliverable", "shotlist", "sound_plan", "review", "metadata"]
+KINDS = ["opening", "discussion", "moderator", "decision", "deliverable", "shotlist", "sound_plan",
+         # 프로덕션·포스트·QC·배급: *_first = 1차 검토(대량), 나머지는 결정
+         "review_first", "review", "consistency_first", "video_qc_first", "pd_credit",
+         "final_first", "final_decision", "compliance_first", "compliance_decision",
+         "metadata", "translate", "retake_prompt"]
 
 
 class MinimaxUnavailable(RuntimeError):
@@ -187,12 +191,12 @@ def _record(out: Path | None, meta: dict, usage: dict, ok: bool) -> None:
 
 
 # ---------- 호출 ----------
-def chat(system: str, prompt: str, out: Path | None = None, meta: dict | None = None,
+def chat(system: str, prompt: str | list, out: Path | None = None, meta: dict | None = None,
          max_tokens: int | None = None, fast: bool = False, dry_run: bool = False) -> str:
     """MiniMax(Anthropic 호환 엔드포인트) 한 번 호출. 쓸 수 없으면 MinimaxUnavailable."""
     meta = meta or {}
     if dry_run:
-        return f"(MiniMax 모의 응답) {prompt[-60:]}"
+        return f"(MiniMax 모의 응답) {(prompt if isinstance(prompt, str) else '')[-60:]}"
     ok, why = available(out)
     if not ok:
         raise MinimaxUnavailable(why)
@@ -204,7 +208,7 @@ def chat(system: str, prompt: str, out: Path | None = None, meta: dict | None = 
         headers["Authorization"] = f"Bearer {key}"
     body = {"model": model, "max_tokens": min(max_tokens or mm.get("max_output_tokens_per_call", 4000),
                                               mm.get("max_output_tokens_per_call", 8000)),
-            "system": system, "messages": [{"role": "user", "content": prompt}]}
+            "system": system, "messages": [{"role": "user", "content": prompt}]}  # 문자열 또는 text/image 블록 목록
     meta = {**meta, "model": model}
     try:
         r = requests.post(mm["base_url"].rstrip("/") + "/v1/messages", headers=headers, json=body, timeout=300)
@@ -230,10 +234,13 @@ def chat(system: str, prompt: str, out: Path | None = None, meta: dict | None = 
     return text
 
 
-def chat_json(system: str, prompt: str, schema: dict, **kw) -> dict:
-    """JSON만 돌려받는다 (MiniMax는 json_schema 강제 출력이 없어 지시 + 파싱, 실패 시 1회 재요청)."""
-    ask = (prompt + "\n\n출력은 아래 JSON 스키마를 따르는 JSON 객체 하나만. 설명·코드블록 없이.\n"
-           + json.dumps(schema, ensure_ascii=False))
+def chat_json(system: str, prompt: str | list, schema: dict, **kw) -> dict:
+    """JSON만 돌려받는다 (MiniMax는 json_schema 강제 출력이 없어 지시 + 파싱, 실패 시 1회 재요청).
+    prompt는 문자열 또는 Anthropic 형식 블록 목록(text/image)."""
+    rule = ("\n\n출력은 아래 JSON 스키마를 따르는 JSON 객체 하나만. 설명·코드블록 없이.\n"
+            + json.dumps(schema, ensure_ascii=False))
+    blocks = [{"type": "text", "text": prompt}] if isinstance(prompt, str) else list(prompt)
+    ask = blocks + [{"type": "text", "text": rule}]
     for _ in range(2):
         text = chat(system, ask, **kw)
         m = re.search(r"\{.*\}", text, re.S)
@@ -243,8 +250,45 @@ def chat_json(system: str, prompt: str, schema: dict, **kw) -> dict:
                 return obj
         except json.JSONDecodeError:
             pass
-        ask += "\n\n(앞의 출력은 JSON이 아니었습니다. JSON 객체 하나만 다시 출력하세요.)"
+        ask = ask + [{"type": "text", "text": "(앞의 출력은 JSON이 아니었습니다. JSON 객체 하나만 다시 출력하세요.)"}]
     raise MinimaxUnavailable("JSON 형식 응답을 받지 못함")
+
+
+class NeedsClaude(RuntimeError):
+    """Claude 담당 일인데 API 키가 없다 → 구독 세션 Claude에게 넘긴다 (pipeline이 handoff)."""
+
+
+def structured(content: list | str, schema: dict, kind: str, out: Path | None = None, stage: str = "",
+               role: str = "", max_tokens: int = 16000, system: str = "") -> dict | None:
+    """구조화(JSON) 작업 하나를 PD 배분표대로 처리한다: MiniMax → (안 되면) Claude API → (키 없으면) NeedsClaude."""
+    if route(kind, stage, role, out) == "minimax":
+        try:
+            d = chat_json(system or "당신은 영상 제작 전문가입니다. 설명은 한국어, 생성 프롬프트는 영어.", content, schema,
+                          out=out, meta={"kind": kind, "phase": stage, "role": role}, max_tokens=max_tokens)
+            d["_by"] = "minimax"
+            return d
+        except MinimaxUnavailable as e:
+            print(f"  ⚠ MiniMax 사용 불가({kind}) → Claude로: {e}")
+    if os.environ.get("FILMCREW_SESSION") or not os.environ.get("ANTHROPIC_API_KEY"):
+        raise NeedsClaude(kind)
+    import qc
+    blocks = [{"type": "text", "text": content}] if isinstance(content, str) else content
+    if system:
+        blocks = [{"type": "text", "text": system}] + blocks
+    d = qc._claude(blocks, schema, max_tokens)
+    if d is not None:
+        d["_by"] = "claude"
+    return d
+
+
+def decide(draft: dict, question: str, schema: dict, kind: str, out: Path | None = None, stage: str = "",
+           extra: list | None = None) -> dict | None:
+    """핵심 결정: MiniMax 1차 결과(draft)를 Claude가 보고 확정한다 (배분표의 kind 담당을 따름)."""
+    content = [{"type": "text", "text": (
+        f"[핵심 결정] {question}\n아래는 1차 검토(MiniMax) 결과입니다. 틀렸거나 과하거나 놓친 것이 있으면 바로잡아 확정하세요. "
+        "크레딧을 쓰는 결정(재생성)은 꼭 필요한 것만 남깁니다.\n\n## 1차 결과\n"
+        + json.dumps({k: v for k, v in draft.items() if not k.startswith("_")}, ensure_ascii=False, indent=1))}]
+    return structured(content + (extra or []), schema, kind, out, stage, role="pd")
 
 
 def looks_bad(text: str) -> str:

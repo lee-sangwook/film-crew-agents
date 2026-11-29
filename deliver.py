@@ -21,7 +21,8 @@ import qc
 
 ED = {"width": 1280, "height": 720, "fps": 24, "font": "Noto Sans KR", "font_size": 22, **media.CONFIG.get("edit", {})}
 DV = {"formats": ["youtube_16x9", "shorts_9x16", "feed_1x1"], "vertical_mode": "blur_pad", "end_card": True,
-      "end_card_sec": 3, "fontfile": "", **media.CONFIG.get("deliver", {})}
+      "end_card_sec": 3, "fontfile": "", "subtitle_langs": ["en", "ja", "zh"], **media.CONFIG.get("deliver", {})}
+LANG_NAME = {"en": "English", "ja": "日本語", "zh": "简体中文", "es": "Español", "vi": "Tiếng Việt", "th": "ไทย", "id": "Bahasa Indonesia"}
 FORMATS = {
     "youtube_16x9": (1920, 1080, ["YouTube"]),
     "shorts_9x16": (1080, 1920, ["YouTube Shorts", "Instagram Reels", "TikTok"]),
@@ -158,10 +159,11 @@ def package_meta(out: Path, disclosure: dict) -> dict:
     import csv
     import os
     m = out / "media"
+    import llm
     draft = m / "deliver" / "metadata_draft.json"
-    if draft.exists() or os.environ.get("FILMCREW_SESSION"):
+    if draft.exists() or (os.environ.get("FILMCREW_SESSION") and llm.route("metadata", "deliver", "pd", out) != "minimax"):
         if not draft.exists():
-            raise SystemExit("media/deliver/metadata_draft.json이 없습니다 (세션 Claude가 작성).")
+            raise llm.NeedsClaude("metadata")
         data = json.loads(draft.read_text(encoding="utf-8"))
         data["_frames"] = {p.stem: str(p) for p in sorted((m / "deliver" / "_thumb_candidates").glob("*.jpg"))}
         return data
@@ -184,9 +186,66 @@ def package_meta(out: Path, disclosure: dict) -> dict:
         f"## 샷 요약\n" + "\n".join(f"{s['shot_id']}: {s['summary']} ({s.get('emotion', '')})" for s in sl["shots"][:60]))}]
     for label, p in frames:
         content += [{"type": "text", "text": label}, media._image_block(p)]
-    data = qc._claude(content, PACK_SCHEMA) or {}
+    data = llm.structured(content, PACK_SCHEMA, "metadata", out, "deliver", role="pd") or {}
+    if data:
+        draft.write_text(json.dumps({k: v for k, v in data.items() if not k.startswith("_")}, ensure_ascii=False, indent=2),
+                         encoding="utf-8")
     data["_frames"] = {label: str(p) for label, p in frames}
     return data
+
+
+LOCALIZE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "lines": {"type": "array", "items": {"type": "string"}, "description": "자막 줄 번역 (입력과 같은 개수·순서)"},
+        "title": {"type": "string"}, "description": {"type": "string"}, "short_caption": {"type": "string"},
+        "hashtags": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["lines", "title", "description", "short_caption", "hashtags"],
+}
+
+
+def localize(out: Path, meta: dict, langs: list[str] | None = None) -> list[Path]:
+    """해외 배급용: 자막(.srt)과 제목·설명·캡션·해시태그를 언어별로 번역 (PD 배분: MiniMax). 타이밍은 원본 그대로."""
+    import llm
+    langs = DV.get("subtitle_langs", []) if langs is None else langs
+    srt = out / "media" / "subtitles.srt"
+    if not langs or not srt.exists():
+        return []
+    blocks = [b for b in srt.read_text(encoding="utf-8").strip().split("\n\n") if b.strip()]
+    heads = [b.split("\n")[:2] for b in blocks]
+    texts = [" / ".join(b.split("\n")[2:]) for b in blocks]
+    dd = out / "media" / "deliver"
+    made, loc = [], {}
+    for lg in langs:
+        dst = dd / f"{out.name}.{lg}.srt"
+        if dst.exists() and dst.stat().st_mtime >= srt.stat().st_mtime:
+            made.append(dst)
+            continue
+        prompt = (f"한국어 숏폼 드라마의 자막과 배급 문구를 {LANG_NAME.get(lg, lg)}로 옮기세요. 직역보다 그 언어권 시청자에게 "
+                  "자연스러운 구어체로, 자막 한 줄은 짧게(화면에서 2초 안에 읽히게). 고유명사는 일관되게. "
+                  "lines는 입력 자막과 같은 개수·순서. 설명(description)에는 AI 생성 고지를 그 언어로 꼭 포함.\n\n"
+                  f"## 제목\n{meta.get('title_ko', '')}\n## 설명\n{meta.get('description_ko', '')}\n"
+                  f"## 숏폼 캡션\n{meta.get('short_caption_ko', '')}\n## 해시태그\n{' '.join(meta.get('hashtags', []))}\n\n"
+                  "## 자막 (번호: 내용)\n" + "\n".join(f"{i + 1}: {t}" for i, t in enumerate(texts)))
+        try:
+            d = llm.structured(prompt, LOCALIZE_SCHEMA, "translate", out, "deliver", max_tokens=12000)
+        except llm.NeedsClaude:
+            print(f"  {lg} 번역: MiniMax를 쓸 수 없고 Claude API 키도 없어 건너뜀")
+            continue
+        if not d or len(d["lines"]) != len(texts):
+            print(f"  {lg} 번역: 줄 수가 맞지 않아 건너뜀")
+            continue
+        dst.write_text("\n\n".join("\n".join(h + [t.replace(" / ", "\n")]) for h, t in zip(heads, d["lines"])) + "\n",
+                       encoding="utf-8")
+        loc[lg] = {k: d[k] for k in ("title", "description", "short_caption", "hashtags")}
+        made.append(dst)
+        print(f"  자막·문구 번역: {lg} ({d.get('_by')})")
+    if loc:
+        p = dd / "localized_metadata.json"
+        prev = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+        p.write_text(json.dumps({**prev, **loc}, ensure_ascii=False, indent=2), encoding="utf-8")
+    return made
 
 
 def thumbnail(out: Path, frame: Path, text: str, w: int, h: int, name: str) -> Path:
@@ -232,6 +291,7 @@ def deliver(out: Path) -> Path:
             thumbs.append(thumbnail(out, Path(frames[label]), meta.get("thumbnail_text", ""), 1280, 720, f"thumbnail_{i}_16x9.jpg"))
             if i == 1:
                 thumbs.append(thumbnail(out, Path(frames[label]), meta.get("thumbnail_text", ""), 1080, 1920, "thumbnail_1_9x16.jpg"))
+    subs = localize(out, meta)
     meta_out = {k: v for k, v in meta.items() if not k.startswith("_")}
     meta_out["disclosure"] = disclosure
     (dd / "metadata.json").write_text(json.dumps(meta_out, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -249,6 +309,8 @@ def deliver(out: Path) -> Path:
               "- [ ] 플랫폼의 AI·합성 콘텐츠 표기 설정 켜기: " + ("; ".join(f"{p['platform']}: {p['setting']}" for p in
                                                              disclosure.get("platform_labels", [])) or "각 플랫폼 정책 확인"),
               "- [ ] 자막 파일(.ko.srt) 업로드 (화면 자막이 있어도 검색·접근성을 위해 권장)",
+              *([f"- [ ] 다국어 자막 업로드: {', '.join(p.name for p in subs)} · 언어별 제목·설명: "
+                 "`media/deliver/localized_metadata.json`"] if subs else []),
               "- [ ] `11_기술QC.md`, `12_컴플라이언스.md`가 통과 상태인지 확인",
               "- [ ] 음악을 외부 서비스로 만들었다면 그 서비스의 상업적 이용 조건 확인",
               f"- [ ] 연령 적합성: {disclosure.get('rating_note', '')}"]

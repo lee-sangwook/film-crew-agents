@@ -241,10 +241,29 @@ def final_review(out: Path) -> dict | None:
             content.append({"type": "text", "text": f"[{sid}] 씬 {s.get('scene')} · {s.get('summary', '')} · 감정: "
                                                       f"{s.get('emotion', '')} · 대사: {' / '.join(d['line'] for d in s.get('dialogue', []))}"})
         content += [{"type": "text", "text": label}, media._image_block(path)]
-    data = _claude(content, FINAL_SCHEMA)
-    if not data:
-        return None
-    lines = [f"# 최종 컷 검수 — {data['score']}/10", "", f"- 첫 3초: {data['hook']}", f"- 엔딩: {data['ending']}",
+    import llm
+    qd = m / "qc"
+    qd.mkdir(parents=True, exist_ok=True)
+    first = qd / "final_first.json"
+    if first.exists() and first.stat().st_mtime >= video.stat().st_mtime:
+        data = json.loads(first.read_text(encoding="utf-8"))  # 1차 결과 재사용 (결정만 남은 경우)
+    else:
+        data = llm.structured(content, FINAL_SCHEMA, "final_first", out, "final_review")
+        if not data:
+            return None
+        first.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    regen_ids = {n["shot_id"] for n in data["notes"] if n["action"] == "regenerate"}
+    if regen_ids and data.get("_by") == "minimax" and llm.route("final_decision", "final_review", "pd", out) == "claude":
+        extra = []
+        for label, path in frames:
+            if label.rsplit("_", 1)[0] in regen_ids:
+                extra += [{"type": "text", "text": label}, media._image_block(path)]
+        dec = llm.decide(data, f"최종 컷 검수 1차 결과 중 재생성 제안 {len(regen_ids)}컷({', '.join(sorted(regen_ids))})을 "
+                               "실제로 다시 만들지 결정한다 (불필요하면 action을 keep/trim 등으로 바꿈).",
+                         FINAL_SCHEMA, "final_decision", out, "final_review", extra=extra)  # 세션 모드면 NeedsClaude
+        if dec:
+            data = dec
+    lines = [f"# 최종 컷 검수 — {data['score']}/10", "", f"(판정: {data.get('_by', '?')})", "", f"- 첫 3초: {data['hook']}", f"- 엔딩: {data['ending']}",
              f"- 흐름: {data['pacing']}", "", "| 컷 | 문제 | 내용 | 조치 |", "|---|---|---|---|"]
     lines += [f"| {n['shot_id']} | {n['issue']} | {n['detail']} | {n['action']} |" for n in data["notes"]]
     (out / "13_최종컷검수.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -252,7 +271,8 @@ def final_review(out: Path) -> dict | None:
     if regen:  # 영상 재생성 대상으로 review.json에 기록
         rv = m / "review.json"
         rv.write_text(json.dumps([{"name": n["shot_id"], "verdict": "retake", "issues": [n["detail"]],
-                                   "prompt_fix": n["prompt_fix"]} for n in regen], ensure_ascii=False, indent=2),
+                                   "prompt_fix": n["prompt_fix"], "by": data.get("_by")} for n in regen],
+                                 ensure_ascii=False, indent=2),
                       encoding="utf-8")
     print(f"최종 컷 검수: {data['score']}/10, 조치 {len(data['notes'])}건 (재생성 {len(regen)}) → {out / '13_최종컷검수.md'}")
     return data
@@ -299,7 +319,9 @@ COMPLIANCE_SCHEMA = {
 }
 
 
-def compliance(out: Path) -> dict | None:
+def compliance(out: Path, confirm_always: bool = False) -> dict | None:
+    """1차 점검(MiniMax) → 문제가 있거나 confirm_always면 Claude가 판정을 확정 (세션 모드면 NeedsClaude)."""
+    import llm
     m = out / "media"
     sl = json.loads((out / "06_샷리스트.json").read_text(encoding="utf-8"))
     script = (out / "04_시나리오.md").read_text(encoding="utf-8")[:60000] if (out / "04_시나리오.md").exists() else ""
@@ -316,14 +338,29 @@ def compliance(out: Path) -> dict | None:
     imgs = sorted((m / "final_frames").glob("*_in.jpg"))[:20] or sorted((m / "images").glob("S*.png"))[:20]
     for f in imgs:
         content += [{"type": "text", "text": f.stem}, media._image_block(f)]
-    data = _claude(content, COMPLIANCE_SCHEMA)
-    if not data:
-        return None
+    qd = m / "qc"
+    qd.mkdir(parents=True, exist_ok=True)
+    first = qd / ("compliance_first_final.json" if confirm_always else "compliance_first.json")
+    if first.exists():
+        data = json.loads(first.read_text(encoding="utf-8"))
+    else:
+        data = llm.structured(content, COMPLIANCE_SCHEMA, "compliance_first", out, "compliance")
+        if not data:
+            return None
+        first.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    need = confirm_always or data["verdict"] != "pass" or data["issues"]
+    if data.get("_by") == "minimax" and need and llm.route("compliance_decision", "compliance", "pd", out) == "claude":
+        dec = llm.decide(data, "컴플라이언스 1차 점검 결과를 확인해 판정(pass/needs_fix/block)과 문제 목록, 고지 문구를 확정한다. "
+                               "놓친 위험이 있으면 추가한다.", COMPLIANCE_SCHEMA, "compliance_decision", out, "compliance",
+                         extra=content)
+        if dec:
+            data = dec
+    first.unlink(missing_ok=True)
     (m / "deliver").mkdir(parents=True, exist_ok=True)
     (m / "deliver" / "disclosure.json").write_text(json.dumps({k: data[k] for k in (
         "disclosure_ko", "disclosure_en", "platform_labels", "rating_note")}, ensure_ascii=False, indent=2), encoding="utf-8")
     icon = {"pass": "✅ 통과", "needs_fix": "⚠️ 수정 필요", "block": "⛔ 배급 보류"}
-    lines = [f"# 컴플라이언스 사전 점검 — {icon[data['verdict']]}", "", "※ 법률 자문이 아닌 위험 신호 점검입니다. "
+    lines = [f"# 컴플라이언스 사전 점검 — {icon[data['verdict']]}", "", f"(판정: {data.get('_by', '?')}) ※ 법률 자문이 아닌 위험 신호 점검입니다. "
              "상업 배급 전에는 전문가 확인을 권합니다.", "", "| 심각도 | 분류 | 위치 | 내용 | 조치 |", "|---|---|---|---|---|"]
     lines += [f"| {i['severity']} | {i['category']} | {i['where']} | {i['detail']} | {i['fix']} |" for i in data["issues"]]
     lines += ["", "## AI 생성 고지", f"- 한국어: {data['disclosure_ko']}", f"- English: {data['disclosure_en']}", "",

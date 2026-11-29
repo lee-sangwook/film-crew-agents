@@ -188,3 +188,38 @@ python media.py generate output/내작품 --what voice
   - 호출 횟수 한도는 작품당 300회, 5시간 창마다 80회입니다.
 - **사용 기록**: 작품별 `media/llm_ledger.json`에 남고, `python llm.py status output/<작품>`으로 확인합니다. 회의록.jsonl에는 발언마다 `llm` 필드가 붙고, 크레딧 리포트에도 요약이 들어갑니다.
 - **구독 세션**에서는 `/production-meeting`이 발언마다 `llm.py route`로 담당을 확인합니다. MiniMax 담당이면 `llm.py turn`으로, Claude 담당이면 crew-* 서브에이전트로 발언을 받습니다.
+
+## 프로덕션~배급도 같은 구조: MiniMax 1차 작업 → Claude 핵심 결정
+| 단계 | MiniMax (자동, 대량) | Claude (핵심 결정) |
+|---|---|---|
+| 콘티·영상 검수 | 이미지·영상 프레임 1차 검수, 엘리먼트 일관성 점수 (MiniMax-M3 이미지 이해) | 재생성 후보만 보고 재생성 확정 (크레딧 지출 결정) |
+| PD 크레딧 검토 | — | 단계별 진행·절감안 판단 |
+| 사운드 | 사운드 플랜 (음악 큐·배경음·효과음) | — |
+| 최종 시사 | 컷별 1차 평가 | 재생성 제안 컷만 결정 |
+| 컴플라이언스 | 1차 위험 점검 초안 | 판정 확정 (문제가 있을 때, 완성본은 항상) |
+| 배급 | 썸네일 프레임 선택·제목·설명·태그, **다국어 자막·문구** (`subtitle_langs`, 기본 en·ja·zh) | — |
+- 세션 모드에서도 MiniMax 작업은 멈추지 않고 자동으로 돌고, 멈추는 곳은 Claude의 결정 지점뿐입니다. MiniMax 1차 결과는 `media/qc/`, `media/review.json`(`by` 필드)에 남습니다.
+- MiniMax를 쓸 수 없으면(키·한도·출력 문제) 그 작업은 예전처럼 Claude가 처음부터 합니다.
+- MiniMax 음성(speech-2.8-hd)·음악(music-2.5)은 `routing_alternatives`에 있습니다. M Plan 크레딧 차감을 1건 확인한 뒤 기본 배정으로 바꿀 수 있습니다.
+
+## PC·외부에서 쓰기
+**1. 코드 받기 (PC, 예: `D:\story_factory`)**
+```
+git clone https://github.com/lee-sangwook/film-crew-agents.git D:\story_factory
+cd D:\story_factory && 설치_Windows.bat
+```
+업데이트는 `git pull`. (git 없이 압축 파일로 받아도 되지만 업데이트가 번거롭습니다)
+
+**2. 키 설정 (PC)** — 클라우드 환경의 Network secret은 PC에 적용되지 않습니다.
+- MiniMax M Plan 키: `setx MINIMAX_API_KEY "sk-cp-…"` (새 터미널부터 적용). `llm.py`와 `media.py`가 이 값을 씁니다.
+- Claude는 구독으로 쓰므로 `ANTHROPIC_API_KEY`는 넣지 않습니다 (넣으면 API 모드로 과금됨).
+
+**3. Claude Code로 실행** — PC의 Claude 데스크톱 앱(Claude Code) 또는 터미널 `claude`로 `D:\story_factory`를 열고 `/production-meeting`, `python pipeline.py --out output/<작품>`.
+- Higgsfield·Kling AI·Runway는 claude.ai 계정에 연결한 커넥터라 같은 계정으로 로그인하면 PC에서도 보입니다(`/mcp`로 확인). 안 보이면 claude.ai 설정의 커넥터를 확인하세요.
+- 생성 승인·결제 차단 설정(`.claude/settings.json`)과 크레딧 정책(`credit_policy.json`)은 폴더에 들어 있어 그대로 적용됩니다.
+
+**4. 외부(휴대폰·다른 PC)에서**
+- **클라우드 세션**: claude.ai/code 또는 Claude 앱에서 저장소 `lee-sangwook/film-crew-agents`, 환경 `film-crew-agents`로 새 세션. MiniMax 키는 환경의 Network secret(헤더 `Authorization`, 값 `Bearer sk-cp-…`)으로.
+- **PC 폴더를 원격으로**: PC의 Claude 데스크톱 앱 설정 → Claude Code → Remote Control에서 `D:\story_factory`를 추가하면, 휴대폰·클라우드 세션이 PC 폴더(PC의 ffmpeg·파일)로 작업할 수 있습니다.
+- **결과 공유**: 웹 제작 보드(편집자만 수정)로 회의록·문서를 공유합니다.
+- 작품 결과물(`output/`)은 Git에 올리지 않으므로, PC와 클라우드를 오갈 때는 보드 동기화나 결과 폴더 압축으로 옮깁니다.
