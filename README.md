@@ -175,3 +175,15 @@ python media.py generate output/내작품 --what voice
 - **엘리먼트별 일관성 체크**: `python media.py consistency output/내작품 [--include-video]` — 엘리먼트 × 변형마다 기준 이미지(캐릭터 시트 `sheet_`, 장소 전경 `loc_`, 소품 기준샷 `prop_`)와 그 변형이 적용되는 컷들을 나란히 놓고 속성별로 1~5점을 매깁니다 (엘리먼트 구조의 고정 요소 각각 + 변형 요소). `--include-video`는 생성된 영상의 시작·중간·끝 프레임까지 검사해 컷 안에서 얼굴이 변하는 것도 잡습니다. 결과는 `08_엘리먼트일관성.md`, 재생성 대상은 `review.json`에 합쳐져 `--retake-only`로 바로 다시 만들 수 있습니다.
 - **권장 순서**: 기준 이미지(캐릭터·장소·소품) → 콘티 → 검수·일관성 체크 → 재생성 → 일반 컷 영상 시험 2개 → 전체 영상 → 핵심 컷. 비싼 영상 생성 전에 이미지 단계에서 문제를 거릅니다.
 - 편집: `media/` 폴더의 영상·음성을 DaVinci Resolve(무료)나 CapCut으로 불러와 `06_샷리스트.json`의 shot_id 순서대로 배치하면 됩니다.
+
+## PD의 LLM 배분: MiniMax(기획 토론·초안) ↔ Claude(품질 결정)
+- 기획 단계부터 PD가 일을 나눕니다. 모드는 `credit_policy.json`의 `llm.pd_mode`로 정하고, 작품마다 `python llm.py plan output/<작품> --mode save|balanced|quality`로 바꿀 수 있습니다. 결과는 `media/pd/llm_plan.json`에 저장됩니다.
+  - **balanced**(기본): 부서 발언, 자유 토론, 진행자 지명, 01~03 문서 초안은 MiniMax가 맡습니다. 04 시나리오, 05 최종 기획안, 06 바이블, 샷 리스트, 사운드 플랜, 이미지 검수는 Claude가 맡습니다.
+  - **save**: 시나리오 최종고, 샷 리스트, 검수만 Claude가 하고 나머지는 모두 MiniMax가 합니다.
+  - **quality**: 진행자 지명과 프리프로덕션 토론만 MiniMax가 하고 나머지는 Claude가 합니다.
+- **과금 방지**
+  - MiniMax는 구독(Token Plan/Coding Plan) 키로만 씁니다. `llm.minimax.plan_confirmed`가 `true`일 때만 호출하고, 기본값은 `false`입니다.
+  - 잔액 부족(1008), 인증 오류, 할당량 초과가 나면 Claude로 넘기고 잠시 MiniMax를 부르지 않습니다.
+  - 호출 횟수 한도는 작품당 300회, 5시간 창마다 80회입니다.
+- **사용 기록**: 작품별 `media/llm_ledger.json`에 남고, `python llm.py status output/<작품>`으로 확인합니다. 회의록.jsonl에는 발언마다 `llm` 필드가 붙고, 크레딧 리포트에도 요약이 들어갑니다.
+- **구독 세션**에서는 `/production-meeting`이 발언마다 `llm.py route`로 담당을 확인합니다. MiniMax 담당이면 `llm.py turn`으로, Claude 담당이면 crew-* 서브에이전트로 발언을 받습니다.

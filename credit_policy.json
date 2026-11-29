@@ -206,5 +206,54 @@
         "model": "lyria-3-pro"
       }
     ]
+  },
+  "llm": {
+    "_note": "PD의 LLM 배분. Claude는 구독 세션(서브에이전트)·API 키 모두 가능, MiniMax는 구독(Token/Coding Plan) 키로만. 선택자 형식 kind:phase:role ('*'·생략 = 전체). kind: opening, discussion, moderator, deliverable, shotlist, sound_plan, review, metadata",
+    "pd_mode": "balanced",
+    "minimax": {
+      "enabled": true,
+      "plan_confirmed": false,
+      "_plan_confirmed": "종량제 키는 호출마다 과금된다. 구독 플랜 키를 등록했을 때만 true로 바꾼다 (false면 MiniMax를 부르지 않고 Claude로 진행)",
+      "base_url": "https://api.minimax.io/anthropic",
+      "model": "MiniMax-M3",
+      "fast_model": "MiniMax-M3.1-Flash",
+      "max_calls_per_project": 300,
+      "max_calls_per_5h": 80,
+      "max_output_tokens_per_call": 16000,
+      "on_unavailable": "claude"
+    },
+    "modes": {
+      "save": {
+        "_desc": "최대 절감: 시나리오 최종고·샷 리스트·이미지 검수만 Claude",
+        "default": "minimax",
+        "claude": [
+          "deliverable:script",
+          "shotlist",
+          "review"
+        ]
+      },
+      "balanced": {
+        "_desc": "기본: 토론·진행·초안은 MiniMax, 작품의 질을 정하는 문서와 검수는 Claude",
+        "default": "minimax",
+        "claude": [
+          "deliverable:script",
+          "deliverable:final",
+          "deliverable:visual",
+          "opening:script:writer",
+          "opening:visual:director",
+          "shotlist",
+          "review",
+          "sound_plan"
+        ]
+      },
+      "quality": {
+        "_desc": "품질 우선: 진행자 지명과 부서 토론만 MiniMax",
+        "default": "claude",
+        "minimax": [
+          "moderator",
+          "discussion:prepro"
+        ]
+      }
+    }
   }
 }

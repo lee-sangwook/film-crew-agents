@@ -18,6 +18,8 @@ from pathlib import Path
 
 import anthropic
 
+import llm
+
 from elements import element_book, element_schema
 from roles import ROLES, profile_text, roster_text
 
@@ -39,6 +41,18 @@ SYSTEM_PROMPT = f"""당신은 한 영상 프로젝트의 제작 회의에 참여
 - 실존 배우·실존 작품의 장면을 그대로 가져오지 않습니다. 레퍼런스는 '느낌'을 설명하는 데만 씁니다.
 - 출력은 한국어. 발언 앞에 이름표를 붙이지 않습니다(시스템이 붙입니다).
 """
+
+
+def turn_prompt(role: str, instruction: str) -> str:
+    """한 역할의 발언 지시문 (Claude·MiniMax 공통)."""
+    return (
+        f"[이번 발언]\n당신은 지금 '{ROLES[role]['name']}'입니다. 아래는 당신의 역할 프로필입니다.\n\n"
+        f"{profile_text(role)}\n\n"
+        "발언 원칙: 프로필의 '항상 스스로 묻는 질문'으로 앞선 논의를 점검하고, "
+        "가능하면 '당신만 낼 수 있는 창작 제안' 중 하나를 구체적인 아이디어로 내놓으세요. "
+        "무난한 동의보다 작품을 더 낫게 만드는 과감한 제안이 환영받습니다.\n\n"
+        f"할 일: {instruction}"
+    )
 
 
 @dataclass
@@ -274,7 +288,8 @@ class CrewMeeting:
         self._seq = getattr(self, "_seq", 0) + 1
         rec = {"seq": self._seq, "stage": getattr(self, "stage", ""), "kind": kind, "role": role or "",
                "speaker": ROLES[role]["name"] if role in ROLES else ("제작사" if kind == "client" else ""),
-               "text": body if body is not None else text, "at": datetime.now().isoformat(timespec="seconds")}
+               "text": body if body is not None else text, "at": datetime.now().isoformat(timespec="seconds"),
+               "llm": getattr(self, "_last_llm", "claude") if kind in ("turn", "document") else ""}
         with (self.out_dir / "회의록.jsonl").open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
@@ -294,16 +309,22 @@ class CrewMeeting:
         }]
 
     # ---------- 모델 호출 ----------
-    def _speak(self, role: str, instruction: str, effort: str, max_tokens: int) -> str:
+    def _speak(self, role: str, instruction: str, effort: str, max_tokens: int, kind: str = "discussion") -> str:
         name = ROLES[role]["name"]
-        prompt = (
-            f"[이번 발언]\n당신은 지금 '{name}'입니다. 아래는 당신의 역할 프로필입니다.\n\n"
-            f"{profile_text(role)}\n\n"
-            "발언 원칙: 프로필의 '항상 스스로 묻는 질문'으로 앞선 논의를 점검하고, "
-            "가능하면 '당신만 낼 수 있는 창작 제안' 중 하나를 구체적인 아이디어로 내놓으세요. "
-            "무난한 동의보다 작품을 더 낫게 만드는 과감한 제안이 환영받습니다.\n\n"
-            f"할 일: {instruction}"
-        )
+        prompt = turn_prompt(role, instruction)
+        backend = llm.route(kind, getattr(self, "stage", ""), role, self.out_dir)
+        if backend == "minimax":
+            print(f"\n\033[1m▶ {name}\033[0m \033[2m(MiniMax)\033[0m")
+            try:
+                text = llm.chat(SYSTEM_PROMPT, self._context_block() + "\n\n" + prompt, out=self.out_dir,
+                                meta={"kind": kind, "phase": getattr(self, "stage", ""), "role": role},
+                                max_tokens=16000 if kind == "deliverable" else 3000, dry_run=self.dry_run)
+                print(text)
+                self._last_llm = "minimax"
+                return text
+            except llm.MinimaxUnavailable as e:
+                print(f"  ⚠ MiniMax 사용 불가 → Claude로: {e}")
+        self._last_llm = "claude"
         print(f"\n\033[1m▶ {name}\033[0m")
         if self.dry_run:
             text = f"({name}의 모의 발언) {instruction[:60]}…"
@@ -341,6 +362,15 @@ class CrewMeeting:
             "회의록을 보고, 아직 해결되지 않은 쟁점이나 의견을 듣지 못한 부서를 고려해 다음 발언자와 "
             "그에게 던질 질문을 정하세요. 목표가 충분히 달성됐다면 wrap_up을 true로 하세요."
         )
+        if llm.route("moderator", phase.key, "pd", self.out_dir) == "minimax":
+            try:
+                d = llm.chat_json(SYSTEM_PROMPT, self._context_block() + "\n\n" + instruction
+                                  + f"\n역할 키: {', '.join(ROLES)}", MODERATOR_SCHEMA, out=self.out_dir,
+                                  meta={"kind": "moderator", "phase": phase.key, "role": "pd"}, max_tokens=1500, fast=True)
+                if d.get("next_speaker") in ROLES:
+                    return d
+            except llm.MinimaxUnavailable as e:
+                print(f"  ⚠ MiniMax 진행 불가 → Claude로: {e}")
         resp = self.client.beta.messages.create(
             model=MODEL,
             max_tokens=4000,
@@ -356,11 +386,11 @@ class CrewMeeting:
         return json.loads(text)
 
     # ---------- 진행 ----------
-    def _turn(self, role: str, instruction: str, long: bool = False) -> str:
+    def _turn(self, role: str, instruction: str, long: bool = False, kind: str = "discussion") -> str:
         text = self._speak(
             role, instruction,
             effort=self.writing_effort if long else self.discussion_effort,
-            max_tokens=64000 if long else 8000,
+            max_tokens=64000 if long else 8000, kind=kind,
         )
         self._log(f"**{ROLES[role]['name']}**: {text}" if not long else f"### [{ROLES[role]['name']} 작성]\n\n{text}",
                   kind="document" if long else "turn", role=role, body=text)
@@ -381,7 +411,7 @@ class CrewMeeting:
         self._log(header, kind="stage", body=f"{phase.title} — {phase.goal}")
 
         for role, instr in phase.opening:
-            self._turn(role, instr, long=(phase.key == "script" and role == "writer"))
+            self._turn(role, instr, long=(phase.key == "script" and role == "writer"), kind="opening")
 
         for i in range(phase.free_turns):
             decision = self._moderate(phase, phase.free_turns - i)
@@ -393,7 +423,7 @@ class CrewMeeting:
 
         if phase.deliverable:
             role, filename, instr = phase.deliverable
-            doc = self._turn(role, instr, long=True)
+            doc = self._turn(role, instr, long=True, kind="deliverable")
             (self.out_dir / filename).write_text(doc, encoding="utf-8")
             print(f"\n\033[32m💾 저장: {self.out_dir / filename}\033[0m")
 
@@ -487,6 +517,10 @@ class CrewMeeting:
         return data
 
     def run(self, only: list[str] | None = None) -> None:
+        if not (self.out_dir / "media" / "pd" / "llm_plan.json").exists():
+            data = llm.plan(self.out_dir)  # PD가 LLM 배분을 먼저 정한다 (모드는 credit_policy.json의 llm.pd_mode)
+            print("\n" + llm.plan_text(data))
+            self._log("_(PD: " + llm.plan_text(data).splitlines()[0] + ")_", kind="note", role="pd")
         for phase in PHASES:
             if only and phase.key not in only:
                 continue

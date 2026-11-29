@@ -153,7 +153,9 @@ class Pipeline:
             return
         if self.session:
             self.handoff("제작 회의 진행", f"""
-`/production-meeting`으로 다음 단계를 진행해 결과 폴더 `{self.out}`에 저장하세요: {', '.join(todo)}
+먼저 PD가 LLM 배분을 정합니다: `python llm.py plan {self.out}` (모드 save/balanced/quality, 결과 media/pd/llm_plan.json)
+그다음 `/production-meeting`으로 다음 단계를 진행해 결과 폴더 `{self.out}`에 저장하세요: {', '.join(todo)}
+발언·문서마다 `python llm.py route`로 담당을 확인하고, minimax면 `python llm.py turn …`, claude면 crew-* 서브에이전트로 받습니다.
 (6단계까지 끝나면 06_샷리스트.json, 06_엘리먼트북.md, 06_사운드플랜.json이 있어야 합니다)""")
         brief = self.brief or (self.out / "회의록.md").read_text(encoding="utf-8").split("## 프로젝트 개요\n", 1)[-1][:2000]
         print(f"  진행할 회의 단계: {', '.join(todo)}")
@@ -349,6 +351,9 @@ title_ko, title_en, description_ko(AI 생성 고지 포함), tags, short_caption
 
     def report(self) -> None:
         p = pdbudget.report(self.out, self.shotlist, self.budget)
+        import llm
+        with p.open("a", encoding="utf-8") as f:
+            f.write("\n## 기획 단계 LLM 배분 (PD)\n```\n" + llm.status(self.out) + "\n```\n")
         if self.mcp:
             import credits
             lg = credits.ledger(self.out)
