@@ -1,0 +1,84 @@
+{
+  "calls": [
+    {
+      "at": "2026-11-29T00:56:39",
+      "kind": "discussion",
+      "phase": "concept",
+      "role": "pd",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 32625,
+      "output_tokens": 1060
+    },
+    {
+      "at": "2026-11-29T00:57:49",
+      "kind": "discussion",
+      "phase": "concept",
+      "role": "writer",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 32057,
+      "output_tokens": 1522
+    },
+    {
+      "at": "2026-11-29T00:59:56",
+      "kind": "discussion",
+      "phase": "concept",
+      "role": "director",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 31953,
+      "output_tokens": 1088
+    },
+    {
+      "at": "2026-11-29T01:00:12",
+      "kind": "discussion",
+      "phase": "concept",
+      "role": "sound",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 31971,
+      "output_tokens": 582
+    },
+    {
+      "at": "2026-11-29T01:00:19",
+      "kind": "discussion",
+      "phase": "concept",
+      "role": "ad",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 31764,
+      "output_tokens": 554
+    },
+    {
+      "at": "2026-11-29T01:18:59",
+      "kind": "discussion",
+      "phase": "script",
+      "role": "director",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 31671,
+      "output_tokens": 2601
+    },
+    {
+      "at": "2026-11-29T01:20:34",
+      "kind": "discussion",
+      "phase": "script",
+      "role": "ad",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 31672,
+      "output_tokens": 858
+    },
+    {
+      "at": "2026-11-29T05:40:57",
+      "kind": "deliverable",
+      "phase": "concept",
+      "role": "pd",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 32448,
+      "output_tokens": 2130
+    }
+  ]
+}

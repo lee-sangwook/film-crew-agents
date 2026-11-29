@@ -1,0 +1,114 @@
+{
+  "mode": "decision",
+  "overrides": [],
+  "phases": [
+    {
+      "phase": "concept",
+      "title": "1차 기획 회의",
+      "opening": {
+        "pd": "minimax",
+        "writer": "minimax",
+        "director": "minimax"
+      },
+      "discussion": "minimax",
+      "moderator": "minimax",
+      "decision": "claude",
+      "deliverable": {
+        "01_기획안_v1.md": "minimax"
+      }
+    },
+    {
+      "phase": "story",
+      "title": "스토리·캐릭터 개발 회의",
+      "opening": {
+        "writer": "minimax",
+        "director": "minimax",
+        "casting": "minimax"
+      },
+      "discussion": "minimax",
+      "moderator": "minimax",
+      "decision": "claude",
+      "deliverable": {
+        "02_트리트먼트.md": "minimax"
+      }
+    },
+    {
+      "phase": "prepro",
+      "title": "프리프로덕션 부서 검토 회의",
+      "opening": {
+        "ad": "minimax",
+        "location": "minimax",
+        "art": "minimax",
+        "dop": "minimax",
+        "gaffer": "minimax",
+        "sound": "minimax"
+      },
+      "discussion": "minimax",
+      "moderator": "minimax",
+      "decision": "claude",
+      "deliverable": {
+        "03_제작검토노트.md": "minimax"
+      }
+    },
+    {
+      "phase": "script",
+      "title": "시나리오 집필 및 리딩",
+      "opening": {
+        "writer": "minimax",
+        "director": "minimax",
+        "ad": "minimax"
+      },
+      "discussion": "minimax",
+      "moderator": "minimax",
+      "decision": "claude",
+      "deliverable": {
+        "04_시나리오.md": "claude"
+      }
+    },
+    {
+      "phase": "final",
+      "title": "최종 기획 확정",
+      "opening": {
+        "director": "minimax",
+        "casting": "minimax"
+      },
+      "discussion": "minimax",
+      "moderator": "minimax",
+      "decision": "claude",
+      "deliverable": {
+        "05_최종기획안.md": "minimax"
+      }
+    },
+    {
+      "phase": "visual",
+      "title": "비주얼·사운드 개발 회의",
+      "opening": {
+        "director": "minimax",
+        "casting": "minimax",
+        "art": "minimax",
+        "location": "minimax",
+        "dop": "minimax",
+        "gaffer": "minimax",
+        "sound": "minimax",
+        "pd": "minimax",
+        "ad": "minimax"
+      },
+      "discussion": "minimax",
+      "moderator": "minimax",
+      "decision": "claude",
+      "deliverable": {
+        "06_비주얼사운드_바이블.md": "minimax"
+      },
+      "shotlist": "claude",
+      "sound_plan": "minimax"
+    }
+  ],
+  "estimate": {
+    "minimax_calls_max": 70,
+    "claude_calls_max": 8,
+    "project_cap": 300
+  },
+  "minimax_ready": true,
+  "minimax_note": "ok",
+  "decided_at": "2026-11-29T00:53:25"
+}

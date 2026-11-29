@@ -1,0 +1,562 @@
+EP.13 — 일어서는 회의실 (목표 길이 90초)
+ 훅: 대형 회의실. 모든 임원과 팀장이 일제히 일어선다. 단 한 사람, Nora만 앉아 있다.
+ 0:00~0:03
+ 0:03~0:25 SETUP: 정장에 안경을 벗은 Eli가 들어온다. 소매 밖으로 은색 시계의 "E.C." 각인이 보
+ 인다. 직원들: "Good morning, Mr. Calloway." Eli: "Please. It's Eli." → 감정선: 이름을 지우려던
+ 사람이 이름 때문에 대접받는 아이러니다. Eli의 표정에는 우쭐함이 아니라 불편함과 수치가 있다.
+ 0:25~0:50 전개: Eli가 Nora 앞에 멈춘다. Eli: "You don't have to stand." Nora: "I stand for
+ people I report to. Do I report to you?" Eli: "No." Nora: "Then we agree." → 감정선: Nora
+ 는 상처를 직무상의 자존심으로 감춘다. 목소리는 건조하지만 시선을 끝까지 피하지 않는다. 그 눈이
+ 사실은 가장 큰 말이다.
+ 0:50~1:10 (L1): 복도 끝 서재, 문이 열려 있다. 뒤집힌 액자 속 젊은 여성의 사진이 Walt의 손에 다시
+ 세워진다. 멈칫하는 Eli. 이어 서류를 주고받다가 두 사람의 손가락이 닿고 둘 다 굳는다. Eli: "I
+ didn't ask for this." Nora: "Nobody asks for the seat they're born into." → 감정선: Nora의
+ 말은 모욕이면서 이해다. 두 사람 모두 그 말이 둘 다에게 해당한다는 걸 안다.
+ 1:10~1:30 클리프행어(등장): Walt가 다가온다. Walt: "Ms. Whitfield. The Chairman will see
+ you. Now." Nora의 손이 책상 위의 사직서 사본을 쥔다. → 감정선: 도망갈 문을 닫지 못한 채 호출을
+ 받는 긴장. 마지막 컷은 Eli의 불안한 얼굴이다.
+클립 후보: 0:25~0:50("Then we agree."), 1:10~1:30(Walt의 호출)
+ 컷 길이 구도 인물 대사
+ 1 3초 와이드, 전원 기립과 앉은 Nora 임원들, Nora 없음
+ 2 5초 미디엄, 문으로 들어오는 Eli Eli 없음
+ 3 4초 인서트, 소매 속 시계 E.C. Eli 없음
+ 4 6초 미디엄, 직원 인사 임원들, Eli 있음 2줄
+ 5 6초 클로즈업, 쑥스러운 Eli Eli 없음
+ 6 8초 미디엄 투샷, Nora 앞 대치 Eli, Nora 있음 3줄
+ 7 5초 클로즈업, Nora의 시선 Nora 없음
+ 8 6초 와이드, 복도와 서재 Eli, Walt 없음
+ 9 5초 인서트, 액자를 세우는 Walt의 손 Walt 없음
+
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+ 컷 길이 구도 인물 대사
+ 10 7초 미디엄, 서류 전달과 손가락 접촉(L1) Eli, Nora 있음 2줄
+ 11 6초 클로즈업, 서로의 눈 Eli, Nora 있음 1줄
+ 12 8초 미디엄, 다가오는 Walt Walt, Nora 있음 2줄
+ 13 5초 인서트, 책상 위 사직서 사본 — 없음
+ 14 8초 클로즈업, 불안한 Eli Eli 없음
+평가서 오버레이(13화): 1부의 카운터가 D-69에서 흐려지며 꺼집니다. 컷 3(시계)에서 Eli 쪽 카드는
+"Observer: E.C. — retired"로 마지막 표시되고, 컷 14에서 작게 "Reviewer: ?" 칸이 새로 생겨 14화
+로 이어집니다.
+EP.14 — 두 번째 90일 (목표 길이 90초)
+ 0:00~0:03 훅: 회장 책상 위에 놓이는 새 서류. "SUBJECT: ELIAS CALLOWAY. REVIEWER:
+ ______."
+ 층 회장실. Henry: "You read the report." Nora: "I read his version."
+ 0:03~0:30 SETUP: 52
+ Henry: "Then read mine. Sixty days. You evaluate him." → 감정선: Henry의 말투는 짧고 명
+ 령형이지만 눈은 시험하듯 느긋하다. Nora는 의도를 읽으려고 숨을 멈춘다.
+ 0:30~0:55 전개: Nora: "Why me?" Henry: "You're the only person here who stopped
+ trusting him and is still angry. That's useful." Nora: "And if he fails?" Henry: "Then he's
+ out of my family." → 감정선: Nora의 분노가 권한으로 바뀌는 순간이다. 복수의 기회가 아니라 그
+ 를 잃을 수 있다는 무게가 함께 얹힌다.
+ 0:55~1:14 (L2): 복도. Eli가 Nora의 팔을 붙잡는다. Eli: "Did he make you do this?" Nora: "No
+ one makes me." 코너에서 Tess가 둘을 본다. → 감정선: 보호하려는 Eli와 보호받기 싫은 Nora가
+ 같은 마음에서 부딪친다. 손이 닿은 자리가 가장 뜨겁다.
+ 1:14~1:30 클리프행어(선택): 사무실. 평가자 서명란 위에서 Nora의 펜이 멈춘다. 펜을 두 번 딸칵
+ 누른다(둘만의 신호). 서명할지 말지 정지. → 감정선: 두 번의 딸칵은 습관이자 그에게 보내는 신호
+ 다. 서명하면 그를 심판하게 되고 안 하면 그를 놓친다.
+클립 후보: 0:30~0:55("Then he's out of my family."), 1:14~1:30(펜 두 번 딸칵)
+ 컷 길이 구도 인물 대사
+ 1 3초 클로즈업, 서류 제목 — 없음
+ 2 6초 와이드, 회장실 대면 Henry, Nora 있음 2줄
+
+ 3 5초 클로즈업, Henry의 시선 Henry 없음
+ 4 6초 미디엄, Nora의 반응 Nora 있음 1줄
+
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+ 컷 길이 구도 인물 대사
+ 5 7초 미디엄 투샷, Henry의 조건 Henry, Nora 있음 2줄
+ 6 5초 클로즈업, Nora의 숨 Nora 없음
+ 7 6초 와이드, 복도 Eli, Nora 없음
+ 8 6초 미디엄, 팔을 붙잡는 Eli(L2) Eli, Nora 있음 2줄
+ 9 5초 클로즈업, Nora의 시선 Nora 없음
+ 10 5초 인서트, 코너의 Tess Tess 없음
+ 11 6초 미디엄, 사무실 책상 Nora 없음
+ 12 8초 클로즈업, 서명란과 펜 Nora 없음
+ 13 6초 인서트, 딸칵 두 번 Nora 없음
+ 14 8초 클로즈업, 정지 Nora 없음
+평가서 오버레이(14화): 오버레이가 Nora 쪽으로 처음 넘어갑니다. 컷 2에서 "D-60" 새 카운터가 뜨고,
+컷 12에서 "REVIEWER: NORA WHITFIELD"가 타이핑되다 멈춥니다. Nora의 메모 "Leadership: ?"
+"Eats standing up."이 코믹하게 스쳐 지나갑니다.
+
+EP.15 — 입막음 (목표 길이 90초)
+ 0:00~0:03 훅: Tess가 폰을 흔든다. 화면에는 지하철 두 칸에서 서로 손 흔드는 두 사람의 사진.
+ Tess: "One favor."
+ 0:03~0:30 SETUP: 탕비실 . Tess: "Funny. The grandson and the team lead waving on the
+ 6 train." Nora: "What do you want?" Tess: "The Halcyon account. One chance." → 감정선
+ :
+ Tess는 악의보다 인정받지 못한 결핍으로 움직인다. 장난 뒤의 절박함이 목소리에 보여야 한다.
+ Nora는 협박에 화가 나지만 동시에 그 절박함을 알아본다.
+ 0:30~0:55 전개 (L3): 비상계단. Eli가 Nora를 벽 쪽으로 끌어당겨 Tess의 발소리를 숨긴다. Nora:
+ "Don't touch me while I'm evaluating you." Eli: "Then evaluate this." Nora: "Eli." Eli:
+ "Sorry." → 감정선: 전투적인 말투 속에 남아 있는 온기다. 서로 화난 척하는 중에도 몸은 멀어지지 않
+ 는다.
+ 0:55~1:14: Eli: "She's blackmailing us." Nora: "She's asking for a chance. Those aren't
+ the same." → 감정선: Nora의 기준이 Eli에게 처음으로 보인다. 그를 평가하는 사람이 오히려 가르
+ 치는 장면이다.
+ 1:14~1:30 클리프행어(위협): 복도로 나온 Tess. 폰 문자창에 "Marcus: Anything?" Tess가 입력
+ 한다. "Not yet." 전송. → 감정선: 관객만 아는 이중성이다. Tess의 표정은 죄책감과 계산이 섞여 있
+ 어야 한다.
+클립 후보: 0:03~0:30("One favor."), 0:30~0:55("Then evaluate this.")
+
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+ 컷 길이 구도 인물 대사
+ 1 3초 클로즈업, Tess의 폰 Tess 있음 1줄
+ 2 6초 미디엄, 탕비실 대치 Tess, Nora 있음 2줄
+
+ 3 5초 클로즈업, Nora의 시선 Nora 없음
+ 4 5초 미디엄, Tess의 요구 Tess 있음 1줄
+ 5 5초 와이드, 비상계단 Eli, Nora 없음
+ 6 8초 미디엄 투샷, 벽 쪽으로 끌어당김(L3) Eli, Nora 있음 4줄
+ 7 5초 클로즈업, 서로의 거리 Eli, Nora 없음
+ 8 5초 인서트, Tess의 발소리 — 없음
+ 9 7초 미디엄, 협상 논쟁 Eli, Nora 있음 3줄
+ 10 5초 클로즈업, Nora의 확신 Nora 없음
+ 11 6초 미디엄, Eli의 깨달음 Eli 없음
+ 12 6초 와이드, 복도로 나오는 Tess Tess 없음
+ 13 6초 인서트, 문자창 Tess 없음
+ 14 8초 클로즈업, Tess의 표정 Tess 없음
+평가서 오버레이(15화): 카운터 D-58. 컷 6에서 Nora의 카드에 "Touch policy: violated (by him)"이
+뜨고 곧바로 줄이 그어집니다. 컷 14는 Tess의 폰 화면이 오버레이 카드처럼 겹쳐 "Reviewer: not
+alone"을 암시합니다.
+
+EP.16 — 호텔 라운지 (목표 길이 90초)
+ 0:00~0:03 훅: 호텔 라운지 테이블 위에 새 계약서가 미끄러진다. Marcus: "Sign here. Tonight."
+ 테이블 위 폰의 녹음 램프가 붉게 켜져 있다.
+ 0:03~0:30 SETUP: Marcus가 Nora를 라운지로 불렀다. 경쟁사의 스카욳 계약서. Marcus:
+ "They'd like you. I'd like you gone. We can both be happy." Nora: "I don't leave a project
+ mid-fire." → 감정선: Nora는 모욕을 정중한 제안으로 받는다. 목소리는 낮고 강하며 손은 내려둔다.
+ Marcus는 미소를 늘 유지한다.
+ 0:30~0:55 전개 (L2): Eli가 예정 없이 나타나 맞은편에 앉는다. Marcus: "Mr. Calloway. What a
+ coincidence." Eli가 테이블 아래로 Nora의 손을 잡는다. Eli(속삭임): "Recorder. The glass." 유
+ 리잔에 비친 빨간 램프. → 감정선: Nora는 화내지 않고 손을 맞잡는다. 평가자와 피평가자인 두 사람
+ 이 같은 편임을 확인하는 순간이다.
+
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+ 가 레이스하게 묻는다. Marcus: "Ms. Whitfield, your father, wasn't he in
+ 0:55~1:14: Marcus
+ accounting? What would you do to clear his name?" Nora: "Anything legal." → 감정선: 아
+ 버지라는 단어가 나오자 Nora의 얼굴이 처음으로 다친다. 화내는 대신 더 차갑게 답한다. 그 차가움
+ 이 약점이다.
+ 1:14~1:30 클리프행어(위협): 두 사람이 떠난 뒤 Marcus가 녹음을 되돌린다. "...to clear his
+ name?" "Anything." 편집된 한 단어가 다른 문장으로 붙어 저장된다. → 감정선: Marcus의 미소는
+ 다정하지만 대사는 건조하다. 관객은 Nora의 말이 무기로 바뀔 수 있다는 걸 알고 온몸이 차갑다.
+클립 후보: 0:03~0:30("I'd like you gone."), 1:14~1:30(편집된 녹음)
+ 컷 길이 구도 인물 대사
+ 1 3초 클로즈업, 계약서와 녹음 램프 Marcus 있음 1줄
+ 2 6초 미디엄 투샷, 라운지 대면 Marcus, Nora 있음 2줄
+
+ 3 5초 클로즈업, Nora의 손이 내려감 Nora 없음
+ 4 5초 클로즈업, Marcus의 미소 Marcus 없음
+ 5 6초 와이드, 등장하는 Eli Eli 있음 1줄
+ 6 7초 미디엄, Marcus의 인사 Marcus, Eli 있음 1줄
+ 7 6초 인서트, 테이블 아래 손 잡기(L2) Eli, Nora 있음 1줄(속삭임)
+ 8 5초 인서트, 유리잔에 비친 빨간 램프 — 없음
+ 9 6초 클로즈업, Nora의 눈빛 Nora 없음
+ 10 7초 미디엄 투샷, Marcus의 질문 Marcus, Nora 있음 2줄
+ 11 6초 클로즈업, Nora의 답 Nora 있음 1줄
+ 12 6초 와이드, 두 사람이 떠남 Nora, Eli 없음
+ 13 8초 미디엄, Marcus가 녹음을 재생 Marcus 있음 1줄
+ 14 8초 인서트, 편집 파형 — 없음
+평가서 오버레이(16화): 카운터 D-56. 컷 7에서 Nora의 카드가 "Instinct: he came for me."를 적었다
+지웁니다. 컷 14는 녹음 파형이 카드 위에 겹쳐지며 "Anything." 한 단어만 붉게 남습니다.
+EP.17 — 회식 벌칙 (목표 길이 90초)
+ 0:00~0:03 훅: 어두운 해피아워 바. 클로즈업 논리 게임 카드. "PENALTY: Kiss behind the cup."
+ 0:03~0:25 SETUP: 팀 회식. Leo가 카드를 들고 외친다. Leo: "Nora and Eli! Do it or drink!"
+ Priya: "It's a cup. It's innocent." → 감정선: 분위기는 코믹하지만 두 사람의 식은땀이 관객에게 보
+ 여야 한다.
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+ 0:25~0:50전개: Nora가 일어서며 상사다운 표정을 짓는다. Nora: "Rules are rules. Cup. No
+ contact." Eli: "Yes, ma'am." 두 사람이 컵 뒤로 다가선다. → 감정선: 일부러 건조한 대사로 떨림을
+ 감춘다. 시선은 서로의 입술에 잠깐 머문다.
+ 0:50~1:10 (L4): 동료가 밀자 컵이 기울어지고 두 입술이 짧게 스친다. Nora: "That wasn't the
+ cup." Eli: "Sorry." Nora: "Don't be." 주변의 환호가 멀어진다. → 감정선: 짧은 접촉 하나가 두 사람
+ 의 경계를 무너뜨린다. "Don't be."는 그녀가 처음으로 자신의 감정을 인정하는 대사다.
+ 1:10~1:30 클리프행어(선택): Leo가 폰을 들어 보이며 웃는다. Leo: "Got it all. Group chat?"
+ Nora가 폰에 손을 뻗는다. 판단 전에 정지. → 감정선: 말려들어야 할지 웃어넘겨야 할지 판단이 서지
+ 않는 공포다. Eli는 말리려다 멈춘다.
+클립 후보: 0:25~0:50("Rules are rules. Cup. No contact."), 1:10~1:30("Group chat?") — L4 컷
+은 광고 클립에서 제외
+ 컷 길이 구도 인물 대사
+ 1 3초 클로즈업, 벌칙 카드 — 없음
+ 2 6초 와이드, 회식 장면 팀 있음 1줄
+ 3 5초 미디엄, Leo의 외침 Leo, Priya 있음 2줄
+
+ 4 5초 클로즈업, Nora의 표정 Nora 없음
+ 5 5초 클로즈업, Eli의 식은땀 Eli 없음
+ 6 7초 미디엄 투샷, Nora의 선언 Nora, Eli 있음 2줄
+ 7 6초 클로즈업, 컵을 들는 손 Nora, Eli 없음
+ 8 6초 클로즈업, 서로의 입술 근처 Nora, Eli 없음
+ 9 5초 인서트, 밀려 기울어지는 컵 — 없음
+ 10 5초 클로즈업, 입술이 스침(L4) Nora, Eli 없음
+ 11 7초 미디엄 투샷, 대사 Nora, Eli 있음 3줄
+ 12 6초 와이드, 환호하는 팀 팀 없음
+ 13 8초 미디엄, Leo의 폰 Leo 있음 1줄
+ 14 8초 클로즈업, Nora의 손 뻗음 Nora 없음
+평가서 오버레이(17화): 카운터 D-54. 컷 11에서 Nora의 카드가 "Subject kissed reviewer. Conflict
+of interest: obvious."라고 쓰지만 "obvious"를 지우고 "unavoidable"로 바꿉니다. 컷 14는 카드 위
+에 "REC" 아이콘이 깜빡입니다.
+
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+EP.18 — 팔짱 (목표 길이 90초)
+ 훅: Hartwell 재단 갈라의 입구. 카메라 플래시가 터지고 Camille이 Eli의 팔짱을 낀다.
+ 0:00~0:03
+ 0:03~0:25 SETUP: 행사장 한쪽에 Nora가 회사 대표로 서 있다. 그녀의 시선이 팔짱에 머무는 순
+ 간 자기 손을 움켜쥔다. Camille: "Mr. Calloway, you look like you're being walked to a
+ dentist." Eli: "I am." → 감정선: Nora는 질투를 표정으로 드러내지 않는다. 손을 쥔는 작은 동작이
+ 전부다. Eli의 유머는 불편함을 덮는다.
+ 0:25~0:50 전개 (L2): Victor가 걸어와 두 사람을 맞는다. Victor: "Elias, Camille. The pictures
+ write themselves." 모통이에서 Nora와 눈이 마주친다. Eli가 팔을 빼려다 Camille의 시선을 받는
+ 다. → 감정선: Eli는 도망칠 수 없는 사회적 자리에 있다. Camille은 상황을 정확히 파악하고 있다.
+ 0:50~1:14: Camille이 플라스틱 잔을 정리하며 속삭인다. Camille: "Don't worry. I notice who
+ you look at." Eli: "I don't look at anyone." Camille: "Exactly." → 감정선: Camille이 적인지 아
+ 군인지 모호하게 남기는 장면이다. Eli의 부인이 오히려 답이 된다.
+ 1:14~1:30 클리프행어(등장): Victor가 잔을 들고 연단에 선다. Victor: "To the future of
+ Calloway — and to my nephew's engagement." Camille이 웃고 Nora의 잔이 멈춘다. → 감정
+ 선: 있을 수 있는 날이 아니라 이미 확정된 향협로 제시되는 소식이다. Nora의 무표정이 가장 크게 들
+ 린다.
+클립 후보: 0:00~0:03(팔짱 입장), 1:14~1:30(약혼 발표)
+ 컷 길이 구도 인물 대사
+ 1 3초 와이드, 카메라 플래시와 팔짱 Camille, Eli 없음
+ 2 6초 미디엄, 연회장 입장 Camille, Eli 있음 2줄
+
+ 3 5초 클로즈업, 손을 쥔는 Nora(L2) Nora 없음
+ 4 5초 클로즈업, 불편한 Eli Eli 없음
+ 5 7초 와이드, Victor의 접근 Victor 있음 1줄
+ 6 6초 미디엄, 모통이의 시선 교차 Nora, Eli 없음
+ 7 5초 클로즈업, Camille의 표정 Camille 없음
+ 8 6초 미디엄 투샷, Camille의 속삭임 Camille, Eli 있음 3줄
+ 9 5초 클로즈업, Eli의 부인 Eli 없음
+ 10 5초 와이드, 연단으로 향하는 Victor Victor 없음
+ 11 6초 미디엄, 건배 발언 Victor 있음 2줄
+ 12 8초 클로즈업, 웃는 Camille Camille 없음
+ 13 6초 클로즈업, 멈춘 Nora의 잔 Nora 없음
+
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+ 컷 길이 구도 인물 대사
+ 14 8초 클로즈업, Eli의 시선 Eli 없음
+평가서 오버레이(18화): 카운터 D-52. 컷 3에서 Nora의 카드가 "Note: I don't mind. (Delete.)"를 타
+이핑하다 지웁니다. 컷 14는 Eli의 시점에 "Engagement: not by me"라는 영문이 깜빡이다 사라집니
+다.
+EP.19 — " 비서분이죠?" (목표 길이 90초)
+ 0:00~0:03 훅: 로비 엘리베이터 앞. Camille이 Nora를 위아래로 훑으며 묻는다. Camille: "Are
+ you the assistant?"
+ 0:03~0:25 SETUP:직원들이 지나가는 아침. Camille: "Could you get me a water?
+ Sparkling." Nora: "Brand Strategy. Not catering. The water's by the fourth floor." → 감정
+ 선: Nora는 모욕을 더 유니한 예의로 받아친다. 목소리는 흐트러지지 않지만 손끝이 차갑다.
+ 0:25~0:50 전개: Camille: "Ah. Strategy. And whom do you strategize for?" Nora:
+ "Whoever's paying attention." 뒤에서 Eli가 나오지만 아무 말도 하지 못한다. 직원들이 시선을
+ 돌린다. → 감정선: Nora는 Eli가 나서주기를 기대했다가 기대를 접는다. 표정의 변화가 아주 작아야
+ 한다.
+ 0:50~1:10 (L5): 그날 밤 Nora의 집 현관. Eli가 서 있다. Nora: "You said nothing." Eli: "I was
+ afraid it would make it worse." Nora: "It made it worse." 잠시 침묵 뒤 문이 닫히고 김 서린 유
+ 리 너머 실루엣, 암전. → 감정선: 사과와 원망이 한 장면에 공존한다. 화해는 말이 아니라 몸으로 이뤄
+ 지지만, 원망은 사라지지 않는다.
+ 1:10~1:30 클리프행어(위협): 새벽. 초인종이 울린다. 문 밖에 Walt가 서 있다. Walt: "The
+ Chairman's car is downstairs, Ms. Whitfield." 의자 등받이에 Eli의 코트가 걸려 있는 것이 보인
+ 다. → 감정선: 행복했던 밤이 정지 화면 하나로 위협으로 바뀐다. Nora의 눈은 코트를 향한다.
+클립 후보: 0:03~0:25("Not catering."), 0:25~0:50("Whoever's paying attention.") — L5 컷
+(0:50~1:10)은 광고 클립에서 제외
+
+ 컷 길이 구도 인물 대사
+ 1 3초 미디엄, 엘리베이터 앞 Camille Camille, Nora 있음 1줄
+
+ 2 6초 와이드, 로비의 직원들 직원들 없음
+ 3 6초 미디엄 투샷, 물 요청 Camille, Nora 있음 2줄
+
+ 4 5초 클로즈업, Nora의 표정 Nora 없음
+ 5 6초 미디엄, Camille의 조롱 Camille, Nora 있음 2줄
+
+ 6 5초 클로즈업, 말을 못 하는 Eli Eli 없음
+
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+ 컷 길이 구도 인물 대사
+ 7 6초 와이드, 시선을 돌리는 직원들 직원들 없음
+ 8 5초 클로즈업, Nora의 눈 Nora 없음
+ 9 7초 미디엄 투샷, 현관 앞 대면 Nora, Eli 있음 3줄
+ 10 6초 클로즈업, 두 사람의 침묵 Nora, Eli 없음
+ 11 6초 와이드, 김 서린 유리 너머 실루엣(L5) Nora, Eli 없음
+ 12 5초 인서트, 현관 등이 닫히는 소리 — 없음
+ 13 7초 미디엄, 새벽 초인종과 Walt Walt 있음 1줄
+ 14 8초 인서트, 의자 등받이의 Eli 코트 — 없음
+평가서 오버레이(19화): 카운터 D-51. 컷 6에서 Nora의 카드에 "Courage: 3/10 (public)"가 뜨고, 컷 11
+이후에는 "Courage: 7/10 (private)"로 수정됩니다. 컷 14는 코트 위에 "Evidence"라는 단어만 남습니
+다.
+EP.20 — 어느 사진 (목표 길이 90초)
+ 훅: 회장 책상 위에 사진 한 장이 내려오는 소리. 호텔 로비의 두 사람.
+ 0:00~0:03
+ 0:03~0:30 SETUP: 52층. Henry: "A hundred and three days ago. Hotel Marlowe, 11:42
+ p.m." Nora: "That was before—" Henry: "Yes. I wondered how long it would take you to
+ ask." → 감정선: Nora는 처음에는 해고를 예감한다. 사진의 날짜를 보고 표정이 흥트러지는 것은 분
+ 노가 아니라 공포다.
+ 0:30~0:55 전개: Nora: "Did you arrange it?" Henry: "I arrange tests. I don't arrange
+ people." Nora: "Then why keep this?" Henry: "Because I wasn't surprised." → 감정선:
+ Henry는 부인하면서도 여지를 남긴다. Nora는 확신할 수 없다는 사실에 점점 분노를 잃는다.
+ 0:55~1:14 (L3): 복도. Eli가 기다리고 있다. Eli: "What did he say?" Eli가 안아 위로하려 다가오
+ 자 Nora가 한발 물러난다. Nora: "Not here." → 감정선: Nora는 진실을 말하지 못하는 자신이 부끄
+ 럽다. 거절은 이번에 Eli가 아니라 자기를 향한 것이다.
+ 1:14~1:30 클리프행어(반전): 회장실 문이 닫히기 직전 Henry의 한마디가 들린다. Henry: "He
+ doesn't know I know. Keep it that way." Nora의 발이 멈춘다. → 감정선: 반전은 사진이 아니라
+ 그 한마디다. Nora는 다시 Eli에게 거짓말을 해야 하는 처지가 된다.
+클립 후보: 0:03~0:30("A hundred and three days ago."), 1:14~1:30("Keep it that way.")
+ 컷 길이 구도 인물 대사
+ 1 3초 클로즈업, 책상 위에 사진 Henry 없음
+ 2 6초 미디엄, 사진을 보는 Nora Nora 있음 1줄
+
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+ 컷 길이 구도 인물 대사
+ 3 6초 미디엄 투샷, Henry의 대사 Henry, Nora 있음 2줄
+
+ 4 5초 클로즈업, Nora의 호흡 Nora 없음
+ 5 5초 인서트, 사진 속 날짜 — 없음
+ 6 7초 미디엄 투샷, 질문과 대답 Nora, Henry 있음 3줄
+
+ 7 5초 클로즈업, Henry의 눈 Henry 없음
+ 8 6초 와이드, 회장실 문을 나선다 Nora 없음
+ 9 6초 미디엄, 복도의 Eli Eli 있음 1줄
+ 10 7초 미디엄 투샷, 포옹 시도와 물러남(L3) Eli, Nora 있음 1줄
+ 11 6초 클로즈업, 마음이 아픈 Eli Eli 없음
+ 12 7초 와이드, 복도 끝의 회장실 문 Nora 있음 1줄(Henry VO)
+ 13 6초 클로즈업, Nora의 발 Nora 없음
+ 14 8초 클로즈업, Nora의 정지 Nora 없음
+평가서 오버레이(20화): 카운터 D-50. 컷 1에서 Henry 쪽에 새 카드가 처음 뜾니다("CHIEF
+REVIEWER: H. CALLOWAY — watching since Day 1"). 컷 14에서 Nora의 카드는 "Reviewer:
+reviewed"로 한 줄 뒤집히며 정지합니다.
+
+EP.21 — 아버지의 사원증 (관객만 아는 회차, 목표 길이 90초)
+ 0:00~0:03 훅: 서랍 이중 바닥이 열리고 낡은 사원증이 보인다. "DANIEL WHITFIELD —
+ ACCOUNTING."
+ 0:03~0:30 SETUP: 한밤중의 14층. Nora가 아버지의 사원증을 쥐고 있다. 폰에는 9년 전 음성메시
+ 지. Nora(혼잣말): "Nine years, Dad. I'm in the building." → 감정선: 목소리는 차분하지만 대사
+ 끝에 숨이 흔들린다. 이전까지 보여준 모든 감정의 바닥에 이 장면이 있다는 걸 관객이 알게 된다.
+ 0:30~0:55 전개: Nora가 아카이브 단말기에 USB를 꽂는다. 화면에 파일명이 줄지어 스크롤된다.
+ 책상 위 선인장 옆에서 Eli에 대한 카드(오버레이)는 "No change."라고 반복한다. → 감정선: 이 평
+ 가서 카드의 거짓 아이러니다. Nora는 시선을 화면에 고정한 채 무표정이지만 턴킹하는 손가락이 떨
+ 린다.
+ 0:55~1:14 (L1): 신문 스크랩: "CALLOWAY ACCOUNTANT ACCUSED." 사원증을 쥔는 Nora
+ 의 손이 하얀지도록 꽉 쥔린다. Nora: "You didn't do it. I know you didn't." → 감정선: 지금까지
+ 한 번도 드러내지 않았던 말이다. 마지막에 "I know"가 되풀이되며 확신보다 기도처럼 들린다.
+ 1:14~1:30 클리프행어(폭로, 관객만): 화면에 사후 승인 서식이 뜨고 하단 서명이 보인다.
+ "Authorized: V. Calloway." Nora의 눈이 낙하지 않는다. → 감정선: 분노가 아니라 정지된 숨이다.
+ 그녀의 적이 Eli의 가족이라는 사실이 관객에게만 알려진다.
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+클립 후보: 0:03~0:30("Nine years, Dad."), 1:14~1:30("Authorized: V. Calloway.")
+ 컷 길이 구도 인물 대사
+ 1 3초 클로즈업, 서랍 이중 바닥과 사원증 — 없음
+ 2 6초 와이드, 한밤중의 14층 Nora 없음
+
+ 3 6초 클로즈업, 사원증을 쥔는 Nora Nora 있음 1줄
+
+ 4 5초 인서트, 폰의 음성메시지 — 없음
+ 5 6초 미디엄, 단말기에 USB를 꽂음 Nora 없음
+
+ 6 5초 인서트, 스크롤되는 파일명 — 없음
+ 7 6초 클로즈업, 선인장과 오버레이 카드 — 없음
+ 8 7초 클로즈업, Nora의 턴킹 손가락 Nora 없음
+
+ 9 6초 인서트, 신문 스크랩 — 없음
+ 10 7초 클로즈업, 사원증을 쥔는 손(L1) Nora 있음 1줄
+ 11 6초 클로즈업, Nora의 눈물 직전 Nora 없음
+
+ 12 6초 미디엄, 화면에 뜨는 승인 서식 — 없음
+ 13 6초 인서트, 하단 서명 V. Calloway — 없음
+ 14 8초 클로즈업, 정지된 Nora Nora 없음
+
+평가서 오버레이(21화): 카운터 D-49. Nora가 책상에 온 채 두는 평가 카드는 내내 "Subject: no
+change"를 깜빡입니다. 컷 6에 사적 파일명 "W-2017 (restricted)"이 카드 위로 살짝 겹치고, 컷 13에
+서는 카드가 꺼지며 서명만 남습니다.
+EP.22 — 서버실 충돌 (목표 길이 90초)
+ 0:00~0:03 훅: 서버실 문이 열리고 손전등 빛 두 줄이 마주친다. Eli: "Stop."
+ 0:03~0:25 SETUP: 새벽 3시. 차가운 서버 램프의 초록 빛. Nora가 단말기 앞에 서 있다. Eli: "IT
+ flagged an admin login from fourteen. Gavin called me." Nora: "You're spying again, Mr.
+ Calloway?" Eli: "I'm following you." Nora: "Same thing." → 감정선: 서로 의심하면서도 먼저 찾
+ 아온 행동이 답이다. 말은 싸우지만 절반은 걱정이다.
+ 0:25~0:50 전개 (L3): Eli가 단말기 화면을 보려 손을 뻗고 Nora가 막다. 두 사람의 어깨가 붙잡히
+ 고 얼굴이 가까워진다. Eli: "Is this for Marcus?" → 감정선: Eli는 질문을 위협으로 하는 습관이 아
+ 니라 두려움을 행동으로 내뱉는다. 가까운 거리에서 말만 날카롭다.
+
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+ 0:50~1:14: Eli: "You said 'anything' in a room with a recorder." Nora: "You think I'm him."
+ Eli: "I think I don't know you." → 감정선: 상처받은 Nora의 눈이 한순간 식는다. Eli는 말해놓고
+ 후회한다.
+ 클리프행어(위협): 단말기 화면이 붉게 바뀐다. "AUDIT ALERT — sent to: M. REED."
+ 1:14~1:30
+ 두 사람이 서로를 본다. → 감정선: 두 사람 사이의 싸움이 외부의 위협로 전환되는 순간이다. 방금까
+ 지의 다투음이 사소해진다.
+클립 후보: 0:03~0:25("Same thing."), 1:14~1:30(AUDIT ALERT)
+ 컷 길이 구도 인물 대사
+ 1 3초 와이드, 서버실 문과 손전등 Eli 있음 1줄
+ 2 6초 미디엄, 초록 서버 램프 속 Nora Nora 없음
+ 3 6초 미디엄 투샷, 대치 Eli, Nora 있음 4줄
+
+ 4 5초 클로즈업, Nora의 표정 Nora 없음
+ 5 5초 클로즈업, Eli의 걱정 Eli 없음
+ 6 6초 미디엄, 단말기로 손을 뻗음 Eli, Nora 없음
+
+ 7 6초 클로즈업, 어깨가 붙잡힘(L3) Nora, Eli 있음 1줄
+ 8 5초 클로즈업, 가까운 얼굴 Nora, Eli 없음
+
+ 9 7초 미디엄 투샷, 녹음 언급 Eli, Nora 있음 3줄
+
+ 10 6초 클로즈업, 식은 Nora의 눈 Nora 없음
+ 11 5초 클로즈업, 후회하는 Eli Eli 없음
+ 12 6초 인서트, 붉게 바뀌는 화면 — 없음
+ 13 8초 인서트, AUDIT ALERT — 없음
+ 14 8초 와이드, 두 사람의 정지 Eli, Nora 없음
+
+평가서 오버레이(22화): 카운터 D-47. 컷 9에서 Nora의 카드가 "Trust: ?"로 흐려지고 Eli의 시점 카드
+는 "I don't know you"라는 문장에 빨간 줄이 그어집니다. 컷 13은 오버레이 대신 "AUDIT ALERT"가
+화면을 채웁니다.
+EP.23 — 우산 하나 (목표 길이 90초)
+ 0:00~0:03 훅: 비 오는 옥상. 우산 하나 아래 두 사람의 얼굴이 가까워진다.
+ 0:03~0:25 SETUP: 서버실 사건 이후 이틀째. Eli가 옥상에 먼저 와 있다. Eli: "I said I don't know
+ you. I was wrong to say it like that." Nora: "You weren't wrong to ask." → 감정선: 두 사람
+ 모두 사과하고 싶었지만 먼저 말을 꺼내는 사람은 Eli다. 평가는 Eli가 받지만 화해의 주도권은 그가
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+ 잡는다.
+ 0:25~0:50 전개: 비가 세진다. Eli가 우산을 펼친다. Nora: "There's one umbrella." Eli: "I
+ noticed." → 감정선: 우산이 하나라는 사실이 핵심이다. 두 사람은 수줄은 없는 사이지만 어깨는 닿
+ 는다. 짧은 대사가 오히려 더 달다.
+ 0:50~1:12 (L4): Nora: "Is this against Policy 7.4?" Eli: "Probably." Nora: "Then let's be
+ 우산 아래 첨으로 공식적인 첫 입맞춤. → 감정선: 정책을 농담으로 넘기는 순간 Nora가
+ thorough."
+ 처음으로 위험을 선택한다. 그녀의 결정이 공개되는 첫 장면이다.
+ 1:12~1:30 클리프행어(선택): 입술이 떨어진 뒤 Nora의 폰이 진동한다. 보낸 사람: Camille. "Eli,
+ I'm at your building. Come down." Nora는 이 문장을 본다(자기 폰이 아니라 Eli의 화면 미리보
+ 기). → 감정선: 행복이 끝나기 전에 선택을 강요한다. Nora는 웃던 얼굴 그대로 우산 밖의 비를 본다.
+클립 후보: 0:25~0:50("There's one umbrella."), 1:12~1:30(Camille의 문자) — L4 컷은 광고 클립에
+서 제외
+ 컷 길이 구도 인물 대사
+ 1 3초 클로즈업, 우산 아래 두 얼굴 Nora, Eli 없음
+
+ 2 6초 와이드, 비 오는 옥상 Eli 있음 2줄
+ 3 6초 미디엄 투샷, 사과 Eli, Nora 있음 2줄
+
+ 4 5초 클로즈업, Nora의 눈 Nora 없음
+ 5 5초 인서트, 펼쳐지는 우산 — 없음
+ 6 6초 미디엄 투샷, 우산이 하나 Nora, Eli 있음 2줄
+
+ 7 6초 클로즈업, 닿는 어깨(L2) Nora, Eli 없음
+
+ 8 5초 인서트, 빗물이 우산 위를 타고 흐름 — 없음
+ 9 7초 미디엄 투샷, 정책 7.4 농담 Nora, Eli 있음 3줄
+
+ 10 6초 클로즈업, Nora의 선택적 미소 Nora 없음
+ 11 6초 클로즈업, 입맞춤(L4) Nora, Eli 없음
+
+ 12 6초 와이드, 비 속 우산 하나 Nora, Eli 없음
+
+ 13 7초 클로즈업, 진동하는 폰 — 있음 1줄
+ 14 8초 클로즈업, 비를 보는 Nora Nora 없음
+평가서 오버레이(23화): 카운터 D-45. 컷 9에서 Nora의 카드가 "Conflict of interest:
+[REDACTED]"로 시작해 마지막에 "Disclosed: to myself"를 적습니다. 컷 14에서는 카드가 빗물에
+번지듯 흐려집니다.
+
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+EP.24 — 창문 실루엣 (목표 길이 90초)
+ 훅: 셀러 레인즈 너머로 찍히는 망원의 셔터 소리. 화면 속에 보이는 옥상 우산.
+ 0:00~0:03
+ 0:03~0:25 SETUP: 맞은편 건물의 장비. Tess가 폰으로 사진을 확인한다. Tess: "Rooftop.
+ Umbrella. That's him, that's her." Marcus: "Make sure they see the kiss, not the
+ umbrella." → 감정선: 악의 정중한 분업이다. Tess는 이미 역할이 정해진 채 도득처럼 말한다. 관객
+ 은 이전 화의 우산이 더 이상 로맨틱하지 않게 느낀다.
+ 0:25~0:50 전개: 그날 밤 Eli의 아파트. Nora: "We should stop doing this on rooftops." Eli:
+ "Where would you suggest?" Nora: "Somewhere with walls." → 감정선: 장난스러운 대사지
+ 만 실제로는 숨을 고르는 행동이다. 이 장면에서 두 사람은 처음으로 자기 집을 상대에게 열어둔다.
+ 0:50~1:12 (L5): 커튼이 열린 창문. 거실 등이 꺼지고 두 실루엣이 겹쳐진다. 어깨선, 시트, 암전. →
+ 감정선: 이번에는 처음부터 자발적인 선택이다. 호텔의 밤과 달리 서로를 알고 있다는 사실(적어도
+ Nora가 아는 만큼)이 장면의 온도를 바꾼다.
+ 1:12~1:30 클리프행어(위협): 망원의 시점으로 전환. 창문 실루엣이 클로즈업된다. 셔터 소리. Tess:
+ "Got him." Marcus: "Send it to the Chairman. Tonight." → 감정선: 가장 다정한 장면이 가장
+ 위험한 증거로 바뀐다. 관객은 안심과 공포를 한 컷 안에서 동시에 느낀다.
+클립 후보: 0:03~0:25("Make sure they see the kiss."), 0:25~0:50("Somewhere with walls.")
+— L5 컷은 광고 클립에서 제외
+
+ 컷 길이 구도 인물 대사
+ 1 3초 클로즈업, 망원 렌즈와 셔터 — 없음
+ 2 6초 와이드, 맞은편 건물 장비 Tess, Marcus 있음 2줄
+
+ 3 6초 클로즈업, 폰 속 사진 Tess 없음
+ 4 5초 미디엄, Marcus의 지시 Marcus 있음 1줄
+ 5 6초 와이드, Eli의 아파트 입구 Nora, Eli 없음
+ 6 6초 미디엄 투샷, 집에 들어오는 Nora Nora, Eli 있음 3줄
+ 7 5초 클로즈업, Eli의 미소 Eli 없음
+ 8 6초 클로즈업, 손이 손에 닿음(L2) Nora, Eli 없음
+ 9 5초 인서트, 꺼지는 거실 등 — 없음
+ 10 6초 와이드, 창문 너머 실루엣(L5) Nora, Eli 없음
+ 11 6초 인서트, 커튼에 사라지는 실루엣 — 없음
+ 12 7초 클로즈업, 망원의 시점 — 없음
+ 13 7초 클로즈업, Tess의 한마디 Tess 있음 1줄
+
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+ 컷 길이 구도 인물 대사
+ 14 8초 미디엄, Marcus의 지시 Marcus 있음 1줄
+평가서 오버레이(24화): 카운터 D-44. 컷 6에서 Nora의 카드가 "Review suspended"라고 쓰다 지웁
+니다. 컷 12는 망원 시점 컷이므로 카드가 네모 프레임(촬영 창)으로 바뀝니다. "EVIDENCE: 1 of 1"이 뜨
+며 끝납니다.
+EP.25 — 가방 속 파일 (2부 마지막, 중간 반전, 목표 길이 90초)
+ 0:00~0:03 훅: Eli의 손이 Nora의 가방 안에서 오래된 파일을 꺼낸다. 표지: "WHITFIELD, D. —
+ 2017."
+ 밤 사무실. Eli는 Nora의 자리에서 낙서하던 집을 보려 가방을 열었다. Eli: "I
+ 0:03~0:30 SETUP:
+ was looking for the pen." 파일을 열자 회사 로고가 보인다. → 감정선: Eli는 의도 없이 또다른 선
+ 을 넘는다. 파일에 호기심이 아니라 공포가 내려앉는다.
+ 0:30~0:55 전개: Nora가 돌아온다. Nora: "Put it down." Eli: "This is your father?" Nora: "It's
+ none of your business." Eli: "It's my family's business." → 감정선: Nora의 차가움은 방어다.
+ Eli는 방어를 뚫고 진실로 들어가려 하는데 그 단어가 오히려 상처를 연다.
+ 0:55~1:14 (L2): Eli가 손을 잡으려 하자 Nora가 뿌리친다. Nora: "Did you know? From the
+ start?" Eli: "Know what?" Nora: "That I was the accountant's daughter." → 감정선: Nora
+ 는 이제까지의 모든 장면을 다시 읽는다. 호텔의 밤도 우연이 아니었는지 의심하고 싶지 않았던 것을
+ 의심하고 있다.
+ 1:14~1:30 클리프행어(반전): Eli가 잠시 말을 잇지 못한다. Eli: "I knew your name. I didn't
+ know—" Nora: "You knew my name." 정적. Nora의 눈에 물이 고인다. → 감정선: Eli의 진실은
+ 변명이 되고 만다. 관객은 그가 진실하다는 걸 알지만 Nora는 모른다. 정보 격차가 가장 아프게 작동
+ 하는 순간이다.
+클립 후보: 0:30~0:55("It's my family's business."), 1:14~1:30("You knew my name.")
+ 컷 길이 구도 인물 대사
+ 1 3초 클로즈업, 가방 속 파일 Eli 없음
+ 2 6초 와이드, 밤 사무실 Eli 있음 1줄
+ 3 6초 클로즈업, 파일 표지와 로고 — 없음
+ 4 5초 클로즈업, Eli의 불안 Eli 없음
+ 5 5초 와이드, 돌아오는 Nora Nora 있음 1줄
+ 6 6초 미디엄 투샷, 대치 Nora, Eli 있음 3줄
+
+ 7 5초 클로즈업, Nora의 차가운 눈 Nora 없음
+
+숏폼 드라마 기획 문서 v0.3 — 비밀 오피스 로맨스 (북미·뉴욕판)
+
+ 컷 길이 구도 인물 대사
+ 8 6초 클로즈업, Eli의 손을 뿌리침(L2) Eli, Nora 없음
+ 9 6초 미디엄 투샷, 의심의 질문 Nora, Eli 있음 3줄
+
+ 10 6초 클로즈업, Eli의 동요 Eli 없음
+ 11 6초 클로즈업, Nora의 눈물 직전 Nora 없음
+ 12 7초 미디엄, 마지막 대사 교환 Eli, Nora 있음 3줄
+
+ 13 7초 인서트, 책상 위 파일과 펜 — 없음
+ 14 8초 와이드, 마주 서 있는 두 사람 Nora, Eli 없음
+
+평가서 오버레이(25화): 카운터 D-43. 컷 9에서 Nora의 카드가 "Trust: 0/10"으로 떨어지고 컷 12에서
+"You knew my name."가 카드 위에 크게 뜨며 빨간 줄이 그어집니다. 컷 14에서 Eli쪽 카드가
+"Reviewer: ?"로 바뀌며 2부가 끝납니다.
+
+3 부 시나리오 (26~40화, 유료 구간)
+제작 메모(3부): 3부의 축은 "공개"다. 2부가 숨기는 연애였다면 3부는 들키고, 선언하고, 그 대가를 치르
+는 구간이다. 평가서 오버레이 카운터는 26화 D-42에서 시작해 40화 D-28까지 1~2일씩 줄어든다. 30
+화 타운홀에서는 오버레이가 처음으로 인물이 아닌 전 직원 화면에 띄워지고, 32화 해고 이후에는 Nora
+의 카드가 멈춘다. 34화부터 카드의 주체가 "SUCCESSION REVIEW: ELIAS CALLOWAY"로 바뀌어
+Eli가 평가받는 쪽이 아니라 선택하는 쪽이 된다. 수위: L5는 32화와 39화, L4는 29화(사진 속 이미지)에
+있으며 광고 클립에서는 제외한다. 33화 아버지의 부재 기간은 21화와 맞춰 9년으로 통일했다.
