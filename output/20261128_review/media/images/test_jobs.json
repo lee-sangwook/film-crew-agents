@@ -323,5 +323,20 @@
   "name": "E01_c02",
   "job_id": "375240a8-db1a-434b-b85b-c9a5b31db67b",
   "note": "v2 bare shoulders, client decision"
+ },
+ "500": {
+  "name": "E01_c01",
+  "job_id": "ff4ca927-2c5a-4806-818c-32e968181355",
+  "note": "v2 no pen"
+ },
+ "501": {
+  "name": "E01_c03",
+  "job_id": "7761379e-7e6b-4d3f-86c1-fda2ea82cce6",
+  "note": "v2 no pen"
+ },
+ "502": {
+  "name": "E01_c04",
+  "job_id": "44da9f28-74f8-4c94-bbf4-daea430d1456",
+  "note": "v2 pen on nightstand"
  }
 }

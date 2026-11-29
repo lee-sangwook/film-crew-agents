@@ -1334,7 +1334,7 @@
   {
    "shot_id": "E01_c01",
    "scene": 100,
-   "summary": "어둠 속 알람 폰 빛 아래 겹친 두 손과 검은 펜. 시리즈 첫 3초이자 썸네일 ①(카드는 후반 합성).",
+   "summary": "어둠 속 알람 폰 빛 아래 이불 위에 겹친 두 손(맨팔, 소매 없음). 펜 없음. 시리즈 첫 3초이자 썸네일 ①.",
    "tier": "key",
    "duration_sec": 3,
    "characters": [
@@ -1342,9 +1342,7 @@
     "Eli"
    ],
    "location": "Hotel Room",
-   "props": [
-    "Black Click Pen"
-   ],
+   "props": [],
    "emotion": "긴장",
    "camera": "insert extreme close-up, 85mm lens, high angle, locked-off camera",
    "lighting": "single phone-screen glow in darkness, cool soft light on hands only, surroundings falling to black",
@@ -1405,16 +1403,14 @@
   {
    "shot_id": "E01_c03",
    "scene": 101,
-   "summary": "Nora의 손이 브라스 문손잡이를 당기고, 문 앞 바닥 가장자리에 검은 펜이 보인다. 대사는 프레임 밖.",
+   "summary": "Nora의 손이 브라스 문손잡이를 당겨 문을 연다. 바닥은 비어 있음(펜 없음). 대사는 프레임 밖.",
    "tier": "general",
    "duration_sec": 7,
    "characters": [
     "Nora"
    ],
    "location": "Hotel Room",
-   "props": [
-    "Black Click Pen"
-   ],
+   "props": [],
    "emotion": "단호",
    "camera": "insert, 50mm lens, high angle, locked-off camera",
    "lighting": "soft early-morning window light from camera-left, low warm-neutral fill, controlled highlights",
@@ -1448,7 +1444,7 @@
   {
    "shot_id": "E01_c04",
    "scene": 101,
-   "summary": "문 앞 바닥의 검은 펜을 Eli의 손이 줍는다.",
+   "summary": "아침, 협탁 위 접힌 안경 옆에 남겨진 검은 펜을 Eli의 손이 집어 든다(Nora가 두고 간 펜).",
    "tier": "general",
    "duration_sec": 6,
    "characters": [

@@ -219,6 +219,56 @@
       "ok": true,
       "input_tokens": 29826,
       "output_tokens": 616
+    },
+    {
+      "at": "2026-11-29T15:30:58",
+      "kind": "discussion",
+      "phase": "review",
+      "role": "dop",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 30196,
+      "output_tokens": 434
+    },
+    {
+      "at": "2026-11-29T15:30:59",
+      "kind": "discussion",
+      "phase": "review",
+      "role": "ad",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 30098,
+      "output_tokens": 327
+    },
+    {
+      "at": "2026-11-29T15:31:02",
+      "kind": "discussion",
+      "phase": "review",
+      "role": "pd",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 30656,
+      "output_tokens": 418
+    },
+    {
+      "at": "2026-11-29T15:31:02",
+      "kind": "discussion",
+      "phase": "review",
+      "role": "director",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 30298,
+      "output_tokens": 500
+    },
+    {
+      "at": "2026-11-29T15:31:15",
+      "kind": "discussion",
+      "phase": "review",
+      "role": "art",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 30330,
+      "output_tokens": 508
     }
   ]
 }

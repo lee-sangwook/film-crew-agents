@@ -1,7 +1,7 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 4206.98,
+      "credits": 4188.98,
       "at": "2026-11-29T15:16:36"
     },
     "kling": {
@@ -944,6 +944,48 @@
       "name": "balance_sync",
       "credits": 0.0,
       "job_id": ""
+    },
+    {
+      "at": "2026-11-29T15:40:06",
+      "service": "higgsfield",
+      "name": "E01_c01_v2",
+      "credits": 2.0,
+      "job_id": "ff4ca927-2c5a-4806-818c-32e968181355"
+    },
+    {
+      "at": "2026-11-29T15:40:06",
+      "service": "higgsfield",
+      "name": "E01_c03_v2",
+      "credits": 2.0,
+      "job_id": "7761379e-7e6b-4d3f-86c1-fda2ea82cce6"
+    },
+    {
+      "at": "2026-11-29T15:40:06",
+      "service": "higgsfield",
+      "name": "E01_c04_v2",
+      "credits": 2.0,
+      "job_id": "44da9f28-74f8-4c94-bbf4-daea430d1456"
+    },
+    {
+      "at": "2026-11-29T15:40:06",
+      "service": "higgsfield",
+      "name": "video_E01_c01_v2",
+      "credits": 4.0,
+      "job_id": "c5bf47d4-ee76-4d30-8e58-b712741a6f99"
+    },
+    {
+      "at": "2026-11-29T15:40:06",
+      "service": "higgsfield",
+      "name": "video_E01_c03_v2",
+      "credits": 4.0,
+      "job_id": "9a2737ee-b518-4f88-a8ba-cc92dc9b9e15"
+    },
+    {
+      "at": "2026-11-29T15:40:06",
+      "service": "higgsfield",
+      "name": "video_E01_c04_v2",
+      "credits": 4.0,
+      "job_id": "be94face-40bb-470e-b846-66b118e46832"
     }
   ]
 }
