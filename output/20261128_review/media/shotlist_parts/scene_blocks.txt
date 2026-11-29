@@ -1,7 +1,9 @@
+100: Hotel Room/dark
 101: Hotel Room/morning
 102: Lobby Gate/gate_morning
 103: Floor14 Open Plan/day
-104: Emergency Stairwell/stair_day
+104: Emergency Stairwell/stair_emergency
+105: Emergency Stairwell/stair_phone
 201: Floor14 Open Plan/night_team
 202: Corridor/night
 203: Marcus Office/night
@@ -12,7 +14,9 @@
 303: Team Meeting Room/day
 304: Floor14 Open Plan/day
 305: Corridor/day
-306: Elevator/stalled
+306: Elevator/normal
+307: Elevator/blackout
+309: Floor14 Open Plan/shared_clip
 401: Floor14 Open Plan/day
 402: Subway Two Cars/evening
 403: Team Meeting Room/day
@@ -27,7 +31,7 @@
 703: Small Meeting Room/evening
 704: Lobby Gate/lobby_evening
 705: Building Entrance/evening_dry
-801: Emergency Stairwell/stair_day
+801: Emergency Stairwell/stair_emergency
 802: Corridor/day
 803: Marcus Office/late_day
 804: Corridor/day

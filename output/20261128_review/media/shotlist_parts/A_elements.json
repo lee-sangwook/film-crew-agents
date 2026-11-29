@@ -16,10 +16,12 @@
     {
      "id": "suit",
      "scenes": [
+      100,
       101,
       102,
       103,
       104,
+      105,
       201,
       202,
       203,
@@ -29,6 +31,8 @@
       303,
       305,
       306,
+      307,
+      309,
       401,
       402,
       403,
@@ -82,16 +86,19 @@
     {
      "id": "glasses",
      "scenes": [
+      100,
       101,
       102,
       103,
       104,
+      105,
       205,
       301,
       302,
       303,
       305,
       306,
+      307,
       401,
       402,
       501,
@@ -113,7 +120,7 @@
       905,
       1001
      ],
-     "description": "oversized gray suit, pale shirt, narrow dark tie, scuffed dark shoes, round thin dark-frame non-prescription glasses, shoulders slightly rounded and folded in to look smaller"
+     "description": "oversized gray suit, pale shirt, narrow dark tie, scuffed dark shoes, round thin dark-frame non-prescription glasses, shoulders slightly rounded and folded in to look smaller; in scene 101 the glasses are folded on the nightstand"
     },
     {
      "id": "no_glasses",
@@ -227,7 +234,7 @@
     "face": "round face with freckles",
     "hair": "light brown wavy hair half-up with a claw clip",
     "skin": "fair skin with freckles",
-    "distinctive": "large statement earrings, sticker-covered phone case with no red-dominant stickers"
+    "distinctive": "large statement earrings, sticker-covered phone case with muted stickers"
    },
    "outfits": [
     {
@@ -262,7 +269,7 @@
       201,
       303
      ],
-     "description": "patterned blouse in muted teal and cream geometric print, dark trousers, no red tones"
+     "description": "patterned blouse in muted teal and cream geometric print, dark trousers"
     }
    ],
    "voice": "20대 후반 여성, 영어. 솔직하고 건조한 중음, 보통 속도. 감정을 낮게 눌러 말한다."
@@ -336,13 +343,13 @@
  "locations": [
   {
    "name": "Floor14 Open Plan",
-   "summary": "14층 오픈 플랜 한 세트의 변형 여섯 개. 낮 103·302·304·401, 팀 밤 201, 야간 빈 사무실 205·805·901·903, 새벽 301·905, 저녁 502, 빈 주말 601.",
+   "summary": "14층 오픈 플랜 한 세트의 변형 일곱 개. 낮 103·302·304·401, 팀 밤 201, 야간 빈 사무실 205·805·901·903, 새벽 301·905, 저녁 502, 빈 주말 601, 공유 클립 전용 309(3화 c5 = 5화 c8).",
    "attributes": {
-    "structure": "open-plan office on the 14th floor, two long rows of bench desks facing a window wall on the left, a central aisle, glass-walled corner office at the far end, glass-walled team meeting room beside the elevator bank",
-    "materials": "pale concrete-gray carpet tile, matte graphite desktops, clear glass partitions with thin brass frames, cool white ceiling panels, navy fabric chairs, glass reflecting only people actually present",
-    "landmarks": "long glass wall of the corner office, brass door handles, frosted glass door panels, window wall with the Manhattan skyline as soft out-of-focus shapes, no signage or logos",
-    "palette": "graphite, navy, concrete gray, brass, cold white",
-    "era": "contemporary New York, finishes from the late 2010s"
+    "structure": "glass-partition corporate floor",
+    "materials": "pale oak, brushed aluminum, warm gray carpet",
+    "landmarks": "rectangular ceiling lights, single structural column, city-facing window wall",
+    "palette": "neutral stone and charcoal palette",
+    "era": "restrained corporate realism, late-2010s finishes"
    },
    "variants": [
     {
@@ -355,7 +362,7 @@
      ],
      "time_of_day": "daytime",
      "weather": "overcast, soft gray light outside",
-     "lighting": "cool daylight from the window wall on the left, soft cold-white overhead panels, no colored light spill"
+     "lighting": "cool daylight from camera-left windows, soft gray bounce, restrained contrast, neutral skin tones"
     },
     {
      "id": "night_team",
@@ -364,7 +371,7 @@
      ],
      "time_of_day": "night",
      "weather": "dark windows with distant out-of-focus city lights",
-     "lighting": "monitor glow and a few desk lamps over the clustered team, the rest of the floor in deep shadow with retained detail"
+     "lighting": "overhead practicals, cool fluorescent ambience, dark eye sockets, soft pool of desk light"
     },
     {
      "id": "night_empty",
@@ -376,7 +383,7 @@
      ],
      "time_of_day": "night",
      "weather": "dark windows with distant out-of-focus city lights",
-     "lighting": "only cool monitor glow or one warm desk-lamp pool as the scene requires, empty floor falling into deep shadow with retained detail"
+     "lighting": "overhead practicals, cool fluorescent ambience, dark eye sockets, soft pool of desk light"
     },
     {
      "id": "dawn",
@@ -386,7 +393,7 @@
      ],
      "time_of_day": "pre-dawn to early morning",
      "weather": "clear, deep blue sky turning pale",
-     "lighting": "faint blue window light from the left plus cool monitor glow, long soft shadows"
+     "lighting": "blue pre-dawn window light, low ambient level, narrow desk-lamp warm accent, deep controlled blacks"
     },
     {
      "id": "evening",
@@ -395,7 +402,16 @@
      ],
      "time_of_day": "evening",
      "weather": "dusk sky, dry",
-     "lighting": "one warm desk-lamp pool on the desk (same lamp as the shared pen-and-planner clip), cool dusk window light behind"
+     "lighting": "overhead practicals, cool fluorescent ambience, dark eye sockets, soft pool of desk light"
+    },
+    {
+     "id": "shared_clip",
+     "scenes": [
+      309
+     ],
+     "time_of_day": "lamp-lit desk insert, shared clip (E03_c05 = E05_c08)",
+     "weather": "not visible, background out of focus",
+     "lighting": "single warm desk-lamp pool on the planner, soft out-of-focus background"
     },
     {
      "id": "weekend_empty",
@@ -404,41 +420,50 @@
      ],
      "time_of_day": "Sunday daytime",
      "weather": "steady rain streaking the windows",
-     "lighting": "dim gray rain light from the window wall, monitors off, empty chairs in shadow, no people other than the two characters"
+     "lighting": "flat gray rainy daylight from windows, monitors off, quiet cool ambience"
     }
    ]
   },
   {
    "name": "Hotel Room",
-   "summary": "1화 호텔 아침 블록(101). 창가 시그니처 구도의 기준이며 1부에서는 c2뿐이다.",
+   "summary": "1화 호텔 방. 어둠 속 폰 빛 블록 100(c1), 아침 블록 101(c2~c4). 창가 시그니처 구도의 기준이며 1부에서는 c2뿐이다.",
    "attributes": {
-    "structure": "mid-size hotel room, double bed with the headboard against the left wall, nightstand beside the bed, tall window opposite the bed with a sheer curtain, door at the lower right beside a short entry hall",
-    "materials": "pale linen bedding, matte painted walls, low-pile carpet, dark wood nightstand",
-    "landmarks": "plain upholstered headboard panel, nightstand with a small lamp, floor-length sheer curtain, brass door handle",
-    "palette": "slate blue, greige, warm white, dark wood",
-    "era": "contemporary boutique hotel"
+    "structure": "older Midtown hotel room",
+    "materials": "charcoal upholstered headboard",
+    "landmarks": "compact desk, heavy blackout curtains, narrow city-facing window, warm brass details",
+    "palette": "slate blue, charcoal and brass palette",
+    "era": "anonymous urban transience, mid-century renovation"
    },
    "variants": [
+    {
+     "id": "dark",
+     "scenes": [
+      100
+     ],
+     "time_of_day": "darkness before dawn",
+     "weather": "clear and cold",
+     "lighting": "single phone-screen glow in darkness, cool soft light on hands only, surroundings falling to black"
+    },
     {
      "id": "morning",
      "scenes": [
       101
      ],
-     "time_of_day": "darkness at the first shot, then early morning",
+     "time_of_day": "early morning",
      "weather": "clear and cold",
-     "lighting": "first shot only the glow of the alarm phone on the nightstand in darkness; then soft cool window light from the left, skin kept warmer than the room"
+     "lighting": "soft early-morning window light from camera-left, low warm-neutral fill, controlled highlights"
     }
    ]
   },
   {
    "name": "Lobby Gate",
-   "summary": "로비와 보안 게이트. 1화 아침 게이트 102, 7화 저녁 로비 704.",
+   "summary": "로비와 보안 게이트. 1화 아침 게이트 102, 7화 저녁 로비 704. 리더기 LED는 생성하지 않고 후반에 합성한다.",
    "attributes": {
-    "structure": "double-height office lobby, a row of glass turnstile security gates, reception desk at the left, revolving glass door to the street, waiting sofa along one wall",
-    "materials": "polished gray stone floor, brushed steel gate frames, clear glass, brass trim",
-    "landmarks": "turnstile gates with small badge readers (a small red LED point on the reader only), revolving glass door, waiting sofa, no signage or logos",
-    "palette": "graphite, stone gray, brass, cold white",
-    "era": "contemporary New York, finishes from the late 2010s"
+    "structure": "stone-and-glass corporate lobby",
+    "materials": "brushed metal turnstiles, dark access-card readers",
+    "landmarks": "elevator bank, low reception desk, tall city-facing windows, small unlit LED point on the reader",
+    "palette": "ivory, black and gunmetal palette",
+    "era": "anonymous institutional prestige, late-2010s finishes"
    },
    "variants": [
     {
@@ -448,7 +473,7 @@
      ],
      "time_of_day": "morning",
      "weather": "clear",
-     "lighting": "cool daylight through the revolving door, cold-white ceiling light, small red LED point on the reader switching to green, no colored spill"
+     "lighting": "bright cool lobby daylight through tall windows, soft stone bounce, neutral skin tones"
     },
     {
      "id": "lobby_evening",
@@ -456,31 +481,40 @@
       704
      ],
      "time_of_day": "evening",
-     "weather": "dry dusk",
-     "lighting": "dusk light from the street door, brass-warm lobby downlights, deep shadow near the sofa"
+     "weather": "dry",
+     "lighting": "bright cool lobby daylight through tall windows, soft stone bounce, neutral skin tones"
     }
    ]
   },
   {
    "name": "Emergency Stairwell",
-   "summary": "비상계단. 1화 c12~c14 블록 104, 8화 c1~c8 블록 801.",
+   "summary": "비상계단. 1화 c12~c13 블록 104, c14 폰 빛 블록 105, 8화 c1~c8 블록 801.",
    "attributes": {
-    "structure": "concrete stairwell with a half landing, steel handrails, fire door at the landing with a narrow wire-glass window",
-    "materials": "painted concrete, steel railing, rubber stair treads",
-    "landmarks": "fire door with narrow wire-glass window, recessed wall light on the landing, no readable floor numbers",
-    "palette": "concrete gray, steel, cold white",
-    "era": "contemporary New York, utilitarian finish"
+    "structure": "narrow concrete fire stair",
+    "materials": "charcoal steel railings",
+    "landmarks": "exposed service door with narrow clear wire-glass window, frosted window (landing only), repeating landings",
+    "palette": "cold gray and muted amber palette",
+    "era": "institutional, late-2010s finishes"
    },
    "variants": [
     {
-     "id": "stair_day",
+     "id": "stair_emergency",
      "scenes": [
       104,
       801
      ],
      "time_of_day": "daytime",
      "weather": "not applicable, interior",
-     "lighting": "single cold overhead stairwell light with soft fall-off, faint daylight from a slit window; the phone glow is the only added light in the final shot of scene 104"
+     "lighting": "warm amber emergency source above the landing, hard downward shadows, cold-gray concrete bounce"
+    },
+    {
+     "id": "stair_phone",
+     "scenes": [
+      105
+     ],
+     "time_of_day": "daytime",
+     "weather": "not applicable, interior",
+     "lighting": "single phone-screen glow in darkness, cool soft light on hands only, surroundings falling to black"
     }
    ]
   },
@@ -488,11 +522,11 @@
    "name": "Corridor",
    "summary": "사무실 복도. 밤 202·204, 낮 305·802·804.",
    "attributes": {
-    "structure": "long interior office corridor, glass-walled rooms on one side, flat wall with frosted doors on the other, fire door with wire-glass window at the far corner",
-    "materials": "concrete-gray carpet tile, painted walls, clear glass with thin brass frames",
-    "landmarks": "fire door with wire-glass window at the corner (same door as the stairwell), brass door handles, no signage",
-    "palette": "graphite, concrete gray, brass, cold white",
-    "era": "contemporary New York, finishes from the late 2010s"
+    "structure": "long office corridor",
+    "materials": "pale oak veneer, smoked glass meeting-room doors",
+    "landmarks": "low ceiling grid, linear wall lights, dark end wall",
+    "palette": "warm gray and black palette",
+    "era": "restrained corporate realism"
    },
    "variants": [
     {
@@ -503,7 +537,7 @@
      ],
      "time_of_day": "night",
      "weather": "not applicable, interior",
-     "lighting": "half of the ceiling panels off, cool light pooling from one open office doorway, deep shadow with retained detail"
+     "lighting": "overhead practicals, cool fluorescent ambience, dark eye sockets, soft pool of desk light"
     },
     {
      "id": "day",
@@ -514,7 +548,7 @@
      ],
      "time_of_day": "daytime",
      "weather": "not applicable, interior",
-     "lighting": "cold-white ceiling panels with soft daylight from the end window, no colored spill"
+     "lighting": "cool daylight from camera-left windows, soft gray bounce, restrained contrast, neutral skin tones"
     }
    ]
   },
@@ -522,11 +556,11 @@
    "name": "Marcus Office",
    "summary": "Marcus의 코너 유리 사무실. 2화 밤 203, 8화 퇴근 직전 803.",
    "attributes": {
-    "structure": "corner glass office, large dark desk facing the door with two visitor chairs in front, glass wall toward the open plan, window behind the desk",
-    "materials": "dark stained wood desk, clear glass, charcoal carpet, leather chair",
-    "landmarks": "long glass wall toward the floor, tidy desk with one folder and one phone, brass door handle, no signage",
-    "palette": "graphite, navy, brass, cold white",
-    "era": "contemporary New York, finishes from the late 2010s"
+    "structure": "executive corner office",
+    "materials": "dark walnut wall panels, smoked glass",
+    "landmarks": "black desk, rear frosted window, brass desk lamp",
+    "palette": "navy and espresso palette",
+    "era": "old-money corporate, late-2010s finishes"
    },
    "variants": [
     {
@@ -536,7 +570,7 @@
      ],
      "time_of_day": "night",
      "weather": "dark window with distant city lights",
-     "lighting": "single desk lamp and cool monitor glow, glass wall reflecting only people actually present"
+     "lighting": "low brass desk-lamp key, dark window behind, dark walnut falloff"
     },
     {
      "id": "late_day",
@@ -545,7 +579,7 @@
      ],
      "time_of_day": "late afternoon before leaving time",
      "weather": "overcast",
-     "lighting": "low cool daylight from the window behind the desk, cold-white panels, Marcus partly backlit"
+     "lighting": "low brass desk-lamp key, cool window fill from behind, dark walnut falloff"
     }
    ]
   },
@@ -553,11 +587,11 @@
    "name": "Copy Room",
    "summary": "5화 복사실. 불 켜진 상태 501·502(c7), 소등 후 503.",
    "attributes": {
-    "structure": "small windowless room, copier against the back wall, paper shelves on the left, narrow glass panel in the door at the right",
-    "materials": "matte gray laminate counters, steel shelving, painted walls, vinyl floor",
-    "landmarks": "large copier with scan lid, stacked blank paper reams, narrow door glass, no labels or logos",
-    "palette": "graphite, concrete gray, cold white",
-    "era": "contemporary office, mid-age equipment"
+    "structure": "corporate copy room",
+    "materials": "beige floor copier, gray cabinets",
+    "landmarks": "frosted partitions, stacked document trays, fluorescent ceiling panels",
+    "palette": "taupe and cool gray palette",
+    "era": "anonymous back-office realism"
    },
    "variants": [
     {
@@ -568,7 +602,7 @@
      ],
      "time_of_day": "day to evening, interior",
      "weather": "not applicable, interior",
-     "lighting": "scan light sweeping under the copier lid, cold overhead fluorescent"
+     "lighting": "single overhead fluorescent panel, hard-edged pool of light, surrounding gray falloff, fluorescent green-gray skin cast"
     },
     {
      "id": "lights_out",
@@ -577,13 +611,13 @@
      ],
      "time_of_day": "evening, interior",
      "weather": "not applicable, interior",
-     "lighting": "overhead lights off, only the scan light and a strip of light under the door; fluorescent snaps on in the final shots"
+     "lighting": "darkness broken only by a moving copier scan light, cold sweep across hands and paper"
     }
    ]
   },
   {
    "name": "Team Meeting Room",
-   "summary": "팀 회의실. 3화 c6 블록 303, 4화 c12~c14 블록 403.",
+   "summary": "팀 회의실. 3화 c6 블록 303, 4화 c12~c14 블록 403. 고정 문장이 없는 보조 장소이며 14층 기준 이미지에서 파생한다.",
    "attributes": {
     "structure": "glass-walled meeting room with a long table, ten chairs, wall display, door facing the open plan",
     "materials": "pale wood table, navy fabric chairs, clear glass with brass frames, concrete-gray carpet",
@@ -600,29 +634,38 @@
      ],
      "time_of_day": "daytime",
      "weather": "overcast",
-     "lighting": "cool daylight from the side windows, soft cold-white panels, directional not flat"
+     "lighting": "cool daylight from camera-left windows, soft gray bounce, restrained contrast, neutral skin tones"
     }
    ]
   },
   {
    "name": "Elevator",
-   "summary": "3화 c10~c14 블록 306. 정전 비상등 상태 한 가지로 생성하고 정상 조명 복귀는 후반에서 처리한다.",
+   "summary": "3화 엘리베이터. 정상 조명 c10 블록 306, 정전 c11~c14 블록 307. 정전과 복귀 사이는 암전 컷으로 처리하고 정상 조명 복귀는 후반에서 한다.",
    "attributes": {
-    "structure": "small stainless-steel passenger elevator car, brass handrail on three walls, door at the front, control panel on the right",
-    "materials": "brushed stainless steel, brass handrail, dark rubber floor, no mirror",
-    "landmarks": "brass handrail, plain control panel with unreadable buttons, steel door seam",
-    "palette": "steel gray, brass, graphite",
-    "era": "contemporary New York, mid-age building"
+    "structure": "modern office elevator",
+    "materials": "brushed stainless-steel walls, dark stone floor",
+    "landmarks": "recessed ceiling light, narrow door seam, compact ceiling panel",
+    "palette": "silver and charcoal palette",
+    "era": "corporate functional realism, late-2010s finishes"
    },
    "variants": [
     {
-     "id": "stalled",
+     "id": "normal",
      "scenes": [
       306
      ],
      "time_of_day": "evening",
      "weather": "not applicable, interior",
-     "lighting": "dim warm emergency lamp from the ceiling, deep shadow with retained detail, no colored spill; normal lighting is added later in post"
+     "lighting": "cool-white ceiling panel, even metallic reflections"
+    },
+    {
+     "id": "blackout",
+     "scenes": [
+      307
+     ],
+     "time_of_day": "evening",
+     "weather": "not applicable, interior",
+     "lighting": "very low amber emergency light from above, narrow vertical falloff, near-black steel reflections"
     }
    ]
   },
@@ -630,11 +673,11 @@
    "name": "Subway Two Cars",
    "summary": "4화 지하철 두 칸 블록 402. 승강장, A칸, B칸, 연결문, 커브.",
    "attributes": {
-    "structure": "two connected subway cars joined by a glass connecting door pair, platform edge beside the open doors, curved track where the connection bends",
-    "materials": "brushed steel poles, blue-gray plastic seats, scratched glass, rubber flooring",
-    "landmarks": "double glass connecting door between the cars, vertical steel poles, dark tunnel windows, no route signs or logos",
-    "palette": "steel gray, blue-gray, graphite, cold white",
-    "era": "contemporary New York subway, worn finishes"
+    "structure": "older stainless-steel subway cars",
+    "materials": "green-gray bench seats, cream grab poles",
+    "landmarks": "wide glass connecting door, curved platform, fluorescent ceiling strip",
+    "palette": "teal-gray and cream palette",
+    "era": "worn urban transit, late-1990s refurbished cars"
    },
    "variants": [
     {
@@ -644,7 +687,7 @@
      ],
      "time_of_day": "evening rush",
      "weather": "dry, tunnel darkness beyond the windows",
-     "lighting": "cool fluorescent car lighting, tunnel dark beyond the glass, platform light sweeping in at the doors"
+     "lighting": "fluorescent ceiling strip, green-gray steel bounce, moving window reflections, low saturation, amber skin highlights"
     }
    ]
   },
@@ -652,11 +695,11 @@
    "name": "Server Room",
    "summary": "9화 서버실 블록 902. 이후 화에서 구도를 뒤집어 다시 쓰므로 양방향 구도를 고정한다.",
    "attributes": {
-    "structure": "narrow server room, two facing rows of black server racks with a central aisle, raised floor, console desk at the far end, badge reader beside the door",
-    "materials": "black perforated rack doors, raised floor tiles, painted concrete walls, cable trays",
-    "landmarks": "rack rows with small green status lights, console desk at the end, badge reader with green light, no labels",
-    "palette": "graphite, cold white, small green status lights",
-    "era": "contemporary data room"
+    "structure": "tight server room",
+    "materials": "black rack cabinets, cold status LEDs",
+    "landmarks": "overhead cable trays, metal mesh door, blue-gray concrete floor",
+    "palette": "black and steel-blue palette",
+    "era": "utilitarian corporate back room, late-2010s finishes"
    },
    "variants": [
     {
@@ -666,7 +709,7 @@
      ],
      "time_of_day": "night",
      "weather": "not applicable, interior",
-     "lighting": "cool white overhead strips and small green status lights, console screen glow on faces, server fan hum, no red lights"
+     "lighting": "cold rack LEDs, hard blue-steel highlights, deep black cable shadows, narrow face illumination"
     }
    ]
   },
@@ -674,11 +717,11 @@
    "name": "Auditorium",
    "summary": "10화 강당. 연단·객석 블록 1001(c1~c10), 통로 블록 1002(c11~c14).",
    "attributes": {
-    "structure": "mid-size corporate auditorium, raised stage with a podium at the front, a large blank screen behind the stage, rows of seats on both sides of a center aisle, back wall where Eli stands",
-    "materials": "dark wood paneling, charcoal carpet, black acoustic wall panels, fabric seats",
-    "landmarks": "podium with microphone, large blank screen behind the stage, center aisle, back wall, no signage",
-    "palette": "graphite, navy, dark wood, cold white",
-    "era": "contemporary corporate auditorium"
+    "structure": "modern corporate auditorium",
+    "materials": "pale limestone stage, dark oak wall",
+    "landmarks": "central lectern, large blank presentation screen, raked black seats",
+    "palette": "ivory, charcoal and muted gold palette",
+    "era": "institutional money, late-2010s finishes"
    },
    "variants": [
     {
@@ -688,7 +731,7 @@
      ],
      "time_of_day": "daytime event",
      "weather": "not applicable, interior",
-     "lighting": "warm-neutral stage spot on the podium, dim house lights, large blank bright screen behind the stage"
+     "lighting": "cool-white stage wash from above, narrow warm key on Henry, dark raked seating falloff, restrained contrast"
     },
     {
      "id": "aisle",
@@ -697,19 +740,19 @@
      ],
      "time_of_day": "daytime event",
      "weather": "not applicable, interior",
-     "lighting": "stage light falling from the far end down the center aisle, dim house lights, cool shadows along the seats"
+     "lighting": "cool-white stage wash from above, narrow warm key on Henry, dark raked seating falloff, restrained contrast"
     }
    ]
   },
   {
    "name": "Nora Living Room",
-   "summary": "Nora의 집 거실. 7화 아침 701, 9화 소파 밤 904.",
+   "summary": "Nora의 집 거실. 7화 아침 701, 9화 소파 밤 904. 창은 노출하지 않는다.",
    "attributes": {
-    "structure": "lived-in prewar Manhattan rental living room, olive sofa against one wall, low coffee table, wooden floor, tall window on one wall (kept out of frame in scene 701)",
-    "materials": "worn hardwood floor, painted plaster walls, olive fabric sofa, soft wool throw",
-    "landmarks": "olive sofa, low coffee table, brass floor lamp, tall prewar window",
-    "palette": "olive, warm wood, soft gray, brass",
-    "era": "lived-in prewar Manhattan rental"
+    "structure": "lived-in prewar Manhattan rental, small rectangular living room",
+    "materials": "olive fabric sofa, small square coffee table",
+    "landmarks": "low bookshelf, blackout curtain on city window",
+    "palette": "olive, charcoal and warm wood palette",
+    "era": "prewar Manhattan rental"
    },
    "variants": [
     {
@@ -719,7 +762,7 @@
      ],
      "time_of_day": "morning",
      "weather": "clear, birdsong only, no rain",
-     "lighting": "soft indirect morning bounce light with the window out of frame, camera at floor height looking at the sofa back"
+     "lighting": "soft overcast daylight, broad window bounce, warm interior practical, natural skin tones"
     },
     {
      "id": "night_sofa",
@@ -728,13 +771,13 @@
      ],
      "time_of_day": "night",
      "weather": "dry",
-     "lighting": "only the glow of a phone screen on hands and faces plus one dim warm lamp, no daylight"
+     "lighting": "single phone-screen glow, faint warm lamp from another room, deep shadows"
     }
    ]
   },
   {
    "name": "Apartment Hallway",
-   "summary": "6화 아파트 복도(비) 블록 603. 현관 문턱과 엘리베이터 앞 포함.",
+   "summary": "6화 아파트 복도(비) 블록 603. 현관 문턱과 엘리베이터 앞 포함. 건물 복도 고정 문장은 로케이션 디렉터가 6화 콘티 전까지 쓴다(임시 속성).",
    "attributes": {
     "structure": "narrow prewar apartment corridor with a row of doors, Nora's door at the end with a brass doorknob, elevator door at the other end, doorway threshold",
     "materials": "worn tile floor, painted plaster walls, brass doorknob, wet footprints and drips",
@@ -750,7 +793,7 @@
      ],
      "time_of_day": "night",
      "weather": "heavy rain outside, wet floor and dripping coats",
-     "lighting": "dim ceiling sconces, warm interior light from the open apartment door spreading over the corridor floor, then blackout at the end"
+     "lighting": "cold rain-window spill, wet-floor specular reflections, soft practical from doorway, low facial exposure"
     }
    ]
   },
@@ -758,11 +801,11 @@
    "name": "HR Office",
    "summary": "7화 HR실 블록 702.",
    "attributes": {
-    "structure": "small glass-fronted office, desk with two visitor chairs, filing cabinet in the corner, half-closed blinds",
-    "materials": "pale wood desk, gray fabric chairs, clear glass, steel filing cabinet",
-    "landmarks": "desk with a single paper, half-closed blinds, filing cabinet, no signage",
-    "palette": "concrete gray, pale wood, cold white",
-    "era": "contemporary New York office"
+    "structure": "formal HR interview room",
+    "materials": "pale oak table, gray upholstered chairs",
+    "landmarks": "frosted glass wall, framed blank notice, narrow vertical blinds",
+    "palette": "cool gray and muted beige palette",
+    "era": "procedural corporate authority, late-2010s finishes"
    },
    "variants": [
     {
@@ -772,17 +815,17 @@
      ],
      "time_of_day": "daytime",
      "weather": "overcast",
-     "lighting": "cool daylight through half-closed blinds in bars across the desk, cold-white panels"
+     "lighting": "cool diffused daylight through vertical blinds, even neutral fill"
     }
    ]
   },
   {
    "name": "Small Meeting Room",
-   "summary": "7화 저녁 작은 회의실 블록 703. 문밖 리더기와 유리띠 아래 웅크리기.",
+   "summary": "7화 저녁 작은 회의실 블록 703. 문밖 리더기와 유리띠 아래 웅크리기. 고정 문장이 없는 보조 장소.",
    "attributes": {
     "structure": "tiny meeting room with a small round table, a frosted opaque glass band at head height on the door side, badge reader outside the door in the corridor",
     "materials": "frosted glass band, pale wood table, painted walls, gray carpet",
-    "landmarks": "opaque glass band, small round table, door with badge reader outside",
+    "landmarks": "opaque glass band, small round table, door with badge reader outside, small unlit LED point on the reader",
     "palette": "concrete gray, frosted white, graphite",
     "era": "contemporary New York office"
    },
@@ -794,13 +837,13 @@
      ],
      "time_of_day": "evening",
      "weather": "not applicable, interior",
-     "lighting": "dim room, a flashlight beam sweeping across the frosted band above their heads, muted blue corridor light"
+     "lighting": "dim evening room light, a flashlight beam sweeping above the frosted glass band"
     }
    ]
   },
   {
    "name": "Building Entrance",
-   "summary": "사무실 건물 앞 인도. 6화 폭우 602, 7화 저녁 705.",
+   "summary": "사무실 건물 앞 인도. 6화 폭우 602, 7화 저녁 705. 고정 문장이 없는 보조 장소.",
    "attributes": {
     "structure": "street entrance of the office tower, revolving glass door, stone facade, sidewalk with a curb, shallow canopy",
     "materials": "gray stone facade, glass, brass trim, concrete sidewalk",
@@ -816,7 +859,7 @@
      ],
      "time_of_day": "night",
      "weather": "heavy rain, wet pavement, puddles",
-     "lighting": "cool streetlight and lobby glow reflected on wet pavement, no colored spill"
+     "lighting": "heavy rain at night, cool streetlight from above, umbrella shadow on faces"
     },
     {
      "id": "evening_dry",
@@ -825,7 +868,7 @@
      ],
      "time_of_day": "evening",
      "weather": "dry, cool",
-     "lighting": "dusk light with the glass facade reflecting only people actually present, phone screen glow on Nora's hand"
+     "lighting": "overcast evening street light, phone-screen glow on hand"
     }
    ]
   }
@@ -835,18 +878,20 @@
    "name": "Black Click Pen",
    "summary": "시리즈의 핵심 소품. 1~2·3화는 Eli, 4화 c3부터 Nora, 10화에서 낙하하며 딸칵 문법이 붙는다.",
    "attributes": {
-    "shape_size": "standard retractable ballpoint click pen, about 14 cm long",
-    "color": "matte black body with a silver metal clip",
-    "material": "matte plastic body, metal clip, slightly worn rubber grip",
-    "details": "slightly worn grip, no branding, no red parts"
+    "shape_size": "standard click pen, about 14 cm long",
+    "color": "matte black with a silver metal clip",
+    "material": "matte body, silver metal clip, slightly worn grip",
+    "details": "matte black click pen, silver metal clip, slightly worn grip, no branding"
    },
    "states": [
     {
      "id": "with_eli",
      "scenes": [
+      100,
       101,
       102,
       104,
+      105,
       205,
       302
      ],
@@ -879,10 +924,10 @@
    "name": "52F Access Card",
    "summary": "Eli의 52층 출입 카드. 9화 서버실 진입과 새벽 발견의 증거.",
    "attributes": {
-    "shape_size": "standard credit-card sized rectangle",
+    "shape_size": "credit-card sized access card",
     "color": "matte black",
-    "material": "matte plastic with a faint satin sheen",
-    "details": "clean edges, blank face (the 52F mark is added in post)"
+    "material": "plastic with a faint satin sheen, clean edges",
+    "details": "matte black access card, clean edges, faint satin sheen; blank face, the 52F mark is added in post"
    },
    "states": [
     {
@@ -890,7 +935,7 @@
      "scenes": [
       902
      ],
-     "condition": "held to the green-lit reader in Eli's hand"
+     "condition": "held to the reader in Eli's hand"
     },
     {
      "id": "in_drawer",
@@ -912,16 +957,17 @@
    "name": "Charcoal Planner",
    "summary": "Nora의 플래너. 뒷장에 손글씨가 쌓이며 ② 두 번째 보고서가 된다.",
    "attributes": {
-    "shape_size": "A5 hardbound planner, about 21 cm tall",
+    "shape_size": "A5 hardbound planner",
     "color": "charcoal with a muted navy elastic strap",
-    "material": "hardbound cloth cover, elastic strap, cream pages",
-    "details": "back pages unreadable in generation, handwriting is added in post in black ink"
+    "material": "hardbound cover, elastic strap, cream pages",
+    "details": "charcoal hardbound planner, muted navy elastic strap; back pages blank in generation, handwriting added in post in black ink"
    },
    "states": [
     {
      "id": "in_use",
      "scenes": [
       302,
+      309,
       502,
       805
      ],
@@ -935,8 +981,8 @@
    "attributes": {
     "shape_size": "travel tumbler about 20 cm tall",
     "color": "matte charcoal",
-    "material": "brushed steel with matte coating",
-    "details": "blank label area (name added in post)"
+    "material": "steel",
+    "details": "matte charcoal steel tumbler, blank label area; name added in post"
    },
    "states": [
     {
@@ -952,10 +998,10 @@
    "name": "SEALED Envelope",
    "summary": "10화 마지막 3초에 Ruth가 든 봉투. 평가자 칸이 비어 있다.",
    "attributes": {
-    "shape_size": "standard business envelope about 24 cm wide",
-    "color": "plain white",
+    "shape_size": "standard business envelope",
+    "color": "white",
     "material": "matte paper",
-    "details": "no wax seal, no printed text (SEALED stamp and blank line added in post)"
+    "details": "plain white envelope; no wax seal, no printed text, stamp and blank line added in post"
    },
    "states": [
     {
@@ -971,10 +1017,10 @@
    "name": "ID Badge",
    "summary": "사원증. 1화 c6에서 거꾸로 댄 Eli의 사원증이 이름을 드러낸다.",
    "attributes": {
-    "shape_size": "credit-card sized badge in a clear holder on a lanyard",
+    "shape_size": "credit-card sized badge on a lanyard",
     "color": "white card in a clear holder",
-    "material": "plastic card, transparent holder",
-    "details": "photo area and name area left blank (both added in post), no logo"
+    "material": "PVC card, clear plastic holder",
+    "details": "white PVC ID badge in a clear plastic holder, blank photo area, blank name area; both added in post"
    },
    "states": [
     {
@@ -1003,22 +1049,25 @@
   },
   {
    "name": "Eli Second Phone",
-   "summary": "Eli의 두 번째 폰. 1·6·9화에 평가 지시가 오는 도구.",
+   "summary": "Eli의 두 번째 폰. 1·2·6·9화에 평가 지시가 오는 도구.",
    "attributes": {
-    "shape_size": "standard smartphone, about 15 cm tall",
+    "shape_size": "matte black smartphone with no case",
     "color": "matte black",
-    "material": "matte metal body with no case",
-    "details": "no case, screen glow only, screen content added in post"
+    "material": "matte metal body",
+    "details": "screen showing a blank softly glowing surface, content added in post"
    },
    "states": [
     {
      "id": "in_use",
      "scenes": [
+      100,
       104,
+      105,
+      205,
       603,
       904
      ],
-     "condition": "screen lit, held in Eli's hand or lying on his lap"
+     "condition": "screen lit, held in Eli's hand, lying on his lap, or lying on the desk; in scene 100 the alarm glow, in scene 205 lying on the desk with his hand beside it"
     }
    ]
   },
@@ -1026,10 +1075,10 @@
    "name": "Eli Phone",
    "summary": "Eli의 일반 폰. 5화에서 청구서를 촬영하고 통화한다.",
    "attributes": {
-    "shape_size": "standard smartphone, about 15 cm tall",
-    "color": "graphite with a gray case",
-    "material": "gray silicone case",
-    "details": "plain gray silicone case, no stickers, screen content added in post"
+    "shape_size": "smartphone in a gray silicone case",
+    "color": "gray",
+    "material": "silicone",
+    "details": "screen showing a blank softly glowing surface, no stickers, content added in post"
    },
    "states": [
     {
@@ -1046,10 +1095,10 @@
    "name": "Nora Phone",
    "summary": "Nora의 개인 폰. 7화 마지막 3초에 ELI WARREN 서류가 열린다.",
    "attributes": {
-    "shape_size": "standard smartphone, about 15 cm tall",
+    "shape_size": "smartphone in a navy leather case",
     "color": "navy",
-    "material": "navy leather case",
-    "details": "plain navy leather case, no stickers, screen content added in post"
+    "material": "leather",
+    "details": "screen showing a blank softly glowing surface, no stickers, content added in post"
    },
    "states": [
     {
@@ -1068,10 +1117,10 @@
    "name": "Marcus Phone",
    "summary": "Marcus가 계단 장면을 촬영하고 책상 위로 밀어 보내는 폰.",
    "attributes": {
-    "shape_size": "standard smartphone, about 15 cm tall",
+    "shape_size": "smartphone with a silver metal frame",
     "color": "graphite",
     "material": "silver metal rim",
-    "details": "silver rim, no case, screen content added in post"
+    "details": "screen showing a blank softly glowing surface, no case, content added in post"
    },
    "states": [
     {
@@ -1088,10 +1137,10 @@
    "name": "Tess Phone",
    "summary": "4화 지하철 배경에 들린 폰. 초점 밖 실루엣만 허용하며 1부에서는 신원이 드러나지 않는다.",
    "attributes": {
-    "shape_size": "standard smartphone, about 15 cm tall",
+    "shape_size": "smartphone in a sticker-covered case, muted stickers",
     "color": "graphite body",
-    "material": "phone case covered in stickers",
-    "details": "stickers only as out-of-focus shapes, no readable pattern, no red-dominant stickers, owner not identifiable"
+    "material": "stickers only as out-of-focus shapes",
+    "details": "no readable pattern, owner not identifiable, screen showing a blank softly glowing surface"
    },
    "states": [
     {
@@ -1110,7 +1159,7 @@
     "shape_size": "rectangular lunch container about 18 cm wide with two spoons",
     "color": "matte blue-gray container, stainless spoons",
     "material": "plastic container with snap lid, stainless steel spoons",
-    "details": "plain container, no branding, neutral-colored food, no red food"
+    "details": "plain container, no branding, neutral-colored food"
    },
    "states": [
     {
