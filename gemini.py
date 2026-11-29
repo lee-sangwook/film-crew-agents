@@ -19,6 +19,7 @@ Gemini는 영상(소리 포함)을 그대로 입력받으므로, 이 두 단계�
 CLI
   python gemini.py status [<폴더>]
   python gemini.py ping                  연결 확인 (작품 내용은 보내지 않음)
+  python gemini.py selftest              테스트 영상으로 영상 분석이 되는지 확인 (작품 내용은 보내지 않음)
 API 방식 키: 환경 변수 GEMINI_API_KEY.
 종료 코드: 0 성공 · 4 Gemini를 쓸 수 없음
 """
@@ -396,6 +397,48 @@ def ping() -> str:
     return f"Gemini 연결 확인 · {mark}\n  flash 계열: {', '.join(flash) or '(없음)'}"
 
 
+SELFTEST_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "saw_video": {"type": "boolean", "description": "영상(움직이는 화면)을 실제로 받았는가"},
+        "heard_audio": {"type": "boolean", "description": "소리(일정한 높이의 삐 소리)를 들었는가"},
+        "duration_sec": {"type": "number", "description": "영상 길이 추정(초)"},
+        "description": {"type": "string", "description": "화면에 보이는 것과 시간에 따른 변화 (한국어, 2문장)"},
+    },
+    "required": ["saw_video", "heard_audio", "duration_sec", "description"],
+}
+
+
+def selftest() -> str:
+    """작품 내용 없이, ffmpeg로 만든 4초 테스트 영상(컬러 바 + 움직이는 원 + 삐 소리)을 실제로 분석하는지 확인한다."""
+    import shutil
+    import subprocess
+    if not shutil.which("ffmpeg"):
+        raise GeminiUnavailable("ffmpeg가 필요합니다 (winget install Gyan.FFmpeg)")
+    t = ROOT / "output" / "_gemini_selftest"
+    shutil.rmtree(t, ignore_errors=True)
+    (t / "media" / "qc").mkdir(parents=True)
+    vid = t / "media" / "selftest.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=duration=4:size=640x360:rate=24",
+                    "-f", "lavfi", "-i", "sine=frequency=880:duration=4", "-shortest", "-c:v", "libx264",
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", str(vid)], check=True)
+    try:
+        if policy().get("via", "cli") == "cli":
+            ok, why = cli_ready()
+            if not ok:
+                raise GeminiUnavailable(why)
+            d = _cli_structured([{"type": "text", "text": "아래 테스트 영상을 보고 답하세요."},
+                                 {"type": "video", "path": str(vid)}], SELFTEST_SCHEMA, t, {"kind": "selftest"}, "")
+        else:
+            d = structured([{"type": "text", "text": "아래 테스트 영상을 보고 답하세요."}, {"type": "video", "path": str(vid)}],
+                           SELFTEST_SCHEMA, t, {"kind": "selftest"})
+    finally:
+        shutil.rmtree(t, ignore_errors=True)
+    verdict = "✅ 영상 분석 가능" if d["saw_video"] and 2 <= float(d["duration_sec"]) <= 6 else "⚠ 영상을 제대로 보지 못함"
+    return (f"{verdict} · 소리 {'인식' if d['heard_audio'] else '인식 못 함'} · 길이 추정 {d['duration_sec']}초 (실제 4초)\n"
+            f"  Gemini 설명: {d['description']}")
+
+
 def status(out: Path | None = None) -> str:
     ok, why = available(out)
     g = policy(out)
@@ -415,11 +458,14 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Gemini 영상 1차 검수")
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("status"); a.add_argument("out", nargs="?")
+    sub.add_parser("selftest", help="테스트 영상(작품 내용 없음)으로 영상 분석이 되는지 확인")
     sub.add_parser("ping", help="CLI: 짧은 질문 1회 / API: 모델 목록 조회 (작품 내용은 보내지 않음)")
     args = ap.parse_args()
     try:
         if args.cmd == "status":
             print(status(Path(args.out) if args.out else None))
+        elif args.cmd == "selftest":
+            print(selftest())
         else:
             print(ping())
     except (GeminiUnavailable, requests.RequestException) as e:
