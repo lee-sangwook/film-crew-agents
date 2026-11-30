@@ -1,8 +1,8 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 4178.98,
-      "at": "2026-11-29T15:16:36"
+      "credits": 4006.98,
+      "at": "2026-11-30T03:13:09"
     },
     "kling": {
       "credits": 24317.0,
@@ -11,6 +11,10 @@
     "runway": {
       "credits": 2186.0,
       "at": "2026-11-29T15:50:07"
+    },
+    "tapnow": {
+      "credits": 3730.0,
+      "at": "2026-11-30T03:13:09"
     }
   },
   "entries": [
@@ -1007,6 +1011,41 @@
       "name": "runway_test_E01_c10",
       "credits": 75.0,
       "job_id": "f569f088-d096-421f-a47b-27bd0a7636a8"
+    },
+    {
+      "at": "2026-11-30T03:13:09",
+      "service": "higgsfield",
+      "name": "v05_new_storyboards_x9",
+      "credits": 18.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-30T03:13:09",
+      "service": "higgsfield",
+      "name": "v05_ep1_seedance_81s",
+      "credits": 81.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-30T03:13:09",
+      "service": "higgsfield",
+      "name": "v05_ep3_seedance_73s",
+      "credits": 73.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-30T03:13:09",
+      "service": "tapnow",
+      "name": "v05_ep2_seedance_58s",
+      "credits": 696.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-30T03:13:09",
+      "service": "minimax",
+      "name": "v05_inserts_hailuo_x13_mplan",
+      "credits": 0.0,
+      "job_id": ""
     }
   ]
 }
