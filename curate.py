@@ -301,6 +301,20 @@ def reset(out: Path, track: str, name: str) -> None:
     save(out, st)
 
 
+def reopen(out: Path, track: str, name: str, fix: str, issues: list[str], by: str) -> None:
+    """통과했던 컷을 재생성 후보로 되돌린다 (시퀀스 검수처럼 컷 연결에서 문제가 나온 경우). 결정은 settle이 한다."""
+    st = load(out)
+    it = item(st, track, name)
+    if it["status"] in ("accepted", "escalated"):
+        return
+    it["status"] = "checked"
+    _log(it, "reopen", "; ".join(issues), by)
+    rv = _reviews(out, track)
+    rv[name] = {"name": name, "verdict": "retake", "issues": issues, "prompt_fix": fix, "by": by}
+    _write_reviews(out, track, rv)
+    save(out, st)
+
+
 def settle(out: Path, track: str, names: list[str], decided_by_claude: bool) -> dict[str, list[str]]:
     """검수 판정(review 파일)을 루프 상태로 옮긴다. 1차(MiniMax·Gemini) retake는 Claude 결정 전이면 건드리지 않는다.
     반환: {"passed", "retake", "escalated", "undecided"}"""

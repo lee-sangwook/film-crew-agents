@@ -232,8 +232,20 @@ class Pipeline:
         self.curate_stage("video_key")
 
     def curate_stage(self, stage: str) -> None:
-        """웨이브(묶음)마다 생성 → ① 기술 검사 → ② 1차 QC → ③ Claude 결정 → ④ 재생성/통과를 반복한다.
-        첫 웨이브(기준 이미지·영상 파일럿)에서 에스컬레이션이 나오면 다음 묶음으로 넘어가지 않고 멈춘다."""
+        """웨이브(묶음)마다 생성 → ① 기술 검사 → ② 1차 QC → ③ Claude 결정 → ④ 재생성/통과를 반복하고,
+        씬이 다 모이면 시퀀스 검수(컷 연결·화면 방향·씬 구성)를 한다. 시퀀스에서 나온 재생성도 같은 루프로 돌아간다."""
+        import curate
+        if stage == "video_general":
+            return self._run_waves("video_general")
+        stages = ["images"] if stage == "images" else ["video_general", "video_key"]  # 영상 시퀀스는 일반·핵심 컷이 다 모인 뒤
+        for _ in range(curate.cfg()["max_attempts"] + 1):
+            for stg in stages:
+                self._run_waves(stg)
+            if not self._sequence_pass(stage):
+                return
+        self.note(f"{STAGE_KO[stage]}: 시퀀스 검수 반복 상한 — 16_시퀀스검수.md 확인")
+
+    def _run_waves(self, stage: str) -> None:
         import curate
         track = curate.track_of(stage)
         shots = {s["shot_id"]: s for s in self.shotlist["shots"]}
@@ -241,7 +253,7 @@ class Pipeline:
         for i, (wid, names) in enumerate(all_waves):
             ws = curate.wave_state(self.out, track, names)
             if len(ws["done"]) + len(ws["escalated"]) < len(names):
-                print(f"  ◆ {wid} ({len(names)}개 · 웨이브 {i + 1}/{len(all_waves)})")
+                print(f"  ◆ {STAGE_KO[stage].split(' (')[0]} — {wid} ({len(names)}개 · 웨이브 {i + 1}/{len(all_waves)})")
                 self._curate_wave(stage, track, names, shots)
             curate.report(self.out)
             esc = curate.wave_state(self.out, track, names)["escalated"]
@@ -254,6 +266,40 @@ class Pipeline:
                     "`python curate.py reset <폴더> <이름>`으로 다시 시도하거나, 그대로 쓰려면 `python curate.py accept <폴더> <이름>`.")
             self.note(f"{STAGE_KO[stage]} {wid}: 에스컬레이션 {len(esc)}개 ({', '.join(esc[:6])}) — 마지막 결과를 그대로 두고 진행. "
                       "15_큐레이션현황.md 확인")
+
+    def _sequence_pass(self, stage: str) -> bool:
+        """씬 단위 시퀀스 검수. 재생성할 컷이 확정되면 True (루프를 한 번 더 돈다)."""
+        import curate
+        import llm
+        import sequence
+        track = curate.track_of(stage)
+        try:
+            cands = sequence.run(self.out, track)
+        except sequence.NeedsSceneReview as e:
+            rows = "\n".join(f"- 씬 {t['scene']}: {', '.join(t['shots'])} → `{t['cache']}` (sig: {t['sig']})" for t in e.todo)
+            self.handoff(f"시퀀스 검수 — {'콘티' if track == 'images' else '영상'} {len(e.todo)}씬 (세션 Claude)", f"""
+씬마다 컷을 순서대로 보고 컷 연결을 점검합니다 (sequence.py의 CHECKLIST·SEQUENCE_SCHEMA).
+""" + ("콘티: media/images/<컷>.*" if track == "images" else
+       "영상: media/frames/<컷>_a.jpg(시작)·_c.jpg(끝) — `python -c \"import media;from pathlib import Path;media._video_frames(Path('<폴더>'),'<컷>')\"`로 추출") + f"""
+화면 방향은 06_샷리스트.json의 blocking(의도)과 비교합니다: 180도 축, 인물 좌우 위치, 시선 매칭, 이동 방향,
+동작 연결, 점프컷, 씬 구성(설정 컷·샷 크기 흐름·리액션), 조명·의상·시간대 연속성, 컷 길이.
+결과를 아래 파일에 SEQUENCE_SCHEMA 형식 + "sig"(아래 값 그대로) + "_by": "claude"로 저장합니다:
+{rows}""")
+        if not cands:
+            return False
+        print(f"  ◇ 시퀀스 검수: 재생성 후보 {len(cands)}개 ({', '.join(cands)})")
+        for n, c in cands.items():
+            curate.reopen(self.out, track, n, c["fix"], c["issues"], c["by"])
+        need_claude = llm.route("review", "qc", "pd", self.out) == "claude"
+        names = list(cands)
+        res = curate.settle(self.out, track, names, decided_by_claude=not need_claude)
+        if res["undecided"]:
+            self._curate_decide(stage if stage == "images" else "video_key", track, res["undecided"])
+            res = curate.settle(self.out, track, names, decided_by_claude=True)
+        curate.report(self.out)
+        if res["escalated"]:
+            self.note(f"시퀀스 검수: 에스컬레이션 {len(res['escalated'])}개 ({', '.join(res['escalated'])}) — 16_시퀀스검수.md 확인")
+        return bool(res["retake"])
 
     def _curate_wave(self, stage: str, track: str, names: list[str], shots: dict) -> None:
         import curate

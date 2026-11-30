@@ -231,7 +231,8 @@ def final_review(out: Path) -> dict | None:
     checks = "\n".join(f"[{ROLES[k]['name']}] " + " / ".join(ROLES[k]["qc"]) for k in ("pd", "director", "dop", "sound", "ad"))
     content = [{"type": "text", "text": (
         "당신은 PD·감독·카메라 감독·조연출로 구성된 최종 시사 팀입니다. 아래는 완성본의 컷별 시작/끝 프레임과 편집 정보입니다. "
-        "컷이 이어질 때 시선·움직임 방향, 색감 튐, 인물·의상 연속성, 흐름과 리듬, 이야기 전달, 화면 자막 가독성, "
+        "컷이 이어질 때 화면 방향(180도 축, 인물 좌우 위치, 시선 매칭, 이동 방향 — 샷 리스트 blocking과 비교), 동작 연결, 점프컷, "
+        "색감 튐, 인물·의상 연속성, 흐름과 리듬, 이야기 전달, 화면 자막 가독성, "
         "첫 3초 후킹과 마지막 여운을 평가하고 컷별 조치를 제안하세요. 문제가 없는 컷은 notes에 넣지 않습니다.\n\n"
         f"검수 기준:\n{checks}")}]
     for label, path in frames:
@@ -239,7 +240,7 @@ def final_review(out: Path) -> dict | None:
         s = shots.get(sid, {})
         if label.endswith("_in"):
             content.append({"type": "text", "text": f"[{sid}] 씬 {s.get('scene')} · {s.get('summary', '')} · 감정: "
-                                                      f"{s.get('emotion', '')} · 대사: {' / '.join(d['line'] for d in s.get('dialogue', []))}"})
+                                                      f"{s.get('emotion', '')} · 방향: {s.get('blocking', '')} · 대사: {' / '.join(d['line'] for d in s.get('dialogue', []))}"})
         content += [{"type": "text", "text": label}, media._image_block(path)]
     # Gemini용: 프레임 대신 완성본 영상 전체(소리 포함) + 편집표 타임코드
     table = "\n".join(f"{r['shot_id']} {r['시작']} ({r['길이(초)']}초) · 씬 {shots.get(r['shot_id'], {}).get('scene')} · "

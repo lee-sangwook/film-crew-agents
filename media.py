@@ -52,6 +52,8 @@ def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
                      "Framing: " + shot["camera"].split(",")[0])
     if shot.get("lighting"):
         parts.append(f"Lighting: {shot['lighting']}")
+    if shot.get("blocking"):  # 화면 방향을 프롬프트로 고정해 컷 연결(시선·이동 방향, 180도 축)을 지킨다
+        parts.append(f"Screen direction: {shot['blocking']}")
     who = [f"{n}: {describe(chars[n], 'character', scene)}" for n in shot.get("characters", []) if n in chars]
     if who:
         parts.append("Characters — " + "; ".join(who))

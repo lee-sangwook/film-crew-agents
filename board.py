@@ -69,6 +69,7 @@ DOCS = {
     "11_기술QC.md": ("11", "tech_qc", False), "12_컴플라이언스.md": ("12", "compliance", False),
     "13_최종컷검수.md": ("13", "final_review", False), "14_배급패키지.md": ("14", "deliver", False),
     "15_큐레이션현황.md": ("15", "qc", False),
+    "16_시퀀스검수.md": ("16", "qc", False),
 }
 PIPE_TO_STAGE = {"meeting": "visual", "rights_check": "rights_check", "images": "images", "qc": "qc",
                  "voice": "voice", "animatic": "voice", "video_general": "video", "video_qc": "video",

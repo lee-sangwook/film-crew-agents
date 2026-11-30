@@ -35,7 +35,7 @@ KINDS = ["opening", "discussion", "moderator", "decision", "deliverable", "shotl
          # 프로덕션·포스트·QC·배급: *_first = 1차 검토(대량), 나머지는 결정
          "review_first", "review", "consistency_first", "video_qc_first", "pd_credit",
          "final_first", "final_decision", "compliance_first", "compliance_decision",
-         "metadata", "translate", "retake_prompt"]
+         "metadata", "translate", "retake_prompt", "sequence_first"]
 
 
 class MinimaxUnavailable(RuntimeError):
