@@ -107,7 +107,8 @@
  "929": {
   "shot": "N_E03_C3",
   "job_id": "6985814c-be30-490c-a884-d485befe3865",
-  "svc": "higgsfield_seedance"
+  "svc": "higgsfield_seedance",
+  "status": "replaced: looked like inside the elevator car (space mismatch with c10)"
  },
  "tap_E02_c01": {
   "shot": "E02_c01",
@@ -162,5 +163,11 @@
   "node_id": "8d4d363d-cd44-41c0-94ce-5a5f1facbd84",
   "svc": "tapnow",
   "project": "1792bd89-05e6-5ac0-a7bf-65f3d38e34ef"
+ },
+ "931": {
+  "shot": "N_E03_C3",
+  "job_id": "1d5a6c47-3bb9-415d-ab7b-269874a09201",
+  "svc": "higgsfield_seedance",
+  "note": "v2 corridor elevator lobby, img ea269bc2"
  }
 }
