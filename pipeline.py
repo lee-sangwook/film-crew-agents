@@ -127,7 +127,7 @@ class Pipeline:
         if not n:
             return ""
         return (f"\n\n## 제작 보드 자동 업데이트 (먼저)\n바뀐 문서 {n}건: `{self.out}/board_sync/batches.json`의 묶음마다 ArtifactData batch로 "
-                f"보드에 쓰고 `python board.py sent {self.out}`. 보드에서 사람이 고친 문서는 덮어쓰지 않는다(production-meeting 스킬 참고).")
+                f"보드에 쓰고 `python board.py sent {self.out}`. 보드에서 사람이 고친 문서는 덮어쓰지 않는다(story-factory 스킬의 board.md).")
 
     def handoff(self, title: str, body: str) -> None:
         p = self.out / "media" / "handoff.md"
@@ -153,7 +153,7 @@ class Pipeline:
 작업 목록: `media/mcp_jobs/{stage}.json` (남은 것: `python credits.py pending {self.out} --stage {stage}`)
 현재 크레딧: {json.dumps(st, ensure_ascii=False)}
 
-순서 (mcp-production 스킬 — 작업마다 service 필드의 서비스를 쓴다):
+순서 (story-factory 스킬의 production.md — 작업마다 service 필드의 서비스를 쓴다):
 1. 잔액 확인 → `python credits.py balance {self.out} <서비스> <잔액>`
    higgsfield: `balance` · kling: `query_membership_and_credits` · runway: `whoami`의 credits.total
 2. 견적 → 단계 합계로 `python credits.py check {self.out} <서비스> <최대 단가> --stage-total <합계>`
@@ -182,7 +182,7 @@ class Pipeline:
         if self.session:
             self.handoff("제작 회의 진행", f"""
 먼저 PD가 LLM 배분을 정합니다: `python llm.py plan {self.out}` (모드 save/balanced/quality, 결과 media/pd/llm_plan.json)
-그다음 `/production-meeting`으로 다음 단계를 진행해 결과 폴더 `{self.out}`에 저장하세요: {', '.join(todo)}
+그다음 story-factory 마스터의 meeting.md 절차로 다음 단계를 진행해 결과 폴더 `{self.out}`에 저장하세요: {', '.join(todo)}
 발언·문서마다 `python llm.py route`로 담당을 확인하고, minimax면 `python llm.py turn …`, claude면 crew-* 서브에이전트로 받습니다.
 (6단계까지 끝나면 06_샷리스트.json, 06_엘리먼트북.md, 06_사운드플랜.json이 있어야 합니다)""")
         brief = self.brief or (self.out / "회의록.md").read_text(encoding="utf-8").split("## 프로젝트 개요\n", 1)[-1][:2000]

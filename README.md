@@ -41,12 +41,12 @@ python main.py "..." --dry-run                         # API 없이 흐름만 �
 ## 구독(Pro/Max)으로 실행하기 — Claude Code 버전
 API 키 없이 Claude 구독 사용량 안에서 돌리는 버전입니다.
 - `.claude/agents/crew-*.md` — 역할 10명 (PD·작가·감독은 Opus, 나머지 부서는 Sonnet)
-- `.claude/skills/production-meeting/SKILL.md` — 회의 진행 순서
+- `.claude/skills/story-factory/` — **마스터 에이전트**(진입점 하나): `SKILL.md`(상태 → 할 일), `meeting.md`(회의), `shotlist.md`(샷 리스트 형식), `production.md`(생성·QC·납품), `board.md`(제작 보드)
 
 ```bash
 cd film_crew_agents
 claude                       # 구독 계정으로 로그인
-> /production-meeting 서울의 마지막 공중전화 부스를 지키는 노인과 배달 라이더 청년. 30분 단편.
+> /story-factory 서울의 마지막 공중전화 부스를 지키는 노인과 배달 라이더 청년. 30분 단편.
 ```
 
 ## 🚀 자동 파이프라인 (`pipeline.py`) — 5구간
@@ -139,7 +139,7 @@ python sound.py import output/내작품 --from ~/Downloads   # 파일명에 M1 /
   - 견적: Higgsfield는 견적 도구, Runway는 공개 단가표(`price_table`), Kling은 견적 도구가 없어 첫 작업의 잔액 차이로 단가를 실측
   - `python credits.py status|balance|plan|pending|check|record output/<작품>`
 - **결제 차단**: `.claude/settings.json`이 Higgsfield·Runway 요금제/구매 화면, GPU 대여, 자동 충전 도구를 막고(deny), 세 서비스의 모든 생성 도구는 매번 승인(ask)을 받게 합니다.
-- **진행**: `python pipeline.py --out output/<작품>` → 세션의 Claude·MCP가 할 일이 나오면 멈추고 `media/handoff.md`에 할 일을 씀 → 처리 후 같은 명령으로 이어서. 세션에서는 "영상까지 만들어줘"라고 하면 `mcp-production` 스킬이 이 흐름을 따라갑니다.
+- **진행**: `python pipeline.py --out output/<작품>` → 세션의 Claude·MCP가 할 일이 나오면 멈추고 `media/handoff.md`에 할 일을 씀 → 처리 후 같은 명령으로 이어서. 세션에서는 "영상까지 만들어줘"라고 하면 story-factory 마스터가 이 흐름을 따라갑니다.
 - 기준 견적 (2026-11-28, Higgsfield): 이미지 2 · Hailuo 2.3 Fast 6초 4 · Kling 3.0 Pro 5초 7.5 · Seedance 2.5 5초 35 크레딧
 
 ## 🗂 웹 제작 보드 — 단계별 대화·결과물 확인과 부분 수정
@@ -212,7 +212,7 @@ python media.py generate output/내작품 --what voice
   - 잔액 부족(1008), 인증 오류, 할당량 초과가 나면 Claude로 넘기고 잠시 MiniMax를 부르지 않습니다.
   - 호출 횟수 한도는 작품당 300회, 5시간 창마다 80회입니다.
 - **사용 기록**: 작품별 `media/llm_ledger.json`에 남고, `python llm.py status output/<작품>`으로 확인합니다. 회의록.jsonl에는 발언마다 `llm` 필드가 붙고, 크레딧 리포트에도 요약이 들어갑니다.
-- **구독 세션**에서는 `/production-meeting`이 발언마다 `llm.py route`로 담당을 확인합니다. MiniMax 담당이면 `llm.py turn`으로, Claude 담당이면 crew-* 서브에이전트로 발언을 받습니다.
+- **구독 세션**에서는 story-factory 마스터가 발언마다 `llm.py route`로 담당을 확인합니다. MiniMax 담당이면 `llm.py turn`으로, Claude 담당이면 crew-* 서브에이전트로 발언을 받습니다.
 
 ## 프로덕션~배급도 같은 구조: MiniMax 1차 작업 → Claude 핵심 결정
 | 단계 | MiniMax (자동, 대량) | Claude (핵심 결정) |
@@ -239,7 +239,7 @@ cd D:\story_factory && 설치_Windows.bat
 - MiniMax M Plan 키: `setx MINIMAX_API_KEY "sk-cp-…"` (새 터미널부터 적용). `llm.py`와 `media.py`가 이 값을 씁니다.
 - Claude는 구독으로 쓰므로 `ANTHROPIC_API_KEY`는 넣지 않습니다 (넣으면 API 모드로 과금됨).
 
-**3. Claude Code로 실행** — PC의 Claude 데스크톱 앱(Claude Code) 또는 터미널 `claude`로 `D:\story_factory`를 열고 `/production-meeting`, `python pipeline.py --out output/<작품>`.
+**3. Claude Code로 실행** — PC의 Claude 데스크톱 앱(Claude Code) 또는 터미널 `claude`로 `D:\story_factory`를 열고 `/story-factory`, `python pipeline.py --out output/<작품>`.
 - Higgsfield·Kling AI·Runway는 claude.ai 계정에 연결한 커넥터라 같은 계정으로 로그인하면 PC에서도 보입니다(`/mcp`로 확인). 안 보이면 claude.ai 설정의 커넥터를 확인하세요.
 - 생성 승인·결제 차단 설정(`.claude/settings.json`)과 크레딧 정책(`credit_policy.json`)은 폴더에 들어 있어 그대로 적용됩니다.
 

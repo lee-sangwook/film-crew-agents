@@ -425,8 +425,8 @@ def roster_text() -> str:
     return "\n".join(f"- [{k}] {v['name']}: {v['desc']}" for k, v in ROLES.items())
 
 
-def profile_text(role: str) -> str:
-    """한 역할의 전체 프로필 (발언 지시문과 서브에이전트 파일에 쓰임)."""
+def profile_text(role: str, include_qc: bool = True) -> str:
+    """한 역할의 전체 프로필 (발언 지시문과 서브에이전트 파일에 쓰임). include_qc=False면 검수 체크리스트를 뺀다(회의용)."""
     r = ROLES[role]
 
     def bullets(items: list[str]) -> str:
@@ -440,6 +440,6 @@ def profile_text(role: str) -> str:
         f"### 당신만 낼 수 있는 창작 제안\n{bullets(r['creative_moves'])}\n\n"
         f"### 협업 방식\n{r['collaboration']}\n\n"
         f"### 최종 영상 품질을 위해 반드시 챙길 것\n{bullets(r['final_video'])}\n\n"
-        f"### 결과물 검수 체크리스트\n{bullets(r['qc'])}\n\n"
+        + (f"### 결과물 검수 체크리스트\n{bullets(r['qc'])}\n\n" if include_qc else "") +
         f"### 하지 말 것\n{bullets(r['avoid'])}"
     )

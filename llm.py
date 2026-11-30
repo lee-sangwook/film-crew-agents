@@ -7,7 +7,7 @@
   true가 아니면 부르지 않고 Claude로 돌린다. 잔액 부족(1008)·인증 오류가 나면 그 즉시 Claude로 돌리고
   잠시 다시 부르지 않는다. 프로젝트·5시간 창 호출 한도를 넘기지 않는다.
 
-CLI (구독 세션의 production-meeting 스킬이 쓴다)
+CLI (구독 세션의 story-factory 마스터가 회의에서 쓴다)
   python llm.py plan <폴더> [--mode balanced]          PD 배분표 → media/pd/llm_plan.json
   python llm.py route <폴더> --kind discussion --phase concept --role writer   → minimax|claude
   python llm.py turn <폴더> --phase concept --role writer --instruction "..." [--doc 01_기획안_v1.md]
