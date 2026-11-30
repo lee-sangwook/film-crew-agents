@@ -362,8 +362,12 @@ FINAL_VIDEO: dict[str, dict[str, list[str]]] = {
             "AI 영상에서는 무빙을 한 컷에 하나만 지정한다. 복합 무빙은 화면이 일그러지기 쉽다.",
             "인물 얼굴이 중요한 컷은 정면·반측면 위주로 설계해 얼굴 일관성을 지킨다.",
             "같은 씬 안에서는 180도 규칙과 시선 방향을 지켜 컷 연결을 자연스럽게 한다.",
+            "씬마다 축(180도 선)을 정하고, 컷마다 blocking에 인물의 화면 좌우 위치·얼굴과 시선 방향·이동 방향·카메라가 축의 어느 쪽인지 적는다. "
+            "축을 넘는 컷은 의도와 이유를 적는다.",
+            "씬은 설정 컷 → 미디엄 → 클로즈업처럼 샷 크기가 흐르게 짜고, 같은 크기·비슷한 각도의 컷이 연달아 붙지 않게(점프컷) 30도 이상 각도를 바꾼다.",
         ],
-        "qc": ["카메라 움직임이 흔들리거나 왜곡되지 않는가", "구도가 의도한 감정 거리와 맞는가", "씬 안에서 방향감이 유지되는가"],
+        "qc": ["카메라 움직임이 흔들리거나 왜곡되지 않는가", "구도가 의도한 감정 거리와 맞는가", "씬 안에서 방향감이 유지되는가",
+               "컷이 바뀔 때 인물의 화면 좌우 위치·시선·이동 방향이 이어지는가 (180도 축)", "같은 크기·각도의 컷이 붙어 튀지 않는가"],
     },
     "gaffer": {
         "final_video": [
@@ -421,8 +425,8 @@ def roster_text() -> str:
     return "\n".join(f"- [{k}] {v['name']}: {v['desc']}" for k, v in ROLES.items())
 
 
-def profile_text(role: str) -> str:
-    """한 역할의 전체 프로필 (발언 지시문과 서브에이전트 파일에 쓰임)."""
+def profile_text(role: str, include_qc: bool = True) -> str:
+    """한 역할의 전체 프로필 (발언 지시문과 서브에이전트 파일에 쓰임). include_qc=False면 검수 체크리스트를 뺀다(회의용)."""
     r = ROLES[role]
 
     def bullets(items: list[str]) -> str:
@@ -436,6 +440,6 @@ def profile_text(role: str) -> str:
         f"### 당신만 낼 수 있는 창작 제안\n{bullets(r['creative_moves'])}\n\n"
         f"### 협업 방식\n{r['collaboration']}\n\n"
         f"### 최종 영상 품질을 위해 반드시 챙길 것\n{bullets(r['final_video'])}\n\n"
-        f"### 결과물 검수 체크리스트\n{bullets(r['qc'])}\n\n"
+        + (f"### 결과물 검수 체크리스트\n{bullets(r['qc'])}\n\n" if include_qc else "") +
         f"### 하지 말 것\n{bullets(r['avoid'])}"
     )

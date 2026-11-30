@@ -33,7 +33,7 @@ STAGES = [
     ("visual", "비주얼·사운드 개발", "기획·프리프로덕션"),
     ("rights_check", "권리·정책 사전 점검", "기획·프리프로덕션"),
     ("images", "기준 이미지·콘티", "프로덕션"),
-    ("qc", "콘티 검수·일관성", "프로덕션"),
+    ("qc", "큐레이션 (검수·재생성 루프)", "프로덕션"),
     ("budget", "PD 크레딧 검토", "프로덕션"),
     ("voice", "대사 음성·애니매틱", "프로덕션"),
     ("video", "영상 생성", "프로덕션"),
@@ -51,7 +51,7 @@ GOALS = {
     "prepro": "부서별 제작 검토와 리스크", "script": "시나리오 초고 → 피드백 → 수정고",
     "final": "통합 최종 기획안", "visual": "샷 리스트·엘리먼트·사운드 플랜",
     "rights_check": "대본·엘리먼트 단계의 권리·정책 위험 신호", "images": "엘리먼트 기준 이미지와 콘티",
-    "qc": "콘티 검수와 엘리먼트별 일관성 점수", "budget": "생성 단계 직전 PD의 지출 판단과 절감안",
+    "qc": "이미지·영상 묶음별 기술 검사·검수·재생성 현황과 엘리먼트별 일관성 점수", "budget": "생성 단계 직전 PD의 지출 판단과 절감안",
     "voice": "대사 음성, 콘티+음성 애니매틱", "video": "일반 컷·핵심 컷 영상, 프레임 일관성",
     "sound": "음악 큐·배경음·효과음", "assemble": "러프컷, 편집표, 자막", "master": "사운드 믹스·자막·음량 정규화",
     "final_review": "완성본 흐름·리듬·컷 연결", "tech_qc": "규격·음량·자막 기술 검사",
@@ -68,6 +68,8 @@ DOCS = {
     "09_PD_크레딧검토.md": ("09", "budget", False), "10_크레딧리포트.md": ("10", "report", False),
     "11_기술QC.md": ("11", "tech_qc", False), "12_컴플라이언스.md": ("12", "compliance", False),
     "13_최종컷검수.md": ("13", "final_review", False), "14_배급패키지.md": ("14", "deliver", False),
+    "15_큐레이션현황.md": ("15", "qc", False),
+    "16_시퀀스검수.md": ("16", "qc", False),
 }
 PIPE_TO_STAGE = {"meeting": "visual", "rights_check": "rights_check", "images": "images", "qc": "qc",
                  "voice": "voice", "animatic": "voice", "video_general": "video", "video_qc": "video",
@@ -249,6 +251,8 @@ def export(out: Path, pid: str | None, title: str | None, changed_only: bool = T
         for k, at in st.get("done", {}).items():
             if k in PIPE_TO_STAGE:
                 state[PIPE_TO_STAGE[k]] = at
+            if k == "video_key":  # 큐레이션 루프는 이미지·영상 단계 안에서 돈다 — 영상까지 끝나면 큐레이션 탭도 완료
+                state["qc"] = at
         notes = [n["text"] for n in st.get("notes", [])][-20:]
     else:
         notes = []

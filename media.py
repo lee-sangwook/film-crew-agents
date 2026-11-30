@@ -52,6 +52,8 @@ def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
                      "Framing: " + shot["camera"].split(",")[0])
     if shot.get("lighting"):
         parts.append(f"Lighting: {shot['lighting']}")
+    if shot.get("blocking"):  # 화면 방향을 프롬프트로 고정해 컷 연결(시선·이동 방향, 180도 축)을 지킨다
+        parts.append(f"Screen direction: {shot['blocking']}")
     who = [f"{n}: {describe(chars[n], 'character', scene)}" for n in shot.get("characters", []) if n in chars]
     if who:
         parts.append("Characters — " + "; ".join(who))
@@ -351,22 +353,28 @@ EXT = {"images": ".png", "video": ".mp4", "voice": ".mp3", "sfx": ".mp3"}
 
 def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: int | None,
              retake_only: bool = False, assume_yes: bool = False, budget: float | None = None,
-             workers: int = 4, skip_existing: bool = True, plan_only: bool = False) -> dict:
+             workers: int = 4, skip_existing: bool = True, plan_only: bool = False,
+             only: set[str] | None = None, extra_fixes: dict[str, str] | None = None) -> dict:
     """생성 실행. 반환: {"done": n, "failed": [이름], "usd": 예상 비용, "manual": [이름]}
     - skip_existing: 이미 파일이 있으면 건너뜀 (중단 후 이어하기). retake_only일 때는 덮어씀.
     - budget: 누적 지출 + 이번 예상 비용이 이 값을 넘으면 실행하지 않고 BudgetExceeded.
-    - workers: 동시에 보내는 생성 요청 수. 실패한 요청은 최대 3회까지 자동 재시도."""
+    - workers: 동시에 보내는 생성 요청 수. 실패한 요청은 최대 3회까지 자동 재시도.
+    - only: 이 이름(샷·기준 이미지)만 만든다 (큐레이션 루프의 웨이브). extra_fixes: 이름별로 프롬프트에 덧붙일 보완 문구."""
     media = out_dir / "media" / what
     media.mkdir(parents=True, exist_ok=True)
     shots = [s for s in shotlist["shots"] if not tier or s["tier"] == tier]
     fixes: dict[str, str] = {}
     if retake_only:
-        rv = out_dir / "media" / "review.json"
+        rv = out_dir / "media" / ("review_video.json" if what == "video" else "review.json")
         if not rv.exists():
-            raise SystemExit("review.json이 없습니다. 먼저 `review`를 실행하세요.")
+            raise SystemExit(f"{rv.name}이 없습니다. 먼저 검수를 실행하세요.")
         fixes = {r["name"]: r["prompt_fix"] for r in json.loads(rv.read_text(encoding="utf-8"))
                  if r["verdict"] == "retake"}
         shots = [s for s in shots if s["shot_id"] in fixes]
+    if extra_fixes:
+        fixes = {**extra_fixes, **{k: f"{extra_fixes.get(k, '')} {v}".strip() for k, v in fixes.items()}}
+    if only is not None:
+        shots = [s for s in shots if s["shot_id"] in only]
 
     shots = shots[: limit or None]
 
@@ -377,7 +385,7 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
     if what == "images":
         p = PROVIDERS[ROUTING["character_sheet"]]
         for name, kind, el, v in references(shotlist):
-            if retake_only and name not in fixes:
+            if (retake_only and name not in fixes) or (only is not None and name not in only):
                 continue
             jobs.append((name, ROUTING["character_sheet"], fix(name, ref_prompt(shotlist, kind, el, v)), None))
             cost += p["usd_per_image"]
@@ -607,6 +615,10 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12, only: set[str] | None
     checks = "\n".join(f"[{ROLES[k]['name']}] " + " / ".join(ROLES[k]["qc"])
                         for k in ("director", "casting", "art", "dop", "gaffer", "location"))
     sheets = [f for f in files if f.stem.startswith("sheet_")]
+    kind_ko = {"character": "인물", "location": "장소", "prop": "소품"}
+    ref_desc = {n: f"{kind_ko[k]} '{el['name']}' 기준 이미지 — 엘리먼트 정의: "
+                   f"{describe(el, k, v['scenes'][0] if v and v.get('scenes') else None)}"
+                for n, k, el, v in references(shotlist)}
 
     results, overall = [], []
     for i in range(0, len(files), batch):
@@ -619,8 +631,11 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12, only: set[str] | None
             f"역할별 검수 기준:\n{checks}\n\n"
             "특히 확인: 인물이 캐릭터 시트와 같은 사람인가, 같은 씬의 빛과 색이 일치하는가, "
             "손·얼굴 왜곡, 화면 속 이상한 글자·로고, 감정 목표가 화면에 보이는가.")}]
-        # 일관성 비교용으로 캐릭터 시트를 매 묶음 앞에 붙임
-        for f in sheets[:4] if chunk is not sheets else []:
+        if all(f.stem in ref_desc for f in chunk):
+            content[0]["text"] += ("\n\n이번 묶음은 기준 이미지(인물 시트·장소·소품)입니다. 이후 모든 콘티와 영상의 기준이 되므로, "
+                                   "엘리먼트 정의(고정 요소·변형)와 다른 점, 얼굴·손 왜곡, 배경 잡물, 글자·로고, 조명이 구워진 그림자를 엄격하게 봅니다.")
+        # 일관성 비교용으로 캐릭터 시트를 매 묶음 앞에 붙임 (기준 이미지만 검수할 때는 생략)
+        for f in sheets[:4] if not all(c.stem in ref_desc for c in chunk) else []:
             data = f.read_bytes()
             content += [{"type": "text", "text": f"[기준 캐릭터 시트] {f.stem}"},
                         {"type": "image", "source": {"type": "base64", "media_type": _media_type(data),
@@ -630,7 +645,8 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12, only: set[str] | None
             s = shots.get(f.stem)
             desc = (f"[검수 대상] {f.stem} — {s['summary']} / 감정: {s.get('emotion', '')} / "
                     f"카메라: {s.get('camera', '')} / 조명: {s.get('lighting', '')} / 인물: {', '.join(s['characters'])} / "
-                    f"연속성: {s.get('continuity', '')}") if s else f"[검수 대상] {f.stem}"
+                    f"연속성: {s.get('continuity', '')}") if s else \
+                f"[검수 대상] {f.stem} — {ref_desc[f.stem]}" if f.stem in ref_desc else f"[검수 대상] {f.stem}"
             content += [{"type": "text", "text": desc},
                         {"type": "image", "source": {"type": "base64", "media_type": _media_type(data),
                                                      "data": base64.b64encode(data).decode()}}]
@@ -748,7 +764,9 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
     """엘리먼트 일관성 1차 검사 (PD 배분: MiniMax). 불일치 컷은 review.json에 retake 후보로 들어가고,
     재생성 여부는 review 결정 단계(Claude)에서 확정된다."""
     import llm
-    kind = kind or ("video_qc_first" if include_video else "consistency_first")
+    llm_kind = kind or ("video_qc_first" if include_video else "consistency_first")
+    # 영상 1차 검수를 Gemini가 맡으면 프레임 3장 대신 컷 영상을 통째로 보낸다 (안 되면 프레임으로 돌아감)
+    use_video = include_video and llm.route(llm_kind, "qc", "", out_dir) == "gemini"
 
     img_dir = out_dir / "media" / "images"
     # 기준 이미지(엘리먼트 × 변형)마다, 그 변형이 적용되는 씬의 컷들만 비교한다.
@@ -775,8 +793,12 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
             if img and not frames_only:
                 targets.append((s, s["shot_id"], img))
             if include_video:
-                for f in _video_frames(out_dir, s["shot_id"]):
-                    targets.append((s, f.stem, f))
+                vid = out_dir / "media" / "video" / f"{s['shot_id']}.mp4"
+                if use_video and vid.exists():
+                    targets.append((s, s["shot_id"], vid))
+                else:
+                    for f in _video_frames(out_dir, s["shot_id"]):
+                        targets.append((s, f.stem, f))
         report += [f"## {kind_ko[kind]}: {name}", f"기준 묘사: {desc}", ""]
         if not ref or not targets:
             report += ["(기준 이미지 또는 검사할 이미지가 없어 건너뜀)", ""]
@@ -786,8 +808,9 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
         schema = json.loads(json.dumps(CONSISTENCY_SCHEMA))
         schema["properties"]["shots"]["items"]["properties"]["scores"]["items"]["properties"]["attribute"]["enum"] = attrs
         rows, drifts, ref_fixes = [], [], []
-        for i in range(0, len(targets), batch):
-            chunk = targets[i:i + batch]
+        step = 3 if use_video else batch  # 영상은 요청 크기 제한 때문에 3컷씩
+        for i in range(0, len(targets), step):
+            chunk = targets[i:i + step]
             content = [
                 {"type": "text", "text": (
                     f"당신은 연속성 담당 검수자입니다. 아래 첫 이미지는 {kind_ko[kind]} '{name}'의 기준 이미지이고, "
@@ -799,12 +822,25 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
                     "엘리먼트가 화면에서 확인되지 않으면 visible=false, verdict=pass로 두세요.")},
                 {"type": "text", "text": f"[기준] {ref_stem}"}, _image_block(ref),
             ]
+            gem = list(content)
+            if any(p.suffix == ".mp4" for _, _, p in chunk):
+                gem[0] = {"type": "text", "text": content[0]["text"] + (
+                    "\n검사 대상은 컷 영상 전체입니다. 컷이 진행되는 동안 얼굴·헤어·의상·형태가 변하거나 녹아내리는지(모핑)도 보고, "
+                    "한 순간이라도 기준과 달라지면 그 시점(초)을 note에 적으세요. name에는 컷 이름을 그대로 씁니다.")}
             for s, label, path in chunk:
-                content += [{"type": "text", "text": f"[검사 대상] {label} — 씬 {s['scene']}, {s['summary']} / "
-                                                     f"연속성 메모: {s.get('continuity', '')}"},
-                            _image_block(path)]
+                head = {"type": "text", "text": f"[검사 대상] {label} — 씬 {s['scene']}, {s['summary']} / "
+                                                f"연속성 메모: {s.get('continuity', '')}"}
+                if path.suffix == ".mp4":
+                    gem += [head, {"type": "video", "path": str(path)}]
+                    frames = _video_frames(out_dir, s["shot_id"])  # Gemini가 안 될 때 쓸 프레임
+                    content += [b for f in frames for b in (
+                        {"type": "text", "text": f"[검사 대상] {f.stem} — 씬 {s['scene']}, {s['summary']} / "
+                                                 f"연속성 메모: {s.get('continuity', '')}"}, _image_block(f))]
+                else:
+                    gem += [head, _image_block(path)]
+                    content += [head, _image_block(path)]
             print(f"일관성 검사: {kind_ko[kind]} {name} ({i + 1}~{i + len(chunk)} / {len(targets)})")
-            data = llm.structured(content, schema, kind, out_dir, "qc")
+            data = llm.structured(content, schema, llm_kind, out_dir, "qc", gemini_content=gem)
             if not data:
                 print("  완료되지 않음")
                 continue
@@ -837,8 +873,8 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
         report.append("")
 
     (out_dir / "08_엘리먼트일관성.md").write_text("\n".join(report), encoding="utf-8")
-    # 재생성 목록을 review.json에 합쳐 `generate --retake-only`로 바로 쓰이게 함
-    rv = out_dir / "media" / "review.json"
+    # 재생성 목록을 검수 파일에 합쳐 `generate --retake-only`로 바로 쓰이게 함 (영상은 review_video.json — 트랙별로 따로)
+    rv = out_dir / "media" / ("review_video.json" if include_video else "review.json")
     items = json.loads(rv.read_text(encoding="utf-8")) if rv.exists() else []
     by_name = {x["name"]: x for x in items}
     for shot_id, fixes in retakes.items():
@@ -848,7 +884,7 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
         x["issues"].append("엘리먼트 일관성 불일치")
         x["prompt_fix"] = " ".join(dict.fromkeys(filter(None, [x["prompt_fix"], *fixes])))
     rv.write_text(json.dumps(list(by_name.values()), ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"저장: {out_dir / '08_엘리먼트일관성.md'} (재생성 대상 {len(retakes)}컷 → review.json에 반영)")
+    print(f"저장: {out_dir / '08_엘리먼트일관성.md'} (재생성 대상 {len(retakes)}컷 → {rv.name}에 반영)")
     return len(retakes)
 
 

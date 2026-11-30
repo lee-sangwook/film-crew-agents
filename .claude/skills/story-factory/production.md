@@ -1,0 +1,44 @@
+# 제작 (② 이미지 → ③ 영상 → ④ 사운드·편집 → ⑤ QC·납품)
+
+`python pipeline.py` (`--out` 생략 = 현재 프로젝트). 세션 Claude·MCP가 할 일이 나오면 멈추고 `media/handoff.md`에 적는다.
+그 일을 하고 같은 명령을 다시 실행하면 이어진다(끝난 단계·만든 파일은 건너뜀). 멈출 때마다 먼저 제작 보드 업데이트(`board.md`).
+
+## 크레딧 (생성 전 매번)
+1. 잔액 → `python credits.py balance <폴더> <서비스> <잔액>` (higgsfield `balance` · kling `query_membership_and_credits` · runway `whoami`의 credits.total)
+2. 견적 → `python credits.py check <폴더> <서비스> <최대 단가> --stage-total <합계>` — exit 0 진행 / 3 합계를 보여 주고 사용자 승인 / 2 멈추고 알림
+   (higgsfield `estimate_*_cost` · runway·kling은 `credit_policy.json`의 price_table. kling은 견적 도구가 없어 처음 쓰는 모델은 1건만 먼저 만들어 단가를 잰다)
+3. 견적과 같은 요청만: Higgsfield는 `quote_ref`로, Runway `confirmRepeat`은 사용자가 다시 뽑으라 할 때만, Kling `imageCount` 1. 무료·무제한(`use_unlim`, `use_free_gens`)은 사용자가 원할 때만.
+4. 생성 후 → 잔액 재확인 → `python credits.py record <폴더> <서비스> <name> <실제 차감> --balance-after <잔액> --job-id <id>`
+- 구매·충전·플랜 변경 도구는 부르지 않는다(`.claude/settings.json`이 요금제 도구 차단, 생성 도구는 매번 확인). "out of credits"면 멈추고 알린다.
+
+## 서비스 (기본 배정은 `credit_policy.json`의 `mcp_routing`, 바꾸려면 작품 폴더의 `credit_policy.json`에 덮어씀)
+| | 업로드(첫 프레임·참조) | 생성 | 결과 확인 |
+|---|---|---|---|
+| Higgsfield (기준 이미지·콘티 nano_banana_pro, 일반 컷 minimax_hailuo) | `media_upload` → PUT → `media_confirm` | `generate_image/video/audio` | `jobs_wait` |
+| Kling AI (핵심 컷 kling-video-v3_0_turbo, 먼저 `who_am_i`) | `file_upload` | `text_to_image`, `image_to_video`, `omni_ref_video` | `query_tasks` |
+| Runway (대사 eleven_v4 ko, 음악 lyria-3-clip, 효과음·배경음 sound-effects) | `init_upload` → PUT → `complete_upload` | `generate_speech/music/sound_effect` 등 | `get_task` |
+
+결과는 도구가 준 URL로 `curl -L -o <target> "<url>"`(서명 URL은 그대로). 클라우드에서 다운로드 호스트가 막히면 호스트 이름을 알리고 허용 목록 추가를 제안한다.
+
+## 큐레이션 루프 (이미지·영상 — 파이프라인이 돌림)
+묶음마다 생성 → ① 기술 검사(자동) → ② 1차 QC(MiniMax) → ③ 재생성 결정(Claude) → ④ 재생성/통과. 기준 이미지가 통과해야 콘티, 영상 파일럿이 통과해야 나머지.
+씬이 다 모이면 시퀀스 검수(화면 방향·컷 연결·씬 구성·연속성)를 콘티와 영상에서 한 번씩. 컷당 최대 3회, 넘으면 에스컬레이션.
+현황 `python curate.py status <폴더>` (`15_큐레이션현황.md`, `16_시퀀스검수.md`).
+
+## handoff별 할 일
+| 멈춘 곳 | 할 일 |
+|---|---|
+| PD 크레딧 검토 (이미지·일반 컷·핵심 컷·사운드 직전) | 잔액·견적 → `python budget.py metrics <폴더> --stage <단계>`를 crew-pd에게 → `budget.py` PD_SCHEMA JSON(첫 3초·감정 정점·마지막 컷은 품질 유지, 설정·전환 컷은 절감) → 사용자 확인 → `media/pd/<단계>.json` |
+| MCP 생성 (묶음) | `python credits.py pending <폴더> --stage <단계>`의 작업마다 `service` 도구로 생성 → `target`에 저장. `start_image`·`reference_images`는 업로드해 참조로, `prompt`에 보완 문구가 이미 붙어 있음 |
+| 1차 QC (MiniMax 불가 시) | handoff에 적힌 파일을 Read로 보고 `media/review.json`(이미지)·`media/review_video.json`(영상)에 `{name, verdict, issues, prompt_fix, by: "claude"}` |
+| 재생성 결정 | 1차 QC가 올린 후보만 보고 같은 파일의 항목을 확정(`by: "claude"`). 재생성은 크레딧을 쓰므로 실제로 문제가 될 때만 retake |
+| 시퀀스 검수 (MiniMax 불가 시) | 씬의 컷을 순서대로(콘티 또는 영상 시작·끝 프레임) 보고 `sequence.py`의 CHECKLIST대로 점검 → handoff에 적힌 `media/qc/sequence_<track>_S<씬>.json`에 SEQUENCE_SCHEMA + `sig` + `"_by": "claude"` |
+| 에스컬레이션 | `15_큐레이션현황.md`의 사유를 사용자에게 보여 주고, 엘리먼트 정의·프롬프트를 고쳐 `python curate.py reset <폴더> <이름>` 또는 그대로 `curate.py accept` |
+| 컴플라이언스 판정 | `media/qc/compliance_first*.json`(MiniMax 초안)을 검토해 `12_컴플라이언스.md`(첫 줄 ✅/⚠️/⛔)·`media/deliver/disclosure.json` 확정 |
+| 최종 컷 재생성 결정 | `media/qc/final_first.json`의 regenerate 컷만 프레임을 보고 결정 → `13_최종컷검수.md`. 확정된 재생성은 영상 루프로 돌아감 |
+| 웹 수동 생성 | `media/export/manual/가이드.md` 안내 → 사용자가 내려받으면 `python media.py import <폴더> --from <폴더>` |
+| (MiniMax 불가 시) 사운드 플랜·메타데이터 | crew-sound·crew-pd가 직접 작성 |
+
+## 끝나면
+요약: 서비스별 쓴 크레딧·남은 크레딧(`python credits.py status <폴더>`), 에스컬레이션·실패 컷, 기술 QC·컴플라이언스 결과, `14_배급패키지.md`의 업로드 체크리스트.
+기술 QC 실패·컴플라이언스 block이면 파이프라인이 멈추므로 원인과 해결 방법을 제안한다. 프로젝트가 끝나면 `library/` 공유 후보를 제안한다(승인된 것만).

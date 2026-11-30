@@ -91,6 +91,40 @@ def current() -> Path | None:
     return None
 
 
+MEETING_DOCS = [("1 기획", "01_기획안_v1.md"), ("2 스토리", "02_트리트먼트.md"), ("3 프리프로덕션", "03_제작검토노트.md"),
+                ("4 시나리오", "04_시나리오.md"), ("5 최종 확정", "05_최종기획안.md"), ("6 비주얼·샷 리스트", "06_샷리스트.json")]
+
+
+def status(out: Path) -> str:
+    """마스터 에이전트(story-factory 스킬)가 다음 할 일을 고르는 데 쓰는 한눈 현황."""
+    i = info(out)
+    lines = [f"프로젝트: {i.get('title')} · {out} · 보드 {i.get('board_id')}"]
+    done = [k for k, f in MEETING_DOCS if (out / f).exists()]
+    todo = [k for k, f in MEETING_DOCS if not (out / f).exists()]
+    lines.append(f"① 기획 회의: {len(done)}/6단계" + (f" — 다음: {todo[0]}" if todo else " 완료"))
+    st_p = out / "pipeline_state.json"
+    if st_p.exists():
+        st = json.loads(st_p.read_text(encoding="utf-8"))
+        lines.append("파이프라인 완료 단계: " + (", ".join(st.get("done", {})) or "없음"))
+        if st.get("notes"):
+            lines.append(f"최근 메모: {st['notes'][-1]['text'][:160]}")
+    h = out / "media" / "handoff.md"
+    if h.exists():
+        lines.append(f"▶ 멈춘 곳(할 일): {h.read_text(encoding='utf-8').splitlines()[0].lstrip('# ')} → {h}")
+        nxt = "media/handoff.md의 할 일을 하고 `python pipeline.py` 다시 실행"
+    elif todo:
+        nxt = f"제작 회의 — {todo[0]} 단계 (meeting.md)"
+    elif not st_p.exists():
+        nxt = "제작(생성)은 사용자가 요청할 때만: `python pipeline.py` (production.md)"
+    else:
+        nxt = "`python pipeline.py`로 이어서 (끝난 단계는 건너뜀)"
+    cur = out / "15_큐레이션현황.md"
+    if cur.exists():
+        lines.append("큐레이션: " + " / ".join(l for l in cur.read_text(encoding="utf-8").splitlines() if "통과" in l and "·" in l)[:200])
+    lines.append(f"다음 할 일: {nxt}")
+    return "\n".join(lines)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="프로젝트 관리")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -100,6 +134,7 @@ def main() -> None:
     sub.add_parser("current")
     a = sub.add_parser("archive"); a.add_argument("key")
     a = sub.add_parser("show"); a.add_argument("key", nargs="?")
+    sub.add_parser("status", help="현재 프로젝트의 진행 위치와 다음 할 일")
     args = ap.parse_args()
     if args.cmd == "new":
         out = new(args.title, args.brief)
@@ -127,6 +162,11 @@ def main() -> None:
         i = info(d); i["status"] = "archived"
         (d / "project.json").write_text(json.dumps(i, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"보관: {i['title']}")
+    elif args.cmd == "status":
+        d = current()
+        if not d:
+            sys.exit("현재 프로젝트가 없습니다. python projects.py new \"제목\" 또는 use <id> (목록: list)")
+        print(status(d))
     elif args.cmd == "show":
         d = find(args.key) if args.key else current()
         print(json.dumps(info(d), ensure_ascii=False, indent=2) if d else "현재 프로젝트 없음")

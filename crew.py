@@ -215,6 +215,10 @@ SHOTLIST_SCHEMA = {
                     "camera": {"type": "string", "description": "샷 크기·렌즈·앵글·무빙 하나 (영어 촬영 용어)"},
                     "lighting": {"type": "string", "description": "광원 위치·색·그림자 질감 (영어, 같은 씬은 같은 문구)"},
                     "continuity": {"type": "string", "description": "앞 컷과 맞춰야 할 의상·소품·위치·시선 방향 메모 (한국어)"},
+                    "blocking": {"type": "string", "description": (
+                        "화면 방향 (영어): 인물마다 화면 왼쪽/오른쪽 위치, 얼굴·시선이 향하는 쪽, 이동 방향, 카메라가 축(180도 선)의 어느 쪽인지. "
+                        "예: 'MINA screen-left facing right, looks at OLDMAN off-screen right; walks left-to-right; camera on south side of the axis'. "
+                        "같은 씬은 같은 축을 지키고, 축을 넘는 컷은 'crosses the axis on purpose: <이유>'라고 적는다. 인물이 없으면 피사체 이동 방향")},
                     "chain_from_previous": {"type": "boolean", "description": "같은 씬의 앞 컷 마지막 프레임에서 이어 생성할지 (동작이 끊기지 않고 이어지는 컷만 true)"},
                     "image_prompt": {"type": "string", "description": "콘티 이미지용 영어 프롬프트"},
                     "video_prompt": {"type": "string", "description": "영상 생성용 영어 프롬프트 (동작과 카메라 무빙 포함)"},
@@ -232,7 +236,7 @@ SHOTLIST_SCHEMA = {
                     "music_cue": {"type": "string"},
                 },
                 "required": ["shot_id", "scene", "summary", "tier", "duration_sec", "characters", "location", "props",
-                             "emotion", "camera", "lighting", "continuity", "chain_from_previous",
+                             "emotion", "camera", "lighting", "continuity", "blocking", "chain_from_previous",
                              "image_prompt", "video_prompt", "dialogue", "sfx", "music_cue"],
                 "additionalProperties": False,
             },
@@ -491,7 +495,9 @@ class CrewMeeting:
                     {"shot_id": f"S01-{i:02d}", "scene": 1, "summary": "모의 샷", "tier": "key" if i == 1 else "general",
                      "duration_sec": 8, "characters": ["노인"], "location": "공중전화 부스", "props": ["동전 지갑"],
                      "emotion": "그리움", "camera": "medium shot, 35mm, eye level, slow push-in",
-                     "lighting": "warm sodium streetlight from right, soft shadows", "continuity": "", "chain_from_previous": i == 2,
+                     "lighting": "warm sodium streetlight from right, soft shadows", "continuity": "",
+                     "blocking": "old man screen-right facing left toward the booth; camera on the street side of the axis",
+                     "chain_from_previous": i == 2,
                      "image_prompt": "old phone booth at dusk",
                      "video_prompt": "slow push-in on an old phone booth at dusk",
                      "dialogue": [{"character": "노인", "line": "아직 여기 있구먼.", "delivery": "낮게, 혼잣말처럼"}] if i == 1 else [],
