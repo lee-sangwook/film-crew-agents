@@ -9,8 +9,8 @@
       "at": "2026-11-29T11:03:18"
     },
     "runway": {
-      "credits": 2186.0,
-      "at": "2026-11-29T15:50:07"
+      "credits": 2128.0,
+      "at": "2026-11-30T15:02:50"
     },
     "tapnow": {
       "credits": 3730.0,
@@ -1052,6 +1052,20 @@
       "service": "higgsfield",
       "name": "fix_N_E03_C3_img_vid",
       "credits": 10.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-30T15:02:50",
+      "service": "runway",
+      "name": "post_audio_music2_sfx13",
+      "credits": 58.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-30T15:02:50",
+      "service": "minimax",
+      "name": "E02_x1-x3_reaction_clips(M Plan)",
+      "credits": 0.0,
       "job_id": ""
     }
   ]
