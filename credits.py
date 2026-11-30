@@ -137,29 +137,46 @@ def _fit(durs: list[int], want: int) -> int:
     return min(durs, key=lambda d: (abs(d - want), d))  # 같은 거리면 짧은 쪽 (크레딧 절약)
 
 
-def plan(out: Path, stage: str) -> Path:
+def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, str] | None = None) -> Path:
+    """MCP 작업 목록. only: 이번 웨이브의 이름만(큐레이션 루프), fixes: 이름별 재생성 보완 문구(프롬프트 뒤에 붙음)."""
     import media
-    from elements import references
+    from elements import references, shot_uses, variant_for
     pol = policy(out)
     R = pol["mcp_routing"]
     sl = json.loads((out / "06_샷리스트.json").read_text(encoding="utf-8"))
     ar = _aspect()
     jobs = []
 
-    def add(kind_route: str, name: str, target: str, prompt: str, extra: dict | None = None, start_image: str | None = None):
+    fixes = fixes or {}
+
+    def add(kind_route: str, name: str, target: str, prompt: str, extra: dict | None = None, start_image: str | None = None,
+            reference_images: list[str] | None = None):
+        if only is not None and name not in only:
+            return
+        if fixes.get(name):
+            prompt = f"{prompt} {fixes[name]}"
         r = R[kind_route]
         params = {"model": r["model"], **r.get("params", {}), **(extra or {})}
         if r["tool"] in ("generate_image", "generate_video"):
             params.setdefault("aspect_ratio", ar)
         jobs.append({"name": name, "route": kind_route, "service": r["service"], "tool": r["tool"], "params": params,
-                     "prompt": prompt, "start_image": start_image, "target": target,
+                     "prompt": prompt, "start_image": start_image, "reference_images": reference_images or [],
+                     "attempt_fix": fixes.get(name, ""), "target": target,
                      "status": "done" if (out / target).exists() else "todo", "est_credits": None})
 
     if stage == "images":
         for name, kind, el, v in references(sl):
             add("reference_image", name, f"media/images/{name}.png", media.ref_prompt(sl, kind, el, v))
+        refs = references(sl)
         for s in sl["shots"]:
-            add("storyboard_image", s["shot_id"], f"media/images/{s['shot_id']}.png", media.build_prompt(sl, s, "image"))
+            # 통과한 기준 이미지(인물 시트·장소·소품)를 참조로 넘겨 콘티의 일관성을 텍스트가 아니라 이미지로 잡는다
+            use = []
+            for name, kind, el, v in refs:
+                f = media._find_any(out / "media" / "images", name)
+                if f and shot_uses(s, kind, el["name"]) and variant_for(el, kind, s.get("scene")) is v:
+                    use.append(f.relative_to(out).as_posix())
+            add("storyboard_image", s["shot_id"], f"media/images/{s['shot_id']}.png", media.build_prompt(sl, s, "image"),
+                reference_images=use[:4])
     elif stage in ("video_general", "video_key"):
         tier = "general" if stage == "video_general" else "key"
         r = R[stage]

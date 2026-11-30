@@ -1,4 +1,4 @@
-# Story Factory (film-crew-agents) 작업 규칙 — v0.1.1-beta
+# Story Factory (film-crew-agents) 작업 규칙 — v0.2.0-beta
 
 베타 운영: 실제 프로젝트에서 생긴 문제·개선점은 고친 뒤 CHANGELOG.md에 버전을 올려 기록한다. 프로젝트가 끝나면 library/ 공유 후보를 사용자에게 제안한다(승인된 것만 추가).
 

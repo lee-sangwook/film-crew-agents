@@ -163,7 +163,6 @@
   "pipeline": {
     "budget_usd": 30,
     "workers": 4,
-    "max_qc_rounds": 2,
     "approve_before": [
       "video_general",
       "video_key"
@@ -180,5 +179,13 @@
     "duck_music_ratio": 8,
     "duck_ambience_ratio": 3,
     "crossfade_sec": 1.0
+  },
+  "curation": {
+    "_note": "큐레이션 루프(curate.py): 컷당 최대 시도, 영상 파일럿 컷 수, 묶음 크기",
+    "max_attempts": 3,
+    "pilot_video_general": 2,
+    "pilot_video_key": 1,
+    "batch_video": 6,
+    "batch_images": 12
   }
 }

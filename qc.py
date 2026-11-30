@@ -277,8 +277,8 @@ def final_review(out: Path) -> dict | None:
     lines += [f"| {n['shot_id']} | {n['issue']} | {n['detail']} | {n['action']} |" for n in data["notes"]]
     (out / "13_최종컷검수.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     regen = [n for n in data["notes"] if n["action"] == "regenerate"]
-    if regen:  # 영상 재생성 대상으로 review.json에 기록
-        rv = m / "review.json"
+    if regen:  # 영상 재생성 대상으로 review_video.json에 기록 (이미지 검수 기록과 따로)
+        rv = m / "review_video.json"
         rv.write_text(json.dumps([{"name": n["shot_id"], "verdict": "retake", "issues": [n["detail"]],
                                    "prompt_fix": n["prompt_fix"], "by": data.get("_by")} for n in regen],
                                  ensure_ascii=False, indent=2),

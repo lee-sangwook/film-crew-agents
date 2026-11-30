@@ -52,10 +52,10 @@ description: PD·작가·감독·조연출·카메라·조명·음향·캐스팅
 `06_샷리스트.json`은 `crew.py`의 `SHOTLIST_SCHEMA`와 같은 형식이어야 한다: `style_prompt`·`negative_prompt`(영어), 엘리먼트 `characters[]`·`locations[]`·`props[]`(형식은 `elements.py`의 `SPEC`: `name`, `summary`, 고정 요소 `attributes`{인물: `age_body`·`face`·`hair`·`skin`·`distinctive` / 장소: `structure`·`materials`·`landmarks`·`palette`·`era` / 소품: `shape_size`·`color`·`material`·`details`, 모두 영어}, 씬 구간별 변형 {인물 `outfits[]`(`id`, `scenes`, `description`) / 장소 `variants[]`(`id`, `scenes`, `time_of_day`, `weather`, `lighting`) / 소품 `states[]`(`id`, `scenes`, `condition`)}, 인물은 `voice` 추가), `shots[]`(`shot_id`, `scene`, `summary`, `tier` = `key`|`general`, `duration_sec`, `characters`, `location`, `props`, `emotion`, `camera` 영어, `lighting` 영어, `continuity`, `image_prompt` 영어, `video_prompt` 영어, `dialogue[]`(`character`, `line`, `delivery`), `sfx`, `music_cue`). 품질 규칙: 한 컷에 행동 하나·무빙 하나, video_prompt는 '주체 + 행동 + 무빙'으로 보이는 것만, 같은 씬은 같은 lighting 문구, 인물·장소·소품은 엘리먼트로 한 번만 정의하고 컷에서는 이름으로 참조(변형은 씬 번호로 자동 선택), 컷 길이는 대사·동작보다 1~2초 길게, 씬 첫 컷은 설정 컷. crew-ad가 돌려준 JSON을 그대로 저장하고, 저장 후 `python media.py export <폴더>`로 `06_엘리먼트북.md`를 만들고, `python -c "import json;json.load(open('<폴더>/06_샷리스트.json'))"`로 형식을 확인한다.
 
 ### 6단계 이후: 생성 (비용이 드는 작업)
-1. `python media.py estimate <폴더>`로 견적을 보여 주고 `python media.py export <폴더>`로 서비스별 프롬프트 CSV를 만든다.
-   권장 생성 순서: 기준 이미지(캐릭터 시트·장소 전경·소품 기준샷, `--what images`에 포함) → 콘티 이미지 → `python media.py review <폴더>`(Claude가 이미지를 보고 검수, `07_콘티검수.md`) → `python media.py consistency <폴더>`(인물·장소·소품별 일관성 점수, `08_엘리먼트일관성.md`; 영상 생성 후에는 `--include-video`로 프레임까지 검사) → `generate --what images --retake-only`로 재생성 → 일반 컷 영상 시험 2개 → 전체 영상 → 핵심 컷.
-2. 실제 생성은 **사용자가 명시적으로 요청했을 때만** 한다. 먼저 `--limit 2`로 시험 생성을 제안한다. `media.py generate`는 y 입력을 요구하므로, 사용자의 승인을 받은 뒤 `echo y | python media.py generate ...`로 실행한다.
-3. 이 세션에 Higgsfield·TapNow·ImagineArt 같은 생성 도구가 연결되어 있고 사용자가 원하면, 핵심 컷(`tier: key`)은 그 도구로 생성할 수 있다. 이때도 먼저 그 도구의 비용 견적을 보여 주고 승인을 받는다.
+1. 생성은 **사용자가 명시적으로 요청했을 때만** 한다. 구독 모드는 `mcp-production` 스킬을 따른다.
+2. `python pipeline.py --out <폴더>`가 ② 이미지 → ③ 영상을 큐레이션 루프(묶음 생성 → 기술 검사 → 1차 QC → Claude 결정 → 재생성/통과)로 진행한다.
+   기준 이미지가 통과해야 콘티, 영상 파일럿이 통과해야 나머지 컷. 현황은 `python curate.py status <폴더>`(`15_큐레이션현황.md`).
+3. 생성 직전마다 크레딧 견적을 보여 주고 승인을 받는다 (PD 크레딧 검토, credits.py check).
 
 ## 단계가 끝날 때마다: 제작 보드 자동 업데이트 (묻지 않고)
 산출물을 저장한 직후 CLAUDE.md의 "제작 보드 자동 업데이트" 1~5를 한다 (바뀐 문서만 올라간다). 보드에서 사람이 고친 문서는 덮어쓰지 않는다.

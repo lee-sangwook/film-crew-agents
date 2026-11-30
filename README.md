@@ -49,33 +49,40 @@ claude                       # 구독 계정으로 로그인
 > /production-meeting 서울의 마지막 공중전화 부스를 지키는 노인과 배달 라이더 청년. 30분 단편.
 ```
 
-## 🚀 자동 파이프라인 (`pipeline.py`) — 기획부터 러프컷까지 한 번에
+## 🚀 자동 파이프라인 (`pipeline.py`) — 5구간
 ```bash
-python pipeline.py "서울의 마지막 공중전화 부스를 지키는 노인과 배달 라이더 청년. 3분 숏폼." --out output/내작품 --budget 30
-python pipeline.py --out output/내작품              # 중단된 곳부터 이어서 (끝난 단계·만든 파일은 건너뜀)
-python pipeline.py --out output/내작품 --yes        # 승인 질문 없이 끝까지 (예산 상한은 유지)
-python pipeline.py --out output/내작품 --stop-after qc         # 콘티 검수까지만
+python pipeline.py "서울의 마지막 공중전화 부스를 지키는 노인과 배달 라이더 청년. 3분 숏폼." --out output/내작품
+python pipeline.py --out output/내작품                         # 멈춘 곳부터 이어서 (끝난 단계·만든 파일은 건너뜀)
+python pipeline.py --out output/내작품 --stop-after images     # 이미지까지만
 python pipeline.py --out output/내작품 --redo video_general    # 특정 단계 다시
+python curate.py status output/내작품                          # 큐레이션 현황 (15_큐레이션현황.md)
 ```
-| 구분 | 단계 | 하는 일 | 산출물 |
-|---|---|---|---|
-| 기획·프리프로덕션 | `meeting` | 1~6단계 회의 (산출물이 있는 단계는 건너뜀) + 프롬프트 내보내기 | 01~06 문서, 샷 리스트, 엘리먼트 북 |
-| | `rights_check` | 대본·엘리먼트 단계의 권리·정책 사전 점검 (실존 인물, 상표, 기존 작품, 민감 요소) — 돈 쓰기 전에 | `12_컴플라이언스.md` |
-| 프로덕션 | `images` | 엘리먼트 기준 이미지 + 콘티 | `media/images/` |
-| | `qc` | 콘티 검수 + 엘리먼트 일관성 → 재생성 루프 | `07`, `08` |
-| | `voice` | 대사 음성 | `media/voice/` |
-| | `animatic` | 콘티 정지 화면 + 대사로 만든 애니매틱 (영상 생성 전에 흐름·길이 확인) | `media/animatic.mp4` |
-| | `video_general` | 일반 컷 영상 — **콘티를 첫 프레임으로 쓰는 image-to-video**, 금지 요소 전달, 동작이 이어지는 컷은 앞 컷 마지막 프레임에서 이어 생성 | `media/video/` |
-| | `video_qc` | 영상 시작·중간·끝 프레임 일관성 검사 → 불일치 컷만 재생성 | `08` |
-| | `video_key` | 핵심 컷 영상 (웹 수동 생성 지정 시 안내만) | `media/video/` |
-| | `sfx` | 컷별 효과음·앰비언스 | `media/sfx/` |
-| 포스트프로덕션 | `assemble` | 러프컷 + 편집표(CSV·EDL) + 자막 SRT | `rough_cut.mp4`, `편집표.edl`, `subtitles.srt` |
-| | `master` | 사운드 믹스(대사·효과음·음악, 대사 구간 음악 자동 낮춤) + LUT 색 보정(선택) + 자막 입히기 + 2패스 음량 정규화(-14 LUFS) | `master.mp4`, `master_nosub.mp4` |
-| QC | `final_review` | Claude가 완성본의 컷별 시작·끝 프레임을 보고 흐름·리듬·컷 연결·첫 3초·엔딩·자막 가독성 검수 | `13_최종컷검수.md` |
-| | `tech_qc` | 해상도·프레임레이트·코덱·길이, 검은 화면·멈춘 화면(의도한 정지 컷 제외)·무음, 통합 음량·트루 피크, 자막 읽기 속도·길이·겹침, 클립 길이 부족 | `11_기술QC.md` (실패 시 멈춤) |
-| | `compliance` | 완성본 기준 권리·정책 재점검 + AI 생성 고지 문구 + 플랫폼별 표기 설정 + 연령 적합성 | `12_컴플라이언스.md` (block이면 멈춤) |
-| 배급 | `deliver` | 16:9(유튜브) · 9:16(쇼츠·릴스·틱톡, 흐린 배경 채움) · 1:1(피드) 마스터, 화면비별 자막 재배치, AI 고지 엔딩 카드, 썸네일(Claude가 프레임·문구 선택), 제목·설명·태그·캡션·해시태그, 자막 파일, 체크섬, 업로드 체크리스트 | `media/deliver/`, `14_배급패키지.md` |
-| | `report` | PD 크레딧 효율 리포트 | `10_크레딧리포트.md` |
+
+```
+① 기획        회의 1~6단계 → 권리 사전 점검
+② 이미지      [기준 이미지] ⟳ → 게이트 → [콘티 묶음] ⟳ → 음성 → 애니매틱
+③ 영상        [파일럿] ⟳ → 게이트 → [묶음] ⟳ …   (일반 컷 → 핵심 컷)
+④ 사운드·편집  사운드 트랙 → 러프컷 → 마스터링
+⑤ QC·납품     최종 컷 검수(재생성 컷은 ③ 루프로) → 기술 QC → 컴플라이언스 → 배급 → 크레딧 리포트
+
+⟳ 큐레이션 루프 (묶음마다):
+   생성 → ① 기술 검사(자동·무료) → ② 1차 QC(MiniMax) → ③ 재생성 결정(Claude) → ④ 재생성 or 통과
+          깨진 파일·화면비·길이 부족·    인물·조명·왜곡·         후보만 보고 확정       누적 보완 문구로 다시,
+          빈/검은 화면·멈춘 영상         엘리먼트 일관성                                 컷당 최대 3회 → 넘으면 사람에게
+```
+
+| 구간 | 핵심 규칙 | 산출물 |
+|---|---|---|
+| ① 기획 | 회의 산출물이 있는 단계는 건너뜀. 돈 쓰기 전에 권리·정책 점검 | 01~06 문서, 샷 리스트, 엘리먼트 북, `12` |
+| ② 이미지 | **기준 이미지(인물·장소·소품)가 모두 통과해야 콘티를 만든다.** 콘티는 통과한 기준 이미지를 참조로 생성 | `media/images/`, `07`, `08`, `15` |
+| ③ 영상 | **파일럿(일반 2컷·핵심 1컷)이 통과해야 나머지를 만든다.** 콘티를 첫 프레임으로 image-to-video, 6컷씩 묶어 QC. 핵심 컷도 같은 루프 | `media/video/`, `08`, `15` |
+| ④ 사운드·편집 | 대사 구간 음악 자동 낮춤, -14 LUFS 정규화, 자막 | `rough_cut.mp4`, `master.mp4` |
+| ⑤ QC·납품 | 최종 컷 검수의 재생성 결정은 ③ 루프로 돌아감. 기술 QC 실패·컴플라이언스 block이면 멈춤 | `11`~`14`, `media/deliver/` |
+
+- **멈추는 곳은 세 종류뿐**: 생성(MCP 크레딧 확인 후), 재생성 결정(Claude가 후보만 확인), 에스컬레이션(같은 컷이 3번 실패 — 정의를 고치거나 그대로 사용).
+- 루프 조정: `media_config.json`의 `curation`(`max_attempts`, `pilot_video_general`, `pilot_video_key`, `batch_video`, `batch_images`).
+- 수동 조치: `python curate.py accept|retake|reset <폴더> <이름> [--track video]`. 버린 결과물은 `media/rejected/<이름>__v<회차>`에 남는다.
+- 검수 기록은 트랙별: 이미지 `media/review.json`, 영상 `media/review_video.json`.
 
 ### 다른 계열 모델 연동 (선택)
 - **Gemini 영상 검수 (Gemini CLI, API 키 불필요)**: 영상 일관성·최종 시사 1차 검수를 영상 전체로 한다. PC에서
