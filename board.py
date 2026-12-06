@@ -82,6 +82,80 @@ PIPE_TO_STAGE = {"meeting": "visual", "rights_check": "rights_check", "images": 
                  "edit_plan": "assemble", "grade": "assemble", "spotting": "sound",
                  "final_review": "final_review", "tech_qc": "tech_qc", "compliance": "compliance",
                  "deliver": "deliver", "report": "report"}
+# 회의록에 단계 키 대신 한글 이름이 적힌 경우(제작 중 열린 회의 등) → 보드 단계 키
+STAGE_ALIASES = {label: key for key, label, _ in STAGES}
+STAGE_ALIASES.update({
+    "review": "final_review", "테스트 생성": "qc", "QC 회의": "qc", "러닝타임 변경": "script",
+    "러프컷 수정 회의": "assemble", "후반 1차": "master", "서비스 분배": "budget",
+})
+# 이름에 들어 있는 낱말로 단계 추정 (위에 없을 때, 앞의 규칙이 우선)
+STAGE_KEYWORDS = [
+    (r"권리|정책|컴플라이언스", "compliance"), (r"크레딧|견적|예산|분배", "budget"),
+    (r"납품|배급|썸네일", "deliver"), (r"마스터|믹스|후반|자막", "master"),
+    (r"러프컷|편집|리메이크", "assemble"), (r"사운드|음악|효과음|스파팅", "sound"),
+    (r"음성|애니매틱|오디션", "voice"), (r"영상|테이크|워크플로우|모델노트", "video"),
+    (r"QC|검수|큐레이션|일관성", "qc"), (r"콘티|기준 이미지|이미지", "images"),
+    (r"레퍼런스|샷리스트|비주얼|엘리먼트", "visual"), (r"대본|시나리오|러닝타임", "script"),
+    (r"기획|장르", "concept"),
+]
+STAGE_KEYS = {k for k, _, _ in STAGES}
+
+
+def stage_key(name: str) -> str | None:
+    """회의록·문서 이름 → 보드 단계 키. 모르면 None."""
+    if name in STAGE_KEYS:
+        return name
+    if name in STAGE_ALIASES:
+        return STAGE_ALIASES[name]
+    if name in TITLE_TO_STAGE:
+        return TITLE_TO_STAGE[name]
+    for pat, key in STAGE_KEYWORDS:
+        if re.search(pat, name):
+            return key
+    return None
+
+
+# 파이프라인 없이(MCP·수작업으로) 만든 결과물도 단계 완료로 보이게: 단계 → 결과물이 있는지 볼 위치
+MEDIA_EVIDENCE = {
+    "images": ["media/images/*.png", "media/images/*.jpg"],
+    "qc": ["media/qc/*", "media/review*.json"],
+    "budget": ["media/credits_ledger.json", "media/pd/*"],
+    "voice": ["media/voice/*.wav", "media/voice/*.mp3", "media/animatic*.mp4"],
+    "video": ["media/video/*.mp4"],
+    "sound": ["media/sfx/*", "media/music/*"],
+    "assemble": ["media/video/rough/*.mp4", "media/rough/*.mp4"],
+    "master": ["media/master/*.mp4"],
+    "deliver": ["media/deliver/*.mp4"],
+}
+MEDIA_LABEL = {"images": "콘티·기준 이미지", "qc": "검수 기록", "budget": "크레딧 장부·PD 검토", "voice": "대사 음성·애니매틱",
+               "video": "영상 클립", "sound": "효과음·음악", "assemble": "러프컷", "master": "마스터", "deliver": "납품 파일"}
+
+
+def media_status(out: Path) -> dict[str, list[Path]]:
+    """단계별로 실제로 만들어진 파일 목록."""
+    found: dict[str, list[Path]] = {}
+    for stage, pats in MEDIA_EVIDENCE.items():
+        files = sorted({f for pat in pats for f in out.glob(pat) if f.is_file()})
+        if files:
+            found[stage] = files
+    return found
+
+
+def media_summary(stage: str, files: list[Path], out: Path) -> str:
+    """제작 단계 결과물 탭에 보여 줄 '제작 현황(자동)' 본문: 화별 개수와 최근 파일."""
+    by_ep: dict[str, list[Path]] = {}
+    for f in files:
+        m = re.match(r"(E\d+)", f.name)
+        by_ep.setdefault(m.group(1) if m else "공통", []).append(f)
+    lines = [f"**{MEDIA_LABEL.get(stage, stage)}: {len(files)}개**", "", "| 구분 | 개수 | 최근 파일 |", "|---|---|---|"]
+    for ep in sorted(by_ep):
+        fs = sorted(by_ep[ep], key=lambda x: x.stat().st_mtime)
+        lines.append(f"| {ep} | {len(fs)} | {', '.join(x.name for x in fs[-3:])} |")
+    newest = max(files, key=lambda x: x.stat().st_mtime)
+    lines += ["", f"마지막 갱신: {datetime.fromtimestamp(newest.stat().st_mtime).strftime('%Y-%m-%d %H:%M')} · `{newest.relative_to(out)}`"]
+    return "\n".join(lines)
+
+
 MAX_SECTION = 30000  # 섹션 하나의 최대 글자 수 (문서 256KiB 제한 여유)
 
 
@@ -227,10 +301,16 @@ def export(out: Path, pid: str | None, title: str | None, changed_only: bool = T
     now = datetime.now().isoformat(timespec="seconds")
     recs = read_transcript(out)
     counts: dict[str, int] = {}
+    unknown: set[str] = set()
+    last_stage = ""
     for r in recs:
         if r["kind"] == "stage":
             continue
+        r = {**r, "stage": stage_key(r["stage"]) or r["stage"]}
+        if r["stage"] not in STAGE_KEYS:
+            unknown.add(r["stage"])
         counts[r["stage"]] = counts.get(r["stage"], 0) + 1
+        last_stage = r["stage"]
         text = r["text"]
         if r["kind"] == "document" and len(text) > 2000:  # 긴 문서 발언은 결과물 탭에서 섹션으로 수정
             text = text[:1500] + "\n\n…(전문은 결과물 탭에서 확인·수정)"
@@ -250,11 +330,36 @@ def export(out: Path, pid: str | None, title: str | None, changed_only: bool = T
                 "project": pid, "stage": stage, "file": fname, "fileKey": key, "idx": i, "count": len(secs),
                 "heading": sct["heading"], "body": sct["body"], "editable": editable})
 
+    # DOCS 목록에 없는 작품별 문서(NN_*.md: 크레딧 현황, 워크플로우, 리메이크 현황 등)도 이름으로 단계를 찾아 올린다 (읽기 전용)
+    for p in sorted(out.glob("[0-9][0-9]*_*.md")):
+        if p.name in DOCS or p.name == "00_결정사항.md":
+            continue
+        stage = stage_key(p.stem.split("_", 1)[1])
+        if not stage:
+            unknown.add(p.name)
+            continue
+        key = "x" + hashlib.sha1(p.name.encode()).hexdigest()[:8]
+        secs = split_sections(p.read_text(encoding="utf-8"))
+        doc_stats.setdefault(stage, []).append(p.name)
+        for i, sct in enumerate(secs):
+            put("sections", f"{pid}~d~{key}~{i:03d}", {
+                "project": pid, "stage": stage, "file": p.name, "fileKey": key, "idx": i, "count": len(secs),
+                "heading": sct["heading"], "body": sct["body"], "editable": False})
+
+    # 제작 단계: 실제로 만들어진 파일로 진행 현황을 만든다 (pipeline.py를 거치지 않은 MCP 생성도 보이게)
+    made = media_status(out)
+    for stage, files in made.items():
+        doc_stats.setdefault(stage, []).append("제작현황(자동)")
+        put("sections", f"{pid}~d~auto-{stage}~000", {
+            "project": pid, "stage": stage, "file": "제작현황(자동)", "fileKey": f"auto-{stage}", "idx": 0, "count": 1,
+            "heading": f"{MEDIA_LABEL.get(stage, stage)} 현황", "body": media_summary(stage, files, out)[:MAX_SECTION],
+            "editable": False})
+
     dp = out / "00_결정사항.md"  # PD 핵심 결정: 회의 단계별로 나눠 각 단계 결과물 탭에
     if dp.exists():
         for i, part in enumerate(dp.read_text(encoding="utf-8").split("\n## ")[1:]):
             head, _, body = part.partition("\n")
-            stage = TITLE_TO_STAGE.get(head.strip())
+            stage = stage_key(head.strip())
             if not stage:
                 continue
             doc_stats.setdefault(stage, []).append("00_결정사항.md")
@@ -279,15 +384,18 @@ def export(out: Path, pid: str | None, title: str | None, changed_only: bool = T
     if lp.exists():
         ledger = json.loads(lp.read_text(encoding="utf-8"))
     stages = []
+    current = last_stage if last_stage and "deliver" not in state else ""  # 가장 최근 회의·결정이 열린 단계 = 진행 중
     for key, label, group in STAGES:
-        has = counts.get(key, 0) > 0 or key in doc_stats
-        status = "done" if key in state or has else "todo"
+        has = counts.get(key, 0) > 0 or key in doc_stats or key in made
+        status = "doing" if key == current else "done" if key in state or has else "todo"
         stages.append({"key": key, "label": label, "group": group, "goal": GOALS.get(key, ""), "status": status,
                        "messages": counts.get(key, 0), "docs": doc_stats.get(key, [])})
     brief = ""
     if (out / "회의록.md").exists():
         brief = (out / "회의록.md").read_text(encoding="utf-8").split("## 프로젝트 개요\n", 1)[-1].split("\n## ", 1)[0].strip()[:3000]
-    put("projects", pid, {"title": title or out.name, "brief": brief, "stages": stages, "notes": notes,
+    if unknown:
+        print("보드 단계를 찾지 못한 이름(보드에 안 보임 — board.py STAGE_ALIASES에 추가):", ", ".join(sorted(unknown)))
+    put("projects", pid, {"title": title or out.name, "brief": brief, "stages": stages, "notes": notes, "current": current,
                           "spent_usd": round(ledger.get("spent_usd", 0.0), 2), "syncedAt": now})
 
     # 50건·약 900KB 단위 묶음

@@ -79,6 +79,8 @@ nav.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 61px); al
 .dot { display: none; }
 .stage-btn.done .no::after { content: "✓"; margin-left: 3px; color: var(--ok); }
 .stage-btn[aria-current="true"].done .no::after { color: var(--lime); }
+.stage-btn.doing .no::after { content: "●"; margin-left: 3px; color: var(--amber); }
+.stage-btn[aria-current="true"].doing .no::after { color: var(--lime); }
 .count { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
 
 main { min-width: 0; padding: 24px 0 0 28px; }
@@ -219,6 +221,7 @@ footer.status { position: sticky; bottom: 0; z-index: 5; background: var(--surfa
   ].map(([key,label,group]) => ({key,label,group,goal:"",status:"todo",messages:0,docs:[]}));
   const ROLE_COLOR = { pd:"#0f6b5c", writer:"#7a4bb3", director:"#b3372b", ad:"#4f6b85", dop:"#2f6fb3", gaffer:"#a86410",
     sound:"#2c8a8a", casting:"#b0477e", location:"#5f7f2f", art:"#9a5a2e" };
+  const STATUS_LABEL = { done: "완료", doing: "진행 중", todo: "대기" };
   const KIND_LABEL = { turn:"발언", document:"문서 작성", moderator:"진행", client:"제작사 코멘트", decision:"PD 결정" };
 
   const S = { projects: [], pid: null, project: null, msgs: [], secs: [], edits: [], stage: null, tab: "talk",
@@ -291,8 +294,8 @@ footer.status { position: sticky; bottom: 0; z-index: 5; background: var(--surfa
         const nMsg = S.msgs.filter(m => m.stage === s.key && m.kind !== "stage").length;
         const nSec = S.secs.filter(x => x.stage === s.key).length;
         const no = "/" + String(st.indexOf(s) + 1).padStart(2, "0");
-        box.append(el("button", { class: "stage-btn" + (s.status === "done" ? " done" : ""), type: "button", "aria-current": s.key === S.stage ? "true" : "false",
-          title: s.status === "done" ? "완료" : "대기", onclick: () => { location.hash = hashKey(s.key); } },
+        box.append(el("button", { class: "stage-btn" + (s.status === "done" ? " done" : s.status === "doing" ? " doing" : ""), type: "button", "aria-current": s.key === S.stage ? "true" : "false",
+          title: STATUS_LABEL[s.status] || "대기", onclick: () => { location.hash = hashKey(s.key); } },
           el("span", { class: "no", text: no }),
           el("span", { text: s.label }), el("span", { class: "count", text: nMsg || nSec ? `${nMsg ? nMsg + "발언" : ""}${nMsg && nSec ? " · " : ""}${nSec ? nSec + "섹션" : ""}` : "" })));
       }
@@ -319,7 +322,7 @@ footer.status { position: sticky; bottom: 0; z-index: 5; background: var(--surfa
     const edits = S.edits.filter(e => e.stage === st.key);
 
     main.append(el("section", { class: "stage-head" },
-      el("span", { class: "kicker", text: `/${String(stagesOf().indexOf(st) + 1).padStart(2, "0")} · ${st.group} · ${st.status === "done" ? "완료" : "대기"}` }),
+      el("span", { class: "kicker", text: `/${String(stagesOf().indexOf(st) + 1).padStart(2, "0")} · ${st.group} · ${STATUS_LABEL[st.status] || "대기"}` }),
       el("h1", { text: st.label }), st.goal ? el("p", { text: st.goal }) : null));
 
     if (S.project && st.key === stagesOf()[0].key && S.project.brief) {
