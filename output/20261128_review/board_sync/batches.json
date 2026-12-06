@@ -5,27 +5,105 @@
   [
    {
     "op": "set",
-    "collection": "sections",
-    "doc_id": "20261128-review~d~auto-budget~000",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~auto-budget~000.json"
+    "collection": "messages",
+    "doc_id": "20261128-review~m~visual~0104",
+    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~visual~0104.json"
+   },
+   {
+    "op": "set",
+    "collection": "messages",
+    "doc_id": "20261128-review~m~visual~0105",
+    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~visual~0105.json"
+   },
+   {
+    "op": "set",
+    "collection": "messages",
+    "doc_id": "20261128-review~m~visual~0106",
+    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~visual~0106.json"
+   },
+   {
+    "op": "set",
+    "collection": "messages",
+    "doc_id": "20261128-review~m~visual~0107",
+    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~visual~0107.json"
+   },
+   {
+    "op": "set",
+    "collection": "messages",
+    "doc_id": "20261128-review~m~visual~0108",
+    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~visual~0108.json"
+   },
+   {
+    "op": "set",
+    "collection": "messages",
+    "doc_id": "20261128-review~m~visual~0109",
+    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~visual~0109.json"
+   },
+   {
+    "op": "set",
+    "collection": "messages",
+    "doc_id": "20261128-review~m~visual~0110",
+    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~visual~0110.json"
+   },
+   {
+    "op": "set",
+    "collection": "messages",
+    "doc_id": "20261128-review~m~visual~0111",
+    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~visual~0111.json"
+   },
+   {
+    "op": "set",
+    "collection": "messages",
+    "doc_id": "20261128-review~m~assemble~0112",
+    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~assemble~0112.json"
    },
    {
     "op": "set",
     "collection": "sections",
-    "doc_id": "20261128-review~d~auto-assemble~000",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~auto-assemble~000.json"
+    "doc_id": "20261128-review~d~x5c7293c5~000",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~x5c7293c5~000.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~x5c7293c5~001",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~x5c7293c5~001.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~x5c7293c5~002",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~x5c7293c5~002.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~x5c7293c5~003",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~x5c7293c5~003.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~xe5140e7d~000",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xe5140e7d~000.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~xe5140e7d~001",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xe5140e7d~001.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~xe5140e7d~002",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xe5140e7d~002.json"
    },
    {
     "op": "set",
     "collection": "sections",
     "doc_id": "20261128-review~d~00~assemble",
     "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~00~assemble.json"
-   },
-   {
-    "op": "set",
-    "collection": "sections",
-    "doc_id": "20261128-review~d~00~budget",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~00~budget.json"
    },
    {
     "op": "set",

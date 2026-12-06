@@ -1,0 +1,1 @@
+{"project": "20261128-review", "stage": "budget", "file": "29_2화리메이크_견적.md", "fileKey": "xe5140e7d", "idx": 2, "count": 3, "heading": "중단 기준", "body": "## 중단 기준\n- 시험 3편 중 2편이 1회 재시도 후에도 불합격이면 본생성 보류, 컷 정의 수정.\n- 같은 컷이 두 번 실패하면 더 쓰지 않음. `ip_detected`는 얼굴 참조를 빼고 1회 재시도.\n- 2화 누적이 상한에 닿으면 즉시 멈추고 보고.", "editable": false}
