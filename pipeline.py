@@ -1,4 +1,7 @@
-"""원클릭 자동 파이프라인: 회의(1~6단계) → 기준 이미지·콘티 → 검수 루프 → 영상 → 영상 검수 → 핵심 컷 → 음성 → 러프컷.
+"""원클릭 자동 파이프라인 — 5구간: ① 기획 → ② 이미지 → ③ 영상 → ④ 사운드·편집 → ⑤ QC·납품.
+
+이미지·영상은 큐레이션 루프(curate.py)로 만든다: 작은 묶음 생성 → 기술 검사(자동) → 1차 QC → Claude 결정 → 재생성/통과.
+기준 이미지가 통과해야 콘티를, 영상 파일럿이 통과해야 나머지 컷을 만든다. 컷당 최대 시도 횟수를 넘으면 사람에게 넘긴다.
 
   python pipeline.py "프로젝트 개요" --out output/내작품 --budget 30
   python pipeline.py --out output/내작품                  # 중단된 곳부터 이어서
@@ -31,25 +34,31 @@ import qc
 from crew import PHASES, CrewMeeting
 
 STAGES = [
-    # 기획·프리프로덕션
+    # ① 기획
     "meeting", "rights_check",
-    # 프로덕션 (이미지 → 검수 → 음성 → 애니매틱 → 영상)
-    "images", "qc", "voice", "animatic", "video_general", "video_qc", "video_key", "sound",
-    # 포스트프로덕션
-    "assemble", "master",
-    # QC
-    "final_review", "tech_qc", "compliance",
-    # 배급
-    "deliver", "report",
+    # ② 이미지 (기준 이미지 → 콘티, 큐레이션 루프) · 음성 · 애니매틱 → 애니매틱 리뷰(영상 크레딧 전 컷 길이 확정)
+    "images", "voice", "animatic", "animatic_review",
+    # ③ 영상 (파일럿 → 묶음, 큐레이션 루프)
+    "video_general", "video_key", "key_takes",
+    # ④ 편집·색·사운드: 편집안 → 컬러 매칭 → 러프컷 → 사운드(실제 타임라인 기준) → 스파팅 → 마스터
+    "edit_plan", "grade", "assemble", "sound", "spotting", "master",
+    # ⑤ QC·납품
+    "final_review", "tech_qc", "compliance", "deliver", "report",
 ]
+SECTIONS = {"meeting": "① 기획", "images": "② 이미지", "video_general": "③ 영상", "edit_plan": "④ 편집·색·사운드",
+            "final_review": "⑤ QC·납품"}
+OLD_STAGES = {"qc": "images", "video_qc": "video_general"}  # 예전 단계 이름 (--redo·--stop-after 호환)
 PD_CHECKPOINTS = ["images", "video_general", "video_key", "sound"]  # 이 단계 직전에 PD가 크레딧 지출을 검토
 STAGE_KO = {
-    "meeting": "제작 회의 (1~6단계)", "images": "기준 이미지·콘티 생성", "qc": "콘티 검수·일관성 루프",
-    "video_general": "일반 컷 영상", "video_qc": "영상 프레임 일관성 검사·재생성", "video_key": "핵심 컷 영상",
-    "voice": "대사 음성", "assemble": "러프컷 편집", "report": "PD 크레딧 효율 리포트",
+    "meeting": "제작 회의 (1~6단계)", "images": "이미지 — 기준 이미지 → 콘티 (큐레이션 루프)",
+    "video_general": "일반 컷 영상 (파일럿 → 묶음, 큐레이션 루프)", "video_key": "핵심 컷 영상 (파일럿 → 묶음, 큐레이션 루프)",
+    "voice": "대사 음성", "assemble": "러프컷 편집 (편집안·컬러 매칭 적용)", "report": "PD 크레딧 효율 리포트",
+    "animatic_review": "애니매틱 리뷰 (감독·편집감독, 영상 전 컷 길이 확정)", "edit_plan": "편집안 (편집감독: 쓸 구간·전환·J/L컷)",
+    "grade": "컬러 매칭 (씬별 기준 컷에 맞춤)", "spotting": "사운드 스파팅 (효과음 프레임 싱크)",
     "rights_check": "권리·정책 사전 점검 (대본·엘리먼트)", "animatic": "애니매틱 (콘티+음성)", "sound": "사운드 트랙 (음악·배경음·효과음)",
     "master": "마스터링 (사운드 믹스·자막·음량)", "final_review": "최종 컷 검수", "tech_qc": "기술 QC",
     "compliance": "컴플라이언스 (완성본)", "deliver": "배급 패키지",
+    "key_takes": "핵심 컷 멀티 테이크 (추가 생성·선택, 설정에서 켤 때만)",
 }
 PCFG = media.CONFIG.get("pipeline", {})
 
@@ -85,6 +94,10 @@ class Pipeline:
         self.mcp = pol.get("generation_mode") == "mcp"
         if self.session:
             os.environ["FILMCREW_SESSION"] = "1"
+        # 큐레이션 루프의 컷당 최대 시도: media_config.json의 curation.max_attempts, --max-qc-rounds N을 주면 N + 1
+        media.CONFIG.setdefault("curation", {})
+        if max_qc_rounds is not None:
+            media.CONFIG["curation"]["max_attempts"] = max_qc_rounds + 1
 
     # ---------- 공통
     def save(self) -> None:
@@ -117,7 +130,7 @@ class Pipeline:
         if not n:
             return ""
         return (f"\n\n## 제작 보드 자동 업데이트 (먼저)\n바뀐 문서 {n}건: `{self.out}/board_sync/batches.json`의 묶음마다 ArtifactData batch로 "
-                f"보드에 쓰고 `python board.py sent {self.out}`. 보드에서 사람이 고친 문서는 덮어쓰지 않는다(production-meeting 스킬 참고).")
+                f"보드에 쓰고 `python board.py sent {self.out}`. 보드에서 사람이 고친 문서는 덮어쓰지 않는다(story-factory 스킬의 board.md).")
 
     def handoff(self, title: str, body: str) -> None:
         p = self.out / "media" / "handoff.md"
@@ -131,9 +144,9 @@ class Pipeline:
         pa, pb = self.out / a, self.out / b
         return pa.exists() and (not pb.exists() or pa.stat().st_mtime >= pb.stat().st_mtime)
 
-    def mcp_stage(self, stage: str) -> None:
+    def mcp_stage(self, stage: str, only: set[str] | None = None, fixes: dict[str, str] | None = None) -> None:
         import credits
-        credits.plan(self.out, stage)
+        credits.plan(self.out, stage, only=only, fixes=fixes)
         todo = credits.pending(self.out, stage)
         if not todo:
             print(f"  {stage}: MCP 생성 작업이 모두 끝났습니다.")
@@ -143,15 +156,17 @@ class Pipeline:
 작업 목록: `media/mcp_jobs/{stage}.json` (남은 것: `python credits.py pending {self.out} --stage {stage}`)
 현재 크레딧: {json.dumps(st, ensure_ascii=False)}
 
-순서 (mcp-production 스킬 — 작업마다 service 필드의 서비스를 쓴다):
+순서 (story-factory 스킬의 production.md — 작업마다 service 필드의 서비스를 쓴다):
 1. 잔액 확인 → `python credits.py balance {self.out} <서비스> <잔액>`
    higgsfield: `balance` · kling: `query_membership_and_credits` · runway: `whoami`의 credits.total
 2. 견적 → 단계 합계로 `python credits.py check {self.out} <서비스> <최대 단가> --stage-total <합계>`
    higgsfield: estimate_*_cost · runway: credit_policy.json의 price_table · kling: price_table 실측값(없으면 첫 1건만 시험 승인)
    exit 2(⛔)면 멈추고 알림, exit 3(✋)이면 합계를 보여 주고 사용자 승인 후 진행
-3. 생성 (start_image는 각 서비스 업로드 도구로 올림). 유료 구매·충전·플랜 변경은 절대 하지 않는다.
+3. 생성. start_image(첫 프레임)·reference_images(통과한 기준 이미지)는 각 서비스 업로드 도구로 올려 참조로 넣는다.
+   prompt에는 재생성 보완 문구(attempt_fix)가 이미 붙어 있다. 유료 구매·충전·플랜 변경은 절대 하지 않는다.
 4. 결과를 `target`으로 내려받고 잔액을 다시 확인해
    `python credits.py record {self.out} <서비스> <name> <실제 차감> --balance-after <잔액> --job-id <id>`
+5. 다시 실행하면 이 묶음을 자동으로 기술 검사 → 1차 QC 합니다. 결과를 눈으로 보고 판단하지 말고 루프에 맡깁니다.
 """)
 
     # ---------- 단계
@@ -165,140 +180,232 @@ class Pipeline:
             print("  회의 산출물이 모두 있습니다.")
             if not (self.out / "media" / "export").exists():
                 media.export(self.out, self.shotlist)
+            self._crosscheck_script()
             return
         if self.session:
             self.handoff("제작 회의 진행", f"""
 먼저 PD가 LLM 배분을 정합니다: `python llm.py plan {self.out}` (모드 save/balanced/quality, 결과 media/pd/llm_plan.json)
-그다음 `/production-meeting`으로 다음 단계를 진행해 결과 폴더 `{self.out}`에 저장하세요: {', '.join(todo)}
+그다음 story-factory 마스터의 meeting.md 절차로 다음 단계를 진행해 결과 폴더 `{self.out}`에 저장하세요: {', '.join(todo)}
 발언·문서마다 `python llm.py route`로 담당을 확인하고, minimax면 `python llm.py turn …`, claude면 crew-* 서브에이전트로 받습니다.
 (6단계까지 끝나면 06_샷리스트.json, 06_엘리먼트북.md, 06_사운드플랜.json이 있어야 합니다)""")
         brief = self.brief or (self.out / "회의록.md").read_text(encoding="utf-8").split("## 프로젝트 개요\n", 1)[-1][:2000]
         print(f"  진행할 회의 단계: {', '.join(todo)}")
         CrewMeeting(brief, self.out, dry_run=self.dry_run).run(only=todo)
         media.export(self.out, self.shotlist)
+        self._crosscheck_script()
 
+    def _crosscheck_script(self) -> None:
+        """시나리오 최종고에 Codex 2차 의견 (의견만, 반영은 PD). 쓸 수 없으면 건너뜀."""
+        if self.dry_run or not (self.out / "04_시나리오.md").exists() or \
+                self.newer("04_시나리오_교차검수.md", "04_시나리오.md"):
+            return
+        import crosscheck
+        try:
+            d = crosscheck.script(self.out)
+        except crosscheck.CodexUnavailable as e:
+            print(f"  (Codex 시나리오 교차 검수 건너뜀: {e})")
+            return
+        hi = [i for i in d["issues"] if i["severity"] == "high"]
+        if hi:
+            self.note(f"시나리오 교차 검수(Codex) high {len(hi)}건 — 04_시나리오_교차검수.md를 PD가 검토해 반영 여부 결정")
+
+    def _crosscheck_compliance(self, where: str) -> None:
+        """컴플라이언스 판정에 Codex 2차 의견. 판정은 바꾸지 않고, 더 엄격한 의견이면 PD 확인을 남긴다."""
+        if self.dry_run or not (self.out / "12_컴플라이언스.md").exists() or \
+                self.newer("media/qc/crosscheck_compliance.json", "12_컴플라이언스.md"):
+            return
+        import crosscheck
+        try:
+            d = crosscheck.compliance(self.out)
+        except crosscheck.CodexUnavailable as e:
+            print(f"  (Codex 컴플라이언스 교차 검수 건너뜀: {e})")
+            return
+        if d["stricter"] or any(i["severity"] == "high" for i in d["missed"]):
+            self.note(f"컴플라이언스 교차 검수(Codex, {where}): {d['verdict']} — 1차 판정({d['first_verdict']})보다 엄격하거나 "
+                      f"high 위험을 추가 지적 → 12_컴플라이언스.md 아래 절을 PD가 확인")
+
+    # ---------- 이미지·영상: 큐레이션 루프 (curate.py)
     def images(self) -> None:
-        if self.mcp:
-            return self.mcp_stage("images")
-        r = self.gen("images", "images")
-        if r["failed"]:
-            self.note(f"이미지 실패 {len(r['failed'])}건: {', '.join(r['failed'][:8])}")
-
-    def _flagged(self) -> tuple[list[str], list[str]]:
-        """review.json에서 (Claude 결정이 필요한 재생성 후보, 결정이 끝난 재생성 대상)."""
-        import llm
-        rv = self.out / "media" / "review.json"
-        items = json.loads(rv.read_text(encoding="utf-8")) if rv.exists() else []
-        need_claude = llm.route("review", "qc", "pd", self.out) == "claude"
-        retake = [x for x in items if x.get("verdict") == "retake"]
-        flagged = [x["name"] for x in retake if need_claude and x.get("by") == "minimax"]
-        confirmed = [x["name"] for x in retake if x["name"] not in flagged]
-        return flagged, confirmed
-
-    def _decide_retakes(self, what: str) -> list[str]:
-        """MiniMax 1차 검수의 재생성 후보를 Claude가 확정한다. 확정된 재생성 대상 목록을 돌려준다."""
-        flagged, confirmed = self._flagged()
-        if not flagged:
-            return confirmed
-        if self.session:
-            self.handoff(f"{what} 재생성 결정 — 후보 {len(flagged)}개 (세션 Claude, 핵심 결정)", f"""
-MiniMax가 1차 검수를 끝냈습니다 (`07_콘티검수.md`, `08_엘리먼트일관성.md`). 통과 판정은 그대로 두고, 재생성 후보만 결정합니다.
-후보: {', '.join(flagged)}
-1. 후보 이미지(media/images/<이름>.* 또는 media/frames/<이름>_a|b|c.jpg)와 기준 이미지(sheet_/loc_/prop_)를 Read로 보고
-   `media/review.json`의 해당 항목에 최종 판정을 씁니다: 재생성이 꼭 필요하면 verdict "retake"(prompt_fix 보완),
-   사소하면 verdict "pass". 결정한 항목에는 "by": "claude"를 넣습니다.
-2. 재생성은 크레딧을 쓰므로 영상으로 만들었을 때 실제로 문제가 될 때만 retake로 확정합니다.""")
-        media.review(self.out, self.shotlist, only=set(flagged), kind="review")
-        return self._flagged()[1]
-
-    def qc(self) -> None:
-        import llm
-        rv = self.out / "media" / "review.json"
-        for rnd in range(1, self.max_qc_rounds + 2):
-            if not rv.exists() or not (self.out / "07_콘티검수.md").exists():
-                try:  # 1차 검수 (PD 배분: MiniMax — 세션 모드에서도 자동으로 돈다)
-                    media.review(self.out, self.shotlist)
-                    media.consistency(self.out, self.shotlist)
-                except llm.NeedsClaude:
-                    self.handoff("콘티 검수·엘리먼트 일관성 (세션 Claude)", f"""
-1. `media/images/`의 기준 이미지(sheet_/loc_/prop_)와 콘티(S..)를 직접 보고 검수합니다 (media.py의 REVIEW_SCHEMA·CONSISTENCY_SCHEMA 기준,
-   역할별 qc 체크리스트는 roles.py). 엘리먼트 북(06_엘리먼트북.md)의 고정 요소·변형과 비교합니다.
-2. `07_콘티검수.md`, `08_엘리먼트일관성.md`를 쓰고 `media/review.json`에 [{{name, verdict: pass|retake, issues, prompt_fix, by: "claude"}}]를 저장합니다.""")
-            else:  # 다시 만든(review.json에서 지운) 이미지만 1차 재검수
-                names = {x["name"] for x in json.loads(rv.read_text(encoding="utf-8"))}
-                imgs = {f.stem for f in (self.out / "media" / "images").glob("*.*")}
-                missing = imgs - names
-                if missing:
-                    try:
-                        media.review(self.out, self.shotlist, only=missing)
-                        media.consistency(self.out, self.shotlist, only=missing)
-                    except llm.NeedsClaude:
-                        self.handoff("재생성 이미지 검수 (세션 Claude)", f"다시 만든 이미지 {', '.join(sorted(missing))}를 보고 "
-                                     "media/review.json에 판정(by: claude)을 추가합니다.")
-            retakes = self._decide_retakes("콘티")
-            if not retakes:
-                print("  모든 이미지가 검수를 통과했습니다.")
-                return
-            if rnd > self.max_qc_rounds:
-                self.note(f"검수 {self.max_qc_rounds}회 후에도 재생성 대상 {len(retakes)}장이 남았습니다: {', '.join(retakes[:8])} "
-                          "(07_콘티검수.md, 08_엘리먼트일관성.md 확인)")
-                return
-            if self.session:
-                self.handoff(f"콘티 재생성 {len(retakes)}장 (MCP, 크레딧 확인)", f"""
-확정된 재생성 대상: {', '.join(retakes)} (media/review.json의 prompt_fix 반영)
-mcp-production 스킬대로 크레딧 확인·승인 후 다시 생성해 같은 이름으로 저장하고, review.json에서 해당 항목을 지운 뒤 다시 실행하면
-그 이미지들만 MiniMax가 다시 1차 검수합니다. 재생성은 최대 {self.max_qc_rounds}회.""")
-            self.gen("qc", "images", retake_only=True)
-            media.review(self.out, self.shotlist, only=set(retakes))  # 다시 만든 것만 1차 재검수
-            media.consistency(self.out, self.shotlist, only=set(retakes))
+        self.curate_stage("images")
 
     def video_general(self) -> None:
-        if self.mcp:
-            return self.mcp_stage("video_general")
-        r = self.gen("video_general", "video", tier="general")
-        if r["failed"]:
-            self.note(f"일반 컷 영상 실패 {len(r['failed'])}건: {', '.join(r['failed'][:8])}")
-
-    def video_qc(self) -> None:
-        import llm
-        if not media.shutil.which("ffmpeg"):
-            self.note("ffmpeg가 없어 영상 프레임 검사를 건너뜁니다.")
-            return
-        vids = sorted((self.out / "media" / "video").glob("*.mp4")) if (self.out / "media" / "video").exists() else []
-        if not vids:
-            return
-        general = {s["shot_id"] for s in self.shotlist["shots"] if s["tier"] == "general"}
-        rep08 = self.out / "08_엘리먼트일관성.md"
-        if not (rep08.exists() and rep08.stat().st_mtime >= max(v.stat().st_mtime for v in vids)):
-            rv = self.out / "media" / "review.json"
-            rv.write_text("[]", encoding="utf-8")  # 이번 검사 결과만 남기기
-            try:  # 1차: 영상 프레임 일관성 (MiniMax)
-                media.consistency(self.out, self.shotlist, include_video=True, only=general, frames_only=True)
-            except llm.NeedsClaude:
-                for v in vids:
-                    media._video_frames(self.out, v.stem)
-                self.handoff("영상 프레임 일관성 검사 (세션 Claude)", """
-`media/frames/<shot>_a|b|c.jpg`(시작·중간·끝 프레임)를 기준 이미지(media/images/sheet_·loc_·prop_)와 비교해
-인물 얼굴·헤어·의상, 장소, 소품이 같은지 확인하고 `08_엘리먼트일관성.md`를 갱신합니다.
-불일치 컷은 MCP로 다시 생성(크레딧 확인)하거나, 사용자에게 보여 주고 그대로 둘지 묻습니다.""")
-        retakes = self._decide_retakes("일반 컷 영상")
-        if not retakes:
-            return
-        if self.session:
-            self.handoff(f"일반 컷 영상 재생성 {len(retakes)}컷 (MCP, 크레딧 확인)", f"""
-확정된 재생성 대상: {', '.join(retakes)} — mcp-production 스킬대로 크레딧 확인·승인 후 다시 생성하고
-media/review.json에서 해당 항목을 지운 뒤 다시 실행합니다. 그대로 두기로 하면 verdict를 "accepted"로 바꿉니다.""")
-        self.gen("video_qc", "video", tier="general", retake_only=True)
+        self.curate_stage("video_general")
 
     def video_key(self) -> None:
+        self.curate_stage("video_key")
+
+    def curate_stage(self, stage: str) -> None:
+        """웨이브(묶음)마다 생성 → ① 기술 검사 → ② 1차 QC → ③ Claude 결정 → ④ 재생성/통과를 반복하고,
+        씬이 다 모이면 시퀀스 검수(컷 연결·화면 방향·씬 구성)를 한다. 시퀀스에서 나온 재생성도 같은 루프로 돌아간다."""
+        import curate
+        if stage == "video_general":
+            return self._run_waves("video_general")
+        stages = ["images"] if stage == "images" else ["video_general", "video_key"]  # 영상 시퀀스는 일반·핵심 컷이 다 모인 뒤
+        for _ in range(curate.cfg()["max_attempts"] + 1):
+            for stg in stages:
+                self._run_waves(stg)
+            if not self._sequence_pass(stage):
+                return
+        self.note(f"{STAGE_KO[stage]}: 시퀀스 검수 반복 상한 — 16_시퀀스검수.md 확인")
+
+    def _run_waves(self, stage: str) -> None:
+        import curate
+        track = curate.track_of(stage)
+        shots = {s["shot_id"]: s for s in self.shotlist["shots"]}
+        all_waves = curate.waves(self.out, stage)
+        for i, (wid, names) in enumerate(all_waves):
+            ws = curate.wave_state(self.out, track, names)
+            if len(ws["done"]) + len(ws["escalated"]) < len(names):
+                print(f"  ◆ {STAGE_KO[stage].split(' (')[0]} — {wid} ({len(names)}개 · 웨이브 {i + 1}/{len(all_waves)})")
+                self._curate_wave(stage, track, names, shots)
+            curate.report(self.out)
+            esc = curate.wave_state(self.out, track, names)["escalated"]
+            if not esc:
+                continue
+            if i == 0:  # 게이트: 기준 이미지·파일럿이 정리되지 않으면 나머지에 크레딧을 쓰지 않는다
+                raise StopPipeline(
+                    f"{wid}에서 {len(esc)}개가 최대 시도({curate.cfg()['max_attempts']}회) 후에도 통과하지 못했습니다: {', '.join(esc)}. "
+                    "15_큐레이션현황.md의 사유를 보고 06_샷리스트.json의 엘리먼트 정의·프롬프트를 고친 뒤 "
+                    "`python curate.py reset <폴더> <이름>`으로 다시 시도하거나, 그대로 쓰려면 `python curate.py accept <폴더> <이름>`.")
+            self.note(f"{STAGE_KO[stage]} {wid}: 에스컬레이션 {len(esc)}개 ({', '.join(esc[:6])}) — 마지막 결과를 그대로 두고 진행. "
+                      "15_큐레이션현황.md 확인")
+
+    def _sequence_pass(self, stage: str) -> bool:
+        """씬 단위 시퀀스 검수. 재생성할 컷이 확정되면 True (루프를 한 번 더 돈다)."""
+        import curate
+        import llm
+        import sequence
+        track = curate.track_of(stage)
+        try:
+            cands = sequence.run(self.out, track)
+        except sequence.NeedsSceneReview as e:
+            rows = "\n".join(f"- 씬 {t['scene']}: {', '.join(t['shots'])} → `{t['cache']}` (sig: {t['sig']})" for t in e.todo)
+            self.handoff(f"시퀀스 검수 — {'콘티' if track == 'images' else '영상'} {len(e.todo)}씬 (세션 Claude)", f"""
+씬마다 컷을 순서대로 보고 컷 연결을 점검합니다 (sequence.py의 CHECKLIST·SEQUENCE_SCHEMA).
+""" + ("콘티: media/images/<컷>.*" if track == "images" else
+       "영상: media/frames/<컷>_a.jpg(시작)·_c.jpg(끝) — `python -c \"import media;from pathlib import Path;media._video_frames(Path('<폴더>'),'<컷>')\"`로 추출") + f"""
+화면 방향은 06_샷리스트.json의 blocking(의도)과 비교합니다: 180도 축, 인물 좌우 위치, 시선 매칭, 이동 방향,
+동작 연결, 점프컷, 씬 구성(설정 컷·샷 크기 흐름·리액션), 조명·의상·시간대 연속성, 컷 길이.
+결과를 아래 파일에 SEQUENCE_SCHEMA 형식 + "sig"(아래 값 그대로) + "_by": "claude"로 저장합니다:
+{rows}""")
+        if not cands:
+            return False
+        print(f"  ◇ 시퀀스 검수: 재생성 후보 {len(cands)}개 ({', '.join(cands)})")
+        for n, c in cands.items():
+            curate.reopen(self.out, track, n, c["fix"], c["issues"], c["by"])
+        need_claude = llm.route("review", "qc", "pd", self.out) == "claude"
+        names = list(cands)
+        res = curate.settle(self.out, track, names, decided_by_claude=not need_claude)
+        if res["undecided"]:
+            self._curate_decide(stage if stage == "images" else "video_key", track, res["undecided"])
+            res = curate.settle(self.out, track, names, decided_by_claude=True)
+        curate.report(self.out)
+        if res["escalated"]:
+            self.note(f"시퀀스 검수: 에스컬레이션 {len(res['escalated'])}개 ({', '.join(res['escalated'])}) — 16_시퀀스검수.md 확인")
+        return bool(res["retake"])
+
+    def _curate_wave(self, stage: str, track: str, names: list[str], shots: dict) -> None:
+        import curate
+        import llm
+        need_claude = llm.route("review", "qc", "pd", self.out) == "claude"
+        for _ in range(curate.cfg()["max_attempts"] * 4 + 4):  # 안전장치 (보통은 시도 횟수 상한에서 끝남)
+            ws = curate.wave_state(self.out, track, names)
+            if ws["missing"]:  # 생성 (MCP면 세션 Claude에게 넘기고 멈춤)
+                self._curate_generate(stage, track, ws["missing"])
+                ws = curate.wave_state(self.out, track, names)
+                for n in ws["missing"]:  # 만들지 못한 것도 시도로 센다
+                    curate.retake(self.out, track, n, "", "생성 실패", "generate")
+                ws = curate.wave_state(self.out, track, names)
+            if ws["unchecked"]:  # ① 기술 검사 (자동·무료)
+                _, bad = curate.run_tech(self.out, track, ws["unchecked"], shots)
+                if bad:
+                    continue
+                ws = curate.wave_state(self.out, track, names)
+            if ws["unreviewed"]:  # ② 1차 QC
+                self._curate_first_qc(stage, track, ws["unreviewed"])
+            res = curate.settle(self.out, track, names, decided_by_claude=not need_claude)
+            if res["undecided"]:  # ③ 핵심 결정 (Claude)
+                self._curate_decide(stage, track, res["undecided"])
+                res = curate.settle(self.out, track, names, decided_by_claude=True)
+            if res["retake"]:
+                print(f"    🔁 재생성 {len(res['retake'])}개: {', '.join(res['retake'])}")
+            ws = curate.wave_state(self.out, track, names)
+            if not (ws["missing"] or ws["unchecked"] or ws["unreviewed"] or ws["pending_decision"]):
+                print(f"    ✓ 통과 {len(ws['done'])}" + (f" · 에스컬레이션 {len(ws['escalated'])}" if ws["escalated"] else ""))
+                return
+        self.note(f"{STAGE_KO[stage]}: 큐레이션 루프 안전장치에서 멈춤 — 15_큐레이션현황.md 확인")
+
+    def _curate_generate(self, stage: str, track: str, names: list[str]) -> None:
+        import curate
+        fx = curate.fixes(self.out, track)
         if self.mcp:
-            return self.mcp_stage("video_key")
-        r = self.gen("video_key", "video", tier="key")
-        if r["manual"]:
-            self.note(f"핵심 컷 {len(r['manual'])}개는 웹 수동 생성 대상입니다: media/export/manual/가이드.md 참고 → "
-                      "`python media.py import ... --from <다운로드폴더>` 후 `--redo assemble`")
+            return self.mcp_stage(stage, only=set(names), fixes=fx)
+        if stage == "images":
+            r = self.gen("images", "images", only=set(names), extra_fixes=fx)
+        else:
+            r = self.gen(stage, "video", tier="general" if stage == "video_general" else "key", only=set(names), extra_fixes=fx)
+            if r.get("manual"):
+                self.handoff(f"웹 수동 생성 {len(r['manual'])}컷", f"""
+`media/export/manual/가이드.md`대로 만든 뒤 `python media.py import {self.out} --from <다운로드폴더>`로 가져오고 다시 실행합니다.
+대상: {', '.join(r['manual'])}""")
         if r["failed"]:
-            self.note(f"핵심 컷 영상 실패 {len(r['failed'])}건: {', '.join(r['failed'][:8])}")
+            self.note(f"{STAGE_KO[stage]} 생성 실패 {len(r['failed'])}건: {', '.join(r['failed'][:8])}")
+
+    def _curate_first_qc(self, stage: str, track: str, names: list[str]) -> None:
+        import curate
+        import llm
+        sl, only = self.shotlist, set(names)
+        refs = {n for n, *_ in media.references(sl)}
+        try:
+            if track == "images":
+                media.review(self.out, sl, only=only)
+                if only - refs:  # 콘티는 기준 이미지와 엘리먼트별 일관성도
+                    media.consistency(self.out, sl, only=only - refs)
+            else:
+                media.consistency(self.out, sl, include_video=True, only=only, frames_only=True)
+        except llm.NeedsClaude:
+            for n in names if track == "video" else []:
+                media._video_frames(self.out, n)
+            rf = curate.review_path(self.out, track).relative_to(self.out).as_posix()
+            self.handoff(f"{STAGE_KO[stage]} 1차 QC {len(names)}개 (세션 Claude)", f"""
+대상: {', '.join(names)}
+""" + ("""콘티는 샷 리스트 의도·기준 이미지(sheet_/loc_/prop_)와, 기준 이미지는 06_엘리먼트북.md의 정의와 비교합니다
+(media.py REVIEW_SCHEMA·CONSISTENCY_SCHEMA, 역할별 qc 체크리스트는 roles.py). 파일: media/images/<이름>.*""" if track == "images" else """
+`media/frames/<컷>_a|b|c.jpg`(시작·중간·끝)를 기준 이미지와 비교해 얼굴·헤어·의상·장소·소품 일관성, 모핑·왜곡, 프롬프트의 동작이 보이는지 봅니다.""") + f"""
+`{rf}`에 항목을 추가합니다: {{name, verdict: pass|retake, issues: [], prompt_fix: "영어 보완 문구", by: "claude"}}.
+재생성은 크레딧을 쓰므로 실제로 문제가 될 때만 retake.""")
+        # 영상: 1차 QC가 판정을 남기지 않은 컷(검사할 엘리먼트가 없음)은 기술 검사 통과로 본다.
+        # 이미지: 판정이 빠진 것은 다음 루프에서 다시 검수한다 (빠뜨린 것을 통과로 치지 않음).
+        if track == "images":
+            return
+        rv = curate._reviews(self.out, track)
+        for n in names:
+            if n not in rv:
+                rv[n] = {"name": n, "verdict": "pass", "issues": ["1차 QC 대상 엘리먼트 없음 — 기술 검사만 통과"],
+                         "prompt_fix": "", "by": "auto"}
+        curate._write_reviews(self.out, track, rv)
+
+    def _curate_decide(self, stage: str, track: str, names: list[str]) -> None:
+        import curate
+        rf = curate.review_path(self.out, track).relative_to(self.out).as_posix()
+        if self.session:
+            where = "media/images/<이름>.*와 기준 이미지(sheet_/loc_/prop_)" if track == "images" else \
+                "media/frames/<컷>_a|b|c.jpg(또는 media/video/<컷>.mp4)와 기준 이미지"
+            self.handoff(f"{STAGE_KO[stage]} 재생성 결정 — 후보 {len(names)}개 (세션 Claude, 핵심 결정)", f"""
+1차 QC가 재생성 후보로 올린 것만 결정합니다: {', '.join(names)}
+1. {where}를 Read로 보고 `{rf}`의 해당 항목을 확정합니다: 꼭 필요하면 verdict "retake"(prompt_fix 보완), 사소하면 "pass". 모두 "by": "claude".
+2. 재생성은 크레딧을 씁니다. 같은 문제가 반복되면 prompt_fix보다 06_샷리스트.json의 엘리먼트 정의를 먼저 고칩니다.
+3. 다시 실행하면 retake는 자동으로 rejected/로 옮겨지고 보완 문구를 붙여 다시 만들 작업이 생깁니다 (컷당 최대 {curate.cfg()['max_attempts']}회).""")
+        sl, only = self.shotlist, set(names)
+        if track == "images":
+            media.review(self.out, sl, only=only, kind="review")
+            return
+        media.consistency(self.out, sl, include_video=True, only=only, frames_only=True, kind="review")
+        rv = curate._reviews(self.out, track)  # Claude가 다시 지적하지 않은 후보는 통과
+        for n in names:
+            if n in rv and rv[n].get("by") in ("minimax", "gemini"):
+                rv[n].update(verdict="pass", by="claude")
+        curate._write_reviews(self.out, track, rv)
 
     def voice(self) -> None:
         if self.mcp:
@@ -307,9 +414,48 @@ media/review.json에서 해당 항목을 지운 뒤 다시 실행합니다. 그�
         if r["failed"]:
             self.note(f"음성 실패 {len(r['failed'])}건")
 
+    def edit_plan(self) -> None:
+        """편집감독의 편집안. 영상이 다시 만들어졌거나 최종 컷 검수 노트가 새로 생기면 다시 짠다."""
+        import edit
+        import llm
+        pp = edit.plan_path(self.out)
+        vids = list((self.out / "media" / "video").glob("*.mp4")) if (self.out / "media" / "video").exists() else []
+        latest = max((v.stat().st_mtime for v in vids), default=0)
+        fr = self.out / "media" / "qc" / "final_first.json"
+        fresh = pp.exists() and pp.stat().st_mtime >= latest and not (fr.exists() and fr.stat().st_mtime > pp.stat().st_mtime)
+        if fresh:
+            edit.write_plan_doc(self.out)
+            return
+        try:
+            d = edit.plan(self.out, dry_run=self.dry_run)
+            print(f"  편집안: 컷 {len(d['cuts'])}개 ({d.get('_by')}) → 18_편집안.md")
+        except llm.NeedsClaude:
+            self.handoff("편집안 작성 (편집감독 crew-editor — 세션 Claude, 핵심 결정)", f"""
+crew-editor에게 결과 폴더 `{self.out}`의 `media/edit/edit_input.md`(클립 길이·대사 길이·기본 편집안·최종 컷 검수 노트)와
+`06_샷리스트.json`, 클립 프레임 `media/frames/<컷>_a|b|c.jpg`(시작·중간·끝)를 읽고 edit.py EDIT_SCHEMA 형식 JSON
+(cuts[] — 모든 컷을 순서대로: shot_id, in_sec, out_sec, transition cut|dissolve|dip, transition_sec, audio_offset_sec, drop, reason /
+start_fade_sec, end_fade_sec, rhythm_notes)만 돌려 달라고 합니다.
+- 시작의 정지·모핑, 끝의 어색한 동작은 자르고, 대사가 잘리지 않게(필요 길이), 감정 컷은 여운을 남긴다.
+- 전환은 기본 cut, dissolve는 시간 경과·회상, dip은 막이 바뀔 때만. 대화 장면은 J컷(audio_offset_sec 음수).
+받은 JSON에 `"_by": "claude"`를 붙여 `media/edit/edit_plan.json`에 저장합니다 (다시 실행하면 18_편집안.md를 만들고 컬러 매칭·러프컷으로 넘어감).""")
+
+    def grade(self) -> None:
+        import grade as grade_mod
+        grade_mod.match(self.out)
+        self._colorscript("video")
+        flags = grade_mod.flagged(self.out)
+        if flags:
+            self.note(f"컬러 매칭 한계 {len(flags)}컷 ({', '.join(flags[:6])}) — 20_컬러매칭.md. 기준 컷을 바꾸거나(`python grade.py ref`) "
+                      "최종 컷 검수에서 재생성 여부를 정합니다")
+
     def assemble(self) -> None:
         media.assemble(self.out, self.shotlist)
         post.edl(self.out)
+
+    def spotting(self) -> None:
+        import sound as snd
+        if snd.load_plan(self.out):
+            snd.spot(self.out)
 
     def _run_compliance(self, where: str, after: str) -> None:
         """1차 점검은 MiniMax가 자동으로, 판정 확정(문제가 있거나 완성본일 때)은 Claude."""
@@ -319,6 +465,7 @@ media/review.json에서 해당 항목을 지운 뒤 다시 실행합니다. 그�
             txt = (self.out / "12_컴플라이언스.md").read_text(encoding="utf-8")
             if "배급 보류" in txt.splitlines()[0]:
                 raise StopPipeline("컴플라이언스 보류: 12_컴플라이언스.md의 high 항목을 고친 뒤 다시 실행하세요.")
+            self._crosscheck_compliance(where)
             return
         try:
             d = qc.compliance(self.out, confirm_always=bool(after))
@@ -331,8 +478,10 @@ MiniMax 1차 점검 결과: `{first}` — 이를 검토해 판정을 확정합�
 점검 항목: 실존 인물 닮음, 상표·로고, 기존 작품 차용, 음악 권리, 민감 요소, 미성년자, 오해 소지, 플랫폼 정책 (qc.py COMPLIANCE_SCHEMA).
 `12_컴플라이언스.md`(첫 줄에 ✅ 통과 / ⚠️ 수정 필요 / ⛔ 배급 보류)와
 `media/deliver/disclosure.json`({disclosure_ko, disclosure_en, platform_labels:[{platform, setting}], rating_note})을 씁니다.
-법률 자문이 아니라 위험 신호 점검임을 문서에 밝힙니다.""")
+법률 자문이 아니라 위험 신호 점검임을 문서에 밝힙니다.
+(다시 실행하면 Codex 교차 검수 의견이 12_컴플라이언스.md 아래에 자동으로 붙습니다 — 판정은 바뀌지 않음)""")
         self._compliance_gate(d, where)
+        self._crosscheck_compliance(where)
 
     def rights_check(self) -> None:
         if self.dry_run:
@@ -351,8 +500,71 @@ MiniMax 1차 점검 결과: `{first}` — 이를 검토해 판정을 확정합�
 
     def animatic(self) -> None:
         media.assemble(self.out, self.shotlist, still_only=True, name="animatic.mp4")
+        self._colorscript("images")
         if not self.yes and "video_general" in self.approve:
             print("  애니매틱을 확인하세요 (media/animatic.mp4). 이야기 흐름·컷 길이가 괜찮으면 영상 단계로 넘어갑니다.")
+
+    def animatic_review(self) -> None:
+        """감독·편집감독이 애니매틱으로 컷 길이·리듬·연기 지시를 확정한다 (영상 크레딧을 쓰기 전)."""
+        import edit
+        import llm
+        try:
+            d = edit.animatic_review(self.out, dry_run=self.dry_run)
+        except llm.NeedsClaude:
+            self.handoff("애니매틱 리뷰 (감독·편집감독 — 세션 Claude, 핵심 결정)", f"""
+crew-director에게 결과 폴더 `{self.out}`의 `media/qc/animatic_timing.md`(컷 길이 vs 대사 길이, 씬별 평균 컷 길이),
+`06_샷리스트.json`, 콘티 `media/images/<컷>.*`를 읽게 하고(편집감독 관점: 리듬·핵심 컷 앞 가속·여운), edit.py ANIMATIC_SCHEMA 형식 JSON
+(rhythm, emotion_curve, changes[] — retime(new_duration_sec) | keep_as_still | revise_performance(new_performance, 영어), ready, blockers)만 받습니다.
+'빠듯' 컷은 대사가 잘리므로 늘립니다. 바꿀 필요 없는 컷은 넣지 않습니다.
+필요하면 crew-editor에게 같은 파일로 리듬 의견을 먼저 받아 crew-director에게 함께 넘깁니다.
+받은 JSON에 `"_by": "claude"`를 붙여 `media/qc/animatic_review.json`에 저장합니다 (다시 실행하면 샷 리스트에 반영하고 애니매틱을 다시 만듭니다).""")
+        if not d:
+            return
+        if self.newer("06_샷리스트.json", "media/animatic.mp4"):  # 길이·정지 화면이 바뀌었으면 애니매틱을 다시
+            media.assemble(self.out, self.shotlist, still_only=True, name="animatic.mp4")
+        if not d.get("ready", True) and not self.yes:
+            raise StopPipeline("애니매틱 리뷰: 영상 생성 전에 고칠 점이 있습니다 — 17_애니매틱리뷰.md의 '먼저 고칠 것'. "
+                               "고친 뒤 그대로 진행하려면 media/qc/animatic_review.json의 ready를 true로 바꾸고 다시 실행하세요.")
+
+    def _colorscript(self, source: str) -> None:
+        """컬러 스크립트 스트립 (v0.4.0, 크레딧 없음). 실패해도 제작을 막지 않는다."""
+        try:
+            import colorscript
+            colorscript.build(self.out, source)
+        except Exception as e:
+            self.note(f"컬러 스크립트 건너뜀: {e}")
+
+    def key_takes(self) -> None:
+        """핵심 컷 멀티 테이크 (v0.4.0). takes.key_takes가 2 이상일 때만. 추가 생성은 크레딧이 늘어나므로 사용자·PD 승인을 받는다."""
+        import takes
+        import llm
+        if int(takes.CFG["key_takes"]) <= 1 and not takes.pending_select(self.out):
+            return
+        pl = takes.plan(self.out, quiet=True)
+        todo = [r for r in pl["shots"] if r["extra"] > 0]
+        if todo and (self.mcp or any(r["manual"] for r in todo)):
+            self.handoff("핵심 컷 추가 테이크 (MCP·웹 생성 — 크레딧 추가, 사용자 승인 후)", f"""
+대상: {', '.join(f"{r['shot_id']}(+{r['extra']})" for r in todo)}. 사용자에게 추가 크레딧(견적)을 보여 주고 승인을 받은 뒤
+credits.py 절차대로 같은 프롬프트(`media/manifest.json` 또는 샷 리스트)로 만들어 `{self.out}/media/takes/<컷>/take2.mp4`, take3.mp4 … 로 저장합니다
+(지금 영상은 take1로 먼저 복사: 없으면 `media/video/<컷>.mp4` → `media/takes/<컷>/take1.mp4`).
+승인하지 않으면 media_config.json의 takes.key_takes를 1로 두고 다시 실행합니다.""")
+        if todo:
+            if not self.yes and input(f"  핵심 컷 추가 테이크 {sum(r['extra'] for r in todo)}건, 약 {pl['usd']:.2f}달러 — 진행할까요? (y/N) ").strip().lower() != "y":
+                self.note("멀티 테이크: 추가 생성 보류 (takes.key_takes를 1로 하면 이 단계를 건너뜀)")
+                return
+            r = takes.generate(self.out, assume_yes=True, budget=self.budget, workers=self.workers)
+            if r["failed"]:
+                self.note(f"추가 테이크 실패 {len(r['failed'])}컷: {', '.join(r['failed'])}")
+        if takes.pending_select(self.out):
+            try:
+                takes.select(self.out, dry_run=self.dry_run)
+            except llm.NeedsClaude:
+                self.handoff("핵심 컷 테이크 선택 (감독 crew-director — 세션 Claude)", f"""
+crew-director에게 결과 폴더 `{self.out}`의 `06_샷리스트.json`(performance·emotion·start/end_frame·blocking)과
+테이크 프레임 `media/takes/<컷>/frames/take<N>_a|b|c.jpg`(시작·중간·끝)를 읽게 하고 takes.py TAKE_SCHEMA 형식 JSON
+(choices[] — shot_id, take, scores[테이크별 1~10], reason)만 받습니다. 기준: 연기·감정 → 동작 자연스러움(모핑) → 구도 → 앞뒤 컷 연결.
+받은 JSON에 `"_by": "claude"`를 붙여 `media/takes/choice.json`으로 저장하고 `python takes.py apply {self.out} {self.out}/media/takes/choice.json`
+(또는 컷마다 `python takes.py use {self.out} <컷> <번호>`).""")
 
     def sound(self) -> None:
         import sound as snd
@@ -388,18 +600,27 @@ crew-sound에게 샷 리스트(06_샷리스트.json)와 비주얼·사운드 바
             return
         if self.session and self.newer("13_최종컷검수.md", "media/master.mp4"):
             return
-        try:  # 1차 시사(MiniMax) → 재생성 제안이 있으면 Claude가 결정
+        try:  # 1차 시사(Gemini 영상 전체 · 안 되면 MiniMax 프레임) → 재생성 제안이 있으면 Claude가 결정
             d = qc.final_review(self.out)
         except llm.NeedsClaude:
             has_first = (self.out / "media" / "qc" / "final_first.json").exists()
             self.handoff("최종 컷 검수 결정 (세션 Claude, 핵심 결정)", ("""
-MiniMax 1차 시사 결과: `media/qc/final_first.json` (프레임: media/final_frames/). 재생성 제안(action: regenerate) 컷만
+1차 시사 결과(MiniMax 또는 Gemini, `_by` 참고): `media/qc/final_first.json` (프레임: media/final_frames/). 재생성 제안(action: regenerate) 컷만
 프레임을 Read로 보고 실제로 다시 만들지 결정합니다 — 불필요하면 action을 바꿉니다.""" if has_first else """
 `python deliver.py --frames output/<작품>`으로 컷별 시작·끝 프레임을 뽑아 Read로 보고 흐름·리듬·컷 연결·첫 3초·엔딩·자막 가독성을 평가합니다.""") + """
 결과를 `13_최종컷검수.md`(첫 줄 `# 최종 컷 검수 — N/10`)로 쓰고, 다시 만들 컷은 크레딧 견적과 함께 사용자에게 제안합니다.""")
-        if d and any(n["action"] == "regenerate" for n in d["notes"]):
-            self.note("최종 컷 검수에서 재생성 결정이 있습니다 — 13_최종컷검수.md 확인 후 "
-                      "`python media.py generate <폴더> --what video --retake-only` → `--redo assemble`")
+        regen = [n for n in (d or {}).get("notes", []) if n["action"] == "regenerate"]
+        if regen:  # 큐레이션 루프로 되돌린다 (재생성 작업은 다음 실행에서 크레딧 확인을 거쳐 만들어짐)
+            import curate
+            for n in regen:
+                curate.retake(self.out, "video", n["shot_id"], n.get("prompt_fix", ""), "최종 컷 검수: " + n["detail"], d.get("_by", ""))
+            curate.report(self.out)
+            self.note(f"최종 컷 검수 재생성 {len(regen)}컷을 큐레이션 루프에 넣었습니다 ({', '.join(n['shot_id'] for n in regen)}) → "
+                      "`python pipeline.py --redo video_general,video_key,edit_plan,grade,assemble,sound,spotting,master,final_review`")
+        edits = [n for n in (d or {}).get("notes", []) if n["action"] in ("trim", "extend", "reorder")]
+        if edits and not regen:
+            self.note(f"최종 컷 검수 편집 노트 {len(edits)}건 ({', '.join(n['shot_id'] for n in edits)}) — 편집안으로 해결: "
+                      "`python pipeline.py --redo edit_plan,grade,assemble,sound,spotting,master,final_review` (편집감독이 노트를 반영)")
 
     def tech_qc(self) -> None:
         st = qc.tech(self.out)
@@ -429,6 +650,12 @@ title_ko, title_en, description_ko(AI 생성 고지 포함), tags, short_caption
 
     def report(self) -> None:
         p = pdbudget.report(self.out, self.shotlist, self.budget)
+        try:  # v0.4.0 작품이 끝날 때 모델 노트 후보 (library 추가는 사용자 승인 후 modelnotes.py add)
+            import modelnotes
+            modelnotes.candidates(self.out)
+            self.note("모델 노트 후보: 24_모델노트후보.md — 여러 작품에 통할 것만 사용자 승인 후 library에 추가")
+        except Exception as e:
+            self.note(f"모델 노트 후보 건너뜀: {e}")
         import llm
         with p.open("a", encoding="utf-8") as f:
             f.write("\n## 기획 단계 LLM 배분 (PD)\n```\n" + llm.status(self.out) + "\n```\n")
@@ -473,8 +700,9 @@ title_ko, title_en, description_ko(AI 생성 고지 포함), tags, short_caption
         print(f"  PD 판단: {label} — {d['summary']}")
         for w in d["warnings"]:
             print(f"  ⚠️ {w}")
-        if stage == "images" and d.get("max_qc_rounds") is not None:
-            self.max_qc_rounds = max(0, min(self.max_qc_rounds, d["max_qc_rounds"])) if d["max_qc_rounds"] else self.max_qc_rounds
+        if stage == "images" and d.get("max_qc_rounds"):  # PD가 재생성 횟수를 줄이면 큐레이션 루프 상한도 줄인다
+            cur = media.CONFIG["curation"].get("max_attempts", 3)
+            media.CONFIG["curation"]["max_attempts"] = max(1, min(cur, int(d["max_qc_rounds"]) + 1))
         if d["changes"]:
             saving = sum(c["saving_usd"] for c in d["changes"])
             for c in d["changes"]:
@@ -493,9 +721,15 @@ title_ko, title_en, description_ko(AI 생성 고지 포함), tags, short_caption
 
     # ---------- 실행
     def run(self, stop_after: str | None, redo: list[str]) -> None:
+        stop_after = OLD_STAGES.get(stop_after, stop_after)
+        old = self.out / "media" / "handoff.md"  # 지난 멈춤의 할 일은 이번 실행에서 다시 필요하면 새로 쓴다
+        if old.exists():
+            old.unlink()
         for st in redo:
-            self.state["done"].pop(st, None)
+            self.state["done"].pop(OLD_STAGES.get(st, st), None)
         for st in STAGES:
+            if st in SECTIONS and st not in self.state["done"]:
+                print(f"\n\033[1m━━ {SECTIONS[st]} ━━\033[0m")
             if st in self.state["done"]:
                 print(f"✓ {STAGE_KO[st]} (완료됨, 건너뜀)")
             else:
@@ -555,8 +789,9 @@ def main() -> None:
     ap.add_argument("--budget", type=float, default=PCFG.get("budget_usd", 30), help="생성 누적 예상 지출 상한(USD)")
     ap.add_argument("--yes", action="store_true", help="영상 단계 전 승인 질문 생략")
     ap.add_argument("--workers", type=int, default=PCFG.get("workers", 4))
-    ap.add_argument("--max-qc-rounds", type=int, default=PCFG.get("max_qc_rounds", 2))
-    ap.add_argument("--stop-after", choices=STAGES)
+    ap.add_argument("--max-qc-rounds", type=int, default=None,
+                    help="컷당 재생성 최대 횟수 (큐레이션 루프 시도 상한 = 이 값 + 1, 기본은 media_config.json curation.max_attempts)")
+    ap.add_argument("--stop-after", choices=STAGES + list(OLD_STAGES))
     ap.add_argument("--redo", default="", help="다시 실행할 단계 (쉼표 구분)")
     ap.add_argument("--pd", choices=["advise", "auto", "off"], default=PCFG.get("pd_mode", "advise"),
                     help="PD 크레딧 검토: advise=절감안을 보여 주고 물어봄, auto=자동 반영, off=검토 안 함")

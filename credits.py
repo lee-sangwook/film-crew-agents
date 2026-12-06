@@ -137,29 +137,51 @@ def _fit(durs: list[int], want: int) -> int:
     return min(durs, key=lambda d: (abs(d - want), d))  # 같은 거리면 짧은 쪽 (크레딧 절약)
 
 
-def plan(out: Path, stage: str) -> Path:
+def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, str] | None = None) -> Path:
+    """MCP 작업 목록. only: 이번 웨이브의 이름만(큐레이션 루프), fixes: 이름별 재생성 보완 문구(프롬프트 뒤에 붙음)."""
     import media
-    from elements import references
+    from elements import references, shot_uses, variant_for
     pol = policy(out)
     R = pol["mcp_routing"]
     sl = json.loads((out / "06_샷리스트.json").read_text(encoding="utf-8"))
     ar = _aspect()
     jobs = []
 
-    def add(kind_route: str, name: str, target: str, prompt: str, extra: dict | None = None, start_image: str | None = None):
+    fixes = fixes or {}
+
+    def add(kind_route: str, name: str, target: str, prompt: str, extra: dict | None = None, start_image: str | None = None,
+            reference_images: list[str] | None = None):
+        if only is not None and name not in only:
+            return
+        if fixes.get(name):
+            prompt = f"{prompt} {fixes[name]}"
         r = R[kind_route]
+        import modelnotes  # v0.4.0 생성 기술감독의 모델 노트 (승인된 prompt_suffix만)
+        prompt = modelnotes.apply_prompt(prompt, r.get("model", ""))
         params = {"model": r["model"], **r.get("params", {}), **(extra or {})}
         if r["tool"] in ("generate_image", "generate_video"):
             params.setdefault("aspect_ratio", ar)
         jobs.append({"name": name, "route": kind_route, "service": r["service"], "tool": r["tool"], "params": params,
-                     "prompt": prompt, "start_image": start_image, "target": target,
+                     "prompt": prompt, "start_image": start_image, "reference_images": reference_images or [],
+                     "attempt_fix": fixes.get(name, ""), "target": target,
                      "status": "done" if (out / target).exists() else "todo", "est_credits": None})
 
     if stage == "images":
         for name, kind, el, v in references(sl):
             add("reference_image", name, f"media/images/{name}.png", media.ref_prompt(sl, kind, el, v))
+        refs = references(sl)
         for s in sl["shots"]:
-            add("storyboard_image", s["shot_id"], f"media/images/{s['shot_id']}.png", media.build_prompt(sl, s, "image"))
+            # 통과한 기준 이미지(인물 시트·장소·소품)를 참조로 넘겨 콘티의 일관성을 텍스트가 아니라 이미지로 잡는다
+            use = []
+            for name, kind, el, v in refs:
+                f = media._find_any(out / "media" / "images", name)
+                if f and shot_uses(s, kind, el["name"]) and variant_for(el, kind, s.get("scene")) is v:
+                    use.append(f.relative_to(out).as_posix())
+                elif f and v and v.get("_reverse") and shot_uses(s, kind, el["name"]) and \
+                        "reverse" in (s.get("camera", "") + " " + s.get("blocking", "")).lower():
+                    use.insert(0, f.relative_to(out).as_posix())  # 리버스 컷은 반대 방향 배경을 먼저 참조
+            add("storyboard_image", s["shot_id"], f"media/images/{s['shot_id']}.png", media.build_prompt(sl, s, "image"),
+                reference_images=use[:4])
     elif stage in ("video_general", "video_key"):
         tier = "general" if stage == "video_general" else "key"
         r = R[stage]
@@ -171,7 +193,10 @@ def plan(out: Path, stage: str) -> Path:
             add(stage, s["shot_id"], f"media/video/{s['shot_id']}.mp4", prompt,
                 {"duration": _fit(r.get("durations", [5, 10]), s["duration_sec"])}, first)
     elif stage == "voice":
-        voices = {c["name"]: c.get("voice", "") for c in sl.get("characters", [])}
+        import casting  # 음성 오디션으로 확정한 목소리(media/voices.json)가 있으면 함께 넘긴다
+        pv = casting.project_voices(out)
+        voices = {c["name"]: c.get("voice", "") + (f" (확정 목소리: {pv[c['name']]})" if pv.get(c["name"]) else "")
+                  for c in sl.get("characters", [])}
         for s in sl["shots"]:
             for i, d in enumerate(s.get("dialogue", []), 1):
                 add("voice", f"{s['shot_id']}_{i:02d}_{d['character']}", f"media/voice/{s['shot_id']}_{i:02d}_{d['character']}.mp3",

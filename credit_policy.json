@@ -225,7 +225,7 @@
     ]
   },
   "llm": {
-    "_note": "PD의 LLM 배분. Claude는 구독 세션(서브에이전트)·API 키 모두 가능, MiniMax는 M Plan 키(sk-cp-, 구매 크레딧 차감)로만. 선택자 형식 kind:phase:role ('*'·생략 = 전체). kind: 기획 opening, discussion, moderator, decision, deliverable, shotlist / 제작~배급 review_first, review, consistency_first, video_qc_first, pd_credit, sound_plan, final_first, final_decision, compliance_first, compliance_decision, metadata, translate",
+    "_note": "PD의 LLM 배분. Claude는 구독 세션(서브에이전트)·API 키 모두 가능, MiniMax는 M Plan 키(sk-cp-, 구매 크레딧 차감)로만. 선택자 형식 kind:phase:role ('*'·생략 = 전체). kind: 기획 opening, discussion, moderator, decision, deliverable, shotlist / 제작~배급 review_first, review, consistency_first, video_qc_first, pd_credit, sound_plan, final_first, final_decision, compliance_first, compliance_decision, metadata, translate, animatic_review, edit_plan, take_select",
     "pd_mode": "decision",
     "minimax": {
       "enabled": true,
@@ -245,9 +245,39 @@
       "key_type": "m_plan (sk-cp-)",
       "credits_purchased": 25000
     },
+    "gemini": {
+      "_note": "영상을 통째로 보는 1차 검수(video_qc_first·final_first)만 맡는다. via=cli: Gemini CLI를 개인 Google 계정 로그인(oauth-personal)으로 부른다 — API 키 불필요, PC에서 사용, API 키·Vertex·회사 프로젝트 환경 변수는 CLI에 넘기지 않음. via=api: 결제 계정 없는 AI Studio 키. 무료 사용분 입력은 Google이 제품 개선에 쓸 수 있으므로 미공개 작품을 보내도 되는지 사용자가 확인한 뒤 free_tier_confirmed를 true로. 쓸 수 없으면 기존 MiniMax 프레임 검수로 돌아간다.",
+      "enabled": false,
+      "via": "cli",
+      "free_tier_confirmed": false,
+      "cli_model": null,
+      "cli_timeout_sec": 900,
+      "model": "gemini-flash-latest",
+      "use_for": [
+        "video_qc_first",
+        "final_first"
+      ],
+      "max_calls_per_project": 60,
+      "max_calls_per_day": 40,
+      "max_output_tokens_per_call": 16000,
+      "_hold": "2026-11-29 보류: Google이 개인 계정 로그인 Gemini CLI를 종료(PC 실측). 다시 쓸 때는 via를 api(AI Studio 무료 키, GEMINI_API_KEY)로 바꾸고 enabled를 true로."
+    },
+    "codex": {
+      "_note": "교차 검수(시나리오 최종고·컴플라이언스 판정)에 다른 계열 모델의 2차 의견을 붙인다. 판정은 바꾸지 않고 의견만 남기며 결정은 Claude(PD)가 한다. ChatGPT 구독 로그인(codex login)일 때만 부르고, API 키 로그인(종량제)이면 부르지 않는다. 현재 프로젝트 폴더만 읽기 전용으로 연다.",
+      "enabled": false,
+      "require_chatgpt_login": true,
+      "model": null,
+      "use_for": [
+        "script",
+        "compliance"
+      ],
+      "timeout_sec": 900,
+      "max_calls_per_project": 20,
+      "_hold": "2026-11-29 보류: 커넥터 연결 불가(Gemini는 환경 설정에 키 직접 입력 필요, Codex는 PC 전용). 다시 쓸 때 enabled를 true로."
+    },
     "modes": {
       "decision": {
-        "_desc": "기본: 핵심 결정만 Claude. 기획 — 단계별 PD 결정·시나리오 최종고·샷 리스트. 프로덕션~배급 — 재생성 확정(review), PD 크레딧 판단, 최종 컷 재생성 결정, 컴플라이언스 판정. 그 밖의 발언·초안·1차 검수(이미지 포함)·사운드 플랜·메타데이터·다국어 자막은 MiniMax",
+        "_desc": "기본: 핵심 결정만 Claude. 기획 — 단계별 PD 결정·시나리오 최종고·샷 리스트. 프로덕션~배급 — 재생성 확정(review), PD 크레딧 판단, 최종 컷 재생성 결정, 컴플라이언스 판정. 그 밖의 발언·초안·1차 검수(이미지 포함)·사운드 플랜·메타데이터·다국어 자막은 MiniMax · v0.3.0: 애니매틱 리뷰·편집안도 Claude (작품 리듬을 정하는 결정) · v0.4.0: 핵심 컷 테이크 선택도 Claude",
         "default": "minimax",
         "claude": [
           "decision",
@@ -256,7 +286,10 @@
           "review",
           "pd_credit",
           "final_decision",
-          "compliance_decision"
+          "compliance_decision",
+          "animatic_review",
+          "edit_plan",
+          "take_select"
         ]
       },
       "save": {
@@ -285,7 +318,10 @@
           "pd_credit",
           "review",
           "shotlist",
-          "sound_plan"
+          "sound_plan",
+          "animatic_review",
+          "edit_plan",
+          "take_select"
         ]
       },
       "quality": {

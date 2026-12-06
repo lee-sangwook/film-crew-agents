@@ -33,7 +33,7 @@ STAGES = [
     ("visual", "비주얼·사운드 개발", "기획·프리프로덕션"),
     ("rights_check", "권리·정책 사전 점검", "기획·프리프로덕션"),
     ("images", "기준 이미지·콘티", "프로덕션"),
-    ("qc", "콘티 검수·일관성", "프로덕션"),
+    ("qc", "큐레이션 (검수·재생성 루프)", "프로덕션"),
     ("budget", "PD 크레딧 검토", "프로덕션"),
     ("voice", "대사 음성·애니매틱", "프로덕션"),
     ("video", "영상 생성", "프로덕션"),
@@ -51,9 +51,9 @@ GOALS = {
     "prepro": "부서별 제작 검토와 리스크", "script": "시나리오 초고 → 피드백 → 수정고",
     "final": "통합 최종 기획안", "visual": "샷 리스트·엘리먼트·사운드 플랜",
     "rights_check": "대본·엘리먼트 단계의 권리·정책 위험 신호", "images": "엘리먼트 기준 이미지와 콘티",
-    "qc": "콘티 검수와 엘리먼트별 일관성 점수", "budget": "생성 단계 직전 PD의 지출 판단과 절감안",
+    "qc": "이미지·영상 묶음별 기술 검사·검수·재생성 현황과 엘리먼트별 일관성 점수", "budget": "생성 단계 직전 PD의 지출 판단과 절감안",
     "voice": "대사 음성, 콘티+음성 애니매틱", "video": "일반 컷·핵심 컷 영상, 프레임 일관성",
-    "sound": "음악 큐·배경음·효과음", "assemble": "러프컷, 편집표, 자막", "master": "사운드 믹스·자막·음량 정규화",
+    "sound": "음악 큐·배경음·효과음, 스파팅(효과음 프레임 싱크)", "assemble": "편집안(쓸 구간·전환·J/L컷), 컬러 매칭, 러프컷, 편집표, 자막", "master": "사운드 믹스·자막·음량 정규화",
     "final_review": "완성본 흐름·리듬·컷 연결", "tech_qc": "규격·음량·자막 기술 검사",
     "compliance": "권리·정책·AI 생성 고지", "deliver": "플랫폼별 납품본·썸네일·메타데이터",
     "report": "크레딧 효율",
@@ -68,10 +68,17 @@ DOCS = {
     "09_PD_크레딧검토.md": ("09", "budget", False), "10_크레딧리포트.md": ("10", "report", False),
     "11_기술QC.md": ("11", "tech_qc", False), "12_컴플라이언스.md": ("12", "compliance", False),
     "13_최종컷검수.md": ("13", "final_review", False), "14_배급패키지.md": ("14", "deliver", False),
+    "15_큐레이션현황.md": ("15", "qc", False),
+    "16_시퀀스검수.md": ("16", "qc", False),
+    "17_애니매틱리뷰.md": ("17", "voice", False), "18_편집안.md": ("18", "assemble", False),
+    "19_사운드스파팅.md": ("19", "sound", False), "20_컬러매칭.md": ("20", "assemble", False),
+    "21_테이크선택.md": ("21", "video", False), "22_음성오디션.md": ("22", "voice", False),
+    "23_컬러스크립트.md": ("23", "assemble", False), "24_모델노트후보.md": ("24", "report", False),
 }
 PIPE_TO_STAGE = {"meeting": "visual", "rights_check": "rights_check", "images": "images", "qc": "qc",
-                 "voice": "voice", "animatic": "voice", "video_general": "video", "video_qc": "video",
-                 "video_key": "video", "sound": "sound", "assemble": "assemble", "master": "master",
+                 "voice": "voice", "animatic": "voice", "animatic_review": "voice", "video_general": "video", "video_qc": "video",
+                 "video_key": "video", "key_takes": "video", "sound": "sound", "assemble": "assemble", "master": "master",
+                 "edit_plan": "assemble", "grade": "assemble", "spotting": "sound",
                  "final_review": "final_review", "tech_qc": "tech_qc", "compliance": "compliance",
                  "deliver": "deliver", "report": "report"}
 MAX_SECTION = 30000  # 섹션 하나의 최대 글자 수 (문서 256KiB 제한 여유)
@@ -85,7 +92,7 @@ def slug(x: str) -> str:
 # ---------------------------------------------------------------- 회의 기록 읽기
 ROLE_BY_NAME = {"PD": "pd", "작가": "writer", "감독": "director", "조연출": "ad", "카메라 감독": "dop",
                 "조명감독": "gaffer", "음향 감독": "sound", "캐스팅 디렉터": "casting", "로케이션 디렉터": "location",
-                "미술감독": "art"}
+                "미술감독": "art", "편집감독": "editor", "음악감독": "composer", "생성 기술감독": "techsup"}
 TITLE_TO_STAGE = {"1차 기획 회의": "concept", "스토리·캐릭터 개발 회의": "story", "프리프로덕션 부서 검토 회의": "prepro",
                   "시나리오 집필 및 리딩": "script", "최종 기획 확정": "final", "비주얼·사운드 개발 회의": "visual"}
 
@@ -249,6 +256,8 @@ def export(out: Path, pid: str | None, title: str | None, changed_only: bool = T
         for k, at in st.get("done", {}).items():
             if k in PIPE_TO_STAGE:
                 state[PIPE_TO_STAGE[k]] = at
+            if k == "video_key":  # 큐레이션 루프는 이미지·영상 단계 안에서 돈다 — 영상까지 끝나면 큐레이션 탭도 완료
+                state["qc"] = at
         notes = [n["text"] for n in st.get("notes", [])][-20:]
     else:
         notes = []

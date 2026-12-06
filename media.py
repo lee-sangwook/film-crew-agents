@@ -29,6 +29,8 @@ from pathlib import Path
 
 import requests
 
+import modelnotes
+
 CONFIG = json.loads((Path(__file__).parent / "media_config.json").read_text(encoding="utf-8"))
 PROVIDERS = CONFIG["providers"]
 ROUTING = CONFIG["routing"]
@@ -47,11 +49,16 @@ def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
     places = {l["name"]: l for l in elements_of(shotlist, "location")}
     things = {x["name"]: x for x in elements_of(shotlist, "prop")}
     parts = [shot["video_prompt"] if kind == "video" else shot["image_prompt"]]
+    parts += performance_parts(shot, kind)
     if shot.get("camera"):
         parts.append(f"Camera: {shot['camera']}" if kind == "video" else
                      "Framing: " + shot["camera"].split(",")[0])
     if shot.get("lighting"):
         parts.append(f"Lighting: {shot['lighting']}")
+    if shot.get("onscreen_text"):  # v0.4.0 화면 속 글자는 후반 합성 — AI가 그리는 글자는 깨지므로 빈 자리만
+        parts.append("Any sign, screen, note or page in frame is blank with no readable letters or writing")
+    if shot.get("blocking"):  # 화면 방향을 프롬프트로 고정해 컷 연결(시선·이동 방향, 180도 축)을 지킨다
+        parts.append(f"Screen direction: {shot['blocking']}")
     who = [f"{n}: {describe(chars[n], 'character', scene)}" for n in shot.get("characters", []) if n in chars]
     if who:
         parts.append("Characters — " + "; ".join(who))
@@ -64,12 +71,42 @@ def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
     return ". ".join(x.strip().rstrip(".") for x in parts if x and x.strip()) + "."
 
 
+def performance_parts(shot: dict, kind: str) -> list[str]:
+    """연기·시작/끝 프레임 (v0.3.0). 콘티 이미지는 영상의 첫 프레임이 되므로 start_frame 순간을 그리고,
+    영상은 시작 → 행동 → 끝 상태를 따라가게 한다. 예전 샷 리스트(필드 없음)는 빈 목록."""
+    if kind == "video":
+        out = []
+        if shot.get("performance"):
+            out.append(f"Performance: {shot['performance']}")
+        if shot.get("start_frame"):
+            out.append(f"Opens on: {shot['start_frame']}")
+        if shot.get("end_frame"):
+            out.append(f"Ends on: {shot['end_frame']}")
+        return out
+    out = []
+    if shot.get("start_frame"):
+        out.append(f"Composition: {shot['start_frame']}")
+    if shot.get("performance"):  # 이미지에는 시작 상태와 미세 표정만
+        perf = shot["performance"]
+        first = perf.split(",")[0]
+        micro = perf.split("micro-expression:", 1)[1].strip() if "micro-expression:" in perf else ""
+        out.append(f"Expression and pose: {first}" + (f"; {micro}" if micro else ""))
+    return out
+
+
 def negative(shotlist: dict) -> str:
     return shotlist.get("negative_prompt", "text, watermark, logo, distorted face, extra fingers")
 
 
 def ref_prompt(shotlist: dict, kind: str, el: dict, v: dict | None) -> str:
     """엘리먼트 기준 이미지 프롬프트. 고정 요소 + 해당 변형(의상·시간대·상태)."""
+    if v and v.get("_expression"):  # v0.4.0 캐스팅의 표정 시트
+        import casting
+        return casting.expression_prompt(shotlist, el)
+    if v and v.get("_reverse"):  # v0.4.0 리버스 앵글: 같은 장소를 반대 방향에서
+        plan = el.get("floor_plan", "")
+        return ("establishing wide shot of the same empty location seen from the opposite direction (reverse angle, camera turned 180 degrees), "
+                f"no people. {fixed_text(el, kind)}{'. Floor plan: ' + plan if plan else ''}. {shotlist.get('style_prompt', '')}")
     style = shotlist.get("style_prompt", "")
     fixed, var = fixed_text(el, kind), variant_text(v, kind)
     if kind == "character":
@@ -351,22 +388,28 @@ EXT = {"images": ".png", "video": ".mp4", "voice": ".mp3", "sfx": ".mp3"}
 
 def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: int | None,
              retake_only: bool = False, assume_yes: bool = False, budget: float | None = None,
-             workers: int = 4, skip_existing: bool = True, plan_only: bool = False) -> dict:
+             workers: int = 4, skip_existing: bool = True, plan_only: bool = False,
+             only: set[str] | None = None, extra_fixes: dict[str, str] | None = None) -> dict:
     """생성 실행. 반환: {"done": n, "failed": [이름], "usd": 예상 비용, "manual": [이름]}
     - skip_existing: 이미 파일이 있으면 건너뜀 (중단 후 이어하기). retake_only일 때는 덮어씀.
     - budget: 누적 지출 + 이번 예상 비용이 이 값을 넘으면 실행하지 않고 BudgetExceeded.
-    - workers: 동시에 보내는 생성 요청 수. 실패한 요청은 최대 3회까지 자동 재시도."""
+    - workers: 동시에 보내는 생성 요청 수. 실패한 요청은 최대 3회까지 자동 재시도.
+    - only: 이 이름(샷·기준 이미지)만 만든다 (큐레이션 루프의 웨이브). extra_fixes: 이름별로 프롬프트에 덧붙일 보완 문구."""
     media = out_dir / "media" / what
     media.mkdir(parents=True, exist_ok=True)
     shots = [s for s in shotlist["shots"] if not tier or s["tier"] == tier]
     fixes: dict[str, str] = {}
     if retake_only:
-        rv = out_dir / "media" / "review.json"
+        rv = out_dir / "media" / ("review_video.json" if what == "video" else "review.json")
         if not rv.exists():
-            raise SystemExit("review.json이 없습니다. 먼저 `review`를 실행하세요.")
+            raise SystemExit(f"{rv.name}이 없습니다. 먼저 검수를 실행하세요.")
         fixes = {r["name"]: r["prompt_fix"] for r in json.loads(rv.read_text(encoding="utf-8"))
                  if r["verdict"] == "retake"}
         shots = [s for s in shots if s["shot_id"] in fixes]
+    if extra_fixes:
+        fixes = {**extra_fixes, **{k: f"{extra_fixes.get(k, '')} {v}".strip() for k, v in fixes.items()}}
+    if only is not None:
+        shots = [s for s in shots if s["shot_id"] in only]
 
     shots = shots[: limit or None]
 
@@ -377,13 +420,15 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
     if what == "images":
         p = PROVIDERS[ROUTING["character_sheet"]]
         for name, kind, el, v in references(shotlist):
-            if retake_only and name not in fixes:
+            if (retake_only and name not in fixes) or (only is not None and name not in only):
                 continue
-            jobs.append((name, ROUTING["character_sheet"], fix(name, ref_prompt(shotlist, kind, el, v)), None))
+            jobs.append((name, ROUTING["character_sheet"], modelnotes.apply_prompt(fix(name, ref_prompt(shotlist, kind, el, v)),
+                                                                                  ROUTING["character_sheet"]), None))
             cost += p["usd_per_image"]
         p = PROVIDERS[ROUTING["storyboard_image"]]
         for s in shots:
-            jobs.append((s["shot_id"], ROUTING["storyboard_image"], fix(s["shot_id"], build_prompt(shotlist, s, "image")), None))
+            jobs.append((s["shot_id"], ROUTING["storyboard_image"],
+                         modelnotes.apply_prompt(fix(s["shot_id"], build_prompt(shotlist, s, "image")), ROUTING["storyboard_image"]), None))
             cost += p["usd_per_image"]
     elif what == "video":
         prev_shot = {}
@@ -401,7 +446,8 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
             # 첫 프레임(콘티)이 외형을 잡아 주므로 프롬프트는 동작·무빙 위주로, 외형 고정 묘사는 짧게 덧붙인다
             prompt = (_motion_prompt(shotlist, s) + " " + build_prompt(shotlist, s, "video").split(". Characters — ")[-1][:600]
                       if first else build_prompt(shotlist, s, "video"))
-            jobs.append((s["shot_id"], pname, fix(s["shot_id"], prompt), (secs, first, negative(shotlist), prev)))
+            jobs.append((s["shot_id"], pname, modelnotes.apply_prompt(fix(s["shot_id"], prompt), pname),
+                         (secs, first, modelnotes.apply_negative(negative(shotlist), pname), prev)))
             cost += secs * p["usd_per_second"]
     elif what == "sfx":
         pname = ROUTING.get("sfx", "elevenlabs_sfx")
@@ -480,7 +526,8 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
                 elif what == "sfx":
                     path.write_bytes(gen_sfx(pname, prompt, extra))
                 else:
-                    vid = CONFIG["voices"].get(extra, PROVIDERS[pname]["default_voice_id"])
+                    import casting  # 작품의 media/voices.json > (호환) 공통 설정 > 기본 목소리
+                    vid = casting.voice_for(out_dir, extra, pname)
                     path.write_bytes(gen_voice(pname, prompt, vid))
                 return job, path, None
             except requests.HTTPError as e:
@@ -565,8 +612,9 @@ REVIEW_SCHEMA = {
                     "verdict": {"type": "string", "enum": ["pass", "retake"]},
                     "issues": {"type": "array", "items": {"type": "string"}},
                     "prompt_fix": {"type": "string", "description": "재생성 시 프롬프트에 더하거나 바꿀 영어 문구 (pass면 빈 문자열)"},
+                    "emotion_score": {"type": "integer", "description": "감정 목표 달성도 1~5 (5=한눈에 읽힘). 기준 이미지는 0"},
                 },
-                "required": ["name", "verdict", "issues", "prompt_fix"],
+                "required": ["name", "verdict", "issues", "prompt_fix", "emotion_score"],
                 "additionalProperties": False,
             },
         },
@@ -607,6 +655,10 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12, only: set[str] | None
     checks = "\n".join(f"[{ROLES[k]['name']}] " + " / ".join(ROLES[k]["qc"])
                         for k in ("director", "casting", "art", "dop", "gaffer", "location"))
     sheets = [f for f in files if f.stem.startswith("sheet_")]
+    kind_ko = {"character": "인물", "location": "장소", "prop": "소품"}
+    ref_desc = {n: f"{kind_ko[k]} '{el['name']}' 기준 이미지 — 엘리먼트 정의: "
+                   f"{describe(el, k, v['scenes'][0] if v and v.get('scenes') else None)}"
+                for n, k, el, v in references(shotlist)}
 
     results, overall = [], []
     for i in range(0, len(files), batch):
@@ -618,9 +670,15 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12, only: set[str] | None
             f"공통 스타일: {shotlist.get('style_prompt', '')}\n금지 요소: {shotlist.get('negative_prompt', '')}\n\n"
             f"역할별 검수 기준:\n{checks}\n\n"
             "특히 확인: 인물이 캐릭터 시트와 같은 사람인가, 같은 씬의 빛과 색이 일치하는가, "
-            "손·얼굴 왜곡, 화면 속 이상한 글자·로고, 감정 목표가 화면에 보이는가.")}]
-        # 일관성 비교용으로 캐릭터 시트를 매 묶음 앞에 붙임
-        for f in sheets[:4] if chunk is not sheets else []:
+            "손·얼굴 왜곡, 화면 속 이상한 글자·로고, 감정 목표가 화면에 보이는가.\n"
+            "결함만 보지 말고 컷마다 emotion_score(감정 목표 달성도 1~5)를 매기세요: 표정·자세·구도·빛이 감정 목표와 연기 지시(시작 상태)를 "
+            "한눈에 전하면 5, 무표정·어긋난 감정이면 1~2. 핵심 컷(key)이 2점 이하면 결함이 없어도 retake로 하고, "
+            "prompt_fix에 보이는 행동·표정으로 고칠 문구를 쓰세요. 기준 이미지는 0.")}]
+        if all(f.stem in ref_desc for f in chunk):
+            content[0]["text"] += ("\n\n이번 묶음은 기준 이미지(인물 시트·장소·소품)입니다. 이후 모든 콘티와 영상의 기준이 되므로, "
+                                   "엘리먼트 정의(고정 요소·변형)와 다른 점, 얼굴·손 왜곡, 배경 잡물, 글자·로고, 조명이 구워진 그림자를 엄격하게 봅니다.")
+        # 일관성 비교용으로 캐릭터 시트를 매 묶음 앞에 붙임 (기준 이미지만 검수할 때는 생략)
+        for f in sheets[:4] if not all(c.stem in ref_desc for c in chunk) else []:
             data = f.read_bytes()
             content += [{"type": "text", "text": f"[기준 캐릭터 시트] {f.stem}"},
                         {"type": "image", "source": {"type": "base64", "media_type": _media_type(data),
@@ -628,9 +686,11 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12, only: set[str] | None
         for f in chunk:
             data = f.read_bytes()
             s = shots.get(f.stem)
-            desc = (f"[검수 대상] {f.stem} — {s['summary']} / 감정: {s.get('emotion', '')} / "
+            desc = (f"[검수 대상] {f.stem} — {s['summary']} / 등급: {s.get('tier', '')} / 감정: {s.get('emotion', '')} / "
+                    f"연기: {s.get('performance', '')} / 첫 프레임: {s.get('start_frame', '')} / "
                     f"카메라: {s.get('camera', '')} / 조명: {s.get('lighting', '')} / 인물: {', '.join(s['characters'])} / "
-                    f"연속성: {s.get('continuity', '')}") if s else f"[검수 대상] {f.stem}"
+                    f"연속성: {s.get('continuity', '')}") if s else \
+                f"[검수 대상] {f.stem} — {ref_desc[f.stem]}" if f.stem in ref_desc else f"[검수 대상] {f.stem}"
             content += [{"type": "text", "text": desc},
                         {"type": "image", "source": {"type": "base64", "media_type": _media_type(data),
                                                      "data": base64.b64encode(data).decode()}}]
@@ -659,7 +719,15 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12, only: set[str] | None
         by[r.get("by", "?")] = by.get(r.get("by", "?"), 0) + 1
     lines = ["# 콘티 검수 결과", "", f"검수 {len(results)}장 · 통과 {len(results) - len(retakes)} · 재생성 {len(retakes)} "
              f"(판정: " + ", ".join(f"{k} {v}" for k, v in by.items()) + ")", "",
-             "## 총평", *overall, "", "## 재생성 목록"]
+             "## 총평", *overall, ""]
+    scored = sorted((r for r in results if r.get("emotion_score") and r["name"] in shots), key=lambda r: r["emotion_score"])
+    if scored:
+        avg = sum(r["emotion_score"] for r in scored) / len(scored)
+        lines += ["## 감정 목표 달성도", f"평균 {avg:.1f} / 5 (컷 {len(scored)}개)", "",
+                  "| 컷 | 등급 | 감정 목표 | 달성도 |", "|---|---|---|---|",
+                  *[f"| {r['name']} | {shots[r['name']].get('tier', '')} | {shots[r['name']].get('emotion', '')} | {r['emotion_score']} |"
+                    for r in scored[:10]], ""]
+    lines += ["## 재생성 목록"]
     for r in retakes:
         lines += [f"### {r['name']}", *[f"- {x}" for x in r["issues"]], f"- 프롬프트 보완: `{r['prompt_fix']}`", ""]
     (out_dir / "07_콘티검수.md").write_text("\n".join(lines), encoding="utf-8")
@@ -748,12 +816,16 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
     """엘리먼트 일관성 1차 검사 (PD 배분: MiniMax). 불일치 컷은 review.json에 retake 후보로 들어가고,
     재생성 여부는 review 결정 단계(Claude)에서 확정된다."""
     import llm
-    kind = kind or ("video_qc_first" if include_video else "consistency_first")
+    llm_kind = kind or ("video_qc_first" if include_video else "consistency_first")
+    # 영상 1차 검수를 Gemini가 맡으면 프레임 3장 대신 컷 영상을 통째로 보낸다 (안 되면 프레임으로 돌아감)
+    use_video = include_video and llm.route(llm_kind, "qc", "", out_dir) == "gemini"
 
     img_dir = out_dir / "media" / "images"
     # 기준 이미지(엘리먼트 × 변형)마다, 그 변형이 적용되는 씬의 컷들만 비교한다.
     elements = []
     for ref_stem, kind, el, v in references(shotlist):
+        if v and v.get("_extra"):  # 표정 시트·리버스 앵글은 일관성 비교 기준으로 쓰지 않는다
+            continue
         label = el["name"] + (f" ({SPEC[kind]['variant_label']}: {v['id']})" if v and len(el.get(SPEC[kind]["variants_key"], [])) > 1 else "")
         scene = (v or {}).get("scenes", [None])[0] if v and v.get("scenes") else None
         related = [s for s in shotlist["shots"] if shot_uses(s, kind, el["name"])
@@ -775,8 +847,12 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
             if img and not frames_only:
                 targets.append((s, s["shot_id"], img))
             if include_video:
-                for f in _video_frames(out_dir, s["shot_id"]):
-                    targets.append((s, f.stem, f))
+                vid = out_dir / "media" / "video" / f"{s['shot_id']}.mp4"
+                if use_video and vid.exists():
+                    targets.append((s, s["shot_id"], vid))
+                else:
+                    for f in _video_frames(out_dir, s["shot_id"]):
+                        targets.append((s, f.stem, f))
         report += [f"## {kind_ko[kind]}: {name}", f"기준 묘사: {desc}", ""]
         if not ref or not targets:
             report += ["(기준 이미지 또는 검사할 이미지가 없어 건너뜀)", ""]
@@ -786,8 +862,9 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
         schema = json.loads(json.dumps(CONSISTENCY_SCHEMA))
         schema["properties"]["shots"]["items"]["properties"]["scores"]["items"]["properties"]["attribute"]["enum"] = attrs
         rows, drifts, ref_fixes = [], [], []
-        for i in range(0, len(targets), batch):
-            chunk = targets[i:i + batch]
+        step = 3 if use_video else batch  # 영상은 요청 크기 제한 때문에 3컷씩
+        for i in range(0, len(targets), step):
+            chunk = targets[i:i + step]
             content = [
                 {"type": "text", "text": (
                     f"당신은 연속성 담당 검수자입니다. 아래 첫 이미지는 {kind_ko[kind]} '{name}'의 기준 이미지이고, "
@@ -799,12 +876,25 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
                     "엘리먼트가 화면에서 확인되지 않으면 visible=false, verdict=pass로 두세요.")},
                 {"type": "text", "text": f"[기준] {ref_stem}"}, _image_block(ref),
             ]
+            gem = list(content)
+            if any(p.suffix == ".mp4" for _, _, p in chunk):
+                gem[0] = {"type": "text", "text": content[0]["text"] + (
+                    "\n검사 대상은 컷 영상 전체입니다. 컷이 진행되는 동안 얼굴·헤어·의상·형태가 변하거나 녹아내리는지(모핑)도 보고, "
+                    "한 순간이라도 기준과 달라지면 그 시점(초)을 note에 적으세요. name에는 컷 이름을 그대로 씁니다.")}
             for s, label, path in chunk:
-                content += [{"type": "text", "text": f"[검사 대상] {label} — 씬 {s['scene']}, {s['summary']} / "
-                                                     f"연속성 메모: {s.get('continuity', '')}"},
-                            _image_block(path)]
+                head = {"type": "text", "text": f"[검사 대상] {label} — 씬 {s['scene']}, {s['summary']} / "
+                                                f"연속성 메모: {s.get('continuity', '')}"}
+                if path.suffix == ".mp4":
+                    gem += [head, {"type": "video", "path": str(path)}]
+                    frames = _video_frames(out_dir, s["shot_id"])  # Gemini가 안 될 때 쓸 프레임
+                    content += [b for f in frames for b in (
+                        {"type": "text", "text": f"[검사 대상] {f.stem} — 씬 {s['scene']}, {s['summary']} / "
+                                                 f"연속성 메모: {s.get('continuity', '')}"}, _image_block(f))]
+                else:
+                    gem += [head, _image_block(path)]
+                    content += [head, _image_block(path)]
             print(f"일관성 검사: {kind_ko[kind]} {name} ({i + 1}~{i + len(chunk)} / {len(targets)})")
-            data = llm.structured(content, schema, kind, out_dir, "qc")
+            data = llm.structured(content, schema, llm_kind, out_dir, "qc", gemini_content=gem)
             if not data:
                 print("  완료되지 않음")
                 continue
@@ -837,8 +927,8 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
         report.append("")
 
     (out_dir / "08_엘리먼트일관성.md").write_text("\n".join(report), encoding="utf-8")
-    # 재생성 목록을 review.json에 합쳐 `generate --retake-only`로 바로 쓰이게 함
-    rv = out_dir / "media" / "review.json"
+    # 재생성 목록을 검수 파일에 합쳐 `generate --retake-only`로 바로 쓰이게 함 (영상은 review_video.json — 트랙별로 따로)
+    rv = out_dir / "media" / ("review_video.json" if include_video else "review.json")
     items = json.loads(rv.read_text(encoding="utf-8")) if rv.exists() else []
     by_name = {x["name"]: x for x in items}
     for shot_id, fixes in retakes.items():
@@ -848,7 +938,7 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
         x["issues"].append("엘리먼트 일관성 불일치")
         x["prompt_fix"] = " ".join(dict.fromkeys(filter(None, [x["prompt_fix"], *fixes])))
     rv.write_text(json.dumps(list(by_name.values()), ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"저장: {out_dir / '08_엘리먼트일관성.md'} (재생성 대상 {len(retakes)}컷 → review.json에 반영)")
+    print(f"저장: {out_dir / '08_엘리먼트일관성.md'} (재생성 대상 {len(retakes)}컷 → {rv.name}에 반영)")
     return len(retakes)
 
 
@@ -863,7 +953,7 @@ MANUAL_SERVICES = {
 
 def _motion_prompt(shotlist: dict, shot: dict) -> str:
     """첫 프레임(콘티)이 외형을 잡아 주므로, 웹 image-to-video에는 동작·무빙·조명 위주의 짧은 프롬프트가 잘 맞는다."""
-    parts = [shot["video_prompt"]]
+    parts = [shot["video_prompt"], *[x for x in performance_parts(shot, "video") if not x.startswith("Opens on")]]
     if shot.get("camera"):
         parts.append(f"Camera: {shot['camera']}")
     if shot.get("lighting"):
@@ -998,86 +1088,177 @@ def write_srt(path: Path, cues: list[tuple[float, float, str, str]]) -> None:
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
-# ---------------------------------------------------------------- 러프컷 자동 편집
+# ---------------------------------------------------------------- 러프컷 편집 (편집안 적용)
+def _fmt_mmss(t: float) -> str:
+    return f"{int(t // 60):02d}:{t % 60:05.2f}"
+
+
+def _segment(src_vid: Path | None, img: Path | None, c: dict, ed: dict, grade_vf: str, fade_in: float, fade_out: float,
+             dst: Path) -> str | None:
+    """컷 하나를 화면만(소리 없이) 같은 규격으로 렌더링한다. 쓸 구간(in/out) → 규격 → 컬러 매칭 → 길이 맞춤 → 페이드."""
+    W, H, F = ed["width"], ed["height"], ed["fps"]
+    D = c["dur"]
+    cmd = ["ffmpeg", "-y", "-loglevel", "error"]
+    cmd += (["-i", str(src_vid)] if src_vid else ["-loop", "1", "-framerate", str(F), "-i", str(img)])
+    vf = []
+    if src_vid and c["in_sec"] > 0:
+        vf += [f"trim=start={c['in_sec']:.3f}", "setpts=PTS-STARTPTS"]
+    vf += [f"scale={W}:{H}:force_original_aspect_ratio=decrease", f"pad={W}:{H}:(ow-iw)/2:(oh-ih)/2", "setsar=1", f"fps={F}"]
+    if grade_vf:
+        vf.append(grade_vf)
+    vf += [f"tpad=stop_mode=clone:stop_duration={D:.3f}", f"trim=duration={D:.3f}", "setpts=PTS-STARTPTS"]
+    if fade_in > 0:
+        vf.append(f"fade=t=in:st=0:d={fade_in:.3f}")
+    if fade_out > 0:
+        vf.append(f"fade=t=out:st={max(0, D - fade_out):.3f}:d={fade_out:.3f}")
+    vf.append("format=yuv420p")
+    cmd += ["-vf", ",".join(vf), "-an", "-t", f"{D:.3f}", "-r", str(F), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+            "-video_track_timescale", str(F * 512), str(dst)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    return None if r.returncode == 0 else r.stderr.strip()[-300:]
+
+
+def _join_video(segs: list[Path], cuts: list[dict], dst: Path, work: Path) -> None:
+    """컷을 잇는다. dissolve가 없으면 다시 인코딩하지 않고 붙이고, 있으면 xfade로 겹친다."""
+    if not any(c["transition"] == "dissolve" for c in cuts[1:]):
+        lst = work / "concat.txt"
+        lst.write_text("".join(f"file '{p.name}'\n" for p in segs), encoding="utf-8")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(dst)],
+                       check=True)
+        return
+    ins, fl, cur = [], [], "[0:v]"
+    for p in segs:
+        ins += ["-i", str(p)]
+    for i, c in enumerate(cuts[1:], 1):
+        lab = f"[j{i}]"
+        if c["transition"] == "dissolve":
+            fl.append(f"{cur}[{i}:v]xfade=transition=fade:duration={c['transition_sec']:.3f}:offset={c['start']:.3f}{lab}")
+        else:
+            fl.append(f"{cur}[{i}:v]concat=n=2:v=1:a=0{lab}")
+        cur = lab
+    script = work / "join_filter.txt"
+    script.write_text(";".join(fl), encoding="utf-8")
+    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *ins, "-filter_complex_script", str(script), "-map", cur,
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", str(dst)],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError("컷 잇기 실패: " + r.stderr.strip()[-500:])
+
+
+def _dialogue_track(items: list[tuple[Path, float]], total: float, dst: Path) -> None:
+    ins = ["-f", "lavfi", "-t", f"{total:.3f}", "-i", "anullsrc=r=44100:cl=stereo"]
+    fl, labels = [], ["[0:a]"]
+    for k, (f, st) in enumerate(items, 1):
+        ins += ["-i", str(f)]
+        ms = int(max(0.0, st) * 1000)
+        fl.append(f"[{k}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms}[x{k}]")
+        labels.append(f"[x{k}]")
+    fl.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=first[a]")
+    script = dst.with_suffix(".filter.txt")
+    script.write_text(";".join(fl), encoding="utf-8")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *ins, "-filter_complex_script", str(script), "-map", "[a]",
+                    "-t", f"{total:.3f}", str(dst)], check=True)
+
+
 def assemble(out_dir: Path, shotlist: dict, still_only: bool = False, name: str = "rough_cut.mp4") -> Path:
-    """샷 순서대로 영상(없으면 콘티 이미지를 정지 화면으로)을 이어 붙이고 대사 음성을 얹어 러프컷을 만든다.
-    편집 프로그램(DaVinci·Premiere·CapCut)에서 다듬을 수 있도록 컷 목록(편집표 CSV)도 함께 쓴다."""
+    """편집안(media/edit/edit_plan.json, 없으면 기본 규칙)대로 컷을 자르고 잇고, 대사를 타임라인에 얹어 러프컷을 만든다.
+    - 쓸 구간(in/out)·전환(cut/dissolve/dip)·첫/끝 페이드, 컬러 매칭(media/grade/grade.json)을 컷마다 적용
+    - 대사: 컷 시작 + 지연 + 오프셋(J컷은 음수). 컷보다 길면 다음 컷 위로 이어짐(L컷)
+    still_only면 콘티 정지 화면과 샷 리스트 길이 그대로 애니매틱을 만든다.
+    편집 프로그램(DaVinci·Premiere·CapCut)용 편집표 CSV도 함께 쓴다."""
+    import edit as edit_mod
     if not shutil.which("ffmpeg"):
         raise SystemExit("ffmpeg가 필요합니다.")
     ed = {"width": 1280, "height": 720, "fps": 24, "voice_delay": 0.5, **CONFIG.get("edit", {})}
-    W, H, F, delay = ed["width"], ed["height"], ed["fps"], ed["voice_delay"]
+    delay = ed["voice_delay"]
     media = out_dir / "media"
-    work = media / "edit"
+    work = media / ("animatic_edit" if still_only else "edit")
     work.mkdir(parents=True, exist_ok=True)
-    segs, rows, t, cues = [], [], 0.0, []
-    for s in shotlist["shots"]:
-        sid, dur = s["shot_id"], float(s["duration_sec"])
-        vid = None if still_only else _find_any(media / "video", sid)
-        img = _find(media / "images", sid)
-        if not vid and not img:
-            print(f"  건너뜀 {sid}: 영상·콘티 없음")
+    grades = {}
+    if not still_only:
+        import grade as grade_mod
+        grades = grade_mod.filters(out_dir)
+    cuts, meta = edit_mod.timeline_cuts(out_dir, shotlist, still_only)
+    usable = []
+    for c in cuts:
+        s = c["shot"]
+        c["vid"] = None if (still_only or s.get("skip_video")) else _find_any(media / "video", s["shot_id"])
+        c["img"] = _find(media / "images", s["shot_id"])
+        if not c["vid"] and not c["img"]:
+            print(f"  건너뜀 {s['shot_id']}: 영상·콘티 없음")
             continue
-        voices = sorted((media / "voice").glob(f"{glob_escape(sid)}_*.mp3")) if (media / "voice").exists() else []
-        seg = work / f"{sid}.mp4"
-        cmd = ["ffmpeg", "-y", "-loglevel", "error"]
-        cmd += (["-i", str(vid)] if vid else ["-loop", "1", "-framerate", str(F), "-i", str(img)])
-        for v in voices:
-            cmd += ["-i", str(v)]
-        vf = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2,"
-              f"setsar=1,fps={F},tpad=stop_mode=clone:stop_duration={dur},trim=duration={dur},setpts=PTS-STARTPTS[v]")
-        if voices:
-            ins = "".join(f"[{i + 1}:a]" for i in range(len(voices)))
-            ms = int(delay * 1000)
-            af = (f"{ins}concat=n={len(voices)}:v=0:a=1,aresample=44100,aformat=channel_layouts=stereo,"
-                  f"adelay={ms}|{ms},apad,atrim=duration={dur}[a]")
-            cmd += ["-filter_complex", f"{vf};{af}", "-map", "[v]", "-map", "[a]"]
-        else:
-            cmd += ["-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=44100:cl=stereo",
-                    "-filter_complex", vf, "-map", "[v]", "-map", f"{len(voices) + 1}:a"]
-        cmd += ["-t", str(dur), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
-                "-c:a", "aac", "-b:a", "160k", str(seg)]
-        r = subprocess.run(cmd, capture_output=True, text=True)
-        if r.returncode != 0:
-            print(f"  실패 {sid}: {r.stderr.strip()[-300:]}")
-            continue
-        segs.append(seg)
-        # 자막 타이밍: 컷 시작 + 대사 지연 + 앞 대사 길이 누적 (대사 파일 순서 = 샷 리스트 dialogue 순서)
-        cursor = t + delay
-        for v, d in zip(voices, s.get("dialogue", [])):
-            vd = _duration(v) or max(1.0, len(d["line"]) * 0.18)
-            end = min(cursor + vd, t + dur)
-            if cursor < t + dur:
-                cues.append((cursor, end, d["line"], d["character"]))
-            cursor = end
-        if not voices:  # 음성 없이 정지 화면·영상만 있는 경우에도 자막은 대사 길이로 추정해 넣는다
-            for d in s.get("dialogue", []):
-                vd = max(1.0, len(d["line"]) * 0.18)
-                end = min(cursor + vd, t + dur)
-                if cursor < t + dur:
-                    cues.append((cursor, end, d["line"], d["character"]))
-                cursor = end + 0.2
-        rows.append([sid, s["scene"], s["tier"], f"{int(t // 60):02d}:{t % 60:05.2f}", dur,
-                     str((vid or img).relative_to(out_dir)), "영상" if vid else "콘티 정지화면",
-                     ", ".join(v.name for v in voices), s.get("sfx", ""), s.get("music_cue", "")])
-        t += dur
-    if not segs:
+        usable.append(c)
+    if not usable:
         raise SystemExit("이어 붙일 컷이 없습니다.")
-    lst = work / "concat.txt"
-    lst.write_text("".join(f"file '{p.name}'\n" for p in segs), encoding="utf-8")
+    # 빠진 컷이 있으면 타임라인 시작을 다시 계산한다
+    t = 0.0
+    for i, c in enumerate(usable):
+        if i == 0:
+            c["transition"], c["transition_sec"] = "cut", 0.0
+        if c["transition"] == "dissolve":
+            c["transition_sec"] = min(c["transition_sec"], usable[i - 1]["dur"] / 2, c["dur"] / 2)
+            t -= c["transition_sec"]
+        c["start"] = round(t, 3)
+        t += c["dur"]
+    total = round(t, 3)
+    segs = []
+    for i, c in enumerate(usable):
+        nxt = usable[i + 1] if i + 1 < len(usable) else None
+        fade_in = meta["start_fade_sec"] if i == 0 else (c["transition_sec"] / 2 if c["transition"] == "dip" else 0.0)
+        fade_out = meta["end_fade_sec"] if not nxt else (nxt["transition_sec"] / 2 if nxt["transition"] == "dip" else 0.0)
+        fade_in, fade_out = min(fade_in, c["dur"] / 2), min(fade_out, c["dur"] / 2)
+        seg = work / f"{c['shot_id']}.mp4"
+        err = _segment(c["vid"], c["img"], c, ed, grades.get(c["shot_id"], ""), fade_in, fade_out, seg)
+        if err:
+            raise RuntimeError(f"컷 렌더링 실패 {c['shot_id']}: {err}")
+        segs.append(seg)
+    video_only = work / "_video.mp4"
+    _join_video(segs, usable, video_only, work)
+
+    # 대사: 타임라인에 직접 배치 (J컷·L컷)
+    placements, cues, last_end, overlaps = [], [], 0.0, []
+    for c in usable:
+        s = c["shot"]
+        voices = sorted((media / "voice").glob(f"{glob_escape(s['shot_id'])}_*.mp3")) if (media / "voice").exists() else []
+        cursor = max(0.0, c["start"] + delay + c["audio_offset_sec"])
+        if voices and cursor < last_end - 0.05:
+            overlaps.append(s["shot_id"])
+        for k, d in enumerate(s.get("dialogue", [])):
+            v = voices[k] if k < len(voices) else None
+            vd = (_duration(v) or max(1.0, len(d["line"]) * 0.18)) if v else max(1.0, len(d["line"]) * 0.18)
+            if v:
+                placements.append((v, cursor))
+            end = min(cursor + vd, total)
+            if cursor < total:
+                cues.append((cursor, end, d["line"], d["character"]))
+            cursor = end + (0 if v else 0.2)
+        last_end = max(last_end, cursor)
+    dlg = work / "_dialogue.wav"
+    _dialogue_track(placements, total, dlg)
     out = media / name
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(out)],
-                   check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video_only), "-i", str(dlg), "-map", "0:v", "-map", "1:a",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", f"{total:.3f}", str(out)], check=True)
+    if overlaps:
+        print(f"  ⚠ 대사가 앞 컷 대사와 겹침: {', '.join(overlaps)} — 편집안의 audio_offset_sec·컷 길이를 확인하세요")
     if still_only:
-        print(f"애니매틱: {out} (콘티 {len(segs)}컷, {t:.0f}초) — 영상 생성 전에 이야기 흐름과 길이를 확인하세요")
+        print(f"애니매틱: {out} (콘티 {len(segs)}컷, {total:.0f}초) — 영상 생성 전에 이야기 흐름과 길이를 확인하세요")
         return out
     with (media / "편집표.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
-        w.writerow(["shot_id", "씬", "등급", "시작", "길이(초)", "소스", "소스 종류", "대사 파일", "효과음", "음악 큐"])
-        w.writerows(rows)
-    if not still_only:
-        write_srt(media / "subtitles.srt", cues)
-    still = sum(1 for r in rows if r[6] != "영상")
-    print(f"러프컷: {out} (컷 {len(segs)}개, {t:.0f}초, 정지화면 {still}컷) · 편집표: {media / '편집표.csv'}")
+        w.writerow(["shot_id", "씬", "등급", "시작", "길이(초)", "소스", "소스 종류", "대사 파일", "효과음", "음악 큐",
+                    "소스 in", "소스 out", "전환", "전환 길이", "대사 오프셋"])
+        for c in usable:
+            s = c["shot"]
+            voices = sorted((media / "voice").glob(f"{glob_escape(s['shot_id'])}_*.mp3")) if (media / "voice").exists() else []
+            w.writerow([s["shot_id"], s["scene"], s["tier"], _fmt_mmss(c["start"]), c["dur"],
+                        str((c["vid"] or c["img"]).relative_to(out_dir)), "영상" if c["vid"] else "콘티 정지화면",
+                        ", ".join(v.name for v in voices), s.get("sfx", ""), s.get("music_cue", ""),
+                        c["in_sec"] if c["vid"] else 0, c["out_sec"] if c["vid"] else c["dur"], c["transition"],
+                        c["transition_sec"], c["audio_offset_sec"]])
+    write_srt(media / "subtitles.srt", cues)
+    still = sum(1 for c in usable if not c["vid"])
+    print(f"러프컷: {out} (컷 {len(segs)}개, {total:.1f}초, 정지화면 {still}컷, 편집안 {'적용' if meta['has_plan'] else '기본 규칙'}"
+          f"{', 컬러 매칭 ' + str(len(grades)) + '컷' if grades else ''}) · 편집표: {media / '편집표.csv'}")
     return out
 
 

@@ -1,7 +1,7 @@
 # 제작진 멀티 에이전트 (Film Crew Agents)
 
-PD · 작가 · 감독 · 조연출 · 카메라 감독 · 조명감독 · 음향 감독 · 캐스팅 디렉터 · 로케이션 디렉터 · 미술감독,
-이렇게 10명의 Claude 에이전트가 회의하면서 **기획안 → 트리트먼트 → 제작 검토 → 시나리오 → 최종 기획안**을 만듭니다.
+PD · 작가 · 감독 · 조연출 · 카메라 감독 · 조명감독 · 음향 감독 · 음악감독 · 편집감독 · 생성 기술감독 · 캐스팅 디렉터 · 로케이션 디렉터 · 미술감독,
+이렇게 13명의 Claude 에이전트가 회의하면서 **기획안 → 트리트먼트 → 제작 검토 → 시나리오 → 최종 기획안**을 만듭니다.
 
 ## 설치 · 실행
 ```bash
@@ -18,12 +18,31 @@ python main.py "..." --dry-run                         # API 없이 흐름만 �
 |---|---|---|---|
 | 1차 기획 회의 | PD → 작가 → 감독 | PD가 지명(최대 4회) | `01_기획안_v1.md` (PD) |
 | 스토리·캐릭터 | 작가 → 감독 → 캐스팅 | 최대 4회 | `02_트리트먼트.md` (작가) |
-| 프리프로덕션 검토 | 조연출 → 로케이션 → 미술 → 카메라 → 조명 → 음향 | 최대 5회 | `03_제작검토노트.md` (조연출) |
+| 프리프로덕션 검토 | 조연출 → 로케이션 → 미술 → 카메라 → 조명 → 음향 → 음악 | 최대 5회 | `03_제작검토노트.md` (조연출) |
 | 시나리오 집필·리딩 | 작가 초고 → 감독 노트 → 조연출 | 최대 3회 | `04_시나리오.md` (작가 수정고) |
 | 최종 확정 | 감독 → 캐스팅 | — | `05_최종기획안.md` (PD) |
-| 비주얼·사운드 개발 | 감독 → 미술 → 카메라 → 조명 → 음향 → 조연출 | 최대 3회 | `06_비주얼사운드_바이블.md` (감독), `06_샷리스트.json` (조연출) |
+| 비주얼·사운드 개발 | 감독 → 캐스팅 → 미술 → 로케이션 → 카메라 → 조명 → 음향 → 음악 → 편집 → 생성 기술 → PD → 조연출 | 최대 3회 | `06_비주얼사운드_바이블.md` (감독), `06_샷리스트.json` (조연출) |
 
 전체 대화는 `회의록.md`에 남습니다.
+
+### 🧰 v0.4.0 부서 도구
+| 도구 | 담당 | 하는 일 |
+|---|---|---|
+| `takes.py plan·generate·select·use` | 조연출·감독·PD | 핵심 컷 멀티 테이크 (`media_config.json` takes.key_takes ≥ 2일 때, 추가 크레딧 승인 후) |
+| `casting.py expressions·audition·pick·voices` | 캐스팅 디렉터 | 표정 시트 기준 이미지, 음성 오디션(사람이 듣고 고름), 작품별 목소리 `media/voices.json` |
+| `colorscript.py` | 미술감독·조명감독 | 콘티/영상 컬러 스크립트 스트립과 팔레트(hex)·씬 계획 색 비교 |
+| `modelnotes.py export·candidates·add` | 생성 기술감독 | 모델별 프롬프트 요령·약점(`library/model_notes.json`), 작품이 끝나면 후보 → 승인된 것만 추가 |
+
+샷 리스트에 `shot_role`(커버리지: 리액션·인서트·컷어웨이), `onscreen_text`(화면 글자 — 생성하지 않고 마스터링에서 합성), `palette`·`color_script`,
+장소 `floor_plan`·`reverse_angle`(리버스 앵글 기준 이미지), 음악 큐 `hit_points`가 추가됐습니다. 기획안에는 품질 기준·리텐션 가설·오프닝 2안이 들어가고
+최종 컷 검수가 그 지점을 평가합니다(립싱크 항목 포함). 납품 폴더에 대사·음악·효과(D/M/E) 스템이 함께 나갑니다.
+
+### 🎬 장르 가이드 (`genres.py`, `library/genres.json`)
+1차 기획 회의가 끝나면 기획안의 장르로 `00_장르가이드.md`를 만듭니다 (바꾸기: `python genres.py set <폴더> thriller --secondary short_vertical`).
+장르 12종(시네마틱·드라마·로맨스·스릴러·호러·코미디·액션·SF·판타지·누아르·다큐·숏폼 세로)마다 카메라(샷·무빙·렌즈·앵글·구도)·조명(스타일·대비·색온도·셋업)·
+색(팔레트·채도·그레이드)·미술(공간·의상·질감·소품)·음악(편성·템포·화성·침묵)·사운드·편집(평균 컷 길이·전환)·연기·피할 것·네거티브·장르 QC 질문과
+바로 쓰는 영어 프롬프트 어휘가 있습니다. 회의(MiniMax·Claude)·샷 리스트(style/negative)·사운드 플랜·애니매틱 타이밍·편집안·최종 검수가 함께 읽고,
+마스터링에서 주 장르 룩을 아주 약하게(`edit.genre_look` 0.5, 0 = 끔, LUT를 쓰면 생략) 겁니다. 장르는 규칙이 아니라 출발점입니다.
 
 ## 구조
 - `roles.py` — 역할별 프로필: 창작 철학, 전문 기술, 항상 던지는 질문, 고유한 창작 제안, 협업 방식, 하지 말 것. 여기를 고치면 성격이 바뀝니다.
@@ -40,44 +59,69 @@ python main.py "..." --dry-run                         # API 없이 흐름만 �
 
 ## 구독(Pro/Max)으로 실행하기 — Claude Code 버전
 API 키 없이 Claude 구독 사용량 안에서 돌리는 버전입니다.
-- `.claude/agents/crew-*.md` — 역할 10명 (PD·작가·감독은 Opus, 나머지 부서는 Sonnet)
-- `.claude/skills/production-meeting/SKILL.md` — 회의 진행 순서
+- `.claude/agents/crew-*.md` — 역할 13명 (PD·작가·감독·미술·편집감독은 Opus, 나머지 부서(음악감독·생성 기술감독 포함)는 Sonnet)
+- `.claude/skills/story-factory/` — **마스터 에이전트**(진입점 하나): `SKILL.md`(상태 → 할 일), `meeting.md`(회의), `shotlist.md`(샷 리스트 형식), `production.md`(생성·QC·납품), `board.md`(제작 보드)
 
 ```bash
 cd film_crew_agents
 claude                       # 구독 계정으로 로그인
-> /production-meeting 서울의 마지막 공중전화 부스를 지키는 노인과 배달 라이더 청년. 30분 단편.
+> /story-factory 서울의 마지막 공중전화 부스를 지키는 노인과 배달 라이더 청년. 30분 단편.
 ```
 
-## 🚀 자동 파이프라인 (`pipeline.py`) — 기획부터 러프컷까지 한 번에
+## 🚀 자동 파이프라인 (`pipeline.py`) — 5구간
 ```bash
-python pipeline.py "서울의 마지막 공중전화 부스를 지키는 노인과 배달 라이더 청년. 3분 숏폼." --out output/내작품 --budget 30
-python pipeline.py --out output/내작품              # 중단된 곳부터 이어서 (끝난 단계·만든 파일은 건너뜀)
-python pipeline.py --out output/내작품 --yes        # 승인 질문 없이 끝까지 (예산 상한은 유지)
-python pipeline.py --out output/내작품 --stop-after qc         # 콘티 검수까지만
+python pipeline.py "서울의 마지막 공중전화 부스를 지키는 노인과 배달 라이더 청년. 3분 숏폼." --out output/내작품
+python pipeline.py --out output/내작품                         # 멈춘 곳부터 이어서 (끝난 단계·만든 파일은 건너뜀)
+python pipeline.py --out output/내작품 --stop-after images     # 이미지까지만
 python pipeline.py --out output/내작품 --redo video_general    # 특정 단계 다시
+python curate.py status output/내작품                          # 큐레이션 현황 (15_큐레이션현황.md)
 ```
-| 구분 | 단계 | 하는 일 | 산출물 |
-|---|---|---|---|
-| 기획·프리프로덕션 | `meeting` | 1~6단계 회의 (산출물이 있는 단계는 건너뜀) + 프롬프트 내보내기 | 01~06 문서, 샷 리스트, 엘리먼트 북 |
-| | `rights_check` | 대본·엘리먼트 단계의 권리·정책 사전 점검 (실존 인물, 상표, 기존 작품, 민감 요소) — 돈 쓰기 전에 | `12_컴플라이언스.md` |
-| 프로덕션 | `images` | 엘리먼트 기준 이미지 + 콘티 | `media/images/` |
-| | `qc` | 콘티 검수 + 엘리먼트 일관성 → 재생성 루프 | `07`, `08` |
-| | `voice` | 대사 음성 | `media/voice/` |
-| | `animatic` | 콘티 정지 화면 + 대사로 만든 애니매틱 (영상 생성 전에 흐름·길이 확인) | `media/animatic.mp4` |
-| | `video_general` | 일반 컷 영상 — **콘티를 첫 프레임으로 쓰는 image-to-video**, 금지 요소 전달, 동작이 이어지는 컷은 앞 컷 마지막 프레임에서 이어 생성 | `media/video/` |
-| | `video_qc` | 영상 시작·중간·끝 프레임 일관성 검사 → 불일치 컷만 재생성 | `08` |
-| | `video_key` | 핵심 컷 영상 (웹 수동 생성 지정 시 안내만) | `media/video/` |
-| | `sfx` | 컷별 효과음·앰비언스 | `media/sfx/` |
-| 포스트프로덕션 | `assemble` | 러프컷 + 편집표(CSV·EDL) + 자막 SRT | `rough_cut.mp4`, `편집표.edl`, `subtitles.srt` |
-| | `master` | 사운드 믹스(대사·효과음·음악, 대사 구간 음악 자동 낮춤) + LUT 색 보정(선택) + 자막 입히기 + 2패스 음량 정규화(-14 LUFS) | `master.mp4`, `master_nosub.mp4` |
-| QC | `final_review` | Claude가 완성본의 컷별 시작·끝 프레임을 보고 흐름·리듬·컷 연결·첫 3초·엔딩·자막 가독성 검수 | `13_최종컷검수.md` |
-| | `tech_qc` | 해상도·프레임레이트·코덱·길이, 검은 화면·멈춘 화면(의도한 정지 컷 제외)·무음, 통합 음량·트루 피크, 자막 읽기 속도·길이·겹침, 클립 길이 부족 | `11_기술QC.md` (실패 시 멈춤) |
-| | `compliance` | 완성본 기준 권리·정책 재점검 + AI 생성 고지 문구 + 플랫폼별 표기 설정 + 연령 적합성 | `12_컴플라이언스.md` (block이면 멈춤) |
-| 배급 | `deliver` | 16:9(유튜브) · 9:16(쇼츠·릴스·틱톡, 흐린 배경 채움) · 1:1(피드) 마스터, 화면비별 자막 재배치, AI 고지 엔딩 카드, 썸네일(Claude가 프레임·문구 선택), 제목·설명·태그·캡션·해시태그, 자막 파일, 체크섬, 업로드 체크리스트 | `media/deliver/`, `14_배급패키지.md` |
-| | `report` | PD 크레딧 효율 리포트 | `10_크레딧리포트.md` |
 
-단독 실행: `python post.py master|edl|mix <폴더>` · `python qc.py tech|final|compliance <폴더>` · `python deliver.py <폴더>`
+```
+① 기획        회의 1~6단계 → 권리 사전 점검
+② 이미지      [기준 이미지] ⟳ → 게이트 → [콘티 묶음] ⟳ → 🎬 시퀀스 검수 → 음성 → 애니매틱 → 🎞 애니매틱 리뷰(컷 길이 확정)
+③ 영상        [파일럿] ⟳ → 게이트 → [묶음] ⟳ …   (일반 컷 → 핵심 컷) → 🎬 시퀀스 검수 → (선택) 핵심 컷 멀티 테이크·선택
+④ 편집·색·사운드  편집안(편집감독) → 컬러 매칭·컬러 스크립트 → 러프컷 → 사운드 트랙 → 스파팅 → 마스터링(장르 룩·화면 글자 합성)
+⑤ QC·납품     최종 컷 검수(재생성 컷은 ③ 루프로) → 기술 QC → 컴플라이언스 → 배급 → 크레딧 리포트
+
+⟳ 큐레이션 루프 (묶음마다):
+   생성 → ① 기술 검사(자동·무료) → ② 1차 QC(MiniMax) → ③ 재생성 결정(Claude) → ④ 재생성 or 통과
+          깨진 파일·화면비·길이 부족·    인물·조명·왜곡·         후보만 보고 확정       누적 보완 문구로 다시,
+          빈/검은 화면·멈춘 영상         엘리먼트 일관성                                 컷당 최대 3회 → 넘으면 사람에게
+```
+
+| 구간 | 핵심 규칙 | 산출물 |
+|---|---|---|
+| ① 기획 | 회의 산출물이 있는 단계는 건너뜀. 돈 쓰기 전에 권리·정책 점검 | 01~06 문서, 샷 리스트, 엘리먼트 북, `12` |
+| ② 이미지 | **기준 이미지(인물·장소·소품)가 모두 통과해야 콘티를 만든다.** 콘티는 통과한 기준 이미지를 참조로 생성 | `media/images/`, `07`, `08`, `15` |
+| ③ 영상 | **파일럿(일반 2컷·핵심 1컷)이 통과해야 나머지를 만든다.** 콘티를 첫 프레임으로 image-to-video, 6컷씩 묶어 QC. 핵심 컷도 같은 루프 | `media/video/`, `08`, `15` |
+| ④ 편집·색·사운드 | 편집안대로 쓸 구간·전환·J/L컷, 씬별 기준 컷에 컬러 매칭, 효과음을 화면 움직임에 맞춤, 다음 씬 배경음 프리랩, 대사 구간 음악 자동 낮춤, -14 LUFS, 자막 | `17`~`20`, `rough_cut.mp4`, `master.mp4` |
+| ⑤ QC·납품 | 최종 컷 검수의 재생성 결정은 ③ 루프로 돌아감. 기술 QC 실패·컴플라이언스 block이면 멈춤 | `11`~`14`, `media/deliver/` |
+
+```
+🎬 시퀀스 검수 (씬의 컷이 다 모이면, 콘티 한 번·영상 한 번):
+   화면 방향 — 180도 축, 인물 좌우 위치, 시선 매칭, 이동 방향 (샷 리스트의 blocking과 비교)
+   컷 연결   — 동작 연결(앞 컷 끝 ↔ 다음 컷 시작 프레임), 점프컷, 카메라 무빙 방향 충돌
+   씬 구성   — 설정 컷, 샷 크기 흐름, 리액션·커버리지, 감정 정점, 빠진·중복 컷
+   연속성    — 조명·색·시간대, 의상·소품·헤어, 컷 길이·리듬
+   → 재생성할 컷은 같은 루프로 (Claude 결정), low는 기록만 · 결과 16_시퀀스검수.md
+```
+
+- **멈추는 곳은 세 종류뿐**: 생성(MCP 크레딧 확인 후), 재생성 결정(Claude가 후보만 확인), 에스컬레이션(같은 컷이 3번 실패 — 정의를 고치거나 그대로 사용).
+- 루프 조정: `media_config.json`의 `curation`(`max_attempts`, `pilot_video_general`, `pilot_video_key`, `batch_video`, `batch_images`).
+- 수동 조치: `python curate.py accept|retake|reset <폴더> <이름> [--track video]`. 버린 결과물은 `media/rejected/<이름>__v<회차>`에 남는다.
+- 검수 기록은 트랙별: 이미지 `media/review.json`, 영상 `media/review_video.json`.
+
+### 다른 계열 모델 연동 (선택)
+- **Gemini 영상 검수 (Gemini CLI, API 키 불필요)**: 영상 일관성·최종 시사 1차 검수를 영상 전체로 한다. PC에서
+  `npm i -g @google/gemini-cli` → `gemini` 실행 → **Login with Google**(개인 계정). 무료 사용분 입력은 Google 제품 개선에 쓰일 수 있음을
+  확인한 뒤 `credit_policy.json`의 `llm.gemini.free_tier_confirmed`를 `true`로. 확인: `python gemini.py ping`.
+  API 키 방식은 `llm.gemini.via`를 `api`로. 안 되면 자동으로 MiniMax 프레임 검수로 돌아간다. 영상은 파일당 20MB까지(CLI).
+- **Codex 교차 검수**: `npm i -g @openai/codex` → `codex login`(ChatGPT 구독 로그인). 시나리오·컴플라이언스에 2차 의견이 붙는다
+  (`python crosscheck.py script|compliance <폴더>`, 파이프라인은 자동). API 키 로그인이면 과금을 막기 위해 부르지 않는다.
+- 상태: `python llm.py status <폴더>`
+
+단독 실행: `python edit.py timing|animatic|plan|show <폴더>` · `python grade.py match <폴더>` · `python sound.py spot <폴더>` · `python post.py master|edl|mix <폴더>` · `python qc.py tech|final|compliance <폴더>` · `python deliver.py <폴더>`
 
 ### 🎧 사운드 트랙 (`sound.py`)
 6단계 회의 끝에 음향 감독이 **사운드 플랜**(`06_사운드플랜.md/.json`)을 씁니다: 작품 음악 테마, 음악 큐(M1, M2…: 시작·끝 컷, 서사 기능, 분위기·템포·악기, 페이드), 의도적 침묵 구간, 씬별 배경음, 컷별 효과음(행동 시점 offset).
@@ -86,7 +130,7 @@ python pipeline.py --out output/내작품 --redo video_general    # 특정 단�
 |---|---|---|
 | 음악 | 큐 구간에 깔고 페이드 인/아웃, 짧으면 반복, **대사가 나오면 자동으로 낮춤(더킹)** | `manual_suno`(기본: Suno·MiniMax 웹·ElevenLabs 웹) · `minimax_music`(API, `music-2.5+` 연주곡 — ※2026-08-20 이후 신규 가입 불가) · `elevenlabs_music`(API, 형식 미확인) |
 | 배경음 | 씬 길이만큼 반복, 씬 경계 크로스페이드, 대사 때 살짝 낮춤 → 컷 단절감을 소리로 이어 줌 | `elevenlabs_sfx`(API) · `manual_sfx` |
-| 효과음 | 컷 시작 + offset 시점에 단발로 | `elevenlabs_sfx`(API) · `manual_sfx` |
+| 효과음 | 클립의 offset 시점 → **스파팅**(`sound.py spot`)이 화면 움직임이 시작되는 프레임에 맞추고, 편집에서 잘린 구간을 반영 | `elevenlabs_sfx`(API) · `manual_sfx` |
 
 ```bash
 python sound.py plan|estimate|export|generate|import|mix output/내작품
@@ -114,7 +158,7 @@ python sound.py import output/내작품 --from ~/Downloads   # 파일명에 M1 /
   - 견적: Higgsfield는 견적 도구, Runway는 공개 단가표(`price_table`), Kling은 견적 도구가 없어 첫 작업의 잔액 차이로 단가를 실측
   - `python credits.py status|balance|plan|pending|check|record output/<작품>`
 - **결제 차단**: `.claude/settings.json`이 Higgsfield·Runway 요금제/구매 화면, GPU 대여, 자동 충전 도구를 막고(deny), 세 서비스의 모든 생성 도구는 매번 승인(ask)을 받게 합니다.
-- **진행**: `python pipeline.py --out output/<작품>` → 세션의 Claude·MCP가 할 일이 나오면 멈추고 `media/handoff.md`에 할 일을 씀 → 처리 후 같은 명령으로 이어서. 세션에서는 "영상까지 만들어줘"라고 하면 `mcp-production` 스킬이 이 흐름을 따라갑니다.
+- **진행**: `python pipeline.py --out output/<작품>` → 세션의 Claude·MCP가 할 일이 나오면 멈추고 `media/handoff.md`에 할 일을 씀 → 처리 후 같은 명령으로 이어서. 세션에서는 "영상까지 만들어줘"라고 하면 story-factory 마스터가 이 흐름을 따라갑니다.
 - 기준 견적 (2026-11-28, Higgsfield): 이미지 2 · Hailuo 2.3 Fast 6초 4 · Kling 3.0 Pro 5초 7.5 · Seedance 2.5 5초 35 크레딧
 
 ## 🗂 웹 제작 보드 — 단계별 대화·결과물 확인과 부분 수정
@@ -187,7 +231,7 @@ python media.py generate output/내작품 --what voice
   - 잔액 부족(1008), 인증 오류, 할당량 초과가 나면 Claude로 넘기고 잠시 MiniMax를 부르지 않습니다.
   - 호출 횟수 한도는 작품당 300회, 5시간 창마다 80회입니다.
 - **사용 기록**: 작품별 `media/llm_ledger.json`에 남고, `python llm.py status output/<작품>`으로 확인합니다. 회의록.jsonl에는 발언마다 `llm` 필드가 붙고, 크레딧 리포트에도 요약이 들어갑니다.
-- **구독 세션**에서는 `/production-meeting`이 발언마다 `llm.py route`로 담당을 확인합니다. MiniMax 담당이면 `llm.py turn`으로, Claude 담당이면 crew-* 서브에이전트로 발언을 받습니다.
+- **구독 세션**에서는 story-factory 마스터가 발언마다 `llm.py route`로 담당을 확인합니다. MiniMax 담당이면 `llm.py turn`으로, Claude 담당이면 crew-* 서브에이전트로 발언을 받습니다.
 
 ## 프로덕션~배급도 같은 구조: MiniMax 1차 작업 → Claude 핵심 결정
 | 단계 | MiniMax (자동, 대량) | Claude (핵심 결정) |
@@ -195,6 +239,10 @@ python media.py generate output/내작품 --what voice
 | 콘티·영상 검수 | 이미지·영상 프레임 1차 검수, 엘리먼트 일관성 점수 (MiniMax-M3 이미지 이해) | 재생성 후보만 보고 재생성 확정 (크레딧 지출 결정) |
 | PD 크레딧 검토 | — | 단계별 진행·절감안 판단 |
 | 사운드 | 사운드 플랜 (음악 큐·배경음·효과음) | — |
+| 애니매틱 리뷰 (영상 전) | — | 컷 길이·정지 화면·연기 지시 확정 (감독·편집감독) |
+| 편집안 | — | 쓸 구간·전환·J/L컷 (편집감독) |
+| 핵심 컷 멀티 테이크 (`takes.py`, 기본 꺼짐) | 추가 영상 크레딧 (PD·사용자 승인) | 컷당 2~3테이크 → 감독이 선택 (21_테이크선택.md) |
+| 컬러 스크립트 (`colorscript.py`) | — | 콘티·영상 스트립 + 계획 색 대비 (23_컬러스크립트.md) |
 | 최종 시사 | 컷별 1차 평가 | 재생성 제안 컷만 결정 |
 | 컴플라이언스 | 1차 위험 점검 초안 | 판정 확정 (문제가 있을 때, 완성본은 항상) |
 | 배급 | 썸네일 프레임 선택·제목·설명·태그, **다국어 자막·문구** (`subtitle_langs`, 기본 en·ja·zh) | — |
@@ -214,7 +262,7 @@ cd D:\story_factory && 설치_Windows.bat
 - MiniMax M Plan 키: `setx MINIMAX_API_KEY "sk-cp-…"` (새 터미널부터 적용). `llm.py`와 `media.py`가 이 값을 씁니다.
 - Claude는 구독으로 쓰므로 `ANTHROPIC_API_KEY`는 넣지 않습니다 (넣으면 API 모드로 과금됨).
 
-**3. Claude Code로 실행** — PC의 Claude 데스크톱 앱(Claude Code) 또는 터미널 `claude`로 `D:\story_factory`를 열고 `/production-meeting`, `python pipeline.py --out output/<작품>`.
+**3. Claude Code로 실행** — PC의 Claude 데스크톱 앱(Claude Code) 또는 터미널 `claude`로 `D:\story_factory`를 열고 `/story-factory`, `python pipeline.py --out output/<작품>`.
 - Higgsfield·Kling AI·Runway는 claude.ai 계정에 연결한 커넥터라 같은 계정으로 로그인하면 PC에서도 보입니다(`/mcp`로 확인). 안 보이면 claude.ai 설정의 커넥터를 확인하세요.
 - 생성 승인·결제 차단 설정(`.claude/settings.json`)과 크레딧 정책(`credit_policy.json`)은 폴더에 들어 있어 그대로 적용됩니다.
 

@@ -82,7 +82,9 @@ PHASES: list[Phase] = [
         title="1차 기획 회의",
         goal="작품의 콘셉트, 장르, 타깃, 플랫폼·포맷, 로그라인을 확정한다.",
         opening=[
-            ("pd", "프로젝트 개요를 바탕으로 기획 의도, 타깃, 포맷·분량, 예산 규모 가정을 제시하고 회의를 연다."),
+            ("pd", "프로젝트 개요를 바탕으로 기획 의도, 타깃, 포맷·분량, 예산 규모 가정을 제시하고 회의를 연다. "
+                   "완성도 기준이 될 레퍼런스 3개(장르·톤·리듬의 느낌만 — 장면을 베끼지 않는다)와 각각에서 가져올 한 가지, "
+                   "리텐션 가설(첫 3초 훅, 15초 지점, 중간 이탈 위험 지점, 마지막 여운)을 함께 제시한다."),
             ("writer", "이 개요로 가능한 이야기 방향 2~3가지를 로그라인 형태로 제안한다."),
             ("director", "작가의 제안 중 연출적으로 가장 매력적인 방향과 톤앤매너를 제시한다."),
         ],
@@ -90,7 +92,9 @@ PHASES: list[Phase] = [
         deliverable=(
             "pd", "01_기획안_v1.md",
             "지금까지의 논의를 정리해 '기획안 v1'을 마크다운으로 작성한다. 포함: 제목(가제), 장르, 포맷·분량, "
-            "타깃, 기획 의도, 로그라인, 핵심 콘셉트, 톤앤매너, 주요 인물 개요, 예산 규모 가정, 미결 사항.",
+            "타깃, 기획 의도, 로그라인, 핵심 콘셉트, 톤앤매너, 주요 인물 개요, 예산 규모 가정, "
+            "품질 기준(레퍼런스 3개와 각각에서 가져올 한 가지), '## 리텐션 가설' 표(| 시점(초) | 지점 | 관객이 남는 이유·이탈 위험 |: 첫 3초, 15초, 중간, 마지막), "
+            "오프닝 2안(첫 3초를 무엇으로 열지 두 가지와 PD 추천), 미결 사항.",
         ),
     ),
     Phase(
@@ -119,7 +123,8 @@ PHASES: list[Phase] = [
             ("art", "공간·소품·의상의 비주얼 콘셉트와 컬러 팔레트, 세트 제작 필요 여부를 제시한다."),
             ("dop", "촬영 콘셉트(화면비, 렌즈, 무빙)와 핵심 씬의 샷 아이디어, 장비 요구를 말한다."),
             ("gaffer", "주요 씬의 조명 콘셉트와 야간·실내 등 조명 난이도, 필요한 조건을 말한다."),
-            ("sound", "동시녹음 리스크가 있는 장소, 사운드 디자인·음악 방향을 제안한다."),
+            ("sound", "동시녹음 리스크가 있는 장소, 사운드 디자인 방향을 제안한다."),
+            ("composer", "음악 콘셉트를 제안한다: 장르 관례 대비 방향, 테마 선율 아이디어와 주 악기, 음악을 쓸 곳과 비울 곳."),
         ],
         free_turns=5,
         deliverable=(
@@ -170,13 +175,22 @@ VISUAL_PHASE = Phase(
     title="비주얼·사운드 개발 회의",
     goal="최종 시나리오를 영상·이미지·음성 생성이 가능한 샷 단위로 쪼개고, 컷마다 생성 모델 등급(핵심/일반)을 정한다.",
     opening=[
-        ("director", "비주얼 스타일 바이블(화면 톤, 색감, 질감, 레퍼런스 느낌)을 확정하고, 감정적으로 가장 중요한 '핵심 컷'이 될 장면들을 지목한다."),
+        ("director", "비주얼 스타일 바이블(화면 톤, 색감, 질감, 레퍼런스 느낌)을 확정하고, 감정적으로 가장 중요한 '핵심 컷'이 될 장면들을 지목한다. "
+                     "핵심 컷마다 연기 디렉션(시작 상태 → 행동 동사 → 끝 상태, 미세 표정)을 제시한다."),
         ("casting", "인물 엘리먼트를 정의한다. 고정 요소(나이·체형, 얼굴, 헤어, 피부, 고유 특징 1~2개)와 씬 구간별 의상 변형을 정하고, 인물끼리 실루엣·헤어·의상 색이 확실히 구분되게 한다."),
         ("art", "작품 팔레트(색 3~5개)와 컬러 스크립트, 인물별 의상 변형의 구체 묘사(색·재질·상태), 소품 엘리먼트(형태·크기, 색, 재질, 디테일)와 이야기에 따른 상태 변화, 화면에 나오면 안 되는 금지 요소를 정의한다."),
         ("location", "장소 엘리먼트를 정의한다. 고정 요소(공간 구조, 재질, 랜드마크, 색감, 시대감)와 씬별 시간대·날씨·조명 변형을 정하고, 공간 수를 줄이는 변주 방안을 낸다."),
-        ("dop", "씬별 샷 구성(샷 크기, 렌즈, 앵글, 무빙 하나, 길이)을 영어 촬영 용어로 제안한다. 한 컷 5~10초, 무빙은 한 컷에 하나, 시선 방향 연결을 지킨다."),
-        ("gaffer", "씬별 조명 문구(광원 위치, 색, 그림자 질감)를 정한다. 같은 씬의 모든 컷에 그대로 쓸 수 있는 한 줄로."),
-        ("sound", "인물별 목소리 설정(나이, 음색, 속도, 감정 톤), 대사별 말투 지시, 씬별 앰비언스·효과음·음악 큐(시작·끝 컷)를 정리한다."),
+        ("dop", "씬별 샷 구성(샷 크기, 렌즈, 앵글, 무빙 하나와 속도, 심도·초점, 길이)과 컷마다 시작·끝 프레임 구도를 영어 촬영 용어로 제안한다. "
+                "한 컷 5~10초, 무빙은 한 컷에 하나, 시선 방향 연결을 지킨다."),
+        ("gaffer", "씬별 조명 문구를 정한다 (셋업 이름 → 키 라이트 광원·방향 → 빛의 질 → 색온도 → 대비비 → 보조광·림·실용 광원 → 분위기). "
+                   "같은 씬의 모든 컷에 그대로 쓸 수 있는 한 줄로, 씬마다 컬러 매칭 기준 컷도 지목한다."),
+        ("sound", "인물별 목소리 설정(나이, 음색, 속도, 감정 톤), 대사별 말투 지시, 씬별 앰비언스·효과음과 시그니처 사운드를 정리한다."),
+        ("composer", "작품 테마 선율과 인물 모티프, 장르 관례를 바탕으로 한 편성·템포(BPM)·화성, 큐 시트(큐마다 시작·끝 컷, 들어오고 빠지는 방식, 히트 포인트, "
+                     "음악을 비울 침묵 구간)를 제안하고, 큐마다 영어 연주곡 프롬프트 초안을 낸다."),
+        ("editor", "편집 관점에서 씬별 목표 평균 컷 길이와 리듬, 컷마다 필요한 핸들(앞뒤 여유), 대사 장면의 J/L컷·리액션 컷, "
+                   "전환(cut/dissolve/dip)을 쓸 곳, 늘어지거나 빠듯한 컷을 짚는다."),
+        ("techsup", "00_모델노트.md를 바탕으로 컷 유형별 모델 배정을 제안하고, 깨지기 쉬운 컷(손·접촉·군중·글자·빠른 동작)과 대안(구도 단순화, 정지 화면, 인서트), "
+                    "모델별 프롬프트 문법 주의점을 짚는다."),
         ("pd", "생성 크레딧 배분을 정한다. 크레딧을 집중할 컷(첫 3초, 감정의 정점, 마지막 컷)과 가장 싸게 처리할 컷(설정·전환 컷, 정지 화면으로 충분한 컷)을 지목하고, 목표 완성 1초당 비용과 핵심 컷 비율 상한을 제시한다."),
         ("ad", "핵심 컷과 일반 컷 비율(보통 2:8), 예상 컷 수, 생성 순서(캐릭터 시트 → 콘티 → 검수 → 일반 컷 시험 → 전체 → 핵심 컷), 편집 여유 길이를 제안한다."),
     ],
@@ -185,7 +199,7 @@ VISUAL_PHASE = Phase(
         "director", "06_비주얼사운드_바이블.md",
         "논의를 정리한 '비주얼·사운드 바이블'을 작성한다. 포함: 스타일 바이블(영어 style_prompt 한 줄 포함), 금지 요소, "
         "엘리먼트 정의(인물: 고정 요소·씬별 의상·목소리 / 장소: 고정 요소·시간대·날씨 변형 / 소품: 고정 요소·상태 변화), 컬러 스크립트, 씬별 조명 문구, "
-        "사운드·음악 방향, 핵심 컷 목록과 선정 이유, 컷 연결 원칙.",
+        "사운드·음악 방향, 핵심 컷 목록과 선정 이유, 핵심 컷 연기 디렉션, 편집 리듬(씬별 목표 평균 컷 길이·전환 원칙), 컷 연결 원칙.",
     ),
 )
 PHASES.append(VISUAL_PHASE)
@@ -195,6 +209,18 @@ SHOTLIST_SCHEMA = {
     "properties": {
         "style_prompt": {"type": "string", "description": "모든 이미지·영상 프롬프트에 공통으로 붙일 영어 스타일 문구 (톤·질감·필름룩·팔레트)"},
         "negative_prompt": {"type": "string", "description": "모든 생성에서 피할 요소 (영어). 예: text, watermark, logo, extra fingers, distorted face"},
+        "palette": {"type": "array", "description": "작품 팔레트 3~5색 (미술감독) — 컬러 스크립트·컬러 매칭 점검 기준",
+                    "items": {"type": "object", "properties": {
+                        "name": {"type": "string", "description": "색 이름 (영어, 프롬프트에 쓰는 말)"},
+                        "hex": {"type": "string", "description": "#RRGGBB"},
+                        "use": {"type": "string", "description": "쓰임 (한국어: 인물 고유 색, 위협, 회상 등)"}},
+                        "required": ["name", "hex", "use"], "additionalProperties": False}},
+        "color_script": {"type": "array", "description": "씬마다 지배 색과 감정 (미술감독·조명감독) — 모든 씬",
+                         "items": {"type": "object", "properties": {
+                             "scene": {"type": "integer"}, "dominant": {"type": "string", "description": "지배 색 이름 (영어)"},
+                             "hex": {"type": "string", "description": "#RRGGBB (화면 전체 평균에 가까운 색: 어두운 씬은 어둡게)"},
+                             "mood": {"type": "string", "description": "감정 (한국어)"}},
+                             "required": ["scene", "dominant", "hex", "mood"], "additionalProperties": False}},
         "characters": element_schema("character"),
         "locations": element_schema("location"),
         "props": element_schema("prop"),
@@ -215,6 +241,22 @@ SHOTLIST_SCHEMA = {
                     "camera": {"type": "string", "description": "샷 크기·렌즈·앵글·무빙 하나 (영어 촬영 용어)"},
                     "lighting": {"type": "string", "description": "광원 위치·색·그림자 질감 (영어, 같은 씬은 같은 문구)"},
                     "continuity": {"type": "string", "description": "앞 컷과 맞춰야 할 의상·소품·위치·시선 방향 메모 (한국어)"},
+                    "blocking": {"type": "string", "description": (
+                        "화면 방향 (영어): 인물마다 화면 왼쪽/오른쪽 위치, 얼굴·시선이 향하는 쪽, 이동 방향, 카메라가 축(180도 선)의 어느 쪽인지. "
+                        "예: 'MINA screen-left facing right, looks at OLDMAN off-screen right; walks left-to-right; camera on south side of the axis'. "
+                        "같은 씬은 같은 축을 지키고, 축을 넘는 컷은 'crosses the axis on purpose: <이유>'라고 적는다. 인물이 없으면 피사체 이동 방향")},
+                    "performance": {"type": "string", "description": (
+                        "연기 디렉션 (영어): 시작 상태 → 행동 동사 → 끝 상태, 미세 표정(시선·호흡·입술·손). 결과 형용사(sad) 대신 보이는 행동. "
+                        "예: 'starts staring at the phone, slowly turns it face down, ends looking out the window; micro-expression: jaw tightens, "
+                        "one slow exhale'. 인물이 없으면 피사체의 변화")},
+                    "start_frame": {"type": "string", "description": "첫 프레임 (영어): 샷 크기·구도·인물 자세. 콘티 이미지가 이 프레임을 그린다"},
+                    "end_frame": {"type": "string", "description": "끝 프레임 (영어): 무빙과 동작이 끝난 구도·자세. 다음 컷과 이어지는 지점"},
+                    "shot_role": {"type": "string", "enum": ["establishing", "main", "reaction", "insert", "cutaway"], "description": (
+                        "컷의 편집 역할: establishing(설정 컷), main(이야기를 끄는 주 컷), reaction(듣는 사람·반응), insert(손·소품 디테일), "
+                        "cutaway(공간·상징 컷). 대사 씬에는 reaction이나 insert를 최소 하나 — 편집에서 길이를 조절하고 말이 넘어가는 순간을 덮는다")},
+                    "onscreen_text": {"type": "string", "description": (
+                        "화면 속 글자(간판·문자 메시지·편지·자막 타이틀)가 필요하면 한국어 원문, 없으면 빈 문자열. "
+                        "생성 이미지·영상에는 글자를 그리지 않고 후반에 합성한다(프롬프트에는 'blank sign' 등 빈 자리만)")},
                     "chain_from_previous": {"type": "boolean", "description": "같은 씬의 앞 컷 마지막 프레임에서 이어 생성할지 (동작이 끊기지 않고 이어지는 컷만 true)"},
                     "image_prompt": {"type": "string", "description": "콘티 이미지용 영어 프롬프트"},
                     "video_prompt": {"type": "string", "description": "영상 생성용 영어 프롬프트 (동작과 카메라 무빙 포함)"},
@@ -232,13 +274,14 @@ SHOTLIST_SCHEMA = {
                     "music_cue": {"type": "string"},
                 },
                 "required": ["shot_id", "scene", "summary", "tier", "duration_sec", "characters", "location", "props",
-                             "emotion", "camera", "lighting", "continuity", "chain_from_previous",
+                             "emotion", "camera", "lighting", "continuity", "blocking", "performance", "start_frame", "end_frame",
+                             "chain_from_previous", "shot_role", "onscreen_text",
                              "image_prompt", "video_prompt", "dialogue", "sfx", "music_cue"],
                 "additionalProperties": False,
             },
         },
     },
-    "required": ["style_prompt", "negative_prompt", "characters", "locations", "props", "shots"],
+    "required": ["style_prompt", "negative_prompt", "palette", "color_script", "characters", "locations", "props", "shots"],
     "additionalProperties": False,
 }
 
@@ -303,7 +346,9 @@ class CrewMeeting:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
     def _context_block(self) -> str:
-        return "## 프로젝트 개요\n" + self.brief + "\n\n## 지금까지의 회의록\n" + (
+        import genres
+        g = genres.guide_text(self.out_dir)  # 장르 가이드 (작품 폴더의 00_장르가이드.md, 있을 때만)
+        return "## 프로젝트 개요\n" + self.brief + ("\n\n" + g if g else "") + "\n\n## 지금까지의 회의록\n" + (
             "\n\n".join(self.transcript) if self.transcript else "(아직 없음)"
         )
 
@@ -432,6 +477,12 @@ class CrewMeeting:
         self.stage = phase.key
         self._log(header, kind="stage", body=f"{phase.title} — {phase.goal}")
 
+        if phase.key == "visual":  # v0.4.0 생성 기술감독이 읽을 모델 노트 (작품 폴더로 복사)
+            import modelnotes
+            try:
+                modelnotes.export(self.out_dir)
+            except Exception as e:
+                print(f"모델 노트 건너뜀: {e}")
         for role, instr in phase.opening:
             self._turn(role, instr, long=(phase.key == "script" and role == "writer"), kind="opening")
 
@@ -452,6 +503,11 @@ class CrewMeeting:
             (self.out_dir / filename).write_text(doc, encoding="utf-8")
             print(f"\n\033[32m💾 저장: {self.out_dir / filename}\033[0m")
 
+        if phase.key == "concept":  # v0.3.1 장르 가이드 (기획안의 장르로 자동 지정, 바꾸려면 python genres.py set)
+            import genres
+            gs = genres.ensure(self.out_dir)
+            self._log(f"_(장르 가이드: {', '.join(gs)} → 00_장르가이드.md — 이후 부서별 관례의 출발점)_")
+
         if phase.key == "visual":
             self.build_shotlist()
             import sound
@@ -469,6 +525,8 @@ class CrewMeeting:
         if self.dry_run:
             data = {
                 "style_prompt": "cinematic, 35mm film look, muted teal and amber palette",
+                "palette": [{"name": "faded red", "hex": "#A23B32", "use": "부스·그리움"}, {"name": "sodium amber", "hex": "#D98E3A", "use": "가로등"}],
+                "color_script": [{"scene": 1, "dominant": "sodium amber", "hex": "#4A3A2A", "mood": "그리움"}],
                 "negative_prompt": "text, watermark, logo, extra fingers, distorted face",
                 "characters": [{
                     "name": "노인", "summary": "부스를 지키는 마지막 사람", "voice": "70대 남성, 낮고 느린 목소리",
@@ -481,7 +539,10 @@ class CrewMeeting:
                     "attributes": {"structure": "single phone booth on a narrow street corner", "materials": "rusted red steel, scratched plexiglass",
                                    "landmarks": "faded payphone sign", "palette": "faded red, concrete grey", "era": "contemporary Seoul"},
                     "variants": [{"id": "dusk", "scenes": [1], "time_of_day": "dusk", "weather": "clear",
-                                  "lighting": "warm sodium streetlight from right"}]}],
+                                  "lighting": "warm sodium streetlight from right"}],
+                    "floor_plan": "booth on the north-east corner, street runs east-west along the south side; camera A: south sidewalk facing north (main), "
+                                  "camera B: inside the booth facing south (reverse)",
+                    "reverse_angle": False}],
                 "props": [{
                     "name": "동전 지갑", "summary": "아내의 유품",
                     "attributes": {"shape_size": "palm-sized coin purse", "color": "dark chestnut brown with brass clasp",
@@ -491,7 +552,14 @@ class CrewMeeting:
                     {"shot_id": f"S01-{i:02d}", "scene": 1, "summary": "모의 샷", "tier": "key" if i == 1 else "general",
                      "duration_sec": 8, "characters": ["노인"], "location": "공중전화 부스", "props": ["동전 지갑"],
                      "emotion": "그리움", "camera": "medium shot, 35mm, eye level, slow push-in",
-                     "lighting": "warm sodium streetlight from right, soft shadows", "continuity": "", "chain_from_previous": i == 2,
+                     "lighting": "warm sodium streetlight from right, soft shadows", "continuity": "",
+                     "blocking": "old man screen-right facing left toward the booth; camera on the street side of the axis",
+                     "performance": "starts glancing at the booth, takes one hesitant step, ends with a hand resting on the door; "
+                                    "micro-expression: lips press together, one slow exhale",
+                     "start_frame": "medium shot, old man screen-right in profile, booth screen-left",
+                     "end_frame": "medium shot, old man's hand on the booth door, face in three-quarter view",
+                     "chain_from_previous": i == 2,
+                     "shot_role": ["establishing", "main", "reaction"][i - 1], "onscreen_text": "",
                      "image_prompt": "old phone booth at dusk",
                      "video_prompt": "slow push-in on an old phone booth at dusk",
                      "dialogue": [{"character": "노인", "line": "아직 여기 있구먼.", "delivery": "낮게, 혼잣말처럼"}] if i == 1 else [],
@@ -516,7 +584,18 @@ class CrewMeeting:
                 "(5) continuity에 앞 컷과 맞춰야 할 점을 적는다. "
                 "(6) 컷 길이는 편집 여유를 위해 대사·동작보다 1~2초 길게. "
                 "(7) 각 씬의 첫 컷은 공간을 보여 주는 설정 컷으로. "
-                "(8) 앞 컷의 동작이 그대로 이어지는 컷(같은 위치에서 계속 걷기 등)만 chain_from_previous를 true로, 앵글이 바뀌는 컷은 false."
+                "(8) 앞 컷의 동작이 그대로 이어지는 컷(같은 위치에서 계속 걷기 등)만 chain_from_previous를 true로, 앵글이 바뀌는 컷은 false. "
+                "(9) performance는 감독의 연기 디렉션을 영어로: 시작 상태 → 행동 동사 → 끝 상태, 미세 표정. 결과 형용사(sad) 대신 보이는 행동. "
+                "(10) start_frame·end_frame은 카메라 감독의 시작·끝 구도(샷 크기, 인물 위치·자세). 콘티 image_prompt는 start_frame 순간을 그린다. "
+                "(11) lighting은 조명감독의 순서로: 셋업 이름 → 키 라이트 광원·방향 → 빛의 질 → 색온도 → 대비비 → 보조광·림·실용 광원 → 분위기. "
+                "(12) 장르 가이드가 있으면 style_prompt에 장르의 색·그레이드 어휘를, negative_prompt에 장르 네거티브를 더한다(회의 결정과 충돌하면 결정이 우선). "
+                "'cinematic', '4K' 같은 막연한 말 대신 보이는 것(광원, 렌즈, 무빙)을 쓴다. "
+                "(13) shot_role로 커버리지를 설계한다: 대사 씬마다 reaction 또는 insert 컷을 하나 이상 두고(보통 general, 정지 화면으로 충분하면 그렇게), "
+                "편집감독이 길이를 조절하고 대사 사이를 덮을 수 있게 한다. "
+                "(15) palette는 미술감독의 작품 팔레트(색 이름+hex+쓰임), color_script는 씬마다 지배 색(hex는 화면 평균에 가까운 밝기로)과 감정. "
+                "(16) 장소의 floor_plan에 방위 기준 배치와 이름 붙인 카메라 위치를 쓰고 blocking의 축과 맞춘다. 마주 보는 대화가 있는 장소는 reverse_angle을 true로, "
+                "리버스 컷의 camera에는 'reverse'를 쓴다. "
+                "(14) 화면 속 글자는 onscreen_text에만 쓰고 image_prompt·video_prompt에는 글자를 넣지 않는다(빈 간판·빈 화면으로)."
             )
             with self.client.beta.messages.stream(
                 model=MODEL,
