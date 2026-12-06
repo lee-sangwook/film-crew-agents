@@ -1,7 +1,7 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 3784.74,
+      "credits": 3762.74,
       "at": "2026-12-06T07:05:38"
     },
     "kling": {
@@ -1452,6 +1452,62 @@
       "name": "E01R_M3_music",
       "credits": 4.0,
       "job_id": ""
+    },
+    {
+      "at": "2026-12-06T15:21:56",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c07b",
+      "credits": 1.5,
+      "job_id": "8169c31f-7653-4a07-b8c8-34ab4632187c"
+    },
+    {
+      "at": "2026-12-06T15:21:56",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c14",
+      "credits": 1.5,
+      "job_id": "72126a96-c12f-45ad-8b30-17e049a6cae8"
+    },
+    {
+      "at": "2026-12-06T15:21:56",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c04b",
+      "credits": 1.5,
+      "job_id": "332a8983-9054-40bf-903a-04fbae495e3a"
+    },
+    {
+      "at": "2026-12-06T15:33:03",
+      "service": "higgsfield",
+      "name": "E02R 영상 c07b 4s",
+      "credits": 4.0,
+      "job_id": "8150a44a-f822-4491-89eb-0735a5e21510"
+    },
+    {
+      "at": "2026-12-06T15:33:03",
+      "service": "higgsfield",
+      "name": "E02R 영상 c14 4s",
+      "credits": 4.0,
+      "job_id": "dcc63e76-9d01-4a22-9156-774cc3b8d9c6"
+    },
+    {
+      "at": "2026-12-06T15:33:03",
+      "service": "higgsfield",
+      "name": "E02R 영상 c04b 4s",
+      "credits": 4.0,
+      "job_id": "f327fc6f-ba6d-44cd-887e-5210e6ef6700"
+    },
+    {
+      "at": "2026-12-06T15:33:57",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c04b 재시도",
+      "credits": 1.5,
+      "job_id": "5f0a1e72-c368-4452-9ab4-d9a40dc30033"
+    },
+    {
+      "at": "2026-12-06T15:37:48",
+      "service": "higgsfield",
+      "name": "E02R 영상 c04b 재시도 4s",
+      "credits": 4.0,
+      "job_id": "66b423d5-5c38-4958-9a48-75af06b55348"
     }
   ]
 }
