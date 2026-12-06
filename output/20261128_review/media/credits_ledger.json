@@ -1,7 +1,7 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 3762.74,
+      "credits": 3708.24,
       "at": "2026-12-06T07:05:38"
     },
     "kling": {
@@ -9,7 +9,7 @@
       "at": "2026-11-29T11:03:18"
     },
     "runway": {
-      "credits": 2116.0,
+      "credits": 2108.0,
       "at": "2026-11-30T15:02:50"
     },
     "tapnow": {
@@ -1508,6 +1508,146 @@
       "name": "E02R 영상 c04b 재시도 4s",
       "credits": 4.0,
       "job_id": "66b423d5-5c38-4958-9a48-75af06b55348"
+    },
+    {
+      "at": "2026-12-06T16:15:53",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c00b",
+      "credits": 1.5,
+      "job_id": "d8010b0b-4c4e-4735-9939-246b8179c028"
+    },
+    {
+      "at": "2026-12-06T16:15:54",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c01",
+      "credits": 1.5,
+      "job_id": "547969af-dba1-49b4-b169-1fc000ebdb33"
+    },
+    {
+      "at": "2026-12-06T16:15:55",
+      "service": "higgsfield",
+      "name": "E02R 콘티 B1",
+      "credits": 1.5,
+      "job_id": "4dac1958-1e11-41cd-a6ff-d99321b6db07"
+    },
+    {
+      "at": "2026-12-06T16:15:55",
+      "service": "higgsfield",
+      "name": "E02R 콘티 B1b",
+      "credits": 1.5,
+      "job_id": "833fc061-a0a1-4565-9369-8a48eb57a3e9"
+    },
+    {
+      "at": "2026-12-06T16:15:57",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c02",
+      "credits": 1.5,
+      "job_id": "ce51e69f-8efb-4133-8064-d156c354e414"
+    },
+    {
+      "at": "2026-12-06T16:15:58",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c03",
+      "credits": 1.5,
+      "job_id": "e3f9025d-9ad1-4b23-bdd7-9b7bd406d705"
+    },
+    {
+      "at": "2026-12-06T16:15:59",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c04",
+      "credits": 1.5,
+      "job_id": "1e42b71e-d034-4b01-9028-a2ea1ed39d8e"
+    },
+    {
+      "at": "2026-12-06T16:16:00",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c12",
+      "credits": 1.5,
+      "job_id": "b739150f-db66-492d-9f1c-7cfac76a10a2"
+    },
+    {
+      "at": "2026-12-06T16:16:01",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c13b",
+      "credits": 1.5,
+      "job_id": "e2ace31e-2664-4f45-b1cf-2a7437c4718b"
+    },
+    {
+      "at": "2026-12-06T21:20:28",
+      "service": "higgsfield",
+      "name": "E02R 영상 c00b 4s",
+      "credits": 4.0,
+      "job_id": "5b69c046-4529-4387-835c-be16b8485c0a"
+    },
+    {
+      "at": "2026-12-06T21:20:29",
+      "service": "higgsfield",
+      "name": "E02R 영상 c01 4s",
+      "credits": 4.0,
+      "job_id": "519d3fd9-c089-4e82-bb22-6ad40c5922f7"
+    },
+    {
+      "at": "2026-12-06T21:20:30",
+      "service": "higgsfield",
+      "name": "E02R 영상 B1 6s",
+      "credits": 6.0,
+      "job_id": "723da373-febc-4084-838b-ebd112fcacea"
+    },
+    {
+      "at": "2026-12-06T21:20:31",
+      "service": "higgsfield",
+      "name": "E02R 영상 B1b 4s",
+      "credits": 4.0,
+      "job_id": "8e577eea-7aec-43cc-9635-4241a04f2465"
+    },
+    {
+      "at": "2026-12-06T21:20:32",
+      "service": "higgsfield",
+      "name": "E02R 영상 c03 5s",
+      "credits": 5.0,
+      "job_id": "2dec503d-4a86-49a0-a13f-af4d91e57d65"
+    },
+    {
+      "at": "2026-12-06T21:20:33",
+      "service": "higgsfield",
+      "name": "E02R 영상 c04 5s",
+      "credits": 5.0,
+      "job_id": "43f20dfb-06a6-4eb8-adf3-e51d4f23eba2"
+    },
+    {
+      "at": "2026-12-06T21:20:33",
+      "service": "higgsfield",
+      "name": "E02R 영상 c12 5s",
+      "credits": 5.0,
+      "job_id": "da7441b8-3ae9-43d9-9e9d-f19440b3f947"
+    },
+    {
+      "at": "2026-12-06T21:20:47",
+      "service": "higgsfield",
+      "name": "E02R 영상 c13b 4s",
+      "credits": 4.0,
+      "job_id": "240eff56-5378-4afd-b0b8-f35b94685ad4"
+    },
+    {
+      "at": "2026-12-06T21:21:30",
+      "service": "runway",
+      "name": "E02R_M2 피아노",
+      "credits": 4.0,
+      "job_id": "62a9f808-ddd7-42eb-be9a-5d4d43da7a31"
+    },
+    {
+      "at": "2026-12-06T21:21:30",
+      "service": "runway",
+      "name": "E02R_M3 첼로",
+      "credits": 4.0,
+      "job_id": "2af427c0-2644-4493-9c71-4bc284550cb6"
+    },
+    {
+      "at": "2026-12-06T21:24:09",
+      "service": "higgsfield",
+      "name": "E02R 영상 B1b 재촬영(화면 밖 대사 포함) 4s",
+      "credits": 4.0,
+      "job_id": "fe072152-6f32-423e-8633-b2c1df3772fb"
     }
   ]
 }
