@@ -152,19 +152,23 @@ def build(name):
         ch += f",volume={db}dB,adelay={ms}|{ms}[s{idx}]"
         fc.append(ch); labs.append(f'[s{idx}]')
     fc.append(''.join(labs) + f"amix=inputs={len(labs)}:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=11[aout]")
-    fc.append('[0:v]' + ','.join(vf) + '[vout]')
+    # 소리와 화면을 한 그래프에서 같이 돌리면 무음 구간 위 효과음·음악이 빠지는 문제(v2) → 2패스로 분리
     fcp = f'{A.T}/{name}_fc.txt'; open(fcp, 'w').write(';\n'.join(fc))
+    wav = f'{A.T}/{name}_mix.wav'
+    r = A.run(['ffmpeg', '-v', 'error', '-y'] + inputs + ['-filter_complex_script', fcp, '-map', '[aout]', '-ar', '48000', wav])
+    if r.returncode: print(r.stderr[-3000:]); sys.exit(1)
+    vfp = f'{A.T}/{name}_vf.txt'; open(vfp, 'w').write('[0:v]' + ','.join(vf) + '[vout]')
     out = f'{V}/rough/{name}.mp4'
-    r = A.run(['ffmpeg', '-v', 'error', '-y'] + inputs + ['-filter_complex_script', fcp, '-map', '[vout]', '-map', '[aout]',
+    r = A.run(['ffmpeg', '-v', 'error', '-y', '-i', cat, '-i', wav, '-filter_complex_script', vfp, '-map', '[vout]', '-map', '1:a',
                '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',
-               '-ar', '48000', '-movflags', '+faststart', out])
+               '-ar', '48000', '-shortest', '-movflags', '+faststart', out])
     if r.returncode: print(r.stderr[-3000:]); sys.exit(1)
     json.dump({'timeline': starts, 'subs': subs, 'music': [m[:4] for m in music], 'sfx': [s[:4] for s in sfx]},
               open(f'{V}/rough/{name}_edl.json', 'w'), indent=1, ensure_ascii=False)
     print(name, round(A.dur(out), 2), 'cuts', len(starts), 'ASL', round(total / len(starts), 2), 'subs', len(subs))
     for a, d, c, _ in starts: print(f'  {a:6.2f} {d:5.2f} {c}')
-    for f in os.listdir(A.T):
-        if f.endswith(('.mp4', '.txt')): os.remove(f'{A.T}/{f}')
+    for f in ([] if os.environ.get('KEEP') else os.listdir(A.T)):
+        if f.endswith(('.mp4', '.txt', '.wav')): os.remove(f'{A.T}/{f}')
 
 
 if __name__ == '__main__':
