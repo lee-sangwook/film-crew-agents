@@ -1,5 +1,16 @@
 # 변경 기록
 
+## v0.4.2-beta (2026-12-06) — Antigravity 실행자 (Kling 생성·영상 1차 QC)
+사용자 PC의 Google Antigravity(Kling AI MCP 연결)에 Kling 생성과 영상 1차 검수를 맡긴다. Antigravity는 데스크톱 프로그램이라 파이프라인이 직접 부르지 못해 파일로 주고받는다.
+- **`antigravity.py`** (`enable`·`disable`·`status`): PC마다 켜고 끈다(`local_settings.json`, git 제외 · 환경 변수 `STORY_FACTORY_ANTIGRAVITY`가 우선).
+  켜지 않은 PC에서는 예전처럼 기존 에이전트가 맡는다 (Kling 생성: 세션 Claude + MCP, 영상 1차 QC: llm 배분대로 MiniMax·Gemini·Claude)
+- **Kling 생성**: MCP 작업 중 service가 kling인 것(기본 배정: 핵심 컷 영상)을 `media/antigravity/kling_<단계>.md|json` 지시서로 넘기고 멈춤.
+  같은 단계의 다른 서비스 작업(Higgsfield·Runway)은 세션 Claude가 그대로. 크레딧 확인·기록은 같은 `credits.py` 절차, 유료 결제 금지
+- **영상 1차 QC**: 큐레이션 루프의 영상 1차 QC를 `media/antigravity/video_qc.md` 지시서(프레임 3장·기준 이미지·샷 의도·체크리스트)로 넘기고,
+  Antigravity가 `media/review_video.json`에 `by: "antigravity"`로 판정. retake는 MiniMax·Gemini 1차 판정처럼 Claude가 확정(크레딧이 드는 결정)
+- **Antigravity 작업 공간 파일**: `.agents/rules/story-factory.md`(작품 폴더 밖 금지·결제 금지·프롬프트 그대로·스스로 재생성 금지),
+  워크플로 `.agents/workflows/kling-generate.md`(`/kling-generate`), `.agents/workflows/video-qc.md`(`/video-qc`)
+
 ## v0.4.1-beta (2026-12-06) — 시네마틱 사전 (Cinematique 3단 프로덕션 파이프라인)
 사용자가 정리한 시트 'Cinematique 3단 프로덕션 파이프라인 정리'를 library로 옮기고 부서별로 연결했다.
 이미지 프롬프트와 영상 프롬프트를 어떻게 나눠야 하는지에 대한 규칙이 없어서, 영상에 외형·조명을 다시 써 얼굴·배경이 흔들리거나 다축 무빙이 섞이는 문제가 있었다.

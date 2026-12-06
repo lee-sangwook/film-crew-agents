@@ -151,9 +151,23 @@ class Pipeline:
         if not todo:
             print(f"  {stage}: MCP 생성 작업이 모두 끝났습니다.")
             return
+        import antigravity  # v0.4.2 이 PC에서 켜져 있으면 Kling 작업은 Antigravity가 (다른 PC에서는 예전처럼 세션 Claude가)
+        ag, todo = antigravity.split_jobs(todo)
+        ag_note = ""
+        if ag:
+            tp = antigravity.kling_task(self.out, stage, ag)
+            ag_note = (f"\n\n**Kling {len(ag)}건({', '.join(j['name'] for j in ag)})은 Antigravity가 맡습니다** — "
+                       f"Antigravity에서 `/kling-generate` (지시서 `{tp.relative_to(self.out).as_posix()}`). 이 작업들은 여기서 만들지 않습니다.")
+            if not todo:
+                self.handoff(f"Antigravity — Kling 생성 {STAGE_KO.get(stage, stage)} {len(ag)}건", f"""
+이 PC에서는 Kling 생성을 Antigravity가 맡습니다 (`python antigravity.py status`).
+1. Antigravity에서 이 저장소를 열고 `/kling-generate` 를 실행합니다. 지시서: `{tp.relative_to(self.out).as_posix()}`
+2. Antigravity가 영상을 `media/video/<컷>.mp4`에 저장하고 크레딧을 `credits.py record`로 기록하면, 여기서 다시 실행합니다.
+   다시 실행하면 기술 검사 → 1차 QC로 이어집니다.
+(이 PC에서 Antigravity를 쓰지 않으려면 `python antigravity.py disable` 후 다시 실행 — 세션 Claude가 Kling MCP로 만듭니다)""")
         st = credits.status(self.out)
         self.handoff(f"MCP 생성 — {STAGE_KO.get(stage, stage)} {len(todo)}건", f"""
-작업 목록: `media/mcp_jobs/{stage}.json` (남은 것: `python credits.py pending {self.out} --stage {stage}`)
+작업 목록: `media/mcp_jobs/{stage}.json` (남은 것: `python credits.py pending {self.out} --stage {stage}`){ag_note}
 현재 크레딧: {json.dumps(st, ensure_ascii=False)}
 
 순서 (story-factory 스킬의 production.md — 작업마다 service 필드의 서비스를 쓴다):
@@ -356,6 +370,14 @@ class Pipeline:
         import llm
         sl, only = self.shotlist, set(names)
         refs = {n for n, *_ in media.references(sl)}
+        import antigravity
+        if track == "video" and antigravity.active("video_qc"):  # v0.4.2 이 PC에서는 영상 1차 QC를 Antigravity가
+            tp = antigravity.video_qc_task(self.out, stage, names)
+            self.handoff(f"Antigravity — {STAGE_KO[stage]} 1차 QC {len(names)}컷", f"""
+1. Antigravity에서 `/video-qc` 를 실행합니다. 지시서: `{tp.relative_to(self.out).as_posix()}` (프레임은 이미 media/frames/에 뽑아 둠)
+2. Antigravity가 `{curate.review_path(self.out, track).relative_to(self.out).as_posix()}`에 컷별 판정(by: "antigravity")을 쓰면 여기서 다시 실행합니다.
+   retake 판정은 크레딧이 드는 결정이라 다음 실행에서 Claude가 확정합니다.
+(이 PC에서 Antigravity를 쓰지 않으려면 `python antigravity.py disable`)""")
         try:
             if track == "images":
                 media.review(self.out, sl, only=only)
@@ -403,7 +425,7 @@ class Pipeline:
         media.consistency(self.out, sl, include_video=True, only=only, frames_only=True, kind="review")
         rv = curate._reviews(self.out, track)  # Claude가 다시 지적하지 않은 후보는 통과
         for n in names:
-            if n in rv and rv[n].get("by") in ("minimax", "gemini"):
+            if n in rv and rv[n].get("by") in ("minimax", "gemini", "antigravity"):
                 rv[n].update(verdict="pass", by="claude")
         curate._write_reviews(self.out, track, rv)
 

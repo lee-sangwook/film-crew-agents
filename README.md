@@ -37,6 +37,17 @@ python main.py "..." --dry-run                         # API 없이 흐름만 �
 장소 `floor_plan`·`reverse_angle`(리버스 앵글 기준 이미지), 음악 큐 `hit_points`가 추가됐습니다. 기획안에는 품질 기준·리텐션 가설·오프닝 2안이 들어가고
 최종 컷 검수가 그 지점을 평가합니다(립싱크 항목 포함). 납품 폴더에 대사·음악·효과(D/M/E) 스템이 함께 나갑니다.
 
+### 🛰️ Antigravity 실행자 (v0.4.2, `antigravity.py`)
+Antigravity(Kling AI MCP 연결)가 설치된 PC에서 **Kling 생성**과 **영상 1차 QC**를 맡깁니다. 그 PC에서 한 번만:
+
+```
+python antigravity.py enable            # 두 역할 모두 (하나만: --roles kling 또는 --roles video_qc)
+```
+
+파이프라인이 해당 단계에서 지시서(`output/<작품>/media/antigravity/`)를 만들고 멈추면, Antigravity에서 이 저장소를 열고 `/kling-generate` 또는 `/video-qc`를 실행한 뒤
+`python pipeline.py --out <작품>`을 다시 실행합니다. 켜지 않은 PC(다른 PC)에서는 기존 에이전트가 그대로 맡습니다. 끄기: `python antigravity.py disable`.
+Antigravity가 읽는 규칙·워크플로: `.agents/rules/story-factory.md`, `.agents/workflows/`. 재생성(retake) 확정은 Claude가 합니다.
+
 ### 🎞️ 시네마틱 사전 (v0.4.1, `cine.py`, `library/cinematique.json`)
 Cinematique 3단 프로덕션 파이프라인: **S1 키프레임 고정**(구도·조명·질감 — 콘티) → **S2 비디오 모션**(1축 무빙·단일 동작·끝 0.5초 정지 — 영상) → **S3 시퀀스 편집**(축·J/L컷·단일 LUT).
 기법 150개(CW·LT·CP·ED·ST·FX·GS)와 렌즈·필름 스톡·LUT·카메라를 코드로 고르고, 샷 리스트에 룩 바이블(`look_bible`)과 컷별 기법 코드(`techniques`)를 남깁니다.
