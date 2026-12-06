@@ -21,7 +21,7 @@ description: Story Factory 마스터 에이전트 — 영상 작품 하나를 �
 | `media/handoff.md`가 있음 | 거기 적힌 일을 하고 `python pipeline.py` 다시 실행 | `production.md` |
 | 회의가 끝났고 사용자가 생성을 요청 | `python pipeline.py` | `production.md` |
 | 단계가 끝남·파이프라인이 멈춤 | 제작 보드 자동 업데이트 (묻지 않고) | `board.md` |
-| 크레딧·진행 상황 질문 | `python credits.py status <폴더>`, `python projects.py status`, `python curate.py status <폴더>`, `python edit.py show <폴더>` | — |
+| 크레딧·진행 상황 질문 | `python credits.py status <폴더>`, `python projects.py status`, `python curate.py status <폴더>`, `python edit.py show <폴더>`, `python takes.py plan <폴더>`, `python casting.py voices <폴더>` | — |
 
 ## 2. 절대 규칙
 - **유료 결제·충전·플랜 변경을 하지 않는다.** 생성 전에는 잔액 → 견적 → `credits.py check` → (필요하면) 사용자 승인. 크레딧이 모자라면 멈추고 알린다.

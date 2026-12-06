@@ -39,7 +39,7 @@ STAGES = [
     # ② 이미지 (기준 이미지 → 콘티, 큐레이션 루프) · 음성 · 애니매틱 → 애니매틱 리뷰(영상 크레딧 전 컷 길이 확정)
     "images", "voice", "animatic", "animatic_review",
     # ③ 영상 (파일럿 → 묶음, 큐레이션 루프)
-    "video_general", "video_key",
+    "video_general", "video_key", "key_takes",
     # ④ 편집·색·사운드: 편집안 → 컬러 매칭 → 러프컷 → 사운드(실제 타임라인 기준) → 스파팅 → 마스터
     "edit_plan", "grade", "assemble", "sound", "spotting", "master",
     # ⑤ QC·납품
@@ -58,6 +58,7 @@ STAGE_KO = {
     "rights_check": "권리·정책 사전 점검 (대본·엘리먼트)", "animatic": "애니매틱 (콘티+음성)", "sound": "사운드 트랙 (음악·배경음·효과음)",
     "master": "마스터링 (사운드 믹스·자막·음량)", "final_review": "최종 컷 검수", "tech_qc": "기술 QC",
     "compliance": "컴플라이언스 (완성본)", "deliver": "배급 패키지",
+    "key_takes": "핵심 컷 멀티 테이크 (추가 생성·선택, 설정에서 켤 때만)",
 }
 PCFG = media.CONFIG.get("pipeline", {})
 
@@ -441,6 +442,7 @@ start_fade_sec, end_fade_sec, rhythm_notes)만 돌려 달라고 합니다.
     def grade(self) -> None:
         import grade as grade_mod
         grade_mod.match(self.out)
+        self._colorscript("video")
         flags = grade_mod.flagged(self.out)
         if flags:
             self.note(f"컬러 매칭 한계 {len(flags)}컷 ({', '.join(flags[:6])}) — 20_컬러매칭.md. 기준 컷을 바꾸거나(`python grade.py ref`) "
@@ -498,6 +500,7 @@ MiniMax 1차 점검 결과: `{first}` — 이를 검토해 판정을 확정합�
 
     def animatic(self) -> None:
         media.assemble(self.out, self.shotlist, still_only=True, name="animatic.mp4")
+        self._colorscript("images")
         if not self.yes and "video_general" in self.approve:
             print("  애니매틱을 확인하세요 (media/animatic.mp4). 이야기 흐름·컷 길이가 괜찮으면 영상 단계로 넘어갑니다.")
 
@@ -522,6 +525,46 @@ crew-director에게 결과 폴더 `{self.out}`의 `media/qc/animatic_timing.md`(
         if not d.get("ready", True) and not self.yes:
             raise StopPipeline("애니매틱 리뷰: 영상 생성 전에 고칠 점이 있습니다 — 17_애니매틱리뷰.md의 '먼저 고칠 것'. "
                                "고친 뒤 그대로 진행하려면 media/qc/animatic_review.json의 ready를 true로 바꾸고 다시 실행하세요.")
+
+    def _colorscript(self, source: str) -> None:
+        """컬러 스크립트 스트립 (v0.4.0, 크레딧 없음). 실패해도 제작을 막지 않는다."""
+        try:
+            import colorscript
+            colorscript.build(self.out, source)
+        except Exception as e:
+            self.note(f"컬러 스크립트 건너뜀: {e}")
+
+    def key_takes(self) -> None:
+        """핵심 컷 멀티 테이크 (v0.4.0). takes.key_takes가 2 이상일 때만. 추가 생성은 크레딧이 늘어나므로 사용자·PD 승인을 받는다."""
+        import takes
+        import llm
+        if int(takes.CFG["key_takes"]) <= 1 and not takes.pending_select(self.out):
+            return
+        pl = takes.plan(self.out, quiet=True)
+        todo = [r for r in pl["shots"] if r["extra"] > 0]
+        if todo and (self.mcp or any(r["manual"] for r in todo)):
+            self.handoff("핵심 컷 추가 테이크 (MCP·웹 생성 — 크레딧 추가, 사용자 승인 후)", f"""
+대상: {', '.join(f"{r['shot_id']}(+{r['extra']})" for r in todo)}. 사용자에게 추가 크레딧(견적)을 보여 주고 승인을 받은 뒤
+credits.py 절차대로 같은 프롬프트(`media/manifest.json` 또는 샷 리스트)로 만들어 `{self.out}/media/takes/<컷>/take2.mp4`, take3.mp4 … 로 저장합니다
+(지금 영상은 take1로 먼저 복사: 없으면 `media/video/<컷>.mp4` → `media/takes/<컷>/take1.mp4`).
+승인하지 않으면 media_config.json의 takes.key_takes를 1로 두고 다시 실행합니다.""")
+        if todo:
+            if not self.yes and input(f"  핵심 컷 추가 테이크 {sum(r['extra'] for r in todo)}건, 약 {pl['usd']:.2f}달러 — 진행할까요? (y/N) ").strip().lower() != "y":
+                self.note("멀티 테이크: 추가 생성 보류 (takes.key_takes를 1로 하면 이 단계를 건너뜀)")
+                return
+            r = takes.generate(self.out, assume_yes=True, budget=self.budget, workers=self.workers)
+            if r["failed"]:
+                self.note(f"추가 테이크 실패 {len(r['failed'])}컷: {', '.join(r['failed'])}")
+        if takes.pending_select(self.out):
+            try:
+                takes.select(self.out, dry_run=self.dry_run)
+            except llm.NeedsClaude:
+                self.handoff("핵심 컷 테이크 선택 (감독 crew-director — 세션 Claude)", f"""
+crew-director에게 결과 폴더 `{self.out}`의 `06_샷리스트.json`(performance·emotion·start/end_frame·blocking)과
+테이크 프레임 `media/takes/<컷>/frames/take<N>_a|b|c.jpg`(시작·중간·끝)를 읽게 하고 takes.py TAKE_SCHEMA 형식 JSON
+(choices[] — shot_id, take, scores[테이크별 1~10], reason)만 받습니다. 기준: 연기·감정 → 동작 자연스러움(모핑) → 구도 → 앞뒤 컷 연결.
+받은 JSON에 `"_by": "claude"`를 붙여 `media/takes/choice.json`으로 저장하고 `python takes.py apply {self.out} {self.out}/media/takes/choice.json`
+(또는 컷마다 `python takes.py use {self.out} <컷> <번호>`).""")
 
     def sound(self) -> None:
         import sound as snd
@@ -607,6 +650,12 @@ title_ko, title_en, description_ko(AI 생성 고지 포함), tags, short_caption
 
     def report(self) -> None:
         p = pdbudget.report(self.out, self.shotlist, self.budget)
+        try:  # v0.4.0 작품이 끝날 때 모델 노트 후보 (library 추가는 사용자 승인 후 modelnotes.py add)
+            import modelnotes
+            modelnotes.candidates(self.out)
+            self.note("모델 노트 후보: 24_모델노트후보.md — 여러 작품에 통할 것만 사용자 승인 후 library에 추가")
+        except Exception as e:
+            self.note(f"모델 노트 후보 건너뜀: {e}")
         import llm
         with p.open("a", encoding="utf-8") as f:
             f.write("\n## 기획 단계 LLM 배분 (PD)\n```\n" + llm.status(self.out) + "\n```\n")

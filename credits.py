@@ -156,6 +156,8 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
         if fixes.get(name):
             prompt = f"{prompt} {fixes[name]}"
         r = R[kind_route]
+        import modelnotes  # v0.4.0 생성 기술감독의 모델 노트 (승인된 prompt_suffix만)
+        prompt = modelnotes.apply_prompt(prompt, r.get("model", ""))
         params = {"model": r["model"], **r.get("params", {}), **(extra or {})}
         if r["tool"] in ("generate_image", "generate_video"):
             params.setdefault("aspect_ratio", ar)
@@ -175,6 +177,9 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
                 f = media._find_any(out / "media" / "images", name)
                 if f and shot_uses(s, kind, el["name"]) and variant_for(el, kind, s.get("scene")) is v:
                     use.append(f.relative_to(out).as_posix())
+                elif f and v and v.get("_reverse") and shot_uses(s, kind, el["name"]) and \
+                        "reverse" in (s.get("camera", "") + " " + s.get("blocking", "")).lower():
+                    use.insert(0, f.relative_to(out).as_posix())  # 리버스 컷은 반대 방향 배경을 먼저 참조
             add("storyboard_image", s["shot_id"], f"media/images/{s['shot_id']}.png", media.build_prompt(sl, s, "image"),
                 reference_images=use[:4])
     elif stage in ("video_general", "video_key"):
@@ -188,7 +193,10 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
             add(stage, s["shot_id"], f"media/video/{s['shot_id']}.mp4", prompt,
                 {"duration": _fit(r.get("durations", [5, 10]), s["duration_sec"])}, first)
     elif stage == "voice":
-        voices = {c["name"]: c.get("voice", "") for c in sl.get("characters", [])}
+        import casting  # 음성 오디션으로 확정한 목소리(media/voices.json)가 있으면 함께 넘긴다
+        pv = casting.project_voices(out)
+        voices = {c["name"]: c.get("voice", "") + (f" (확정 목소리: {pv[c['name']]})" if pv.get(c["name"]) else "")
+                  for c in sl.get("characters", [])}
         for s in sl["shots"]:
             for i, d in enumerate(s.get("dialogue", []), 1):
                 add("voice", f"{s['shot_id']}_{i:02d}_{d['character']}", f"media/voice/{s['shot_id']}_{i:02d}_{d['character']}.mp3",

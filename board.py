@@ -72,10 +72,12 @@ DOCS = {
     "16_시퀀스검수.md": ("16", "qc", False),
     "17_애니매틱리뷰.md": ("17", "voice", False), "18_편집안.md": ("18", "assemble", False),
     "19_사운드스파팅.md": ("19", "sound", False), "20_컬러매칭.md": ("20", "assemble", False),
+    "21_테이크선택.md": ("21", "video", False), "22_음성오디션.md": ("22", "voice", False),
+    "23_컬러스크립트.md": ("23", "assemble", False), "24_모델노트후보.md": ("24", "report", False),
 }
 PIPE_TO_STAGE = {"meeting": "visual", "rights_check": "rights_check", "images": "images", "qc": "qc",
                  "voice": "voice", "animatic": "voice", "animatic_review": "voice", "video_general": "video", "video_qc": "video",
-                 "video_key": "video", "sound": "sound", "assemble": "assemble", "master": "master",
+                 "video_key": "video", "key_takes": "video", "sound": "sound", "assemble": "assemble", "master": "master",
                  "edit_plan": "assemble", "grade": "assemble", "spotting": "sound",
                  "final_review": "final_review", "tech_qc": "tech_qc", "compliance": "compliance",
                  "deliver": "deliver", "report": "report"}
@@ -90,7 +92,7 @@ def slug(x: str) -> str:
 # ---------------------------------------------------------------- 회의 기록 읽기
 ROLE_BY_NAME = {"PD": "pd", "작가": "writer", "감독": "director", "조연출": "ad", "카메라 감독": "dop",
                 "조명감독": "gaffer", "음향 감독": "sound", "캐스팅 디렉터": "casting", "로케이션 디렉터": "location",
-                "미술감독": "art", "편집감독": "editor", "음악감독": "composer"}
+                "미술감독": "art", "편집감독": "editor", "음악감독": "composer", "생성 기술감독": "techsup"}
 TITLE_TO_STAGE = {"1차 기획 회의": "concept", "스토리·캐릭터 개발 회의": "story", "프리프로덕션 부서 검토 회의": "prepro",
                   "시나리오 집필 및 리딩": "script", "최종 기획 확정": "final", "비주얼·사운드 개발 회의": "visual"}
 

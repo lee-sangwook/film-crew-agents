@@ -199,6 +199,13 @@ FINAL_SCHEMA = {
                 "note": {"type": "string"}},
                 "required": ["shot_id", "score", "note"], "additionalProperties": False},
         },
+        "retention": {
+            "type": "array", "description": "기획의 리텐션 가설 지점마다(없으면 첫 3초·15초·중간·마지막) 관객을 붙잡는 정도",
+            "items": {"type": "object", "properties": {
+                "sec": {"type": "number", "description": "완성본 기준 시점(초)"}, "point": {"type": "string"},
+                "score": {"type": "integer", "description": "1~5 (5=이탈 없음)"}, "note": {"type": "string"}},
+                "required": ["sec", "point", "score", "note"], "additionalProperties": False},
+        },
         "notes": {
             "type": "array",
             "items": {
@@ -206,7 +213,7 @@ FINAL_SCHEMA = {
                 "properties": {
                     "shot_id": {"type": "string"},
                     "issue": {"type": "string", "enum": ["continuity", "screen_direction", "color_jump", "pacing",
-                                                         "story_clarity", "subtitle", "visual_defect", "other"]},
+                                                         "story_clarity", "subtitle", "visual_defect", "lip_sync", "other"]},
                     "detail": {"type": "string"},
                     "action": {"type": "string", "enum": ["trim", "extend", "reorder", "regenerate", "recolor", "keep"]},
                     "prompt_fix": {"type": "string", "description": "regenerate일 때 영어 보완 문구"},
@@ -216,9 +223,23 @@ FINAL_SCHEMA = {
             },
         },
     },
-    "required": ["score", "hook", "ending", "pacing", "emotion", "notes"],
+    "required": ["score", "hook", "ending", "pacing", "emotion", "retention", "notes"],
     "additionalProperties": False,
 }
+
+
+def retention_hypothesis(out: Path) -> str:
+    """기획안(최종 > v1)의 '리텐션 가설' 섹션과 품질 기준·오프닝 섹션 (v0.4.0). 없으면 빈 문자열."""
+    import re
+    for name in ("05_최종기획안.md", "01_기획안_v1.md"):
+        p = out / name
+        if not p.exists():
+            continue
+        t = p.read_text(encoding="utf-8")
+        parts = [m.group(0).strip() for m in re.finditer(r"(?ms)^#{2,3}\s*[^\n]*(리텐션|품질 기준|오프닝)[^\n]*\n.*?(?=^#{1,3}\s|\Z)", t)]
+        if parts:
+            return f"## 기획의 품질 기준·리텐션 가설 ({name})\n" + "\n\n".join(parts)[:4000]
+    return ""
 
 
 def final_review(out: Path) -> dict | None:
@@ -236,7 +257,7 @@ def final_review(out: Path) -> dict | None:
     sl = json.loads((out / "06_샷리스트.json").read_text(encoding="utf-8"))
     shots = {s["shot_id"]: s for s in sl["shots"]}
     checks = "\n".join(f"[{ROLES[k]['name']}] " + " / ".join(ROLES[k]["qc"])
-                       for k in ("pd", "director", "editor", "dop", "gaffer", "sound", "composer", "ad"))
+                       for k in ("pd", "director", "editor", "dop", "gaffer", "sound", "composer", "techsup", "ad"))
     import genres
     gq = genres.qc_questions(out)
     if gq:
@@ -247,8 +268,9 @@ def final_review(out: Path) -> dict | None:
         "색감 튐, 인물·의상 연속성, 흐름과 리듬, 이야기 전달, 화면 자막 가독성, "
         "첫 3초 후킹과 마지막 여운을 평가하고 컷별 조치를 제안하세요. 문제가 없는 컷은 notes에 넣지 않습니다.\n"
         "결함만 보지 말고 핵심 컷과 감정이 약한 컷은 emotion에 감정 목표 달성도(1~5)를 매깁니다. "
-        "편집으로 풀 수 있는 문제(늘어짐·급함·컷 포인트)는 regenerate가 아니라 trim/extend/reorder로 제안합니다(재생성보다 싸다).\n\n"
-        f"검수 기준:\n{checks}")}]
+        "편집으로 풀 수 있는 문제(늘어짐·급함·컷 포인트)는 regenerate가 아니라 trim/extend/reorder로 제안합니다(재생성보다 싸다).\n"
+        "retention에는 기획의 리텐션 가설 지점마다(가설이 없으면 첫 3초·15초·중간·마지막) 관객이 남을지 1~5로 매기고, 품질 기준 레퍼런스에서 가져오기로 한 것이 보이는지 note에 씁니다.\n\n"
+        f"검수 기준:\n{checks}\n\n{retention_hypothesis(out)}")}]
     for label, path in frames:
         sid = label.rsplit("_", 1)[0]
         s = shots.get(sid, {})
@@ -294,6 +316,9 @@ def final_review(out: Path) -> dict | None:
         lines += [f"## 감정 목표 달성도 (평균 {avg:.1f} / 5)", "| 컷 | 감정 목표 | 달성도 | 메모 |", "|---|---|---|---|",
                   *[f"| {e['shot_id']} | {shots.get(e['shot_id'], {}).get('emotion', '')} | {e['score']} | {e['note']} |"
                     for e in sorted(data["emotion"], key=lambda e: e["score"])], ""]
+    if data.get("retention"):
+        lines += ["## 리텐션 가설 점검", "| 시점 | 지점 | 붙잡는 정도 | 메모 |", "|---|---|---|---|",
+                  *[f"| {r['sec']:g}초 | {r['point']} | {r['score']} / 5 | {r['note']} |" for r in sorted(data["retention"], key=lambda r: r["sec"])], ""]
     lines += ["| 컷 | 문제 | 내용 | 조치 |", "|---|---|---|---|"]
     lines += [f"| {n['shot_id']} | {n['issue']} | {n['detail']} | {n['action']} |" for n in data["notes"]]
     (out / "13_최종컷검수.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

@@ -34,6 +34,8 @@
 | 1차 QC (MiniMax 불가 시) | handoff에 적힌 파일을 Read로 보고 `media/review.json`(이미지)·`media/review_video.json`(영상)에 `{name, verdict, issues, prompt_fix, emotion_score, by: "claude"}` |
 | 애니매틱 리뷰 (영상 직전) | crew-director(필요하면 crew-editor 의견 먼저)에게 `media/qc/animatic_timing.md`·샷 리스트·콘티를 읽혀 `edit.py` ANIMATIC_SCHEMA JSON → `media/qc/animatic_review.json`(`_by: "claude"`). 다시 실행하면 샷 리스트에 반영(원본 백업 `media/edit/`)·애니매틱 재생성. `ready: false`면 멈춤 |
 | 편집안 (영상이 모두 통과한 뒤) | crew-editor에게 `media/edit/edit_input.md`·`media/frames/`를 읽혀 `edit.py` EDIT_SCHEMA JSON → `media/edit/edit_plan.json`(`_by: "claude"`). 이후 컬러 매칭(`grade.py`)·러프컷·사운드·스파팅은 자동 |
+| 핵심 컷 추가 테이크 (`takes.key_takes` ≥ 2일 때만) | 추가 크레딧 견적(`python takes.py plan <폴더>`)을 사용자에게 보여 주고 승인 → 같은 프롬프트로 만들어 `media/takes/<컷>/take2.mp4`… (지금 영상은 take1). 승인 안 하면 `key_takes`를 1로 |
+| 테이크 선택 | crew-director에게 샷 리스트와 `media/takes/<컷>/frames/`를 읽혀 `takes.py` TAKE_SCHEMA JSON → `media/takes/choice.json` → `python takes.py apply <폴더> <폴더>/media/takes/choice.json` (사람이 고르면 `takes.py use`) |
 | 재생성 결정 | 1차 QC가 올린 후보만 보고 같은 파일의 항목을 확정(`by: "claude"`). 재생성은 크레딧을 쓰므로 실제로 문제가 될 때만 retake |
 | 시퀀스 검수 (MiniMax 불가 시) | 씬의 컷을 순서대로(콘티 또는 영상 시작·끝 프레임) 보고 `sequence.py`의 CHECKLIST대로 점검 → handoff에 적힌 `media/qc/sequence_<track>_S<씬>.json`에 SEQUENCE_SCHEMA + `sig` + `"_by": "claude"` |
 | 에스컬레이션 | `15_큐레이션현황.md`의 사유를 사용자에게 보여 주고, 엘리먼트 정의·프롬프트를 고쳐 `python curate.py reset <폴더> <이름>` 또는 그대로 `curate.py accept` |
@@ -44,4 +46,4 @@
 
 ## 끝나면
 요약: 서비스별 쓴 크레딧·남은 크레딧(`python credits.py status <폴더>`), 에스컬레이션·실패 컷, 기술 QC·컴플라이언스 결과, `14_배급패키지.md`의 업로드 체크리스트.
-기술 QC 실패·컴플라이언스 block이면 파이프라인이 멈추므로 원인과 해결 방법을 제안한다. 프로젝트가 끝나면 `library/` 공유 후보를 제안한다(승인된 것만).
+기술 QC 실패·컴플라이언스 block이면 파이프라인이 멈추므로 원인과 해결 방법을 제안한다. 프로젝트가 끝나면 `library/` 공유 후보를 제안한다(승인된 것만) — 모델 노트는 `24_모델노트후보.md`를 보여 주고 승인된 것만 `python modelnotes.py add`. 납품 폴더에 D/M/E 스템(`media/deliver/stems`)이 함께 나간다.

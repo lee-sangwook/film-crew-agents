@@ -29,6 +29,8 @@ from pathlib import Path
 
 import requests
 
+import modelnotes
+
 CONFIG = json.loads((Path(__file__).parent / "media_config.json").read_text(encoding="utf-8"))
 PROVIDERS = CONFIG["providers"]
 ROUTING = CONFIG["routing"]
@@ -53,6 +55,8 @@ def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
                      "Framing: " + shot["camera"].split(",")[0])
     if shot.get("lighting"):
         parts.append(f"Lighting: {shot['lighting']}")
+    if shot.get("onscreen_text"):  # v0.4.0 화면 속 글자는 후반 합성 — AI가 그리는 글자는 깨지므로 빈 자리만
+        parts.append("Any sign, screen, note or page in frame is blank with no readable letters or writing")
     if shot.get("blocking"):  # 화면 방향을 프롬프트로 고정해 컷 연결(시선·이동 방향, 180도 축)을 지킨다
         parts.append(f"Screen direction: {shot['blocking']}")
     who = [f"{n}: {describe(chars[n], 'character', scene)}" for n in shot.get("characters", []) if n in chars]
@@ -96,6 +100,13 @@ def negative(shotlist: dict) -> str:
 
 def ref_prompt(shotlist: dict, kind: str, el: dict, v: dict | None) -> str:
     """엘리먼트 기준 이미지 프롬프트. 고정 요소 + 해당 변형(의상·시간대·상태)."""
+    if v and v.get("_expression"):  # v0.4.0 캐스팅의 표정 시트
+        import casting
+        return casting.expression_prompt(shotlist, el)
+    if v and v.get("_reverse"):  # v0.4.0 리버스 앵글: 같은 장소를 반대 방향에서
+        plan = el.get("floor_plan", "")
+        return ("establishing wide shot of the same empty location seen from the opposite direction (reverse angle, camera turned 180 degrees), "
+                f"no people. {fixed_text(el, kind)}{'. Floor plan: ' + plan if plan else ''}. {shotlist.get('style_prompt', '')}")
     style = shotlist.get("style_prompt", "")
     fixed, var = fixed_text(el, kind), variant_text(v, kind)
     if kind == "character":
@@ -411,11 +422,13 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
         for name, kind, el, v in references(shotlist):
             if (retake_only and name not in fixes) or (only is not None and name not in only):
                 continue
-            jobs.append((name, ROUTING["character_sheet"], fix(name, ref_prompt(shotlist, kind, el, v)), None))
+            jobs.append((name, ROUTING["character_sheet"], modelnotes.apply_prompt(fix(name, ref_prompt(shotlist, kind, el, v)),
+                                                                                  ROUTING["character_sheet"]), None))
             cost += p["usd_per_image"]
         p = PROVIDERS[ROUTING["storyboard_image"]]
         for s in shots:
-            jobs.append((s["shot_id"], ROUTING["storyboard_image"], fix(s["shot_id"], build_prompt(shotlist, s, "image")), None))
+            jobs.append((s["shot_id"], ROUTING["storyboard_image"],
+                         modelnotes.apply_prompt(fix(s["shot_id"], build_prompt(shotlist, s, "image")), ROUTING["storyboard_image"]), None))
             cost += p["usd_per_image"]
     elif what == "video":
         prev_shot = {}
@@ -433,7 +446,8 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
             # 첫 프레임(콘티)이 외형을 잡아 주므로 프롬프트는 동작·무빙 위주로, 외형 고정 묘사는 짧게 덧붙인다
             prompt = (_motion_prompt(shotlist, s) + " " + build_prompt(shotlist, s, "video").split(". Characters — ")[-1][:600]
                       if first else build_prompt(shotlist, s, "video"))
-            jobs.append((s["shot_id"], pname, fix(s["shot_id"], prompt), (secs, first, negative(shotlist), prev)))
+            jobs.append((s["shot_id"], pname, modelnotes.apply_prompt(fix(s["shot_id"], prompt), pname),
+                         (secs, first, modelnotes.apply_negative(negative(shotlist), pname), prev)))
             cost += secs * p["usd_per_second"]
     elif what == "sfx":
         pname = ROUTING.get("sfx", "elevenlabs_sfx")
@@ -512,7 +526,8 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
                 elif what == "sfx":
                     path.write_bytes(gen_sfx(pname, prompt, extra))
                 else:
-                    vid = CONFIG["voices"].get(extra, PROVIDERS[pname]["default_voice_id"])
+                    import casting  # 작품의 media/voices.json > (호환) 공통 설정 > 기본 목소리
+                    vid = casting.voice_for(out_dir, extra, pname)
                     path.write_bytes(gen_voice(pname, prompt, vid))
                 return job, path, None
             except requests.HTTPError as e:
@@ -809,6 +824,8 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
     # 기준 이미지(엘리먼트 × 변형)마다, 그 변형이 적용되는 씬의 컷들만 비교한다.
     elements = []
     for ref_stem, kind, el, v in references(shotlist):
+        if v and v.get("_extra"):  # 표정 시트·리버스 앵글은 일관성 비교 기준으로 쓰지 않는다
+            continue
         label = el["name"] + (f" ({SPEC[kind]['variant_label']}: {v['id']})" if v and len(el.get(SPEC[kind]["variants_key"], [])) > 1 else "")
         scene = (v or {}).get("scenes", [None])[0] if v and v.get("scenes") else None
         related = [s for s in shotlist["shots"] if shot_uses(s, kind, el["name"])

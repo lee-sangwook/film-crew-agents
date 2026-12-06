@@ -318,12 +318,12 @@ def timeline_cuts(out: Path, sl: dict, still_only: bool = False) -> tuple[list[d
 def edit_input(out: Path, sl: dict) -> str:
     """편집감독이 읽을 표 (클립 길이·대사 길이·장르 편집 관례·기본 편집안·최종 컷 검수 노트)."""
     import genres
-    rows = ["| 컷 | 씬 | 등급 | 샷 길이 | 클립 길이 | 대사 | 감정 | 끝 프레임 | 다음 컷 |", "|---|---|---|---|---|---|---|---|---|"]
+    rows = ["| 컷 | 씬 | 등급 | 역할 | 샷 길이 | 클립 길이 | 대사 | 감정 | 끝 프레임 | 다음 컷 |", "|---|---|---|---|---|---|---|---|---|---|"]
     shots = sl["shots"]
     for i, s in enumerate(shots):
         L = clip_seconds(out, s["shot_id"])
         nxt = shots[i + 1]["shot_id"] if i + 1 < len(shots) else "-"
-        rows.append(f"| {s['shot_id']} | {s['scene']} | {s['tier']}{' (정지)' if s.get('skip_video') else ''} | {s['duration_sec']} | "
+        rows.append(f"| {s['shot_id']} | {s['scene']} | {s['tier']}{' (정지)' if s.get('skip_video') else ''} | {s.get('shot_role', 'main')} | {s['duration_sec']} | "
                     f"{f'{L:.2f}' if L else '-'} | {voice_seconds(out, s):.1f}초: {' / '.join(d['line'] for d in s.get('dialogue', []))} | "
                     f"{s.get('emotion', '')} | {s.get('end_frame', '')} | {nxt} |")
     text = ["# 편집 입력", "", "프레임: `media/frames/<컷>_a|b|c.jpg` (클립의 시작·중간·끝)", "", *rows, "",
@@ -355,7 +355,7 @@ def plan(out: Path, auto: bool = False, dry_run: bool = False) -> dict:
             "클립보다 길게 잡으면 마지막 프레임이 멈춰 보이니 꼭 필요할 때만.\n"
             "- transition: 기본 cut. dissolve는 시간 경과·회상, dip은 막이 바뀔 때만.\n"
             "- audio_offset_sec: 대화 장면의 J컷(음수)으로 컷을 매끄럽게. 대사가 다음 컷 위로 넘치는 L컷은 자동입니다.\n"
-            "- drop: 이야기에 필요 없는 컷만.\n"
+            "- drop: 이야기에 필요 없는 컷만. 커버리지 컷(역할 reaction·insert·cutaway)은 대사 사이를 덮거나 리듬을 조절할 때 쓰고, 필요 없으면 빼도 된다.\n"
             "모든 컷을 cuts에 순서대로 넣습니다. 최종 컷 검수 노트가 있으면 반영합니다.\n\n"
             f"{profile_text('editor', include_qc=False)}\n\n{inp}")}]
         n = 0

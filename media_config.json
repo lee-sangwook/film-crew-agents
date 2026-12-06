@@ -202,5 +202,11 @@
     "pilot_video_key": 1,
     "batch_video": 6,
     "batch_images": 12
+  },
+  "takes": {
+    "_note": "핵심 컷 멀티 테이크 (v0.4.0). key_takes = 컷당 총 테이크 수(1 = 끔). 2 이상이면 추가 생성 크레딧이 들어 PD·사용자 승인 대상",
+    "key_takes": 1,
+    "max_shots": 4,
+    "tier": "key"
   }
 }

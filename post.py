@@ -48,6 +48,21 @@ def _edit_rows(out: Path) -> list[dict]:
     return rows
 
 
+def onscreen_text_srt(out: Path) -> Path | None:
+    """샷 리스트 onscreen_text를 편집표의 컷 시간에 맞춘 SRT로 (없으면 None). 정확한 위치 합성은 EDL로 편집 프로그램에서."""
+    sl_p = out / "06_샷리스트.json"
+    if not sl_p.exists():
+        return None
+    texts = {s["shot_id"]: (s.get("onscreen_text") or "").strip() for s in json.loads(sl_p.read_text(encoding="utf-8"))["shots"]}
+    cues = [(r["start"] + 0.2, r["start"] + r["dur"] - 0.2, texts[r["shot_id"]], "")
+            for r in _edit_rows(out) if texts.get(r["shot_id"]) and r["dur"] > 0.6]
+    if not cues:
+        return None
+    p = out / "media" / "onscreen_text.srt"
+    media.write_srt(p, cues)
+    return p
+
+
 def total_seconds(rows: list[dict]) -> float:
     """타임라인 전체 길이 (디졸브로 겹치는 구간이 있어 길이 합이 아니라 마지막 컷의 끝)."""
     return max((r["start"] + r["dur"] for r in rows), default=0.0)
@@ -138,6 +153,11 @@ def master(out: Path) -> Path:
     gl = "" if ED.get("lut") else genres.look_filter(genres.look(out), float(ED.get("genre_look", 0) or 0))
     if gl:
         vf.append(gl)
+    ot = onscreen_text_srt(out)
+    if ot:  # v0.4.0 화면 속 글자(간판·문자·편지)는 생성하지 않고 화면 위쪽에 합성 — 자막이 아니라 그림의 일부라 자막 없는 버전에도 들어간다
+        style = (f"FontName={ED['font']},FontSize={int(ED['font_size'] * 0.9)},PrimaryColour=&H00FFFFFF,BackColour=&H80000000,"
+                 "BorderStyle=3,Outline=6,Shadow=0,Alignment=6,MarginV=24")
+        vf.append(f"subtitles='{ot.as_posix()}':charenc=UTF-8:force_style='{style}'")
     if ED.get("grain"):  # 필름 그레인: 생성 모델마다 다른 매끈함·질감을 하나로 묶는다 (권장 4~8)
         vf.append(f"noise=alls={int(ED['grain'])}:allf=t")
     norm = _loudnorm(mix or rough)

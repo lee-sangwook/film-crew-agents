@@ -85,9 +85,14 @@ PLAN_SCHEMA = {
                 "instrumentation": {"type": "string"},
                 "intensity": {"type": "string", "enum": ["low", "mid", "high"]},
                 "prompt_en": {"type": "string", "description": "음악 생성 프롬프트 (영어, 연주곡, 장르·악기·템포·분위기)"},
-                "fade_in_sec": {"type": "number"}, "fade_out_sec": {"type": "number"}},
+                "fade_in_sec": {"type": "number"}, "fade_out_sec": {"type": "number"},
+                "hit_points": {"type": "array", "description": "음악 악센트를 맞출 화면 사건 (음악감독, 0~3개)",
+                               "items": {"type": "object", "properties": {
+                                   "shot_id": {"type": "string"}, "offset_sec": {"type": "number", "description": "그 컷 시작부터 몇 초"},
+                                   "what": {"type": "string", "description": "사건 (한국어)"}},
+                                   "required": ["shot_id", "offset_sec", "what"], "additionalProperties": False}}},
                 "required": ["cue_id", "start_shot", "end_shot", "description_ko", "mood", "tempo_bpm", "instrumentation",
-                             "intensity", "prompt_en", "fade_in_sec", "fade_out_sec"],
+                             "intensity", "prompt_en", "fade_in_sec", "fade_out_sec", "hit_points"],
                 "additionalProperties": False},
         },
         "silence": {
@@ -114,7 +119,8 @@ def plan(out: Path, dry_run: bool = False) -> dict:
                 "music_cues": [{"cue_id": "M1", "start_shot": sl["shots"][0]["shot_id"], "end_shot": sl["shots"][-1]["shot_id"],
                                 "description_ko": "그리움의 테마", "mood": "nostalgic", "tempo_bpm": 70, "instrumentation": "piano, strings",
                                 "intensity": "low", "prompt_en": "nostalgic solo piano with soft strings, 70 bpm, instrumental",
-                                "fade_in_sec": 2, "fade_out_sec": 3}],
+                                "fade_in_sec": 2, "fade_out_sec": 3,
+                                "hit_points": [{"shot_id": sl["shots"][-1]["shot_id"], "offset_sec": 1.0, "what": "마지막 컷의 정지"}]}],
                 "silence": [], "theme": "피아노 한 대의 그리움", "mix_notes": "대사 우선"}
     else:
         import qc
@@ -128,6 +134,7 @@ def plan(out: Path, dry_run: bool = False) -> dict:
             "샷 리스트와 비주얼·사운드 바이블(+ 장르 관례)을 보고 사운드 플랜을 만드세요.\n"
             "- ambience: 모든 씬마다 하나. 공간의 소리 지문, 반복해도 티 나지 않는 묘사.\n"
             "- sfx: 화면 속 행동·사물의 단발 소리만 (배경음과 겹치지 않게). 컷마다 0~3개, offset은 행동 시점.\n"
+            "- hit_points: 큐마다 음악 악센트를 맞출 화면 사건 0~3개(문이 닫힘, 고백의 첫마디 등, 컷 기준 초).\n"
             "- music_cues: 감정 곡선을 따라 2~6개. 각 큐는 시작 컷과 끝 컷, 서사 기능, 연주곡 프롬프트(보컬 없음). "
             "작품 테마 선율·악기를 큐 사이에 반복해 통일감을 준다. 모든 장면에 음악을 깔지 말고 침묵(silence)도 설계한다.\n"
             "- 음악 큐 프롬프트는 영어로 장르·편성(악기)·템포 BPM·조성/분위기·구조(intro → build → climax → outro)·instrumental, no vocals를 담는다. "
@@ -144,6 +151,9 @@ def plan(out: Path, dry_run: bool = False) -> dict:
           "|---|---|---|---|---|---|"]
     md += [f"| {c['cue_id']} | {c['start_shot']} → {c['end_shot']} | {c['description_ko']} | {c['mood']}, {c['tempo_bpm']}bpm, "
            f"{c['instrumentation']} | {c['intensity']} | {c['fade_in_sec']}s / {c['fade_out_sec']}s |" for c in data["music_cues"]]
+    hits = [f"- {c['cue_id']}: {h['shot_id']} +{h['offset_sec']}s {h['what']}" for c in data["music_cues"] for h in c.get("hit_points", [])]
+    if hits:
+        md += ["", "## 히트 포인트 (음악 악센트)", *hits]
     md += ["", "## 침묵 구간", *([f"- {x['shot_id']}: {x['reason']}" for x in data["silence"]] or ["- 없음"]),
            "", "## 배경음 (씬별)", *[f"- 씬 {a['scene']}: {a['description_ko']}" for a in data["ambience"]],
            "", "## 효과음", *[f"- {x['shot_id']} +{x['offset_sec']}s: {x['description_ko']}" for x in data["sfx"]],
@@ -192,6 +202,19 @@ def cue_span(c: dict, tl: dict) -> tuple[float, float]:
     return a[0], max(b[0] + b[1] - a[0], 0.0)
 
 
+def hit_times(c: dict, tl: dict) -> list[float]:
+    """음악 큐의 히트 포인트를 큐 시작 기준 초로 (v0.4.0). 생성 프롬프트에 넣어 악센트 위치를 맞춘다."""
+    st, length = cue_span(c, tl)
+    res = []
+    for h in c.get("hit_points", []):
+        a = tl.get(h["shot_id"])
+        if a:
+            t = a[0] + float(h["offset_sec"]) - st
+            if 0 <= t <= length:
+                res.append(round(t, 1))
+    return sorted(res)
+
+
 def scene_spans(tl: dict) -> dict[int, tuple[float, float]]:
     spans: dict[int, list[float]] = {}
     for st, d, sc in tl.values():
@@ -209,9 +232,11 @@ def jobs(out: Path, only: str | None = None) -> list[dict]:
     if only in (None, "music"):
         for c in pl.get("music_cues", []):
             _, length = cue_span(c, tl)
+            hits = hit_times(c, tl)
             js.append({"kind": "music", "name": c["cue_id"], "provider": ROUTE["music"], "seconds": max(length, 10),
                        "prompt": f"{c['prompt_en']}. instrumental, no vocals. mood: {c['mood']}, {c['tempo_bpm']} bpm, "
-                                 f"{c['instrumentation']}. {pl.get('theme', '')}"})
+                                 f"{c['instrumentation']}. {pl.get('theme', '')}"
+                                 + (f" Strong musical accents (hits) at {', '.join(f'{t:.1f}s' for t in hits)} from the start." if hits else "")})
     if only in (None, "ambience"):
         for a in pl.get("ambience", []):
             js.append({"kind": "ambience", "name": f"scene_{a['scene']}", "provider": ROUTE["ambience"],

@@ -5,15 +5,17 @@
 
 ## 최상위
 - `style_prompt`, `negative_prompt` (영어)
+- `palette[]`(`name` 영어, `hex` #RRGGBB, `use`) — 미술감독의 작품 팔레트 3~5색 / `color_script[]`(`scene`, `dominant`, `hex`, `mood`) — 모든 씬의 지배 색(hex는 화면 평균 밝기에 가깝게)
 - 엘리먼트 `characters[]` · `locations[]` · `props[]` (형식: `elements.py`의 `SPEC`)
   - 공통: `name`, `summary`, 고정 요소 `attributes` (영어)
-    - 인물 `age_body`·`face`·`hair`·`skin`·`distinctive` (+ `voice`) / 장소 `structure`·`materials`·`landmarks`·`palette`·`era` / 소품 `shape_size`·`color`·`material`·`details`
+    - 인물 `age_body`·`face`·`hair`·`skin`·`distinctive` (+ `voice`) / 장소 `structure`·`materials`·`landmarks`·`palette`·`era` (+ `floor_plan` 방위 기준 배치·이름 붙인 카메라 위치, `reverse_angle` 반대 방향 기준 이미지 여부) / 소품 `shape_size`·`color`·`material`·`details`
   - 씬 구간별 변형: 인물 `outfits[]`(`id`, `scenes`, `description`) / 장소 `variants[]`(`id`, `scenes`, `time_of_day`, `weather`, `lighting`) / 소품 `states[]`(`id`, `scenes`, `condition`)
 
 ## shots[]
 `shot_id`, `scene`, `summary`, `tier`(`key`|`general`), `duration_sec`, `characters`, `location`, `props`, `emotion`,
 `camera`(영어), `lighting`(영어), `continuity`, `blocking`(영어), `performance`(영어), `start_frame`(영어), `end_frame`(영어),
-`chain_from_previous`, `image_prompt`(영어), `video_prompt`(영어),
+`chain_from_previous`, `shot_role`(`establishing`|`main`|`reaction`|`insert`|`cutaway`), `onscreen_text`(화면 속 글자 원문 또는 빈 문자열),
+`image_prompt`(영어), `video_prompt`(영어),
 `dialogue[]`(`character`, `line`, `delivery`), `sfx`, `music_cue`
 
 `blocking` = 인물의 화면 좌우 위치, 얼굴·시선 방향, 이동 방향, 카메라가 축의 어느 쪽인지. 예: `MINA screen-left facing right, walks left-to-right; camera on south side of the axis`.
@@ -31,3 +33,7 @@
 - 인물·장소·소품은 엘리먼트로 한 번만 정의하고 컷에서는 이름으로 참조(변형은 씬 번호로 자동 선택).
 - 컷 길이는 대사·동작보다 1~2초 길게(편집 핸들). 핵심 컷(`key`)은 첫 3초·감정 정점·마지막 컷 위주로 아껴 지정.
 - `sfx`의 시점은 생성 클립 시작 기준. 편집 뒤 스파팅이 화면 움직임에 맞춘다.
+- 커버리지: 대사 씬마다 `reaction`·`insert` 컷을 하나 이상 (정지 화면으로 충분하면 `skip_video`). 편집감독이 길이 조절·대사 사이를 덮는 데 쓴다.
+- 화면 속 글자(간판·문자 메시지·편지)는 `onscreen_text`에만. 프롬프트에는 글자를 넣지 않는다(빈 간판) — 마스터링에서 화면 위쪽에 합성.
+- 마주 보는 대화가 있는 장소는 `reverse_angle: true`, 리버스 컷의 `camera`에 `reverse` — 반대 방향 기준 이미지를 참조로 쓴다.
+- 장르 가이드가 있으면 `style_prompt`에 장르 색 어휘, `negative_prompt`에 장르 네거티브 (회의 결정이 우선).

@@ -37,7 +37,9 @@ KINDS = ["opening", "discussion", "moderator", "decision", "deliverable", "shotl
          "final_first", "final_decision", "compliance_first", "compliance_decision",
          "metadata", "translate", "retake_prompt", "sequence_first",
          # v0.3.0 편집감독: 애니매틱 리뷰(감독·편집, 영상 전) · 편집안(쓸 구간·전환·J/L컷)
-         "animatic_review", "edit_plan"]
+         "animatic_review", "edit_plan",
+         # v0.4.0 핵심 컷 멀티 테이크 선택 (감독)
+         "take_select"]
 
 
 class MinimaxUnavailable(RuntimeError):
