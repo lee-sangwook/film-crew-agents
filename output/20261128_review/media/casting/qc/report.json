@@ -56,10 +56,10 @@
  "Priya": {
   "side_direction": {
    "face": 1,
-   "face_off": 0.256,
-   "toe": -1,
-   "toe_off": -0.363,
-   "verdict": "FAIL"
+   "face_off": 0.249,
+   "toe": 1,
+   "toe_off": 0.292,
+   "verdict": "PASS"
   }
  },
  "Ruth": {

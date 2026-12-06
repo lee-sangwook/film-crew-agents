@@ -1,7 +1,7 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 3897.24,
+      "credits": 3895.74,
       "at": "2026-12-06T07:05:38"
     },
     "kling": {
@@ -1172,6 +1172,13 @@
       "name": "Priya_시트_재생성",
       "credits": 2.0,
       "job_id": "fc39b389-dc87-4b42-bf19-cfda1899b69d"
+    },
+    {
+      "at": "2026-12-06T08:08:58",
+      "service": "higgsfield",
+      "name": "sheet_Priya side panel regen",
+      "credits": 1.5,
+      "job_id": "79eb660f-d8d8-4c6c-830d-6f3b6eaedb3e"
     }
   ]
 }
