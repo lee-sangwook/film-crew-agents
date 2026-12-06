@@ -1,8 +1,8 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 3996.98,
-      "at": "2026-11-30T03:13:09"
+      "credits": 3921.24,
+      "at": "2026-12-06T07:05:38"
     },
     "kling": {
       "credits": 24317.0,
@@ -1067,6 +1067,27 @@
       "name": "E02_x1-x3_reaction_clips(M Plan)",
       "credits": 0.0,
       "job_id": ""
+    },
+    {
+      "at": "2026-12-06T07:05:37",
+      "service": "higgsfield",
+      "name": "cast_Nora_A",
+      "credits": 2.0,
+      "job_id": "00f0af39-ac19-4d5d-99de-db8a96269d19"
+    },
+    {
+      "at": "2026-12-06T07:05:38",
+      "service": "higgsfield",
+      "name": "cast_Nora_B",
+      "credits": 2.0,
+      "job_id": "5fd1835b-aa52-4b5f-afd5-aafe3a855abd"
+    },
+    {
+      "at": "2026-12-06T07:05:38",
+      "service": "higgsfield",
+      "name": "cast_Nora_C",
+      "credits": 2.0,
+      "job_id": "f90efa61-6c51-4e02-9b66-f6092057ab0d"
     }
   ]
 }
