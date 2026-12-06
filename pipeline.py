@@ -36,23 +36,25 @@ from crew import PHASES, CrewMeeting
 STAGES = [
     # ① 기획
     "meeting", "rights_check",
-    # ② 이미지 (기준 이미지 → 콘티, 큐레이션 루프) · 음성 · 애니매틱
-    "images", "voice", "animatic",
+    # ② 이미지 (기준 이미지 → 콘티, 큐레이션 루프) · 음성 · 애니매틱 → 애니매틱 리뷰(영상 크레딧 전 컷 길이 확정)
+    "images", "voice", "animatic", "animatic_review",
     # ③ 영상 (파일럿 → 묶음, 큐레이션 루프)
     "video_general", "video_key",
-    # ④ 사운드·편집
-    "sound", "assemble", "master",
+    # ④ 편집·색·사운드: 편집안 → 컬러 매칭 → 러프컷 → 사운드(실제 타임라인 기준) → 스파팅 → 마스터
+    "edit_plan", "grade", "assemble", "sound", "spotting", "master",
     # ⑤ QC·납품
     "final_review", "tech_qc", "compliance", "deliver", "report",
 ]
-SECTIONS = {"meeting": "① 기획", "images": "② 이미지", "video_general": "③ 영상", "sound": "④ 사운드·편집",
+SECTIONS = {"meeting": "① 기획", "images": "② 이미지", "video_general": "③ 영상", "edit_plan": "④ 편집·색·사운드",
             "final_review": "⑤ QC·납품"}
 OLD_STAGES = {"qc": "images", "video_qc": "video_general"}  # 예전 단계 이름 (--redo·--stop-after 호환)
 PD_CHECKPOINTS = ["images", "video_general", "video_key", "sound"]  # 이 단계 직전에 PD가 크레딧 지출을 검토
 STAGE_KO = {
     "meeting": "제작 회의 (1~6단계)", "images": "이미지 — 기준 이미지 → 콘티 (큐레이션 루프)",
     "video_general": "일반 컷 영상 (파일럿 → 묶음, 큐레이션 루프)", "video_key": "핵심 컷 영상 (파일럿 → 묶음, 큐레이션 루프)",
-    "voice": "대사 음성", "assemble": "러프컷 편집", "report": "PD 크레딧 효율 리포트",
+    "voice": "대사 음성", "assemble": "러프컷 편집 (편집안·컬러 매칭 적용)", "report": "PD 크레딧 효율 리포트",
+    "animatic_review": "애니매틱 리뷰 (감독·편집감독, 영상 전 컷 길이 확정)", "edit_plan": "편집안 (편집감독: 쓸 구간·전환·J/L컷)",
+    "grade": "컬러 매칭 (씬별 기준 컷에 맞춤)", "spotting": "사운드 스파팅 (효과음 프레임 싱크)",
     "rights_check": "권리·정책 사전 점검 (대본·엘리먼트)", "animatic": "애니매틱 (콘티+음성)", "sound": "사운드 트랙 (음악·배경음·효과음)",
     "master": "마스터링 (사운드 믹스·자막·음량)", "final_review": "최종 컷 검수", "tech_qc": "기술 QC",
     "compliance": "컴플라이언스 (완성본)", "deliver": "배급 패키지",
@@ -411,9 +413,47 @@ class Pipeline:
         if r["failed"]:
             self.note(f"음성 실패 {len(r['failed'])}건")
 
+    def edit_plan(self) -> None:
+        """편집감독의 편집안. 영상이 다시 만들어졌거나 최종 컷 검수 노트가 새로 생기면 다시 짠다."""
+        import edit
+        import llm
+        pp = edit.plan_path(self.out)
+        vids = list((self.out / "media" / "video").glob("*.mp4")) if (self.out / "media" / "video").exists() else []
+        latest = max((v.stat().st_mtime for v in vids), default=0)
+        fr = self.out / "media" / "qc" / "final_first.json"
+        fresh = pp.exists() and pp.stat().st_mtime >= latest and not (fr.exists() and fr.stat().st_mtime > pp.stat().st_mtime)
+        if fresh:
+            edit.write_plan_doc(self.out)
+            return
+        try:
+            d = edit.plan(self.out, dry_run=self.dry_run)
+            print(f"  편집안: 컷 {len(d['cuts'])}개 ({d.get('_by')}) → 18_편집안.md")
+        except llm.NeedsClaude:
+            self.handoff("편집안 작성 (편집감독 crew-editor — 세션 Claude, 핵심 결정)", f"""
+crew-editor에게 결과 폴더 `{self.out}`의 `media/edit/edit_input.md`(클립 길이·대사 길이·기본 편집안·최종 컷 검수 노트)와
+`06_샷리스트.json`, 클립 프레임 `media/frames/<컷>_a|b|c.jpg`(시작·중간·끝)를 읽고 edit.py EDIT_SCHEMA 형식 JSON
+(cuts[] — 모든 컷을 순서대로: shot_id, in_sec, out_sec, transition cut|dissolve|dip, transition_sec, audio_offset_sec, drop, reason /
+start_fade_sec, end_fade_sec, rhythm_notes)만 돌려 달라고 합니다.
+- 시작의 정지·모핑, 끝의 어색한 동작은 자르고, 대사가 잘리지 않게(필요 길이), 감정 컷은 여운을 남긴다.
+- 전환은 기본 cut, dissolve는 시간 경과·회상, dip은 막이 바뀔 때만. 대화 장면은 J컷(audio_offset_sec 음수).
+받은 JSON에 `"_by": "claude"`를 붙여 `media/edit/edit_plan.json`에 저장합니다 (다시 실행하면 18_편집안.md를 만들고 컬러 매칭·러프컷으로 넘어감).""")
+
+    def grade(self) -> None:
+        import grade as grade_mod
+        grade_mod.match(self.out)
+        flags = grade_mod.flagged(self.out)
+        if flags:
+            self.note(f"컬러 매칭 한계 {len(flags)}컷 ({', '.join(flags[:6])}) — 20_컬러매칭.md. 기준 컷을 바꾸거나(`python grade.py ref`) "
+                      "최종 컷 검수에서 재생성 여부를 정합니다")
+
     def assemble(self) -> None:
         media.assemble(self.out, self.shotlist)
         post.edl(self.out)
+
+    def spotting(self) -> None:
+        import sound as snd
+        if snd.load_plan(self.out):
+            snd.spot(self.out)
 
     def _run_compliance(self, where: str, after: str) -> None:
         """1차 점검은 MiniMax가 자동으로, 판정 확정(문제가 있거나 완성본일 때)은 Claude."""
@@ -460,6 +500,28 @@ MiniMax 1차 점검 결과: `{first}` — 이를 검토해 판정을 확정합�
         media.assemble(self.out, self.shotlist, still_only=True, name="animatic.mp4")
         if not self.yes and "video_general" in self.approve:
             print("  애니매틱을 확인하세요 (media/animatic.mp4). 이야기 흐름·컷 길이가 괜찮으면 영상 단계로 넘어갑니다.")
+
+    def animatic_review(self) -> None:
+        """감독·편집감독이 애니매틱으로 컷 길이·리듬·연기 지시를 확정한다 (영상 크레딧을 쓰기 전)."""
+        import edit
+        import llm
+        try:
+            d = edit.animatic_review(self.out, dry_run=self.dry_run)
+        except llm.NeedsClaude:
+            self.handoff("애니매틱 리뷰 (감독·편집감독 — 세션 Claude, 핵심 결정)", f"""
+crew-director에게 결과 폴더 `{self.out}`의 `media/qc/animatic_timing.md`(컷 길이 vs 대사 길이, 씬별 평균 컷 길이),
+`06_샷리스트.json`, 콘티 `media/images/<컷>.*`를 읽게 하고(편집감독 관점: 리듬·핵심 컷 앞 가속·여운), edit.py ANIMATIC_SCHEMA 형식 JSON
+(rhythm, emotion_curve, changes[] — retime(new_duration_sec) | keep_as_still | revise_performance(new_performance, 영어), ready, blockers)만 받습니다.
+'빠듯' 컷은 대사가 잘리므로 늘립니다. 바꿀 필요 없는 컷은 넣지 않습니다.
+필요하면 crew-editor에게 같은 파일로 리듬 의견을 먼저 받아 crew-director에게 함께 넘깁니다.
+받은 JSON에 `"_by": "claude"`를 붙여 `media/qc/animatic_review.json`에 저장합니다 (다시 실행하면 샷 리스트에 반영하고 애니매틱을 다시 만듭니다).""")
+        if not d:
+            return
+        if self.newer("06_샷리스트.json", "media/animatic.mp4"):  # 길이·정지 화면이 바뀌었으면 애니매틱을 다시
+            media.assemble(self.out, self.shotlist, still_only=True, name="animatic.mp4")
+        if not d.get("ready", True) and not self.yes:
+            raise StopPipeline("애니매틱 리뷰: 영상 생성 전에 고칠 점이 있습니다 — 17_애니매틱리뷰.md의 '먼저 고칠 것'. "
+                               "고친 뒤 그대로 진행하려면 media/qc/animatic_review.json의 ready를 true로 바꾸고 다시 실행하세요.")
 
     def sound(self) -> None:
         import sound as snd
@@ -511,7 +573,11 @@ crew-sound에게 샷 리스트(06_샷리스트.json)와 비주얼·사운드 바
                 curate.retake(self.out, "video", n["shot_id"], n.get("prompt_fix", ""), "최종 컷 검수: " + n["detail"], d.get("_by", ""))
             curate.report(self.out)
             self.note(f"최종 컷 검수 재생성 {len(regen)}컷을 큐레이션 루프에 넣었습니다 ({', '.join(n['shot_id'] for n in regen)}) → "
-                      "`python pipeline.py --redo video_general,video_key,assemble,master,final_review`")
+                      "`python pipeline.py --redo video_general,video_key,edit_plan,grade,assemble,sound,spotting,master,final_review`")
+        edits = [n for n in (d or {}).get("notes", []) if n["action"] in ("trim", "extend", "reorder")]
+        if edits and not regen:
+            self.note(f"최종 컷 검수 편집 노트 {len(edits)}건 ({', '.join(n['shot_id'] for n in edits)}) — 편집안으로 해결: "
+                      "`python pipeline.py --redo edit_plan,grade,assemble,sound,spotting,master,final_review` (편집감독이 노트를 반영)")
 
     def tech_qc(self) -> None:
         st = qc.tech(self.out)
@@ -607,6 +673,9 @@ title_ko, title_en, description_ko(AI 생성 고지 포함), tags, short_caption
     # ---------- 실행
     def run(self, stop_after: str | None, redo: list[str]) -> None:
         stop_after = OLD_STAGES.get(stop_after, stop_after)
+        old = self.out / "media" / "handoff.md"  # 지난 멈춤의 할 일은 이번 실행에서 다시 필요하면 새로 쓴다
+        if old.exists():
+            old.unlink()
         for st in redo:
             self.state["done"].pop(OLD_STAGES.get(st, st), None)
         for st in STAGES:

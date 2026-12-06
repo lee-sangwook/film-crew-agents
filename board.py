@@ -53,7 +53,7 @@ GOALS = {
     "rights_check": "대본·엘리먼트 단계의 권리·정책 위험 신호", "images": "엘리먼트 기준 이미지와 콘티",
     "qc": "이미지·영상 묶음별 기술 검사·검수·재생성 현황과 엘리먼트별 일관성 점수", "budget": "생성 단계 직전 PD의 지출 판단과 절감안",
     "voice": "대사 음성, 콘티+음성 애니매틱", "video": "일반 컷·핵심 컷 영상, 프레임 일관성",
-    "sound": "음악 큐·배경음·효과음", "assemble": "러프컷, 편집표, 자막", "master": "사운드 믹스·자막·음량 정규화",
+    "sound": "음악 큐·배경음·효과음, 스파팅(효과음 프레임 싱크)", "assemble": "편집안(쓸 구간·전환·J/L컷), 컬러 매칭, 러프컷, 편집표, 자막", "master": "사운드 믹스·자막·음량 정규화",
     "final_review": "완성본 흐름·리듬·컷 연결", "tech_qc": "규격·음량·자막 기술 검사",
     "compliance": "권리·정책·AI 생성 고지", "deliver": "플랫폼별 납품본·썸네일·메타데이터",
     "report": "크레딧 효율",
@@ -70,10 +70,13 @@ DOCS = {
     "13_최종컷검수.md": ("13", "final_review", False), "14_배급패키지.md": ("14", "deliver", False),
     "15_큐레이션현황.md": ("15", "qc", False),
     "16_시퀀스검수.md": ("16", "qc", False),
+    "17_애니매틱리뷰.md": ("17", "voice", False), "18_편집안.md": ("18", "assemble", False),
+    "19_사운드스파팅.md": ("19", "sound", False), "20_컬러매칭.md": ("20", "assemble", False),
 }
 PIPE_TO_STAGE = {"meeting": "visual", "rights_check": "rights_check", "images": "images", "qc": "qc",
-                 "voice": "voice", "animatic": "voice", "video_general": "video", "video_qc": "video",
+                 "voice": "voice", "animatic": "voice", "animatic_review": "voice", "video_general": "video", "video_qc": "video",
                  "video_key": "video", "sound": "sound", "assemble": "assemble", "master": "master",
+                 "edit_plan": "assemble", "grade": "assemble", "spotting": "sound",
                  "final_review": "final_review", "tech_qc": "tech_qc", "compliance": "compliance",
                  "deliver": "deliver", "report": "report"}
 MAX_SECTION = 30000  # 섹션 하나의 최대 글자 수 (문서 256KiB 제한 여유)
@@ -87,7 +90,7 @@ def slug(x: str) -> str:
 # ---------------------------------------------------------------- 회의 기록 읽기
 ROLE_BY_NAME = {"PD": "pd", "작가": "writer", "감독": "director", "조연출": "ad", "카메라 감독": "dop",
                 "조명감독": "gaffer", "음향 감독": "sound", "캐스팅 디렉터": "casting", "로케이션 디렉터": "location",
-                "미술감독": "art"}
+                "미술감독": "art", "편집감독": "editor"}
 TITLE_TO_STAGE = {"1차 기획 회의": "concept", "스토리·캐릭터 개발 회의": "story", "프리프로덕션 부서 검토 회의": "prepro",
                   "시나리오 집필 및 리딩": "script", "최종 기획 확정": "final", "비주얼·사운드 개발 회의": "visual"}
 

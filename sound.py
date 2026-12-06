@@ -5,11 +5,14 @@
   python sound.py export   output/내작품          # 웹 수동 생성 시트 (Suno·MiniMax 웹·ElevenLabs 웹)
   python sound.py generate output/내작품 [--only music|ambience|sfx] [--yes] [--budget 30]
   python sound.py import   output/내작품 --from ~/Downloads   # 파일명: M1.mp3 / scene_3.mp3 / S03-02_1.mp3
+  python sound.py spot     output/내작품          # 스파팅: 효과음을 화면 움직임에 프레임 단위로 맞춤 → 19_사운드스파팅.md
   python sound.py mix      output/내작품          # 스템 4개(대사·배경음·효과음·음악) + 믹스 (post.py master가 자동 사용)
 
 트랙 구조
 - 배경음: 씬마다 하나를 씬 길이만큼 반복해 깐다 → AI 영상의 컷 단절감을 소리로 이어 준다
-- 효과음: 컷 안의 특정 시점(offset)에 놓는 단발 소리
+- 효과음: 컷 안의 특정 시점(offset, 생성 클립 시작 기준)에 놓는 단발 소리. 스파팅이 화면 움직임 피크에 맞추고,
+  편집안에서 잘린 구간(in/out)을 반영해 타임라인 위치를 정한다
+- 씬 전환: 다음 씬 배경음을 컷보다 먼저 들인다(프리랩, sound.ambience_prelap_sec)
 - 음악: 큐(M1, M2 …) 단위로 시작 컷~끝 컷에 걸쳐 깔고 페이드 인/아웃. 대사가 나오면 자동으로 낮춘다(더킹)
 생성 경로 (media_config.json의 routing.music / ambience / sfx)
 - 음악: minimax_music(API, ※ 2026-08-20 이후 신규 가입 불가) · elevenlabs_music(API, 형식 미확인) · manual_suno(웹 수동)
@@ -36,7 +39,8 @@ from roles import profile_text
 
 CFG = media.CONFIG
 SND = {"dialogue_db": 0, "ambience_db": -24, "sfx_db": -8, "music_db": -12, "ambience_loop_sec": 20,
-       "duck_music_ratio": 8, "duck_ambience_ratio": 3, "crossfade_sec": 1.0, **CFG.get("sound", {})}
+       "duck_music_ratio": 8, "duck_ambience_ratio": 3, "crossfade_sec": 1.0, "ambience_prelap_sec": 0.8,
+       "spot_window_sec": 0.75, **CFG.get("sound", {})}
 ROUTE = {"music": "manual_suno", "ambience": "elevenlabs_sfx", "sfx": "elevenlabs_sfx", **CFG.get("routing", {})}
 
 
@@ -63,7 +67,7 @@ PLAN_SCHEMA = {
             "type": "array",
             "items": {"type": "object", "properties": {
                 "shot_id": {"type": "string"},
-                "offset_sec": {"type": "number", "description": "컷 시작부터 몇 초 뒤"},
+                "offset_sec": {"type": "number", "description": "생성 클립 시작부터 몇 초 뒤 (행동 시점, 스파팅이 화면 움직임에 다시 맞춤)"},
                 "description_ko": {"type": "string"},
                 "prompt_en": {"type": "string", "description": "단발 효과음 묘사 (영어)"},
                 "duration_sec": {"type": "number"}},
@@ -164,6 +168,15 @@ def timeline(out: Path, sl: dict) -> dict[str, tuple[float, float, int]]:
         tl[s["shot_id"]] = (t, float(s["duration_sec"]), s["scene"])
         t += s["duration_sec"]
     return tl
+
+
+def source_in(out: Path) -> dict[str, float]:
+    """shot_id → 편집안에서 쓰기 시작한 클립 지점(초). 효과음 offset(클립 기준)을 타임라인으로 옮길 때 쓴다."""
+    p = out / "media" / "편집표.csv"
+    if not p.exists():
+        return {}
+    with p.open(encoding="utf-8-sig") as f:
+        return {r["shot_id"]: float(r.get("소스 in") or 0) for r in csv.DictReader(f)}
 
 
 def cue_span(c: dict, tl: dict) -> tuple[float, float]:
@@ -349,6 +362,80 @@ def import_files(out: Path, src: Path) -> int:
     return n
 
 
+# ---------------------------------------------------------------- 스파팅
+def _motion_curve(clip: Path, t0: float, length: float) -> list[tuple[float, float]]:
+    """클립의 [t0, t0+length] 구간에서 프레임 간 밝기 변화량(YDIF) — 움직임·충격의 크기."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", f"{max(0.0, t0):.3f}", "-t", f"{length:.3f}",
+                        "-i", str(clip), "-vf", "scale=160:-2,signalstats,metadata=print:key=lavfi.signalstats.YDIF:file=-",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    pts, curve = None, []
+    for line in r.stdout.splitlines():
+        if "pts_time:" in line:
+            try:
+                pts = float(line.rsplit("pts_time:", 1)[1].split()[0])
+            except ValueError:
+                pts = None
+        elif "YDIF=" in line and pts is not None:
+            curve.append((max(0.0, t0) + pts, float(line.split("=", 1)[1])))
+    return curve
+
+
+def spot_time(clip: Path, planned: float, window: float) -> tuple[float, str]:
+    """계획 시점 ±window 안에서 움직임이 갑자기 커지는 순간(YDIF 상승 최대)으로 맞춘다. 뚜렷한 피크가 없으면 계획 그대로."""
+    curve = _motion_curve(clip, planned - window, window * 2)
+    if len(curve) < 4:
+        return planned, "계획 (움직임 분석 불가)"
+    rises = [(curve[i][0], curve[i][1] - curve[i - 1][1]) for i in range(1, len(curve))]
+    vals = [r for _, r in rises]
+    mu = sum(vals) / len(vals)
+    sd = (sum((v - mu) ** 2 for v in vals) / len(vals)) ** 0.5
+    thr = max(mu + 1.5 * sd, 1.0)
+    onsets = [(t, r) for t, r in rises if r > thr]  # 충격은 '시작' 프레임에 소리가 붙어야 한다 → 뚜렷한 상승 중 계획에 가장 가까운 것
+    if sd > 0 and onsets:
+        t, _ = min(onsets, key=lambda x: abs(x[0] - planned))
+        return round(t, 3), "움직임 시작"
+    return planned, "계획 (뚜렷한 움직임 없음)"
+
+
+def spot(out: Path) -> dict:
+    """편집된 타임라인 기준으로 효과음 위치를 확정한다 → media/sound/spotting.json, 19_사운드스파팅.md (크레딧 없음)."""
+    pl = load_plan(out)
+    if not pl:
+        return {}
+    sl = json.loads((out / "06_샷리스트.json").read_text(encoding="utf-8"))
+    tl, ins = timeline(out, sl), source_in(out)
+    res, counter = {}, {}
+    for x in pl.get("sfx", []):
+        sid = x["shot_id"]
+        counter[sid] = counter.get(sid, 0) + 1
+        name = f"{sid}_{counter[sid]}"
+        if sid not in tl:
+            res[name] = {"shot_id": sid, "planned": x["offset_sec"], "spotted": None, "timeline": None, "method": "컷이 편집에서 빠짐"}
+            continue
+        st, d, _ = tl[sid]
+        cin = ins.get(sid, 0.0)
+        clip = media._find_any(out / "media" / "video", sid)
+        t_src, how = (spot_time(clip, x["offset_sec"], SND["spot_window_sec"]) if clip else (x["offset_sec"], "계획 (정지 화면)"))
+        rel = t_src - cin
+        note = ""
+        if rel < 0 or rel > d - 0.1:  # 편집에서 잘린 구간의 소리 → 컷 안으로 당긴다
+            note = " · 잘린 구간이라 컷 안으로 당김"
+            rel = min(max(rel, 0.0), max(0.0, d - 0.3))
+        res[name] = {"shot_id": sid, "planned": x["offset_sec"], "spotted": t_src, "timeline": round(st + rel, 3),
+                     "method": how + note, "what": x.get("description_ko", "")}
+    p = _dir(out, "") / "spotting.json"
+    p.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+    moved = [k for k, v in res.items() if v["spotted"] is not None and abs(v["spotted"] - v["planned"]) >= 1 / 24]
+    lines = ["# 사운드 스파팅", "", f"효과음 {len(res)}개 · 화면 움직임에 맞춰 옮김 {len(moved)}개 (24fps 기준 1프레임 이상)", "",
+             "| 효과음 | 컷 | 내용 | 계획(클립 초) | 스파팅 | 타임라인 | 방법 |", "|---|---|---|---|---|---|---|"]
+    lines += [f"| {k} | {v['shot_id']} | {v.get('what', '')} | {v['planned']:.2f} | "
+              f"{'' if v['spotted'] is None else '%.2f' % v['spotted']} | {'' if v['timeline'] is None else '%.2f' % v['timeline']} | "
+              f"{v['method']} |" for k, v in res.items()]
+    (out / "19_사운드스파팅.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"스파팅: 효과음 {len(res)}개 중 {len(moved)}개를 화면 움직임에 맞춤 → 19_사운드스파팅.md")
+    return res
+
+
 # ---------------------------------------------------------------- 믹스
 def _run(cmd: list[str]) -> None:
     r = subprocess.run(cmd, capture_output=True, text=True)
@@ -387,23 +474,31 @@ def mix(out: Path) -> Path | None:
     if not pl:
         return None
     tl = timeline(out, sl)
-    total = sum(d for _, d, _ in tl.values())
+    total = max((st + d for st, d, _ in tl.values()), default=0.0)  # 디졸브로 겹치면 길이 합이 아님
     stems = _dir(out, "stems")
     _run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(rough), "-vn", "-ac", "2", "-ar", "48000", str(stems / "dialogue.wav")])
-    xf = SND["crossfade_sec"]
+    xf, pre = SND["crossfade_sec"], SND["ambience_prelap_sec"]
     amb_items = []
     for a in pl.get("ambience", []):
         f = media._find_any(m / "sound" / "ambience", f"scene_{a['scene']}")
         span = scene_spans(tl).get(a["scene"])
-        if f and span:
-            amb_items.append((f, max(0, span[0] - xf / 2), span[1] + xf, SND["ambience_db"] + a.get("gain_db", 0), xf, xf, True))
+        if f and span:  # 프리랩: 씬 시작보다 먼저 들어와(J컷) 소리가 장면 전환을 이끈다. 첫 씬은 제외
+            st = max(0.0, span[0] - (pre if span[0] > 0 else 0) - xf / 2)
+            fin = max(xf, span[0] - st)
+            amb_items.append((f, st, span[1] + (span[0] - st) + xf / 2, SND["ambience_db"] + a.get("gain_db", 0), fin, xf, True))
+    spots = json.loads((_dir(out, "") / "spotting.json").read_text(encoding="utf-8")) if (_dir(out, "") / "spotting.json").exists() else {}
+    ins = source_in(out)
     sfx_items, counter = [], {}
     for x in pl.get("sfx", []):
         counter[x["shot_id"]] = counter.get(x["shot_id"], 0) + 1
-        f = media._find_any(m / "sound" / "sfx", f"{x['shot_id']}_{counter[x['shot_id']]}")
+        name = f"{x['shot_id']}_{counter[x['shot_id']]}"
+        f = media._find_any(m / "sound" / "sfx", name)
         if f and x["shot_id"] in tl:
             st, d, _ = tl[x["shot_id"]]
-            sfx_items.append((f, st + min(x["offset_sec"], max(0, d - 0.3)), max(0.3, x["duration_sec"]), SND["sfx_db"], 0.02, 0.15, False))
+            sp = spots.get(name, {})
+            at = sp["timeline"] if sp.get("timeline") is not None else \
+                st + min(max(x["offset_sec"] - ins.get(x["shot_id"], 0.0), 0.0), max(0, d - 0.3))
+            sfx_items.append((f, at, max(0.3, x["duration_sec"]), SND["sfx_db"], 0.02, 0.15, False))
     silent = {x["shot_id"] for x in pl.get("silence", [])}
     mus_items = []
     for c in pl.get("music_cues", []):
@@ -448,7 +543,7 @@ def mix(out: Path) -> Path | None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="사운드 트랙")
-    ap.add_argument("command", choices=["plan", "estimate", "export", "generate", "import", "mix"])
+    ap.add_argument("command", choices=["plan", "estimate", "export", "generate", "import", "spot", "mix"])
     ap.add_argument("out_dir")
     ap.add_argument("--only", choices=["music", "ambience", "sfx"])
     ap.add_argument("--from", dest="src")
@@ -473,6 +568,8 @@ def main() -> None:
         if not a.src:
             raise SystemExit("--from <폴더>")
         import_files(out, Path(a.src).expanduser())
+    elif a.command == "spot":
+        spot(out)
     else:
         mix(out)
 

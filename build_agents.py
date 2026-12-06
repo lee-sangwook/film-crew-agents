@@ -24,7 +24,7 @@ AGENTS = ROOT / ".claude" / "agents"
 SKILLS = ROOT / ".claude" / "skills"
 MASTER = "story-factory"
 RETIRED = ["production-meeting", "mcp-production"]
-MODEL = {"pd": "opus", "writer": "opus", "director": "opus", "art": "opus"}  # 나머지는 sonnet
+MODEL = {"pd": "opus", "writer": "opus", "director": "opus", "art": "opus", "editor": "opus"}  # 나머지는 sonnet
 
 
 def agent_text(key: str) -> str:

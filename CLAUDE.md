@@ -1,4 +1,4 @@
-# Story Factory (film-crew-agents) 작업 규칙 — v0.2.2-beta
+# Story Factory (film-crew-agents) 작업 규칙 — v0.3.0-beta
 
 - **진입점은 `story-factory` 스킬(마스터 에이전트) 하나.** 작품 작업은 이 스킬의 절차를 따른다 (회의·제작·보드 절차는 스킬 폴더의 참고 파일).
 - 한 세션 = 한 프로젝트(`output/<폴더>/`, `python projects.py status`). 다른 프로젝트의 파일·보드 문서·인물·줄거리·대사를 회의·검수·생성에 넣지 않고,

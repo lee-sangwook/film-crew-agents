@@ -192,6 +192,13 @@ FINAL_SCHEMA = {
         "hook": {"type": "string", "description": "첫 3초 평가"},
         "ending": {"type": "string", "description": "마지막 컷·여운 평가"},
         "pacing": {"type": "string", "description": "흐름·리듬 평가"},
+        "emotion": {
+            "type": "array", "description": "핵심 컷과 감정 목표가 약한 컷의 감정 목표 달성도",
+            "items": {"type": "object", "properties": {
+                "shot_id": {"type": "string"}, "score": {"type": "integer", "description": "1~5 (5=한눈에 읽힘)"},
+                "note": {"type": "string"}},
+                "required": ["shot_id", "score", "note"], "additionalProperties": False},
+        },
         "notes": {
             "type": "array",
             "items": {
@@ -209,7 +216,7 @@ FINAL_SCHEMA = {
             },
         },
     },
-    "required": ["score", "hook", "ending", "pacing", "notes"],
+    "required": ["score", "hook", "ending", "pacing", "emotion", "notes"],
     "additionalProperties": False,
 }
 
@@ -228,12 +235,15 @@ def final_review(out: Path) -> dict | None:
     frames = _frames_at(video, times, m / "final_frames")
     sl = json.loads((out / "06_샷리스트.json").read_text(encoding="utf-8"))
     shots = {s["shot_id"]: s for s in sl["shots"]}
-    checks = "\n".join(f"[{ROLES[k]['name']}] " + " / ".join(ROLES[k]["qc"]) for k in ("pd", "director", "dop", "sound", "ad"))
+    checks = "\n".join(f"[{ROLES[k]['name']}] " + " / ".join(ROLES[k]["qc"])
+                       for k in ("pd", "director", "editor", "dop", "gaffer", "sound", "ad"))
     content = [{"type": "text", "text": (
         "당신은 PD·감독·카메라 감독·조연출로 구성된 최종 시사 팀입니다. 아래는 완성본의 컷별 시작/끝 프레임과 편집 정보입니다. "
         "컷이 이어질 때 화면 방향(180도 축, 인물 좌우 위치, 시선 매칭, 이동 방향 — 샷 리스트 blocking과 비교), 동작 연결, 점프컷, "
         "색감 튐, 인물·의상 연속성, 흐름과 리듬, 이야기 전달, 화면 자막 가독성, "
-        "첫 3초 후킹과 마지막 여운을 평가하고 컷별 조치를 제안하세요. 문제가 없는 컷은 notes에 넣지 않습니다.\n\n"
+        "첫 3초 후킹과 마지막 여운을 평가하고 컷별 조치를 제안하세요. 문제가 없는 컷은 notes에 넣지 않습니다.\n"
+        "결함만 보지 말고 핵심 컷과 감정이 약한 컷은 emotion에 감정 목표 달성도(1~5)를 매깁니다. "
+        "편집으로 풀 수 있는 문제(늘어짐·급함·컷 포인트)는 regenerate가 아니라 trim/extend/reorder로 제안합니다(재생성보다 싸다).\n\n"
         f"검수 기준:\n{checks}")}]
     for label, path in frames:
         sid = label.rsplit("_", 1)[0]
@@ -274,7 +284,13 @@ def final_review(out: Path) -> dict | None:
         if dec:
             data = dec
     lines = [f"# 최종 컷 검수 — {data['score']}/10", "", f"(판정: {data.get('_by', '?')})", "", f"- 첫 3초: {data['hook']}", f"- 엔딩: {data['ending']}",
-             f"- 흐름: {data['pacing']}", "", "| 컷 | 문제 | 내용 | 조치 |", "|---|---|---|---|"]
+             f"- 흐름: {data['pacing']}", ""]
+    if data.get("emotion"):
+        avg = sum(e["score"] for e in data["emotion"]) / len(data["emotion"])
+        lines += [f"## 감정 목표 달성도 (평균 {avg:.1f} / 5)", "| 컷 | 감정 목표 | 달성도 | 메모 |", "|---|---|---|---|",
+                  *[f"| {e['shot_id']} | {shots.get(e['shot_id'], {}).get('emotion', '')} | {e['score']} | {e['note']} |"
+                    for e in sorted(data["emotion"], key=lambda e: e["score"])], ""]
+    lines += ["| 컷 | 문제 | 내용 | 조치 |", "|---|---|---|---|"]
     lines += [f"| {n['shot_id']} | {n['issue']} | {n['detail']} | {n['action']} |" for n in data["notes"]]
     (out / "13_최종컷검수.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     regen = [n for n in data["notes"] if n["action"] == "regenerate"]

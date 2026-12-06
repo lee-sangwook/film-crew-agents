@@ -21,7 +21,7 @@ python main.py "..." --dry-run                         # API 없이 흐름만 �
 | 프리프로덕션 검토 | 조연출 → 로케이션 → 미술 → 카메라 → 조명 → 음향 | 최대 5회 | `03_제작검토노트.md` (조연출) |
 | 시나리오 집필·리딩 | 작가 초고 → 감독 노트 → 조연출 | 최대 3회 | `04_시나리오.md` (작가 수정고) |
 | 최종 확정 | 감독 → 캐스팅 | — | `05_최종기획안.md` (PD) |
-| 비주얼·사운드 개발 | 감독 → 미술 → 카메라 → 조명 → 음향 → 조연출 | 최대 3회 | `06_비주얼사운드_바이블.md` (감독), `06_샷리스트.json` (조연출) |
+| 비주얼·사운드 개발 | 감독 → 캐스팅 → 미술 → 로케이션 → 카메라 → 조명 → 음향 → 편집 → PD → 조연출 | 최대 3회 | `06_비주얼사운드_바이블.md` (감독), `06_샷리스트.json` (조연출) |
 
 전체 대화는 `회의록.md`에 남습니다.
 
@@ -40,7 +40,7 @@ python main.py "..." --dry-run                         # API 없이 흐름만 �
 
 ## 구독(Pro/Max)으로 실행하기 — Claude Code 버전
 API 키 없이 Claude 구독 사용량 안에서 돌리는 버전입니다.
-- `.claude/agents/crew-*.md` — 역할 10명 (PD·작가·감독은 Opus, 나머지 부서는 Sonnet)
+- `.claude/agents/crew-*.md` — 역할 11명 (PD·작가·감독·미술·편집감독은 Opus, 나머지 부서는 Sonnet)
 - `.claude/skills/story-factory/` — **마스터 에이전트**(진입점 하나): `SKILL.md`(상태 → 할 일), `meeting.md`(회의), `shotlist.md`(샷 리스트 형식), `production.md`(생성·QC·납품), `board.md`(제작 보드)
 
 ```bash
@@ -60,9 +60,9 @@ python curate.py status output/내작품                          # 큐레이션
 
 ```
 ① 기획        회의 1~6단계 → 권리 사전 점검
-② 이미지      [기준 이미지] ⟳ → 게이트 → [콘티 묶음] ⟳ → 🎬 시퀀스 검수 → 음성 → 애니매틱
+② 이미지      [기준 이미지] ⟳ → 게이트 → [콘티 묶음] ⟳ → 🎬 시퀀스 검수 → 음성 → 애니매틱 → 🎞 애니매틱 리뷰(컷 길이 확정)
 ③ 영상        [파일럿] ⟳ → 게이트 → [묶음] ⟳ …   (일반 컷 → 핵심 컷) → 🎬 시퀀스 검수
-④ 사운드·편집  사운드 트랙 → 러프컷 → 마스터링
+④ 편집·색·사운드  편집안(편집감독) → 컬러 매칭 → 러프컷 → 사운드 트랙 → 스파팅 → 마스터링
 ⑤ QC·납품     최종 컷 검수(재생성 컷은 ③ 루프로) → 기술 QC → 컴플라이언스 → 배급 → 크레딧 리포트
 
 ⟳ 큐레이션 루프 (묶음마다):
@@ -76,7 +76,7 @@ python curate.py status output/내작품                          # 큐레이션
 | ① 기획 | 회의 산출물이 있는 단계는 건너뜀. 돈 쓰기 전에 권리·정책 점검 | 01~06 문서, 샷 리스트, 엘리먼트 북, `12` |
 | ② 이미지 | **기준 이미지(인물·장소·소품)가 모두 통과해야 콘티를 만든다.** 콘티는 통과한 기준 이미지를 참조로 생성 | `media/images/`, `07`, `08`, `15` |
 | ③ 영상 | **파일럿(일반 2컷·핵심 1컷)이 통과해야 나머지를 만든다.** 콘티를 첫 프레임으로 image-to-video, 6컷씩 묶어 QC. 핵심 컷도 같은 루프 | `media/video/`, `08`, `15` |
-| ④ 사운드·편집 | 대사 구간 음악 자동 낮춤, -14 LUFS 정규화, 자막 | `rough_cut.mp4`, `master.mp4` |
+| ④ 편집·색·사운드 | 편집안대로 쓸 구간·전환·J/L컷, 씬별 기준 컷에 컬러 매칭, 효과음을 화면 움직임에 맞춤, 다음 씬 배경음 프리랩, 대사 구간 음악 자동 낮춤, -14 LUFS, 자막 | `17`~`20`, `rough_cut.mp4`, `master.mp4` |
 | ⑤ QC·납품 | 최종 컷 검수의 재생성 결정은 ③ 루프로 돌아감. 기술 QC 실패·컴플라이언스 block이면 멈춤 | `11`~`14`, `media/deliver/` |
 
 ```
@@ -102,7 +102,7 @@ python curate.py status output/내작품                          # 큐레이션
   (`python crosscheck.py script|compliance <폴더>`, 파이프라인은 자동). API 키 로그인이면 과금을 막기 위해 부르지 않는다.
 - 상태: `python llm.py status <폴더>`
 
-단독 실행: `python post.py master|edl|mix <폴더>` · `python qc.py tech|final|compliance <폴더>` · `python deliver.py <폴더>`
+단독 실행: `python edit.py timing|animatic|plan|show <폴더>` · `python grade.py match <폴더>` · `python sound.py spot <폴더>` · `python post.py master|edl|mix <폴더>` · `python qc.py tech|final|compliance <폴더>` · `python deliver.py <폴더>`
 
 ### 🎧 사운드 트랙 (`sound.py`)
 6단계 회의 끝에 음향 감독이 **사운드 플랜**(`06_사운드플랜.md/.json`)을 씁니다: 작품 음악 테마, 음악 큐(M1, M2…: 시작·끝 컷, 서사 기능, 분위기·템포·악기, 페이드), 의도적 침묵 구간, 씬별 배경음, 컷별 효과음(행동 시점 offset).
@@ -111,7 +111,7 @@ python curate.py status output/내작품                          # 큐레이션
 |---|---|---|
 | 음악 | 큐 구간에 깔고 페이드 인/아웃, 짧으면 반복, **대사가 나오면 자동으로 낮춤(더킹)** | `manual_suno`(기본: Suno·MiniMax 웹·ElevenLabs 웹) · `minimax_music`(API, `music-2.5+` 연주곡 — ※2026-08-20 이후 신규 가입 불가) · `elevenlabs_music`(API, 형식 미확인) |
 | 배경음 | 씬 길이만큼 반복, 씬 경계 크로스페이드, 대사 때 살짝 낮춤 → 컷 단절감을 소리로 이어 줌 | `elevenlabs_sfx`(API) · `manual_sfx` |
-| 효과음 | 컷 시작 + offset 시점에 단발로 | `elevenlabs_sfx`(API) · `manual_sfx` |
+| 효과음 | 클립의 offset 시점 → **스파팅**(`sound.py spot`)이 화면 움직임이 시작되는 프레임에 맞추고, 편집에서 잘린 구간을 반영 | `elevenlabs_sfx`(API) · `manual_sfx` |
 
 ```bash
 python sound.py plan|estimate|export|generate|import|mix output/내작품
@@ -220,6 +220,8 @@ python media.py generate output/내작품 --what voice
 | 콘티·영상 검수 | 이미지·영상 프레임 1차 검수, 엘리먼트 일관성 점수 (MiniMax-M3 이미지 이해) | 재생성 후보만 보고 재생성 확정 (크레딧 지출 결정) |
 | PD 크레딧 검토 | — | 단계별 진행·절감안 판단 |
 | 사운드 | 사운드 플랜 (음악 큐·배경음·효과음) | — |
+| 애니매틱 리뷰 (영상 전) | — | 컷 길이·정지 화면·연기 지시 확정 (감독·편집감독) |
+| 편집안 | — | 쓸 구간·전환·J/L컷 (편집감독) |
 | 최종 시사 | 컷별 1차 평가 | 재생성 제안 컷만 결정 |
 | 컴플라이언스 | 1차 위험 점검 초안 | 판정 확정 (문제가 있을 때, 완성본은 항상) |
 | 배급 | 썸네일 프레임 선택·제목·설명·태그, **다국어 자막·문구** (`subtitle_langs`, 기본 en·ja·zh) | — |

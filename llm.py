@@ -35,7 +35,9 @@ KINDS = ["opening", "discussion", "moderator", "decision", "deliverable", "shotl
          # 프로덕션·포스트·QC·배급: *_first = 1차 검토(대량), 나머지는 결정
          "review_first", "review", "consistency_first", "video_qc_first", "pd_credit",
          "final_first", "final_decision", "compliance_first", "compliance_decision",
-         "metadata", "translate", "retake_prompt", "sequence_first"]
+         "metadata", "translate", "retake_prompt", "sequence_first",
+         # v0.3.0 편집감독: 애니매틱 리뷰(감독·편집, 영상 전) · 편집안(쓸 구간·전환·J/L컷)
+         "animatic_review", "edit_plan"]
 
 
 class MinimaxUnavailable(RuntimeError):

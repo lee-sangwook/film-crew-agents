@@ -170,13 +170,18 @@ VISUAL_PHASE = Phase(
     title="비주얼·사운드 개발 회의",
     goal="최종 시나리오를 영상·이미지·음성 생성이 가능한 샷 단위로 쪼개고, 컷마다 생성 모델 등급(핵심/일반)을 정한다.",
     opening=[
-        ("director", "비주얼 스타일 바이블(화면 톤, 색감, 질감, 레퍼런스 느낌)을 확정하고, 감정적으로 가장 중요한 '핵심 컷'이 될 장면들을 지목한다."),
+        ("director", "비주얼 스타일 바이블(화면 톤, 색감, 질감, 레퍼런스 느낌)을 확정하고, 감정적으로 가장 중요한 '핵심 컷'이 될 장면들을 지목한다. "
+                     "핵심 컷마다 연기 디렉션(시작 상태 → 행동 동사 → 끝 상태, 미세 표정)을 제시한다."),
         ("casting", "인물 엘리먼트를 정의한다. 고정 요소(나이·체형, 얼굴, 헤어, 피부, 고유 특징 1~2개)와 씬 구간별 의상 변형을 정하고, 인물끼리 실루엣·헤어·의상 색이 확실히 구분되게 한다."),
         ("art", "작품 팔레트(색 3~5개)와 컬러 스크립트, 인물별 의상 변형의 구체 묘사(색·재질·상태), 소품 엘리먼트(형태·크기, 색, 재질, 디테일)와 이야기에 따른 상태 변화, 화면에 나오면 안 되는 금지 요소를 정의한다."),
         ("location", "장소 엘리먼트를 정의한다. 고정 요소(공간 구조, 재질, 랜드마크, 색감, 시대감)와 씬별 시간대·날씨·조명 변형을 정하고, 공간 수를 줄이는 변주 방안을 낸다."),
-        ("dop", "씬별 샷 구성(샷 크기, 렌즈, 앵글, 무빙 하나, 길이)을 영어 촬영 용어로 제안한다. 한 컷 5~10초, 무빙은 한 컷에 하나, 시선 방향 연결을 지킨다."),
-        ("gaffer", "씬별 조명 문구(광원 위치, 색, 그림자 질감)를 정한다. 같은 씬의 모든 컷에 그대로 쓸 수 있는 한 줄로."),
+        ("dop", "씬별 샷 구성(샷 크기, 렌즈, 앵글, 무빙 하나와 속도, 심도·초점, 길이)과 컷마다 시작·끝 프레임 구도를 영어 촬영 용어로 제안한다. "
+                "한 컷 5~10초, 무빙은 한 컷에 하나, 시선 방향 연결을 지킨다."),
+        ("gaffer", "씬별 조명 문구를 정한다 (셋업 이름 → 키 라이트 광원·방향 → 빛의 질 → 색온도 → 대비비 → 보조광·림·실용 광원 → 분위기). "
+                   "같은 씬의 모든 컷에 그대로 쓸 수 있는 한 줄로, 씬마다 컬러 매칭 기준 컷도 지목한다."),
         ("sound", "인물별 목소리 설정(나이, 음색, 속도, 감정 톤), 대사별 말투 지시, 씬별 앰비언스·효과음·음악 큐(시작·끝 컷)를 정리한다."),
+        ("editor", "편집 관점에서 씬별 목표 평균 컷 길이와 리듬, 컷마다 필요한 핸들(앞뒤 여유), 대사 장면의 J/L컷·리액션 컷, "
+                   "전환(cut/dissolve/dip)을 쓸 곳, 늘어지거나 빠듯한 컷을 짚는다."),
         ("pd", "생성 크레딧 배분을 정한다. 크레딧을 집중할 컷(첫 3초, 감정의 정점, 마지막 컷)과 가장 싸게 처리할 컷(설정·전환 컷, 정지 화면으로 충분한 컷)을 지목하고, 목표 완성 1초당 비용과 핵심 컷 비율 상한을 제시한다."),
         ("ad", "핵심 컷과 일반 컷 비율(보통 2:8), 예상 컷 수, 생성 순서(캐릭터 시트 → 콘티 → 검수 → 일반 컷 시험 → 전체 → 핵심 컷), 편집 여유 길이를 제안한다."),
     ],
@@ -185,7 +190,7 @@ VISUAL_PHASE = Phase(
         "director", "06_비주얼사운드_바이블.md",
         "논의를 정리한 '비주얼·사운드 바이블'을 작성한다. 포함: 스타일 바이블(영어 style_prompt 한 줄 포함), 금지 요소, "
         "엘리먼트 정의(인물: 고정 요소·씬별 의상·목소리 / 장소: 고정 요소·시간대·날씨 변형 / 소품: 고정 요소·상태 변화), 컬러 스크립트, 씬별 조명 문구, "
-        "사운드·음악 방향, 핵심 컷 목록과 선정 이유, 컷 연결 원칙.",
+        "사운드·음악 방향, 핵심 컷 목록과 선정 이유, 핵심 컷 연기 디렉션, 편집 리듬(씬별 목표 평균 컷 길이·전환 원칙), 컷 연결 원칙.",
     ),
 )
 PHASES.append(VISUAL_PHASE)
@@ -219,6 +224,12 @@ SHOTLIST_SCHEMA = {
                         "화면 방향 (영어): 인물마다 화면 왼쪽/오른쪽 위치, 얼굴·시선이 향하는 쪽, 이동 방향, 카메라가 축(180도 선)의 어느 쪽인지. "
                         "예: 'MINA screen-left facing right, looks at OLDMAN off-screen right; walks left-to-right; camera on south side of the axis'. "
                         "같은 씬은 같은 축을 지키고, 축을 넘는 컷은 'crosses the axis on purpose: <이유>'라고 적는다. 인물이 없으면 피사체 이동 방향")},
+                    "performance": {"type": "string", "description": (
+                        "연기 디렉션 (영어): 시작 상태 → 행동 동사 → 끝 상태, 미세 표정(시선·호흡·입술·손). 결과 형용사(sad) 대신 보이는 행동. "
+                        "예: 'starts staring at the phone, slowly turns it face down, ends looking out the window; micro-expression: jaw tightens, "
+                        "one slow exhale'. 인물이 없으면 피사체의 변화")},
+                    "start_frame": {"type": "string", "description": "첫 프레임 (영어): 샷 크기·구도·인물 자세. 콘티 이미지가 이 프레임을 그린다"},
+                    "end_frame": {"type": "string", "description": "끝 프레임 (영어): 무빙과 동작이 끝난 구도·자세. 다음 컷과 이어지는 지점"},
                     "chain_from_previous": {"type": "boolean", "description": "같은 씬의 앞 컷 마지막 프레임에서 이어 생성할지 (동작이 끊기지 않고 이어지는 컷만 true)"},
                     "image_prompt": {"type": "string", "description": "콘티 이미지용 영어 프롬프트"},
                     "video_prompt": {"type": "string", "description": "영상 생성용 영어 프롬프트 (동작과 카메라 무빙 포함)"},
@@ -236,7 +247,8 @@ SHOTLIST_SCHEMA = {
                     "music_cue": {"type": "string"},
                 },
                 "required": ["shot_id", "scene", "summary", "tier", "duration_sec", "characters", "location", "props",
-                             "emotion", "camera", "lighting", "continuity", "blocking", "chain_from_previous",
+                             "emotion", "camera", "lighting", "continuity", "blocking", "performance", "start_frame", "end_frame",
+                             "chain_from_previous",
                              "image_prompt", "video_prompt", "dialogue", "sfx", "music_cue"],
                 "additionalProperties": False,
             },
@@ -497,6 +509,10 @@ class CrewMeeting:
                      "emotion": "그리움", "camera": "medium shot, 35mm, eye level, slow push-in",
                      "lighting": "warm sodium streetlight from right, soft shadows", "continuity": "",
                      "blocking": "old man screen-right facing left toward the booth; camera on the street side of the axis",
+                     "performance": "starts glancing at the booth, takes one hesitant step, ends with a hand resting on the door; "
+                                    "micro-expression: lips press together, one slow exhale",
+                     "start_frame": "medium shot, old man screen-right in profile, booth screen-left",
+                     "end_frame": "medium shot, old man's hand on the booth door, face in three-quarter view",
                      "chain_from_previous": i == 2,
                      "image_prompt": "old phone booth at dusk",
                      "video_prompt": "slow push-in on an old phone booth at dusk",
@@ -522,7 +538,10 @@ class CrewMeeting:
                 "(5) continuity에 앞 컷과 맞춰야 할 점을 적는다. "
                 "(6) 컷 길이는 편집 여유를 위해 대사·동작보다 1~2초 길게. "
                 "(7) 각 씬의 첫 컷은 공간을 보여 주는 설정 컷으로. "
-                "(8) 앞 컷의 동작이 그대로 이어지는 컷(같은 위치에서 계속 걷기 등)만 chain_from_previous를 true로, 앵글이 바뀌는 컷은 false."
+                "(8) 앞 컷의 동작이 그대로 이어지는 컷(같은 위치에서 계속 걷기 등)만 chain_from_previous를 true로, 앵글이 바뀌는 컷은 false. "
+                "(9) performance는 감독의 연기 디렉션을 영어로: 시작 상태 → 행동 동사 → 끝 상태, 미세 표정. 결과 형용사(sad) 대신 보이는 행동. "
+                "(10) start_frame·end_frame은 카메라 감독의 시작·끝 구도(샷 크기, 인물 위치·자세). 콘티 image_prompt는 start_frame 순간을 그린다. "
+                "(11) lighting은 조명감독의 순서로: 셋업 이름 → 키 라이트 광원·방향 → 빛의 질 → 색온도 → 대비비 → 보조광·림·실용 광원 → 분위기."
             )
             with self.client.beta.messages.stream(
                 model=MODEL,
