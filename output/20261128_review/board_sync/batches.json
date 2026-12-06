@@ -6,14 +6,8 @@
    {
     "op": "set",
     "collection": "messages",
-    "doc_id": "20261128-review~m~images~0095",
-    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~images~0095.json"
-   },
-   {
-    "op": "set",
-    "collection": "messages",
-    "doc_id": "20261128-review~m~images~0096",
-    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~images~0096.json"
+    "doc_id": "20261128-review~m~images~0097",
+    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~images~0097.json"
    },
    {
     "op": "set",
@@ -42,6 +36,12 @@
    {
     "op": "set",
     "collection": "sections",
+    "doc_id": "20261128-review~d~xa5adb630~004",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xa5adb630~004.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
     "doc_id": "20261128-review~d~auto-images~000",
     "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~auto-images~000.json"
    },
@@ -50,12 +50,6 @@
     "collection": "sections",
     "doc_id": "20261128-review~d~auto-budget~000",
     "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~auto-budget~000.json"
-   },
-   {
-    "op": "set",
-    "collection": "sections",
-    "doc_id": "20261128-review~d~00~images",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~00~images.json"
    },
    {
     "op": "set",

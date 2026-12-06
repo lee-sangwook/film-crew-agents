@@ -83,5 +83,9 @@
  "N_E03_C2": "f375ba00-c72e-454d-a61d-cf8c03012bd7",
  "N_E03_C3": "f32bbbeb-117d-456b-9306-457c6da6583b",
  "sheet_Nora__weekend": "5c2c144d-b197-4473-9c2b-0b94a54384c4",
- "sheet_Nora__weekend_wet": "c83f811a-0014-46cc-9662-76af4a68579c"
+ "sheet_Nora__weekend_wet": "c83f811a-0014-46cc-9662-76af4a68579c",
+ "_note": "sheet_* 로컬 파일은 전신 얼굴 삭제본(2026-12-06). 영상 참조 시 media_upload로 재업로드 후 id 교체.",
+ "sheet_Nora__suit_footfix_src": "8923e8d1-8db1-4315-92d8-060445dac339",
+ "sheet_Nora__weekend_footfix_src": "fcc95046-0425-4cea-97b1-412ac3b1599c",
+ "sheet_Nora__weekend_wet_footfix_src": "88f3c048-0076-49ec-bb8b-5122be09d7ef"
 }

@@ -1,7 +1,7 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 3907.24,
+      "credits": 3901.24,
       "at": "2026-12-06T07:05:38"
     },
     "kling": {
@@ -1137,6 +1137,27 @@
       "name": "sheet_Nora__weekend",
       "credits": 2.0,
       "job_id": "5c2c144d-b197-4473-9c2b-0b94a54384c4"
+    },
+    {
+      "at": "2026-12-06T07:43:37",
+      "service": "higgsfield",
+      "name": "Nora_suit_발방향수정",
+      "credits": 2.0,
+      "job_id": "8923e8d1-8db1-4315-92d8-060445dac339"
+    },
+    {
+      "at": "2026-12-06T07:43:37",
+      "service": "higgsfield",
+      "name": "Nora_weekend_발방향수정",
+      "credits": 2.0,
+      "job_id": "fcc95046-0425-4cea-97b1-412ac3b1599c"
+    },
+    {
+      "at": "2026-12-06T07:43:37",
+      "service": "higgsfield",
+      "name": "Nora_weekend_wet_발방향수정",
+      "credits": 2.0,
+      "job_id": "88f3c048-0076-49ec-bb8b-5122be09d7ef"
     }
   ]
 }
