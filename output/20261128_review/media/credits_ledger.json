@@ -1,7 +1,7 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 3895.74,
+      "credits": 3870.24,
       "at": "2026-12-06T07:05:38"
     },
     "kling": {
@@ -1179,6 +1179,55 @@
       "name": "sheet_Priya side panel regen",
       "credits": 1.5,
       "job_id": "79eb660f-d8d8-4c6c-830d-6f3b6eaedb3e"
+    },
+    {
+      "at": "2026-12-06T08:14:48",
+      "service": "higgsfield",
+      "name": "E01R_c07_storyboard",
+      "credits": 1.5,
+      "job_id": "852765a7-88f8-4698-8291-8a01f7db268f"
+    },
+    {
+      "at": "2026-12-06T08:14:48",
+      "service": "higgsfield",
+      "name": "E01R_c10_storyboard",
+      "credits": 1.5,
+      "job_id": "2d23f688-96c9-4ba4-81b3-38d359414590"
+    },
+    {
+      "at": "2026-12-06T08:14:48",
+      "service": "higgsfield",
+      "name": "E01R_c14_storyboard",
+      "credits": 1.5,
+      "job_id": "7622d5c6-2381-4ac8-a568-14b9bc52908e"
+    },
+    {
+      "at": "2026-12-06T08:18:21",
+      "service": "higgsfield",
+      "name": "E01R_c07_video_seedance",
+      "credits": 5.0,
+      "job_id": "cb455a57-80f6-4d1a-a4cc-1d3766305dfe"
+    },
+    {
+      "at": "2026-12-06T08:18:21",
+      "service": "higgsfield",
+      "name": "E01R_c10_video_seedance",
+      "credits": 6.0,
+      "job_id": "047e1dba-fe87-4889-af9c-8205c150dae4"
+    },
+    {
+      "at": "2026-12-06T08:18:21",
+      "service": "higgsfield",
+      "name": "E01R_c14_video_seedance",
+      "credits": 5.0,
+      "job_id": "2c3e4cba-7185-419b-b605-017dd3ed262f"
+    },
+    {
+      "at": "2026-12-06T08:20:32",
+      "service": "higgsfield",
+      "name": "E01R_c07_video_take2",
+      "credits": 5.0,
+      "job_id": "fd826ab6-dd89-4c1b-a919-2bc740a133d5"
     }
   ]
 }
