@@ -443,6 +443,13 @@ start_fade_sec, end_fade_sec, rhythm_notes)만 돌려 달라고 합니다.
         import grade as grade_mod
         grade_mod.match(self.out)
         self._colorscript("video")
+        try:  # v0.4.1 품질 게이트 실측 (끝 0.5초 정지·흑레벨, 크레딧 없음)
+            import cine
+            g = cine.gates(self.out)
+            if "FAIL" in (g["CHK-CLP-01"], g["CHK-COL-02"]):
+                self.note("품질 게이트 실측 FAIL — 26_품질게이트.md (끝 정지 안 된 컷은 편집에서 끝을 잘라 쓰고, 흑레벨은 컬러 매칭 기준 확인)")
+        except Exception as e:
+            self.note(f"품질 게이트 실측 건너뜀: {e}")
         flags = grade_mod.flagged(self.out)
         if flags:
             self.note(f"컬러 매칭 한계 {len(flags)}컷 ({', '.join(flags[:6])}) — 20_컬러매칭.md. 기준 컷을 바꾸거나(`python grade.py ref`) "
@@ -501,6 +508,7 @@ MiniMax 1차 점검 결과: `{first}` — 이를 검토해 판정을 확정합�
     def animatic(self) -> None:
         media.assemble(self.out, self.shotlist, still_only=True, name="animatic.mp4")
         self._colorscript("images")
+        self._cine_lint()
         if not self.yes and "video_general" in self.approve:
             print("  애니매틱을 확인하세요 (media/animatic.mp4). 이야기 흐름·컷 길이가 괜찮으면 영상 단계로 넘어갑니다.")
 
@@ -525,6 +533,16 @@ crew-director에게 결과 폴더 `{self.out}`의 `media/qc/animatic_timing.md`(
         if not d.get("ready", True) and not self.yes:
             raise StopPipeline("애니매틱 리뷰: 영상 생성 전에 고칠 점이 있습니다 — 17_애니매틱리뷰.md의 '먼저 고칠 것'. "
                                "고친 뒤 그대로 진행하려면 media/qc/animatic_review.json의 ready를 true로 바꾸고 다시 실행하세요.")
+
+    def _cine_lint(self) -> None:
+        """v0.4.1 Cinematique 샷 리스트 점검 (S1/S2 분리·1축 무빙·35mm 표기·룩 바이블, 크레딧 없음). 영상 크레딧을 쓰기 전에."""
+        try:
+            import cine
+            r = cine.lint(self.out)
+            if r["warnings"]:
+                self.note(f"시네마틱 점검 {r['warnings']}건 — 25_시네마틱점검.md (다축 무빙·조명 불일치는 영상 생성 전에 샷 리스트에서)")
+        except Exception as e:
+            self.note(f"시네마틱 점검 건너뜀: {e}")
 
     def _colorscript(self, source: str) -> None:
         """컬러 스크립트 스트립 (v0.4.0, 크레딧 없음). 실패해도 제작을 막지 않는다."""

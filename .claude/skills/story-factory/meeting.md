@@ -36,6 +36,9 @@ MiniMax 발언이 엉뚱하면 다시 받지 말고 다음 결정의 '수정 지
 이후 MiniMax 발언·crew-* 서브에이전트·사운드 플랜·편집안·최종 검수가 이 가이드를 함께 읽는다. 장르가 회의에서 바뀌면 다시 `set`. 목록: `python genres.py list`.
 
 **6단계 시작 전 — 모델 노트**: `python modelnotes.py export <폴더>` → `00_모델노트.md`(배정 모델·모델별 요령·약점). 생성 기술감독(crew-techsup)이 읽는다.
+**6단계 시작 전 — 시네마틱 사전**: `python cine.py export <폴더>` → `00_시네마틱사전.md`(Cinematique 3단 파이프라인·Kling 5블록·편집 규칙 EDT·품질 게이트 CHK와
+기법 150개·렌즈·필름 스톡·LUT·카메라 코드와 영어 템플릿). 카메라·조명·미술·편집·생성 기술감독이 코드로 기법을 고르고, 룩 바이블(카메라·렌즈·필름·LUT·화면비)을 이 단계에서 잠근다.
+장르 가이드의 '시네마틱 사전 추천 코드'가 출발점.
 
 4단계 산출물 직후(선택): `python crosscheck.py script <폴더>` — 종료 코드 4면 건너뜀(Codex 꺼짐). 결과가 있으면 crew-pd가 반영할 것만 골라 4단계 '수정 지시'에 덧붙인다.
 6단계 끝: `python sound.py plan <폴더>` (사운드 플랜 — 음향 감독·음악감독), `python media.py export <폴더>` (엘리먼트 북).

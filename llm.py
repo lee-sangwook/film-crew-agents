@@ -336,9 +336,11 @@ def _context(out: Path, limit: int = 60000) -> str:
     if len(log) > limit:  # 개요는 남기고 최근 기록 위주로
         head = log.split("\n## ", 2)
         log = "\n## ".join(head[:2])[:4000] + "\n\n…(앞부분 생략)…\n\n" + log[-(limit - 4000):]
+    import cine
     import genres
     g = genres.guide_text(out)
-    return (g + "\n\n" if g else "") + "## 지금까지의 회의록 (개요 포함)\n" + log
+    c = cine.guide_text(out)  # v0.4.1 시네마틱 사전 요약 (6단계부터)
+    return (g + "\n\n" if g else "") + (c + "\n\n" if c else "") + "## 지금까지의 회의록 (개요 포함)\n" + log
 
 
 def _append_log(out: Path, phase: str, role: str, kind: str, text: str, model: str) -> None:

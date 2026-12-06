@@ -74,6 +74,7 @@ DOCS = {
     "19_사운드스파팅.md": ("19", "sound", False), "20_컬러매칭.md": ("20", "assemble", False),
     "21_테이크선택.md": ("21", "video", False), "22_음성오디션.md": ("22", "voice", False),
     "23_컬러스크립트.md": ("23", "assemble", False), "24_모델노트후보.md": ("24", "report", False),
+    "25_시네마틱점검.md": ("25", "voice", False), "26_품질게이트.md": ("26", "assemble", False),
 }
 PIPE_TO_STAGE = {"meeting": "visual", "rights_check": "rights_check", "images": "images", "qc": "qc",
                  "voice": "voice", "animatic": "voice", "animatic_review": "voice", "video_general": "video", "video_qc": "video",

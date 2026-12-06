@@ -6,6 +6,8 @@
 ## 최상위
 - `style_prompt`, `negative_prompt` (영어)
 - `palette[]`(`name` 영어, `hex` #RRGGBB, `use`) — 미술감독의 작품 팔레트 3~5색 / `color_script[]`(`scene`, `dominant`, `hex`, `mood`) — 모든 씬의 지배 색(hex는 화면 평균 밝기에 가깝게)
+- `look_bible`(`camera`, `lens`, `film_stock`, `lut`, `aspect`, `codes[]`) — v0.4.1 룩 바이블(Cinematique S0). 작품 전체에서 잠그고 컷마다 바꾸지 않는다.
+  카메라·렌즈·필름·화면비는 콘티 프롬프트 끝에 자동으로 붙고(`cine.look_line`), `lut`의 코드(예: `LUT-03`)와 같은 이름의 `.cube`가 `library/luts/`나 `media/luts/`에 있으면 마스터링에 쓰인다.
 - 엘리먼트 `characters[]` · `locations[]` · `props[]` (형식: `elements.py`의 `SPEC`)
   - 공통: `name`, `summary`, 고정 요소 `attributes` (영어)
     - 인물 `age_body`·`face`·`hair`·`skin`·`distinctive` (+ `voice`) / 장소 `structure`·`materials`·`landmarks`·`palette`·`era` (+ `floor_plan` 방위 기준 배치·이름 붙인 카메라 위치, `reverse_angle` 반대 방향 기준 이미지 여부) / 소품 `shape_size`·`color`·`material`·`details`
@@ -14,7 +16,7 @@
 ## shots[]
 `shot_id`, `scene`, `summary`, `tier`(`key`|`general`), `duration_sec`, `characters`, `location`, `props`, `emotion`,
 `camera`(영어), `lighting`(영어), `continuity`, `blocking`(영어), `performance`(영어), `start_frame`(영어), `end_frame`(영어),
-`chain_from_previous`, `shot_role`(`establishing`|`main`|`reaction`|`insert`|`cutaway`), `onscreen_text`(화면 속 글자 원문 또는 빈 문자열),
+`chain_from_previous`, `techniques`(기법 코드 2~5개, `00_시네마틱사전.md`), `shot_role`(`establishing`|`main`|`reaction`|`insert`|`cutaway`), `onscreen_text`(화면 속 글자 원문 또는 빈 문자열),
 `image_prompt`(영어), `video_prompt`(영어),
 `dialogue[]`(`character`, `line`, `delivery`), `sfx`, `music_cue`
 
@@ -37,3 +39,10 @@
 - 화면 속 글자(간판·문자 메시지·편지)는 `onscreen_text`에만. 프롬프트에는 글자를 넣지 않는다(빈 간판) — 마스터링에서 화면 위쪽에 합성.
 - 마주 보는 대화가 있는 장소는 `reverse_angle: true`, 리버스 컷의 `camera`에 `reverse` — 반대 방향 기준 이미지를 참조로 쓴다.
 - 장르 가이드가 있으면 `style_prompt`에 장르 색 어휘, `negative_prompt`에 장르 네거티브 (회의 결정이 우선).
+
+## Cinematique 3단 규칙 (v0.4.1, `00_시네마틱사전.md`)
+- **S1 `image_prompt`** = 키프레임: 샷 크기·앵글·렌즈·광원·색온도·질감만. dolly·pan·tracking·zoom·rack focus·slow motion 같은 시간·동작 어휘 금지 (남아 있으면 생성 때 그 구절을 뺀다).
+- **S2 `video_prompt`** = 모션: 피사체 단일 동작 하나 + 카메라 한 축의 무빙과 속도 + 끝 0.5초 정지. 외형·배경·조명을 다시 쓰지 않는다 — 첫 프레임이 있으면 생성 프롬프트에서도 빠진다 (`media_config.json` `cine.i2v_motion_only`). 정지 컷은 `locked-off, no camera movement`.
+- **S3** = 편집: 씬마다 마스터 → 커버리지 → 인서트 뼈대(EDT-01), 축·아이라인(ED095·ED096), 연결 의도는 `techniques`에 ED 코드(ED098 J컷, ED103 컷 온 액션, ED104 스매시 컷).
+- 렌즈는 `50mm lens`, 필름은 `shot on 35mm film`. 숫자만 쓴 `35mm`는 생성 때 `35mm lens`로 바뀐다.
+- 점검: `python cine.py lint <폴더>` → `25_시네마틱점검.md` (애니매틱 단계에서 자동, 크레딧 없음).

@@ -41,6 +41,7 @@
 | 에스컬레이션 | `15_큐레이션현황.md`의 사유를 사용자에게 보여 주고, 엘리먼트 정의·프롬프트를 고쳐 `python curate.py reset <폴더> <이름>` 또는 그대로 `curate.py accept` |
 | 컴플라이언스 판정 | `media/qc/compliance_first*.json`(MiniMax 초안)을 검토해 `12_컴플라이언스.md`(첫 줄 ✅/⚠️/⛔)·`media/deliver/disclosure.json` 확정 |
 | 최종 컷 재생성 결정 | `media/qc/final_first.json`의 regenerate 컷만 프레임을 보고 결정 → `13_최종컷검수.md`. 확정된 재생성은 영상 루프로 돌아감. trim·extend·reorder는 재생성 대신 편집안으로(`--redo edit_plan,…`) |
+| 시네마틱 점검·품질 게이트 (v0.4.1, 자동·크레딧 없음) | 애니매틱 때 `cine.py lint` → `25_시네마틱점검.md`(S1 동작 어휘·다축 무빙·35mm 표기·룩 바이블·씬 조명 불일치 — 다축 무빙과 조명은 영상 생성 전에 샷 리스트에서 고친다). 컬러 매칭 뒤 `cine.py gates` → `26_품질게이트.md`(끝 0.5초 정지 CHK-CLP-01, 흑레벨 CHK-COL-02 실측). 최종 컷 검수는 품질 게이트 10개(CHK-VIS·CLP·AUD·COL)를 코드별 PASS/FAIL/NA로 판정 |
 | 웹 수동 생성 | `media/export/manual/가이드.md` 안내 → 사용자가 내려받으면 `python media.py import <폴더> --from <폴더>` |
 | (MiniMax 불가 시) 사운드 플랜·메타데이터 | crew-sound·crew-pd가 직접 작성 |
 

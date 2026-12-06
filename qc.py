@@ -206,6 +206,12 @@ FINAL_SCHEMA = {
                 "score": {"type": "integer", "description": "1~5 (5=이탈 없음)"}, "note": {"type": "string"}},
                 "required": ["sec", "point", "score", "note"], "additionalProperties": False},
         },
+        "gates": {
+            "type": "array", "description": "Cinematique 품질 게이트(CHK-…) 판정 — 아래 목록의 모든 코드. 실측값이 있으면 그대로 따른다",
+            "items": {"type": "object", "properties": {
+                "code": {"type": "string"}, "result": {"type": "string", "enum": ["PASS", "FAIL", "NA"]}, "note": {"type": "string"}},
+                "required": ["code", "result", "note"], "additionalProperties": False},
+        },
         "notes": {
             "type": "array",
             "items": {
@@ -223,7 +229,7 @@ FINAL_SCHEMA = {
             },
         },
     },
-    "required": ["score", "hook", "ending", "pacing", "emotion", "retention", "notes"],
+    "required": ["score", "hook", "ending", "pacing", "emotion", "retention", "gates", "notes"],
     "additionalProperties": False,
 }
 
@@ -240,6 +246,24 @@ def retention_hypothesis(out: Path) -> str:
         if parts:
             return f"## 기획의 품질 기준·리텐션 가설 ({name})\n" + "\n\n".join(parts)[:4000]
     return ""
+
+
+def gate_brief(out: Path) -> str:
+    """v0.4.1 Cinematique 품질 게이트 목록 + 실측(26_품질게이트.md, cine.gates)을 검수 지시에 넣는다."""
+    import cine
+    gs = cine.load().get("gates", [])
+    if not gs:
+        return ""
+    L = ["## 품질 게이트 (gates에 코드마다 PASS/FAIL/NA)", *[f"- {g['code']} {g['domain']}: {g['check']} — 합격: {g['pass']}" for g in gs]]
+    try:
+        r = cine.gates(out, write=True)
+        L.append(f"- 실측: CHK-CLP-01 끝 0.5초 정지 {r['CHK-CLP-01']}"
+                 + (f" (정지 안 된 컷: {', '.join(c['shot_id'] for c in r['clips'] if c['end_hold'] is False)})" if r['CHK-CLP-01'] == 'FAIL' else "")
+                 + f" · CHK-COL-02 흑레벨 {r['CHK-COL-02']}"
+                 + (f" (씬 {', '.join(str(c['scene']) for c in r['black'] if not c['ok'])})" if r['CHK-COL-02'] == 'FAIL' else ""))
+    except Exception as e:  # 실측 실패는 검수를 막지 않는다
+        L.append(f"- 실측 건너뜀: {e}")
+    return "\n".join(L)
 
 
 def final_review(out: Path) -> dict | None:
@@ -270,7 +294,7 @@ def final_review(out: Path) -> dict | None:
         "결함만 보지 말고 핵심 컷과 감정이 약한 컷은 emotion에 감정 목표 달성도(1~5)를 매깁니다. "
         "편집으로 풀 수 있는 문제(늘어짐·급함·컷 포인트)는 regenerate가 아니라 trim/extend/reorder로 제안합니다(재생성보다 싸다).\n"
         "retention에는 기획의 리텐션 가설 지점마다(가설이 없으면 첫 3초·15초·중간·마지막) 관객이 남을지 1~5로 매기고, 품질 기준 레퍼런스에서 가져오기로 한 것이 보이는지 note에 씁니다.\n\n"
-        f"검수 기준:\n{checks}\n\n{retention_hypothesis(out)}")}]
+        f"검수 기준:\n{checks}\n\n{retention_hypothesis(out)}\n\n{gate_brief(out)}")}]
     for label, path in frames:
         sid = label.rsplit("_", 1)[0]
         s = shots.get(sid, {})
@@ -319,6 +343,10 @@ def final_review(out: Path) -> dict | None:
     if data.get("retention"):
         lines += ["## 리텐션 가설 점검", "| 시점 | 지점 | 붙잡는 정도 | 메모 |", "|---|---|---|---|",
                   *[f"| {r['sec']:g}초 | {r['point']} | {r['score']} / 5 | {r['note']} |" for r in sorted(data["retention"], key=lambda r: r["sec"])], ""]
+    if data.get("gates"):
+        fails = [g for g in data["gates"] if g["result"] == "FAIL"]
+        lines += [f"## 품질 게이트 (Cinematique CHK — 실패 {len(fails)})", "| 코드 | 판정 | 메모 |", "|---|---|---|",
+                  *[f"| {g['code']} | {g['result']} | {g['note']} |" for g in data["gates"]], ""]
     lines += ["| 컷 | 문제 | 내용 | 조치 |", "|---|---|---|---|"]
     lines += [f"| {n['shot_id']} | {n['issue']} | {n['detail']} | {n['action']} |" for n in data["notes"]]
     (out / "13_최종컷검수.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

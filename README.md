@@ -37,6 +37,21 @@ python main.py "..." --dry-run                         # API 없이 흐름만 �
 장소 `floor_plan`·`reverse_angle`(리버스 앵글 기준 이미지), 음악 큐 `hit_points`가 추가됐습니다. 기획안에는 품질 기준·리텐션 가설·오프닝 2안이 들어가고
 최종 컷 검수가 그 지점을 평가합니다(립싱크 항목 포함). 납품 폴더에 대사·음악·효과(D/M/E) 스템이 함께 나갑니다.
 
+### 🎞️ 시네마틱 사전 (v0.4.1, `cine.py`, `library/cinematique.json`)
+Cinematique 3단 프로덕션 파이프라인: **S1 키프레임 고정**(구도·조명·질감 — 콘티) → **S2 비디오 모션**(1축 무빙·단일 동작·끝 0.5초 정지 — 영상) → **S3 시퀀스 편집**(축·J/L컷·단일 LUT).
+기법 150개(CW·LT·CP·ED·ST·FX·GS)와 렌즈·필름 스톡·LUT·카메라를 코드로 고르고, 샷 리스트에 룩 바이블(`look_bible`)과 컷별 기법 코드(`techniques`)를 남깁니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `python cine.py show [코드\|접두어]` | 코드 조회 (예: `show LT045`, `show LUT`) |
+| `python cine.py export <폴더>` | `00_시네마틱사전.md` (6단계 전 자동) |
+| `python cine.py lint <폴더>` | 샷 리스트 점검 → `25_시네마틱점검.md` (애니매틱 때 자동) |
+| `python cine.py gates <폴더>` | 끝 0.5초 정지·흑레벨 실측 → `26_품질게이트.md` (컬러 매칭 뒤 자동) |
+| `python cine.py import <xlsx>` | 원본 시트를 고쳤을 때 library로 다시 변환 |
+
+콘티 프롬프트에서는 동작 어휘를 빼고 룩 바이블을 붙이며, 첫 프레임이 있는 영상 프롬프트에는 움직임만 남깁니다(`media_config.json` `cine`).
+LUT `.cube` 파일을 `library/luts/LUT-03.cube`처럼 두면 룩 바이블의 LUT가 마스터링에 쓰입니다.
+
 ### 🎬 장르 가이드 (`genres.py`, `library/genres.json`)
 1차 기획 회의가 끝나면 기획안의 장르로 `00_장르가이드.md`를 만듭니다 (바꾸기: `python genres.py set <폴더> thriller --secondary short_vertical`).
 장르 12종(시네마틱·드라마·로맨스·스릴러·호러·코미디·액션·SF·판타지·누아르·다큐·숏폼 세로)마다 카메라(샷·무빙·렌즈·앵글·구도)·조명(스타일·대비·색온도·셋업)·

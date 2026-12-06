@@ -48,7 +48,8 @@ def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
     chars = {c["name"]: c for c in elements_of(shotlist, "character")}
     places = {l["name"]: l for l in elements_of(shotlist, "location")}
     things = {x["name"]: x for x in elements_of(shotlist, "prop")}
-    parts = [shot["video_prompt"] if kind == "video" else shot["image_prompt"]]
+    import cine  # v0.4.1 Cinematique: S1(이미지)에는 정적 어휘만, 'NNmm'은 렌즈로 명시
+    parts = [shot["video_prompt"] if kind == "video" else cine.strip_motion(shot["image_prompt"])]
     parts += performance_parts(shot, kind)
     if shot.get("camera"):
         parts.append(f"Camera: {shot['camera']}" if kind == "video" else
@@ -67,8 +68,11 @@ def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
     props = [f"{n}: {describe(things[n], 'prop', scene)}" for n in shot.get("props", []) if n in things]
     if props:
         parts.append("Props: " + "; ".join(props))
+    if kind == "image" and cine.cfg().get("look_in_image", True):
+        parts.append(cine.look_line(shotlist))  # 룩 바이블(카메라·렌즈·필름 스톡·화면비)은 S1 키프레임에서 잠근다
     parts.append(shotlist.get("style_prompt", ""))
-    return ". ".join(x.strip().rstrip(".") for x in parts if x and x.strip()) + "."
+    text = cine.fix_terms(". ".join(x.strip().rstrip(".") for x in parts if x and x.strip()) + ".")
+    return cine.end_hold(text) if kind == "video" else text
 
 
 def performance_parts(shot: dict, kind: str) -> list[str]:
@@ -443,9 +447,14 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
             secs = _clip_seconds(p, s["duration_sec"])
             first = _find(out_dir / "media" / "images", s["shot_id"]) if CONFIG.get("video_first_frame", True) else None
             prev = prev_shot.get(s["shot_id"]) if s.get("chain_from_previous") else None
-            # 첫 프레임(콘티)이 외형을 잡아 주므로 프롬프트는 동작·무빙 위주로, 외형 고정 묘사는 짧게 덧붙인다
-            prompt = (_motion_prompt(shotlist, s) + " " + build_prompt(shotlist, s, "video").split(". Characters — ")[-1][:600]
-                      if first else build_prompt(shotlist, s, "video"))
+            # 첫 프레임(콘티)이 외형을 잡아 주므로 프롬프트는 동작·무빙만 (v0.4.1 S2 분리 — 외형 재서술은 왜곡을 부른다)
+            import cine
+            if first and cine.cfg().get("i2v_motion_only", True):
+                prompt = _motion_prompt(shotlist, s)
+            elif first:  # 예전 방식: 외형 고정 묘사를 짧게 덧붙임
+                prompt = _motion_prompt(shotlist, s) + " " + build_prompt(shotlist, s, "video").split(". Characters — ")[-1][:600]
+            else:
+                prompt = build_prompt(shotlist, s, "video")
             jobs.append((s["shot_id"], pname, modelnotes.apply_prompt(fix(s["shot_id"], prompt), pname),
                          (secs, first, modelnotes.apply_negative(negative(shotlist), pname), prev)))
             cost += secs * p["usd_per_second"]
@@ -952,15 +961,19 @@ MANUAL_SERVICES = {
 
 
 def _motion_prompt(shotlist: dict, shot: dict) -> str:
-    """첫 프레임(콘티)이 외형을 잡아 주므로, 웹 image-to-video에는 동작·무빙·조명 위주의 짧은 프롬프트가 잘 맞는다."""
+    """첫 프레임(콘티)이 외형을 잡아 주므로, image-to-video에는 동작·무빙만 쓴다 (Cinematique S2, Kling KB2·KB4).
+    외형·배경·조명을 다시 쓰면 얼굴·의상·배경이 흔들린다(KB1·KB3·KB5는 S1에서 잠금). media_config cine.i2v_motion_only=false면 예전처럼 조명·스타일도 붙인다."""
+    import cine
+    motion_only = cine.cfg().get("i2v_motion_only", True)
     parts = [shot["video_prompt"], *[x for x in performance_parts(shot, "video") if not x.startswith("Opens on")]]
     if shot.get("camera"):
         parts.append(f"Camera: {shot['camera']}")
-    if shot.get("lighting"):
+    if shot.get("lighting") and not motion_only:
         parts.append(f"Lighting: {shot['lighting']}")
-    parts.append("keep the exact appearance of the people, place and objects from the first frame")
-    parts.append(shotlist.get("style_prompt", ""))
-    return ". ".join(x.strip().rstrip(".") for x in parts if x) + "."
+    parts.append("keep the exact appearance of the people, place, objects and lighting from the first frame")
+    if not motion_only:
+        parts.append(shotlist.get("style_prompt", ""))
+    return cine.end_hold(cine.fix_terms(". ".join(x.strip().rstrip(".") for x in parts if x) + "."))
 
 
 def export_manual(out_dir: Path, shotlist: dict) -> None:
