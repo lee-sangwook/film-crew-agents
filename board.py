@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -95,6 +96,13 @@ ROLE_BY_NAME = {"PD": "pd", "작가": "writer", "감독": "director", "조연출
                 "미술감독": "art", "편집감독": "editor", "음악감독": "composer", "생성 기술감독": "techsup"}
 TITLE_TO_STAGE = {"1차 기획 회의": "concept", "스토리·캐릭터 개발 회의": "story", "프리프로덕션 부서 검토 회의": "prepro",
                   "시나리오 집필 및 리딩": "script", "최종 기획 확정": "final", "비주얼·사운드 개발 회의": "visual"}
+
+
+def safe_id(doc_id: str) -> str:
+    """보드 문서 ID는 영문·숫자·_-.~:@+만 받는다. 한글·공백이 든 단계 이름(예: 사용자 정의 회의 단계)은
+    같은 이름이면 늘 같은 짧은 키(s<해시 8자리>)로 바꾼다. 문서 안의 stage 필드는 원래 이름 그대로 둔다."""
+    parts = doc_id.split("~")
+    return "~".join(p if re.fullmatch(r"[A-Za-z0-9_\-.:@+]+", p) else "s" + hashlib.sha1(p.encode()).hexdigest()[:8] for p in parts)
 
 
 def read_transcript(out: Path) -> list[dict]:
@@ -193,13 +201,18 @@ def export(out: Path, pid: str | None, title: str | None, changed_only: bool = T
     skip = skip or set()
     hashes: dict[str, str] = {}
     dst = out / "board_sync"
+    edited = dst / "edited.json"  # 보드에서 고친 문서 목록은 다시 내보내도 남긴다
+    keep = edited.read_text(encoding="utf-8") if edited.exists() else None
     if dst.exists():
         shutil.rmtree(dst)
     docs_dir = dst / "docs"
     docs_dir.mkdir(parents=True)
+    if keep is not None:
+        edited.write_text(keep, encoding="utf-8")
     writes = []
 
     def put(collection: str, doc_id: str, data: dict) -> None:
+        doc_id = safe_id(doc_id)
         h = hashlib.sha1(json.dumps(data, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
         key = f"{collection}/{doc_id}"
         if doc_id in skip or key in skip:  # 보드에서 사람이 고친 문서: 덮어쓰지 않고 '보냄'으로도 기록하지 않음
