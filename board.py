@@ -358,15 +358,23 @@ def export(out: Path, pid: str | None, title: str | None, changed_only: bool = T
 
     dp = out / "00_결정사항.md"  # PD 핵심 결정: 회의 단계별로 나눠 각 단계 결과물 탭에
     if dp.exists():
-        for i, part in enumerate(dp.read_text(encoding="utf-8").split("\n## ")[1:]):
+        # 같은 단계로 묶이는 절이 여럿이면 문서 ID가 같아지므로 단계별로 합쳐 한 번만 올린다
+        by_stage: dict[str, list[tuple[str, str]]] = {}
+        for part in dp.read_text(encoding="utf-8").split("\n## ")[1:]:
             head, _, body = part.partition("\n")
             stage = stage_key(head.strip())
-            if not stage:
-                continue
+            if stage:
+                by_stage.setdefault(stage, []).append((head.strip(), body.strip()))
+        for stage, parts in by_stage.items():
             doc_stats.setdefault(stage, []).append("00_결정사항.md")
+            if len(parts) == 1:
+                heading, body = f"PD 결정 사항 — {parts[0][0]}", parts[0][1]
+            else:
+                heading = f"PD 결정 사항 — {parts[-1][0]} 외 {len(parts) - 1}건"
+                body = "\n\n".join(f"### {h}\n{b}" for h, b in reversed(parts))  # 최신 결정이 위로
             put("sections", f"{pid}~d~00~{stage}", {
                 "project": pid, "stage": stage, "file": "00_결정사항.md", "fileKey": "00", "idx": -1, "count": 1,
-                "heading": f"PD 결정 사항 — {head.strip()}", "body": body.strip()[:MAX_SECTION], "editable": False})
+                "heading": heading, "body": body[:MAX_SECTION], "editable": False})
 
     state = {}
     sp = out / "pipeline_state.json"
