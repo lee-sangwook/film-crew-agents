@@ -99,5 +99,10 @@
  "E01R_c07": "852765a7-88f8-4698-8291-8a01f7db268f",
  "E01R_c10": "2d23f688-96c9-4ba4-81b3-38d359414590",
  "E01R_c14": "7622d5c6-2381-4ac8-a568-14b9bc52908e",
- "E01R_c14_gripstart": "130e3cc1-c67e-497d-918f-601a299344ca"
+ "E01R_c14_gripstart": "130e3cc1-c67e-497d-918f-601a299344ca",
+ "crop_Eli__face": "58b45cb3-f201-4a70-92e5-bcdfe5e11bec",
+ "crop_Tess__face": "81a83830-7a8d-4c70-913f-be70cb22601f",
+ "crop_Tess__front": "c25460eb-93ba-4f53-8b2b-3c67992ec724",
+ "crop_Priya__face": "253626a5-7d33-4f7f-a6d4-b5f8f1b122bc",
+ "crop_Priya__front": "3f2696dc-7b76-4d17-9b02-294a82645e9b"
 }
