@@ -11,6 +11,8 @@ IMG = R + '/images/remake'
 rm = lambda n: f'{V}/remake/E02R_{n}.mp4'
 v5 = lambda n: f'{V}/v05/{n}.mp4'
 mm = lambda n: f'{V}/mm_{n}.mp4'
+GRADE = 'colorbalance=rs=-0.05:bs=0.07:rm=-0.04:bm=0.05,eq=saturation=0.88:brightness=-0.02'  # 재사용 v05·mm 컷을 새 컷의 차가운 청색 톤에 맞춤
+VO = R + '/voice/remake'
 B1B = rm('B1b2') if os.path.exists(rm('B1b2')) else rm('B1b')
 
 # crop = (너비, 높이, x, y) 원본 대비 비율. 9:16 유지하려면 너비·높이 비율을 같게.
@@ -19,8 +21,8 @@ PLAN = [
  ('G',    mm('E02_c09'), dict(dur=1.0, sfx=[('sfx_error_beep', 0.05, -2)], amb=-18,
                                txt=[('caption', 'FILE CORRUPTED — 38 slides', 0.0, -0.01)])),
  ('c00b', rm('c00b'), dict(ss=2.5, dur=1.6, crop=(0.70, 0.70, 0.15, 0.02), sub=['...this is a joke.'])),
- ('c01',  rm('c01'),  dict(ss=0.6, dur=2.6, sub=["Everyone, go home. I'll handle it."])),
- ('B1',   rm('B1'),   dict(ss=0.0, dur=2.4, sub=["You can't fix thirty-eight slides alone."])),
+ ('c01',  rm('c01'),  dict(ss=0.6, dur=2.6, crop=(0.70, 0.70, 0.18, 0.29), sub=["Everyone, go home. I'll handle it."])),
+ ('B1',   rm('B1'),   dict(ss=0.0, dur=2.4, crop=(0.62, 0.62, 0.0, 0.20), sub=["You can't fix thirty-eight slides alone."])),
  ('B1p',  rm('B1'),   dict(ss=2.95, dur=0.9, crop=(0.62, 0.62, 0.38, 0.12), sub=['Watch me.'])),
  ('B1b',  B1B,        dict(ss=0.0, dur=3.2, sub=['That includes you, Warren.', 'Going.'])),
  # B. Marcus
@@ -35,25 +37,25 @@ PLAN = [
                            txt=[('memo', 'Marcus: hostile (likely)', 0.1, -0.01)])),
  ('B2',   v5('N_E02_B2'), dict(ss=2.0, dur=1.7, sub=["It's done."])),
  # C. 밤샘
- ('c06',  v5('E02_c06'), dict(ss=0.8, dur=5.0, sub=['Ruth.', 'I need the archive restored.', 'By morning.'])),
- ('c07',  v5('E02_c07'), dict(ss=0.3, dur=1.4, sub=['On whose authority?'])),
+ ('c06',  v5('E02_c06'), dict(ss=0.8, dur=5.0, pre=GRADE, sub=['Ruth.', 'I need the archive restored.', 'By morning.'])),
+ ('c07',  None,       dict(still=f'{IMG}/E02R_c07b.png', dur=1.4, push=0.03, sfx=[(f'{VO}/E02R_ruth_authority.wav', 0, 0)],
+                           amb=-28, sub=['On whose authority?'])),  # 옛 v05 c07(의상·조명 불일치) 대신 c07b 첫 장면 + Ruth 목소리만
  ('c07b', rm('c07b'), dict(ss=0.2, dur=3.9, sub=["Anyone's but mine.", 'Please.'])),
  ('B3',   mm('N_E02_B3'), dict(dur=3.0, speed=1.15, amb=-28, sfx=[('sfx_phone_typing_send', 0, -8)],
                                txt=[('phone', 'Nothing to report.', 0.3, -0.01), ('clock', '12:00 AM', 0.0, -0.01)])),
- ('c08',  mm('E02_c08'), dict(dur=2.0, speed=1.2, amb=-28, sfx=[('sfx_pen_click', 0.4, -6), ('sfx_pen_click', 0.75, -6)],
-                              txt=[('clock', '3:00 AM', 1.0, -0.01)])),
- ('c09',  mm('E02_c09'), dict(ss=3.0, dur=2.0, hold=1.5, amb=-28, sfx=[('sfx_mouse_complete', 0.2, -10)],
-                              txt=[('memo', 'Judgment 8/10 — Note: slide 12 wrong.', 0.1, -1.55),
+ ('c09',  mm('E02_c09'), dict(ss=3.0, dur=2.0, hold=1.5, amb=-28,  # c08(펜 인서트 어색) 삭제 — 딸칵×2는 여기서 소리로만
+                              sfx=[('sfx_pen_click', 0.15, -6), ('sfx_pen_click', 0.45, -6), ('sfx_mouse_complete', 1.2, -10)],
+                              txt=[('clock', '3:00 AM', 0.0, 1.4), ('memo', 'Judgment 8/10 — Note: slide 12 wrong.', 0.1, -1.55),
                                    ('memo', "Judgment 8/10 — Note: she's tired.", -1.5, -0.01)])),
  ('c10',  mm('E02_c10'), dict(dur=2.0, speed=1.2, amb=-28,
                               sfx=[('sfx_mouse_complete', 0.3, -10), ('sfx_distant_elevator_steps', 0.9, -12)],
                               txt=[('clock', '4:02 AM', 0.0, -0.01)])),
  ('c10b', rm('c12'),  dict(ss=0.0, dur=1.6, crop=(0.38, 0.38, 0.31, 0.36), amb=-28)),
  # D. 들킴
- ('c11',  v5('E02_c11'), dict(ss=1.6, dur=3.5, sub=['Mr. Ashcombe, the archive is complete.'])),
+ ('c11',  v5('E02_c11'), dict(ss=1.6, dur=3.5, pre=GRADE, sub=['Mr. Ashcombe, the archive is complete.'])),
  ('c12',  rm('c12'),  dict(ss=1.8, dur=2.2, amb=-28)),
  ('c13b', rm('c13b'), dict(ss=0.4, dur=1.5, amb=-30)),
- ('c13',  mm('E02_c13'), dict(dur=1.4, speed=1.2, amb=-30, sfx=[('sfx_palm_slap', 0.7, -4)])),
+ ('c13',  mm('E02_c13'), dict(dur=1.4, speed=1.2, pre=GRADE, amb=-30, sfx=[('sfx_palm_slap', 0.7, -4)])),
  ('c14',  rm('c14'),  dict(ss=1.6, dur=2.2, hold=3.0, crop=(0.66, 0.66, 0.20, 0.06), amb=-20, sub=['...Mr. who?'],
                            txt=[('memo', 'Day 2 — Observed:\nsubject caught me.', -3.0, -0.01)])),
 ]
@@ -69,11 +71,19 @@ def precrop(src, c, k):
     return out
 
 
-def still_push(png, d, k):
+def prefilter(src, vf, k):
+    out = f'{A.T}/pre_{k:03d}.mp4'
+    a = ['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', vf, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16']
+    a += ['-c:a', 'copy'] if A.has_audio(src) else []
+    subprocess.run(a + [out], check=True)
+    return out
+
+
+def still_push(png, d, k, z=0.06):
     out = f'{A.T}/still_{k:03d}.mp4'
     n = int(d * 24)
     vf = (f"scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840,"
-          f"zoompan=z='1+0.06*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s=1080x1920:fps=24,setsar=1")
+          f"zoompan=z='1+{z}*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s=1080x1920:fps=24,setsar=1")
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', png, '-vf', vf, '-frames:v', str(n),
                     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', out], check=True)
     return out
@@ -85,7 +95,8 @@ def build(name):
     for i, (cid, src, o) in enumerate(PLAN):
         o = dict(o); meta = {k: o.pop(k) for k in ['sub', 'sfx', 'txt', 'amb'] if k in o}
         if 'still' in o:
-            src = still_push(o.pop('still'), o['dur'], i); o.pop('dur')
+            src = still_push(o.pop('still'), o['dur'], i, o.pop('push', 0.06)); o.pop('dur')
+        if 'pre' in o: src = prefilter(src, o.pop('pre'), i)
         if 'crop' in o: src = precrop(src, o.pop('crop'), i)
         if 'dur' in o: o['dur_'] = o.pop('dur')
         out = A.seg(i, src, **o); d = A.dur(out); parts.append(out)
@@ -94,7 +105,7 @@ def build(name):
             iv = A.voiced(out, d - hold) if A.has_audio(src) else []
             for l, a, b in A.place_subs(meta['sub'], iv, d - hold): subs.append((l, t + a, t + b))
         for nm, off, db in meta.get('sfx', []):
-            sfx.append((f'{S}/{nm}.mp3', t + (off if off >= 0 else d + off), db, None, True, True))
+            sfx.append((nm if nm.startswith('/') else f'{S}/{nm}.mp3', t + (off if off >= 0 else d + off), db, None, True, True))
         for k, text, a, b in meta.get('txt', []):
             txt.append((k, text, t + (a if a >= 0 else d + a), t + (b if b > 0 else d + b)))
         if meta.get('amb'): sfx.append((f'{S}/amb_office_night.mp3', t, meta['amb'], d, True, True))
