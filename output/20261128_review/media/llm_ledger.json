@@ -299,6 +299,116 @@
       "ok": true,
       "input_tokens": 31512,
       "output_tokens": 1160
+    },
+    {
+      "at": "2026-12-06T03:35:00",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "director",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 38056,
+      "output_tokens": 1761
+    },
+    {
+      "at": "2026-12-06T03:35:17",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "editor",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 37577,
+      "output_tokens": 1532
+    },
+    {
+      "at": "2026-12-06T03:35:42",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "dop",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 37806,
+      "output_tokens": 1361
+    },
+    {
+      "at": "2026-12-06T03:35:56",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "gaffer",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 37561,
+      "output_tokens": 1393
+    },
+    {
+      "at": "2026-12-06T03:36:06",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "art",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 36786,
+      "output_tokens": 882
+    },
+    {
+      "at": "2026-12-06T03:36:18",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "location",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 31834,
+      "output_tokens": 1031
+    },
+    {
+      "at": "2026-12-06T03:36:33",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "sound",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 37028,
+      "output_tokens": 625
+    },
+    {
+      "at": "2026-12-06T03:36:55",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "composer",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 36923,
+      "output_tokens": 1493
+    },
+    {
+      "at": "2026-12-06T03:37:09",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "techsup",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 36145,
+      "output_tokens": 784
+    },
+    {
+      "at": "2026-12-06T03:37:34",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "pd",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 31668,
+      "output_tokens": 3000
+    },
+    {
+      "at": "2026-12-06T03:37:42",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "ad",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 35613,
+      "output_tokens": 1208
     }
   ]
 }

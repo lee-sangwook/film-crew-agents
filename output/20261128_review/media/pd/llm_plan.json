@@ -41,7 +41,8 @@
         "art": "minimax",
         "dop": "minimax",
         "gaffer": "minimax",
-        "sound": "minimax"
+        "sound": "minimax",
+        "composer": "minimax"
       },
       "discussion": "minimax",
       "moderator": "minimax",
@@ -90,6 +91,9 @@
         "dop": "minimax",
         "gaffer": "minimax",
         "sound": "minimax",
+        "composer": "minimax",
+        "editor": "minimax",
+        "techsup": "minimax",
         "pd": "minimax",
         "ad": "minimax"
       },
@@ -104,11 +108,11 @@
     }
   ],
   "estimate": {
-    "minimax_calls_max": 70,
+    "minimax_calls_max": 74,
     "claude_calls_max": 8,
     "project_cap": 300
   },
   "minimax_ready": true,
   "minimax_note": "ok",
-  "decided_at": "2026-11-29T00:53:25"
+  "decided_at": "2026-12-06T03:33:01"
 }
