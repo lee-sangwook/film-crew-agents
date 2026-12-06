@@ -5,57 +5,27 @@
   [
    {
     "op": "set",
-    "collection": "messages",
-    "doc_id": "20261128-review~m~images~0102",
-    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~images~0102.json"
-   },
-   {
-    "op": "set",
-    "collection": "messages",
-    "doc_id": "20261128-review~m~images~0103",
-    "file_path": "output/20261128_review/board_sync/docs/messages__20261128-review~m~images~0103.json"
+    "collection": "sections",
+    "doc_id": "20261128-review~d~xcdcbd952~000",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xcdcbd952~000.json"
    },
    {
     "op": "set",
     "collection": "sections",
-    "doc_id": "20261128-review~d~06-bible~009",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~06-bible~009.json"
+    "doc_id": "20261128-review~d~xcdcbd952~001",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xcdcbd952~001.json"
    },
    {
     "op": "set",
     "collection": "sections",
-    "doc_id": "20261128-review~d~xa5adb630~000",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xa5adb630~000.json"
+    "doc_id": "20261128-review~d~xcdcbd952~002",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xcdcbd952~002.json"
    },
    {
     "op": "set",
     "collection": "sections",
-    "doc_id": "20261128-review~d~xa5adb630~001",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xa5adb630~001.json"
-   },
-   {
-    "op": "set",
-    "collection": "sections",
-    "doc_id": "20261128-review~d~xa5adb630~002",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xa5adb630~002.json"
-   },
-   {
-    "op": "set",
-    "collection": "sections",
-    "doc_id": "20261128-review~d~xa5adb630~003",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xa5adb630~003.json"
-   },
-   {
-    "op": "set",
-    "collection": "sections",
-    "doc_id": "20261128-review~d~xa5adb630~004",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xa5adb630~004.json"
-   },
-   {
-    "op": "set",
-    "collection": "sections",
-    "doc_id": "20261128-review~d~xa5adb630~005",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xa5adb630~005.json"
+    "doc_id": "20261128-review~d~xcdcbd952~003",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xcdcbd952~003.json"
    },
    {
     "op": "set",
@@ -72,8 +42,8 @@
    {
     "op": "set",
     "collection": "sections",
-    "doc_id": "20261128-review~d~00~images",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~00~images.json"
+    "doc_id": "20261128-review~d~00~assemble",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~00~assemble.json"
    },
    {
     "op": "set",
