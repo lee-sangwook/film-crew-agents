@@ -1,7 +1,7 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 3913.24,
+      "credits": 3907.24,
       "at": "2026-12-06T07:05:38"
     },
     "kling": {
@@ -1116,6 +1116,27 @@
       "name": "sheet_Nora__suit_v2_young",
       "credits": 2.0,
       "job_id": "01474938-03ad-46a0-b514-362c2d9352b3"
+    },
+    {
+      "at": "2026-12-06T07:35:08",
+      "service": "higgsfield",
+      "name": "sheet_Nora__weekend_v2_woolcoat",
+      "credits": 2.0,
+      "job_id": "ec26da8b-034d-48ea-b403-5594877382ba"
+    },
+    {
+      "at": "2026-12-06T07:35:08",
+      "service": "higgsfield",
+      "name": "sheet_Nora__weekend_wet",
+      "credits": 2.0,
+      "job_id": "c83f811a-0014-46cc-9662-76af4a68579c"
+    },
+    {
+      "at": "2026-12-06T07:35:08",
+      "service": "higgsfield",
+      "name": "sheet_Nora__weekend",
+      "credits": 2.0,
+      "job_id": "5c2c144d-b197-4473-9c2b-0b94a54384c4"
     }
   ]
 }

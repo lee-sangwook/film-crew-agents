@@ -31,8 +31,10 @@
    "prompt": "character reference sheet, front view, three-quarter view, side view and back view of the same person, full body and face close-up, neutral expression, flat even lighting with no shadows, neutral 18% grey background. woman in her early 30s, average height, upright vertical posture, long oval face, steady level gaze, minimal makeup, dark brown hair in a neat low bun, fair skin with cool undertone, precise steady hands, upright posture like a vertical line, no heavy makeup, no power-heel styling, wearing oatmeal knit sweater, black trousers, camel trench coat, dry; in scene 701 (morning after, slept in the same clothes) a few loose strands escape the low bun, otherwise neat. Cinematic live-action vertical 9:16 frame, contemporary New York office romance with quiet suspense, restrained corporate realism, tactile close-ups of hands, pens, paper and door handles, shallow depth of field with a single point of focus, low-saturation palette of graphite, navy, concrete gray, brass and cold white, natural skin tones kept warmer than the cool surroundings, rich deep blacks with retained shadow detail, soft highlight roll-off, fine subtle film texture, clean uncluttered backgrounds, composition built top to bottom with dark negative space above and the key object or hands in the lower middle of the frame, blank surfaces wherever text would appear.",
    "start_image": null,
    "target": "media/images/sheet_Nora__weekend.png",
-   "status": "todo",
-   "est_credits": null
+   "status": "done",
+   "est_credits": null,
+   "credits": 2.0,
+   "job_id": "5c2c144d-b197-4473-9c2b-0b94a54384c4"
   },
   {
    "name": "sheet_Nora__weekend_wet",
@@ -46,8 +48,10 @@
    "prompt": "character reference sheet, front view, three-quarter view, side view and back view of the same person, full body and face close-up, neutral expression, flat even lighting with no shadows, neutral 18% grey background. woman in her early 30s, average height, upright vertical posture, long oval face, steady level gaze, minimal makeup, dark brown hair in a neat low bun, fair skin with cool undertone, precise steady hands, upright posture like a vertical line, no heavy makeup, no power-heel styling, wearing same oatmeal knit sweater, black trousers and camel trench coat soaked by heavy rain, damp strands at the temples, water dripping from the hem. Cinematic live-action vertical 9:16 frame, contemporary New York office romance with quiet suspense, restrained corporate realism, tactile close-ups of hands, pens, paper and door handles, shallow depth of field with a single point of focus, low-saturation palette of graphite, navy, concrete gray, brass and cold white, natural skin tones kept warmer than the cool surroundings, rich deep blacks with retained shadow detail, soft highlight roll-off, fine subtle film texture, clean uncluttered backgrounds, composition built top to bottom with dark negative space above and the key object or hands in the lower middle of the frame, blank surfaces wherever text would appear.",
    "start_image": null,
    "target": "media/images/sheet_Nora__weekend_wet.png",
-   "status": "todo",
-   "est_credits": null
+   "status": "done",
+   "est_credits": null,
+   "credits": 2.0,
+   "job_id": "c83f811a-0014-46cc-9662-76af4a68579c"
   },
   {
    "name": "sheet_Eli__glasses",
