@@ -29,3 +29,8 @@
 `media/casting/cast_Nora_A.png`, `cast_Nora_B.png`, `cast_Nora_C.png` — 같은 수트·같은 회색 배경, 얼굴 클로즈업 + 정면·3/4·측면.
 - 서버가 nano_banana_pro 요청을 nano_banana_2로 처리함(결과에 표시).
 - 마스터 판정: C는 30대 초반으로 읽힘. A·B는 평평한 조명 때문에 의도(30세)보다 나이 들어 보이고 '매력'이 약하게 읽힘 → 고른 뒤 시트를 만들 때 나이 표현과 조명 보정 필요.
+
+## 새 Nora 기준 시트 (2026-12-06, 8크레딧)
+- v1 (후보 B 시안을 참조로 수트·주말복·젖은 주말복 3장): 얼굴은 B와 같지만 30대 후반으로 보이고, 젖은 코트가 진흙 얼룩처럼 나옴 → 보류 (`media/casting/sheet_Nora__*_v1_ref.png`).
+- v2 (참조 없이 나이 표현 강화, 수트 1장): 30세 인상. 확정되면 이 얼굴을 참조로 주말복·젖은 주말복을 다시 만든다 (`media/casting/sheet_Nora__suit_v2_young.png`).
+- 확정 전까지 `media/images/sheet_Nora__suit.png`는 기존 시트로 두고, Nora 컷 생성은 멈춘다.
