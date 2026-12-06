@@ -1,0 +1,83 @@
+{
+ "Nora__suit": {
+  "side_direction": {
+   "face": -1,
+   "face_off": -0.137,
+   "toe": -1,
+   "toe_off": -0.251,
+   "verdict": "PASS"
+  }
+ },
+ "Nora__weekend": {
+  "side_direction": {
+   "face": 1,
+   "face_off": 0.132,
+   "toe": 1,
+   "toe_off": 0.371,
+   "verdict": "PASS"
+  }
+ },
+ "Nora__weekend_wet": {
+  "side_direction": {
+   "face": 1,
+   "face_off": 0.13,
+   "toe": 1,
+   "toe_off": 0.146,
+   "verdict": "PASS"
+  }
+ },
+ "Eli": {
+  "side_direction": {
+   "face": 1,
+   "face_off": 0.13,
+   "toe": 0,
+   "toe_off": 0.0,
+   "verdict": "CHECK"
+  }
+ },
+ "Marcus": {
+  "side_direction": {
+   "face": -1,
+   "face_off": -0.142,
+   "toe": -1,
+   "toe_off": -0.394,
+   "verdict": "PASS"
+  }
+ },
+ "Gavin": {
+  "side_direction": {
+   "face": -1,
+   "face_off": -0.093,
+   "toe": 0,
+   "toe_off": 0.0,
+   "verdict": "CHECK"
+  }
+ },
+ "Priya": {
+  "side_direction": {
+   "face": 1,
+   "face_off": 0.256,
+   "toe": -1,
+   "toe_off": -0.363,
+   "verdict": "FAIL"
+  }
+ },
+ "Ruth": {
+  "side_direction": {
+   "face": 1,
+   "face_off": 0.156,
+   "toe": 0,
+   "toe_off": 0.0,
+   "verdict": "N/A(발이 가려짐)"
+  }
+ },
+ "Tess": {
+  "side_direction": {
+   "face": 0,
+   "face_off": 0.012,
+   "toe": 1,
+   "toe_off": 0.196,
+   "verdict": "CHECK"
+  }
+ }
+}
