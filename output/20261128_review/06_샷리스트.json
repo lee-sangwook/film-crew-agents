@@ -6,10 +6,10 @@
    "name": "Nora",
    "summary": "14층 브랜드전략팀장. 곧게 선 세로선의 인물이며 유능함을 자세와 정확한 손으로만 보여 준다.",
    "attributes": {
-    "age_body": "woman in her early 30s, average height, upright vertical posture",
-    "face": "long oval face, steady level gaze, minimal makeup",
-    "hair": "dark brown hair in a neat low bun",
-    "skin": "fair skin with cool undertone",
+    "age_body": "East Asian woman aged 30 with a youthful, fresh appearance, slightly below average height, slender, narrow shoulders, upright vertical posture",
+    "face": "slim long-oval face, almond-shaped eyes, smooth even skin, soft defined lip line, steady level gaze, bare natural look with groomed eyebrows and a soft rose lip tint",
+    "hair": "sleek blue-black straight hair, center part, pulled into a smooth low bun at the nape",
+    "skin": "fair skin with neutral-cool undertone, matte finish",
     "distinctive": "precise steady hands, upright posture like a vertical line, no heavy makeup, no power-heel styling"
    },
    "outfits": [
@@ -70,7 +70,7 @@
      "description": "same oatmeal knit sweater, black trousers and camel trench coat soaked by heavy rain, damp strands at the temples, water dripping from the hem"
     }
    ],
-   "voice": "30대 초반 여성, 영어. 낮고 또렷한 중저음, 짧고 정확하게 끊어 말한다. 화가 날수록 더 낮고 공식적이 되며 속도는 느려진다."
+   "voice": "30세 여성, 영어. 맑고 건조한 중저음, 짧고 정확하게 끊어 말한다. 화가 날수록 더 낮고 공식적이 되며 속도는 느려진다."
   },
   {
    "name": "Eli",
@@ -1683,7 +1683,7 @@
    "lighting": "cool daylight from camera-left windows, soft gray bounce, restrained contrast, neutral skin tones",
    "continuity": "[6초] Nora 눈은 화면 위에서 1/3 지점, 시선은 화면 오른쪽(Eli 쪽)으로 갔다가 정면 모니터로 복귀. 동일한 낮은 번·차콜 재킷. 180도 규칙: Eli는 화면 오른쪽 방향.",
    "chain_from_previous": false,
-   "image_prompt": "Close-up of a woman in her early 30s with a long oval face, fair skin and a neat low bun, steady level gaze with minimal makeup, eyes glancing to the right of the frame, cool daylight from the left, shallow depth of field, dark negative space above",
+   "image_prompt": "Close-up of an East Asian woman aged 30 with a slim long-oval face and almond-shaped eyes, fair skin and a sleek blue-black low bun, steady level gaze with minimal makeup, eyes glancing to the right of the frame, cool daylight from the left, shallow depth of field, dark negative space above",
    "video_prompt": "The woman's eyes slide to the right and then return to the front, locked-off camera",
    "dialogue": [],
    "sfx": "키보드 소리 먼 곳",
@@ -1884,7 +1884,7 @@
    "lighting": "low brass desk-lamp key, dark window behind, dark walnut falloff",
    "continuity": "[6초] c3과 같은 좌우 배치: Nora가 화면 왼쪽이고 시선은 화면 오른쪽(Marcus 방향)으로 둔다. Marcus는 프레임 밖이라 립싱크 없음(미소가 사라진 채 시선 유지는 소리와 Nora의 반응으로만). Nora는 책상 쪽으로 한 걸음 가까워진 상태. 메모 'Marcus: hostile (likely)'는 후반 합성이라 아래쪽을 비운다. 눈은 화면 위 1/3.",
    "chain_from_previous": false,
-   "image_prompt": "Close-up of a woman in her early 30s with a long oval face, fair skin with cool undertone and a neat low bun, steady level gaze directed to the right of the frame, lips just parting, low brass desk lamp glow from the right, dark window behind, shallow depth of field, dark negative space above",
+   "image_prompt": "Close-up of an East Asian woman aged 30 with a slim long-oval face and almond-shaped eyes, fair skin with neutral-cool undertone, matte finish and a sleek blue-black low bun, steady level gaze directed to the right of the frame, lips just parting, low brass desk lamp glow from the right, dark window behind, shallow depth of field, dark negative space above",
    "video_prompt": "The woman speaks with a steady level gaze toward the right of the frame and holds still while she listens, locked-off camera",
    "dialogue": [
     {
@@ -2149,7 +2149,7 @@
    "lighting": "overhead practicals, cool fluorescent ambience, soft pool of desk light",
    "continuity": "[6초] 마지막 프레임에서 정지(3초 메모 'Day 2 — Observed: subject caught me.'는 후반 합성이라 아래쪽을 비움). 눈은 화면 위 1/3, 얼굴은 정면 반측면. 컵은 프레임 아래 가장자리 밖으로 둔다(맨 아래 20% 금지). 같은 낮은 번과 차콜 재킷. 눈썹은 크게 움직이지 않음. 고정 카메라(2화의 push-in은 c7 하나).",
    "chain_from_previous": false,
-   "image_prompt": "Close-up of a woman in her early 30s with a long oval face, fair skin with cool undertone and a neat low bun, steady level gaze, lips just parting, lit by a cool glow from one side in a dark office, shallow depth of field, dark negative space above and below",
+   "image_prompt": "Close-up of an East Asian woman aged 30 with a slim long-oval face and almond-shaped eyes, fair skin with neutral-cool undertone, matte finish and a sleek blue-black low bun, steady level gaze, lips just parting, lit by a cool glow from one side in a dark office, shallow depth of field, dark negative space above and below",
    "video_prompt": "The woman's gaze fixes ahead and her lips part to speak, then she holds still, locked-off camera",
    "dialogue": [
     {
@@ -2214,7 +2214,7 @@
    "lighting": "blue pre-dawn window light, low ambient level, narrow desk-lamp warm accent, deep controlled blacks",
    "continuity": "[6.5초] 같은 책상·같은 컵(책상 위, 프레임 아래 20% 밖). 모니터 화면은 빈 면, 'RESTORE COMPLETE'는 후반 합성. Nora는 화면 쪽으로 얼굴을 기울이고 모니터 빛이 얼굴에 닿음. Eli는 프레임 밖이라 립싱크 없음. 180도 규칙: 창이 왼쪽.",
    "chain_from_previous": false,
-   "image_prompt": "Close-up of a woman in her early 30s with a long oval face, fair skin with cool undertone and a neat low bun, leaning toward a monitor with a blank glowing screen in a dim office before dawn, the monitor glow on her face, steady suspicious gaze, shallow depth of field, dark negative space above",
+   "image_prompt": "Close-up of an East Asian woman aged 30 with a slim long-oval face and almond-shaped eyes, fair skin with neutral-cool undertone, matte finish and a sleek blue-black low bun, leaning toward a monitor with a blank glowing screen in a dim office before dawn, the monitor glow on her face, steady suspicious gaze, shallow depth of field, dark negative space above",
    "video_prompt": "The woman leans toward the monitor and studies it with a steady suspicious gaze, locked-off camera",
    "dialogue": [
     {
@@ -2247,7 +2247,7 @@
    "lighting": "blue pre-dawn window light, low ambient level, narrow desk-lamp warm accent, deep controlled blacks",
    "continuity": "[6.5초] 끝 프레임: 입꼬리가 올라간 Nora의 얼굴(첫 미소, 눈은 평소처럼 level). 피부는 주변보다 따뜻하게. 메모 'Warmth: +1 (unexpected)'는 후반 합성이라 얼굴 아래 비움. 마지막 프레임 흔들림 금지. 눈은 화면 위 1/3.",
    "chain_from_previous": false,
-   "image_prompt": "Close-up of a woman in her early 30s with a long oval face, fair skin with cool undertone, neat low bun, minimal makeup, steady gaze, the corner of her mouth lifting in her first small smile, faint blue window light from the left, shallow depth of field, dark negative space above",
+   "image_prompt": "Close-up of an East Asian woman aged 30 with a slim long-oval face and almond-shaped eyes, fair skin with neutral-cool undertone, matte finish, sleek blue-black low bun, minimal makeup, steady gaze, the corner of her mouth lifting in her first small smile, faint blue window light from the left, shallow depth of field, dark negative space above",
    "video_prompt": "The corner of the woman's mouth lifts slowly into a small smile as she speaks, locked-off camera",
    "dialogue": [
     {
@@ -2479,7 +2479,7 @@
    "lighting": "very low amber emergency light from above, narrow vertical falloff, near-black steel reflections",
    "continuity": "[6.5초] 암전 컷 뒤 정전 상태 한 가지. Nora는 차콜 정장, 등을 엘리베이터 강철 벽에 붙이고 호흡이 빠름(어깨가 오르내림). Eli는 한 뼘 이상 떨어져 있고 프레임 밖, 두 사람 사이 접촉 없음.",
    "chain_from_previous": false,
-   "image_prompt": "Close-up of a woman in her early 30s with a neat low bun in a charcoal suit, her back pressed against a brushed steel elevator wall, breathing fast with her shoulders rising and falling, very low amber light from above, near-black steel reflections, dark negative space above",
+   "image_prompt": "Close-up of an East Asian woman aged 30 with a sleek blue-black low bun in a charcoal suit, her back pressed against a brushed steel elevator wall, breathing fast with her shoulders rising and falling, very low amber light from above, near-black steel reflections, dark negative space above",
    "video_prompt": "The woman breathes fast with her back against the steel wall, locked-off camera",
    "dialogue": [],
    "sfx": "숨소리, 정지음",

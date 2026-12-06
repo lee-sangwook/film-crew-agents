@@ -87,6 +87,7 @@ STAGE_ALIASES = {label: key for key, label, _ in STAGES}
 STAGE_ALIASES.update({
     "review": "final_review", "테스트 생성": "qc", "QC 회의": "qc", "러닝타임 변경": "script",
     "러프컷 수정 회의": "assemble", "후반 1차": "master", "서비스 분배": "budget",
+    "캐스팅": "images", "재캐스팅": "images",
 })
 # 이름에 들어 있는 낱말로 단계 추정 (위에 없을 때, 앞의 규칙이 우선)
 STAGE_KEYWORDS = [
@@ -94,7 +95,7 @@ STAGE_KEYWORDS = [
     (r"납품|배급|썸네일", "deliver"), (r"마스터|믹스|후반|자막", "master"),
     (r"러프컷|편집|리메이크", "assemble"), (r"사운드|음악|효과음|스파팅", "sound"),
     (r"음성|애니매틱|오디션", "voice"), (r"영상|테이크|워크플로우|모델노트", "video"),
-    (r"QC|검수|큐레이션|일관성", "qc"), (r"콘티|기준 이미지|이미지", "images"),
+    (r"QC|검수|큐레이션|일관성", "qc"), (r"콘티|기준 이미지|이미지|캐스팅", "images"),
     (r"레퍼런스|샷리스트|비주얼|엘리먼트", "visual"), (r"대본|시나리오|러닝타임", "script"),
     (r"기획|장르", "concept"),
 ]
@@ -117,7 +118,7 @@ def stage_key(name: str) -> str | None:
 
 # 파이프라인 없이(MCP·수작업으로) 만든 결과물도 단계 완료로 보이게: 단계 → 결과물이 있는지 볼 위치
 MEDIA_EVIDENCE = {
-    "images": ["media/images/*.png", "media/images/*.jpg"],
+    "images": ["media/images/*.png", "media/images/*.jpg", "media/casting/*.png"],
     "qc": ["media/qc/*", "media/review*.json"],
     "budget": ["media/credits_ledger.json", "media/pd/*"],
     "voice": ["media/voice/*.wav", "media/voice/*.mp3", "media/animatic*.mp4"],

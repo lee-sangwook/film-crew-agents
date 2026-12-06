@@ -6,10 +6,10 @@
    "name": "Nora",
    "summary": "14층 브랜드전략팀장. 곧게 선 세로선의 인물이며 유능함을 자세와 정확한 손으로만 보여 준다.",
    "attributes": {
-    "age_body": "woman in her early 30s, average height, upright vertical posture",
-    "face": "long oval face, steady level gaze, minimal makeup",
-    "hair": "dark brown hair in a neat low bun",
-    "skin": "fair skin with cool undertone",
+    "age_body": "East Asian woman aged 30 with a youthful, fresh appearance, slightly below average height, slender, narrow shoulders, upright vertical posture",
+    "face": "slim long-oval face, almond-shaped eyes, smooth even skin, soft defined lip line, steady level gaze, bare natural look with groomed eyebrows and a soft rose lip tint",
+    "hair": "sleek blue-black straight hair, center part, pulled into a smooth low bun at the nape",
+    "skin": "fair skin with neutral-cool undertone, matte finish",
     "distinctive": "precise steady hands, upright posture like a vertical line, no heavy makeup, no power-heel styling"
    },
    "outfits": [
@@ -70,7 +70,7 @@
      "description": "same oatmeal knit sweater, black trousers and camel trench coat soaked by heavy rain, damp strands at the temples, water dripping from the hem"
     }
    ],
-   "voice": "30대 초반 여성, 영어. 낮고 또렷한 중저음, 짧고 정확하게 끊어 말한다. 화가 날수록 더 낮고 공식적이 되며 속도는 느려진다."
+   "voice": "30세 여성, 영어. 맑고 건조한 중저음, 짧고 정확하게 끊어 말한다. 화가 날수록 더 낮고 공식적이 되며 속도는 느려진다."
   },
   {
    "name": "Eli",
