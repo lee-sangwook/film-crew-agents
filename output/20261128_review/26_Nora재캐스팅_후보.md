@@ -42,3 +42,9 @@
 - 사용자 요청: 일관성을 해칠 수 있는 **작은 전신컷의 얼굴 삭제** → 모든 캐릭터 시트(Nora 3·Eli·Marcus·Gavin·Priya·Ruth·Tess)의 정면·3/4·측면 전신 머리를 배경색으로 지움(후면은 얼굴이 없어 유지, 얼굴 클로즈업 패널은 유지). 무료 후반 처리.
   - 원본 백업: media/backup_before_deface_20261206/
   - 영상 생성 참조로 쓸 때는 이 로컬 파일을 media_upload로 다시 올려 새 id를 쓴다 (기존 job id는 얼굴 있는 원본).
+
+## 시트 점검 후속 (2026-12-06, 한도 130→145 승인)
+- Priya 시트 재생성: 참조형 1차(job 3518666b…)는 기존 얼굴·밝은 피부를 그대로 복사해 실패. 텍스트 전용 2차(job fc39b389-dc87-4b42-bf19-cfda1899b69d) 채택 — warm medium-brown 피부, 곱슬 어깨 길이, 측면 발 방향 정상. 얼굴이 바뀌었으므로 Priya가 보이는 v06 클립(A2·c08)은 재생성 대상. 4cr.
+- 무료 보정: Nora 수트 정장 명도 낮춤(차콜), Tess 측면 다리 좌우반전, 바이블 5-2 Nora 외형 갱신.
+- 패널 크롭: `media/casting/crop_panels.py` + `panels.json` → `media/casting/panels/<이름>__face/front/34/side/back.png` 49장(목 아래에서 잘라 회색 패치 없음). 영상 참조는 이 크롭을 media_upload로 올려 쓴다. 미리보기 `media/casting/panels_contact.png`.
+- 남은 무료 항목: Tess 폰 스티커 채도(폰 패널은 참조 금지라 4화 전), Gavin 측면 넥타이(2화 전). 공통 negative·Eli 안경 장면별·Marcus no ponytail은 컷 프롬프트 작성 때 반영.

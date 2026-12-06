@@ -8,7 +8,7 @@
  "E03_c09": "8b74ae8d-97f6-4c41-9aea-4c9ab0647531",
  "sheet_Marcus": "134c5657-7605-4988-bc8b-b03c9b7e3dff",
  "sheet_Tess": "c70336ea-3531-43b9-bd0a-2af5f1323a83",
- "sheet_Priya": "5c8c1f8a-df89-44b6-affb-3c326b00a73b",
+ "sheet_Priya": "fc39b389-dc87-4b42-bf19-cfda1899b69d",
  "sheet_Ruth": "b5c328c7-ef41-4136-a549-2555988a755a",
  "sheet_Gavin": "b6959dd3-051f-4135-8b78-1b6dbda1704b",
  "loc_Corridor__night": "8b10a9ee-ebfd-4d9f-a148-1c081c22478b",
@@ -87,5 +87,6 @@
  "_note": "sheet_* 로컬 파일은 전신 얼굴 삭제본(2026-12-06). 영상 참조 시 media_upload로 재업로드 후 id 교체.",
  "sheet_Nora__suit_footfix_src": "8923e8d1-8db1-4315-92d8-060445dac339",
  "sheet_Nora__weekend_footfix_src": "fcc95046-0425-4cea-97b1-412ac3b1599c",
- "sheet_Nora__weekend_wet_footfix_src": "88f3c048-0076-49ec-bb8b-5122be09d7ef"
+ "sheet_Nora__weekend_wet_footfix_src": "88f3c048-0076-49ec-bb8b-5122be09d7ef",
+ "sheet_Priya_v1_old": "5c8c1f8a-df89-44b6-affb-3c326b00a73b"
 }
