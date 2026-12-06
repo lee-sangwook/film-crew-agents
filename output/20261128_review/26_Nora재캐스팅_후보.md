@@ -1,0 +1,26 @@
+# Nora 재캐스팅 후보 (2026-12-06, 캐스팅 디렉터 1차안)
+
+제작사 요청: 여자 주인공 Nora를 "30세 정도의 매력적인 여성 이미지"로 교체 검토, 후보 3명.
+유지: 세로선 자세, 낮은 말투, 정확한 손, 절제된 화장, 낮은 굽, 수트 의상. 바꾸는 것: 얼굴·헤어·피부.
+
+| 후보 | 콘셉트 | 나이 | 핵심 외형 | 장점 | 위험 |
+|---|---|---|---|---|---|
+| A | 대리석 같은 평정 (기존 결 유지) | 32 | 긴 타원형·높은 광대, 짙은 갈색 낮은 번, 밝은 쿨톤, 모브 립 | 기존 컷·리듬 거의 그대로 | 새로움 적음, Eli와 나이 차 가장 큼 |
+| B | 차분한 칼날 (동아시아계) | 30 | 갸름한 긴 타원형·아몬드형 눈, 푸른 흑발 센터 가르마 낮은 번, 밝은 뉴트럴-쿨 | 다른 인물과 덜 섞임, Eli와 대비 선명 | '냉정한 상사' 고정관념 피할 연기, 체구 작음 |
+| C | 깊은 중저음의 사람 (흑인 여성) | 31 | 긴 타원형·부드러운 광대, 코일 헤어 낮은 트위스트 번, 깊은 갈색 웜톤, 175cm | 가장 강한 반전, 존재감 | Priya와 혼동 위험(실루엣 고정), 저노출 장면 조명 재설정 |
+
+캐스팅 디렉터 추천: 1) B  2) C  3) A
+
+## 엘리먼트북 고정 문장 (영어)
+**A** — woman aged 32, average height, slim, upright vertical posture, long neck / long oval face, high defined cheekbones, straight dark eyebrows, steady level gaze, minimal makeup with a muted mauve lip / smooth dark brown hair in a neat low bun, single side part / fair skin with cool undertone / precise steady hands, upright posture like a vertical line, no heavy makeup, no power-heel styling
+
+**B** — woman aged 30, slightly below average height, slender, narrow shoulders, upright vertical posture / slim long-oval face, almond-shaped eyes, soft defined lip line, steady level gaze, bare natural skin with groomed eyebrows / sleek blue-black straight hair, center part, pulled into a smooth low bun at the nape / fair skin with neutral-cool undertone, matte finish / precise steady hands, upright posture like a vertical line, no heavy makeup, no power-heel styling
+
+**C** — woman aged 31, tall at about 175 cm, straight broad shoulders, upright vertical posture / long oval face, high soft cheekbones, full defined eyebrows, deep-set steady level gaze, thin base makeup with bare lips / dark brown-black coily hair gathered smoothly into a low twisted bun at the nape / deep brown skin with warm undertone and a healthy natural sheen / precise steady hands, upright posture like a vertical line, no heavy makeup, no power-heel styling
+
+목소리: 현재 설명 유지(30대 초반, 낮고 또렷한 중저음). B는 '맑고 건조한', C는 '더 낮고 따뜻한'으로 한 단어 조정. 확정 후 음성 오디션 다시.
+
+## 교체 시 영향
+- Nora 기준 시트(suit·weekend·weekend_wet)와 `sheet_Nora__suit.png`를 새로 만들어야 함. Nora 등장 컷 29개(1~3화) 모두 해당.
+- 1화 리메이크는 '기존 캐릭터 시트 유지'를 전제로 승인됨 → 교체하면 1화 리메이크의 Nora 컷도 새 시트로 생성(견적 변동).
+- 새 시트 확정 전에는 Nora가 나오는 컷 생성을 멈춘다.
