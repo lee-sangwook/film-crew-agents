@@ -26,10 +26,14 @@ MiniMax 발언이 엉뚱하면 다시 받지 말고 다음 결정의 '수정 지
 |---|---|---|---|---|
 | 1 | 기획 (concept) — 콘셉트·장르·타깃·포맷·로그라인 | pd(기획 의도·타깃·포맷·예산 가정) → writer(로그라인 2~3안) → director(방향·톤) | 4 | `01_기획안_v1.md` (pd): 가제, 장르, 포맷·분량, 타깃, 기획 의도, 로그라인, 콘셉트, 톤앤매너, 인물 개요, 예산 가정, 미결 |
 | 2 | 스토리 (story) | writer(인물·구조) → director(강한/약한 장면) → casting(배우 유형) | 4 | `02_트리트먼트.md` (writer): 로그라인, 인물, 시놉시스, 씬 리스트(번호·장소·시간대·한 줄) |
-| 3 | 프리프로덕션 (prepro) | ad(브레이크다운·리스크) → location → art → dop → gaffer → sound | 5 | `03_제작검토노트.md` (ad): 부서별 요구사항, 리스크·대응, 대본 수정 요청, 일정 초안 |
+| 3 | 프리프로덕션 (prepro) | ad(브레이크다운·리스크) → location → art → dop → gaffer → sound → composer(음악 콘셉트·테마) | 5 | `03_제작검토노트.md` (ad): 부서별 요구사항, 리스크·대응, 대본 수정 요청, 일정 초안 |
 | 4 | 시나리오 (script) | writer(표준 형식 초고, 전 씬) → director(씬별 노트) → ad(제작 가능성) | 3 | `04_시나리오.md` (writer, Claude 담당): 제목, 등장인물표, 전 씬 수정고, 수정 내역 |
 | 5 | 최종 확정 (final) | director(연출 콘셉트) → casting(캐스팅 계획) | 0 | `05_최종기획안.md` (pd) |
-| 6 | 비주얼·사운드 (visual) — 샷 단위로 쪼개고 핵심/일반 등급 | director(바이블·핵심 컷·연기 디렉션) → casting(외형 고정) → art(팔레트·의상·소품·금지 요소) → location(공간 고정) → dop(샷·축·blocking·시작/끝 프레임) → gaffer(씬별 조명 공식·컬러 기준 컷) → sound(목소리·앰비언스·음악 큐) → editor(리듬·핸들·J/L컷·전환) → pd(크레딧 배분) → ad(컷 비율·생성 순서) | 3 | `06_비주얼사운드_바이블.md` (director), `06_샷리스트.json` (ad, 형식은 `shotlist.md`) |
+| 6 | 비주얼·사운드 (visual) — 샷 단위로 쪼개고 핵심/일반 등급 | director(바이블·핵심 컷·연기 디렉션) → casting(외형 고정) → art(팔레트·의상·소품·금지 요소) → location(공간 고정) → dop(샷·축·blocking·시작/끝 프레임) → gaffer(씬별 조명 공식·컬러 기준 컷) → sound(목소리·앰비언스·효과음) → composer(테마·큐 시트·음악 프롬프트) → editor(리듬·핸들·J/L컷·전환) → pd(크레딧 배분) → ad(컷 비율·생성 순서) | 3 | `06_비주얼사운드_바이블.md` (director), `06_샷리스트.json` (ad, 형식은 `shotlist.md`) |
+
+**1단계 산출물 직후 — 장르 지정**: `python genres.py suggest <폴더>`와 `01_기획안_v1.md`의 장르를 보고 주 장르 하나(+보조 장르·포맷, 예: 숏폼이면 `short_vertical`)를 골라
+`python genres.py set <폴더> <주 장르> --secondary <보조,…>` → `00_장르가이드.md`(부서별 카메라·조명·색·미술·음악·사운드·편집·연기 관례).
+이후 MiniMax 발언·crew-* 서브에이전트·사운드 플랜·편집안·최종 검수가 이 가이드를 함께 읽는다. 장르가 회의에서 바뀌면 다시 `set`. 목록: `python genres.py list`.
 
 4단계 산출물 직후(선택): `python crosscheck.py script <폴더>` — 종료 코드 4면 건너뜀(Codex 꺼짐). 결과가 있으면 crew-pd가 반영할 것만 골라 4단계 '수정 지시'에 덧붙인다.
 6단계 끝: `python sound.py plan <폴더>` (사운드 플랜), `python media.py export <폴더>` (엘리먼트 북).

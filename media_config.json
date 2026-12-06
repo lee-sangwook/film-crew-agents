@@ -170,7 +170,8 @@
       "max_gain": 1.25,
       "max_offset": 40,
       "flag_delta": 25
-    }
+    },
+    "genre_look": 0.5
   },
   "pipeline": {
     "budget_usd": 30,

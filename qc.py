@@ -236,7 +236,11 @@ def final_review(out: Path) -> dict | None:
     sl = json.loads((out / "06_샷리스트.json").read_text(encoding="utf-8"))
     shots = {s["shot_id"]: s for s in sl["shots"]}
     checks = "\n".join(f"[{ROLES[k]['name']}] " + " / ".join(ROLES[k]["qc"])
-                       for k in ("pd", "director", "editor", "dop", "gaffer", "sound", "ad"))
+                       for k in ("pd", "director", "editor", "dop", "gaffer", "sound", "composer", "ad"))
+    import genres
+    gq = genres.qc_questions(out)
+    if gq:
+        checks += "\n[장르] " + " / ".join(gq)
     content = [{"type": "text", "text": (
         "당신은 PD·감독·카메라 감독·조연출로 구성된 최종 시사 팀입니다. 아래는 완성본의 컷별 시작/끝 프레임과 편집 정보입니다. "
         "컷이 이어질 때 화면 방향(180도 축, 인물 좌우 위치, 시선 매칭, 이동 방향 — 샷 리스트 blocking과 비교), 동작 연결, 점프컷, "

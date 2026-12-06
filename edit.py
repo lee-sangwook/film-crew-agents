@@ -78,6 +78,12 @@ def timing(out: Path, sl: dict | None = None) -> tuple[list[dict], str]:
     md += [f"| {k} | {len(v)} | {sum(v):.0f}초 | {sum(v) / len(v):.1f}초 |" for k, v in sorted(scenes.items())]
     total = sum(r["duration_sec"] for r in rows)
     md += ["", f"전체 {total:.0f}초 · 컷 {len(rows)}개 · 평균 컷 길이 {total / max(1, len(rows)):.1f}초"]
+    import genres
+    rng = genres.asl_range(out)
+    if rng:  # 장르 관례와 비교 (규칙이 아니라 참고)
+        asl = total / max(1, len(rows))
+        where = "장르 관례보다 느림" if asl > rng[1] else ("장르 관례보다 빠름" if asl < rng[0] else "장르 관례 범위 안")
+        md += [f"장르 평균 컷 길이 관례 {rng[0]:g}–{rng[1]:g}초 → {where}", "", genres.editing_brief(out)]
     text = "\n".join(md) + "\n"
     p = out / "media" / "qc" / "animatic_timing.md"
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -310,7 +316,8 @@ def timeline_cuts(out: Path, sl: dict, still_only: bool = False) -> tuple[list[d
 
 
 def edit_input(out: Path, sl: dict) -> str:
-    """편집감독이 읽을 표 (클립 길이·대사 길이·기본 편집안·최종 컷 검수 노트)."""
+    """편집감독이 읽을 표 (클립 길이·대사 길이·장르 편집 관례·기본 편집안·최종 컷 검수 노트)."""
+    import genres
     rows = ["| 컷 | 씬 | 등급 | 샷 길이 | 클립 길이 | 대사 | 감정 | 끝 프레임 | 다음 컷 |", "|---|---|---|---|---|---|---|---|---|"]
     shots = sl["shots"]
     for i, s in enumerate(shots):
@@ -320,6 +327,7 @@ def edit_input(out: Path, sl: dict) -> str:
                     f"{f'{L:.2f}' if L else '-'} | {voice_seconds(out, s):.1f}초: {' / '.join(d['line'] for d in s.get('dialogue', []))} | "
                     f"{s.get('emotion', '')} | {s.get('end_frame', '')} | {nxt} |")
     text = ["# 편집 입력", "", "프레임: `media/frames/<컷>_a|b|c.jpg` (클립의 시작·중간·끝)", "", *rows, "",
+            *([genres.editing_brief(out), ""] if genres.editing_brief(out) else []),
             "## 기본 편집안 (auto)", "```json", json.dumps(auto_plan(out, sl)["cuts"], ensure_ascii=False, indent=1), "```"]
     fr = out / "media" / "qc" / "final_first.json"
     if fr.exists():

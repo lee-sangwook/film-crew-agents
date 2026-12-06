@@ -36,6 +36,7 @@ import requests
 
 import media
 from roles import profile_text
+import genres
 
 CFG = media.CONFIG
 SND = {"dialogue_db": 0, "ambience_db": -24, "sfx_db": -8, "music_db": -12, "ambience_loop_sec": 20,
@@ -122,13 +123,17 @@ def plan(out: Path, dry_run: bool = False) -> dict:
                           f"대사: {' / '.join(d['line'] for d in s.get('dialogue', []))} / 효과음 메모: {s.get('sfx', '')} / "
                           f"음악 메모: {s.get('music_cue', '')}" for s in sl["shots"])
         content = [{"type": "text", "text": (
-            f"[사운드 플랜 작성]\n{profile_text('sound')}\n\n"
-            "샷 리스트와 비주얼·사운드 바이블을 보고 사운드 플랜을 만드세요.\n"
+            f"[사운드 플랜 작성 — 음향 감독(배경음·효과음)과 음악감독(음악 큐) 공동]\n{profile_text('sound', include_qc=False)}\n\n"
+            f"{profile_text('composer', include_qc=False)}\n\n"
+            "샷 리스트와 비주얼·사운드 바이블(+ 장르 관례)을 보고 사운드 플랜을 만드세요.\n"
             "- ambience: 모든 씬마다 하나. 공간의 소리 지문, 반복해도 티 나지 않는 묘사.\n"
             "- sfx: 화면 속 행동·사물의 단발 소리만 (배경음과 겹치지 않게). 컷마다 0~3개, offset은 행동 시점.\n"
             "- music_cues: 감정 곡선을 따라 2~6개. 각 큐는 시작 컷과 끝 컷, 서사 기능, 연주곡 프롬프트(보컬 없음). "
             "작품 테마 선율·악기를 큐 사이에 반복해 통일감을 준다. 모든 장면에 음악을 깔지 말고 침묵(silence)도 설계한다.\n"
+            "- 음악 큐 프롬프트는 영어로 장르·편성(악기)·템포 BPM·조성/분위기·구조(intro → build → climax → outro)·instrumental, no vocals를 담는다. "
+            "theme에는 작품 테마 선율의 성격과 주 악기를 쓴다. 장르 관례와 다르게 가면 mix_notes에 이유를 적는다.\n"
             "- 생성 비용을 아끼기 위해 큐 수는 꼭 필요한 만큼만.\n\n"
+            f"{genres.music_brief(out)}\n\n"
             f"## 바이블\n{bible}\n\n## 샷 리스트\n{shots}")}]
         import llm
         data = llm.structured(content, PLAN_SCHEMA, "sound_plan", out, "sound", role="sound", max_tokens=12000)

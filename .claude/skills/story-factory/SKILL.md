@@ -17,7 +17,7 @@ description: Story Factory 마스터 에이전트 — 영상 작품 하나를 �
 ## 1. 무엇을 할지 (상태 → 할 일 → 읽을 파일)
 | 상태 | 할 일 | 자세한 절차 |
 |---|---|---|
-| 회의 산출물(01~06)이 덜 됨 | 다음 회의 단계 진행 | `meeting.md` (6단계면 `shotlist.md`도) |
+| 회의 산출물(01~06)이 덜 됨 | 다음 회의 단계 진행 (1단계 뒤 `genres.py set`으로 장르 가이드) | `meeting.md` (6단계면 `shotlist.md`도) |
 | `media/handoff.md`가 있음 | 거기 적힌 일을 하고 `python pipeline.py` 다시 실행 | `production.md` |
 | 회의가 끝났고 사용자가 생성을 요청 | `python pipeline.py` | `production.md` |
 | 단계가 끝남·파이프라인이 멈춤 | 제작 보드 자동 업데이트 (묻지 않고) | `board.md` |

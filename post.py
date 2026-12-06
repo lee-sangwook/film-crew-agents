@@ -23,7 +23,7 @@ import media
 
 ED = {"width": 1280, "height": 720, "fps": 24, "loudness_lufs": -14, "true_peak_db": -1.5,
       "sfx_gain_db": -10, "music_gain_db": -16, "burn_subtitles": True, "font": "Noto Sans KR",
-      "font_size": 22, "lut": "", "grain": 0, **media.CONFIG.get("edit", {})}
+      "font_size": 22, "lut": "", "grain": 0, "genre_look": 0.5, **media.CONFIG.get("edit", {})}
 
 
 def _run(cmd: list[str]) -> None:
@@ -134,6 +134,10 @@ def master(out: Path) -> Path:
     vf = []
     if ED.get("lut") and Path(ED["lut"]).exists():  # 작품 전체 룩 (컷 간 색 맞춤은 grade.py가 러프컷 단계에서)
         vf.append(f"lut3d=file='{ED['lut']}'")
+    import genres  # v0.3.1 장르 룩: 주 장르의 채도·대비·밝기·따뜻함을 아주 약하게 (edit.genre_look 0 = 끔, 1 = 표 값 그대로)
+    gl = "" if ED.get("lut") else genres.look_filter(genres.look(out), float(ED.get("genre_look", 0) or 0))
+    if gl:
+        vf.append(gl)
     if ED.get("grain"):  # 필름 그레인: 생성 모델마다 다른 매끈함·질감을 하나로 묶는다 (권장 4~8)
         vf.append(f"noise=alls={int(ED['grain'])}:allf=t")
     norm = _loudnorm(mix or rough)

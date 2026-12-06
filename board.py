@@ -90,7 +90,7 @@ def slug(x: str) -> str:
 # ---------------------------------------------------------------- 회의 기록 읽기
 ROLE_BY_NAME = {"PD": "pd", "작가": "writer", "감독": "director", "조연출": "ad", "카메라 감독": "dop",
                 "조명감독": "gaffer", "음향 감독": "sound", "캐스팅 디렉터": "casting", "로케이션 디렉터": "location",
-                "미술감독": "art", "편집감독": "editor"}
+                "미술감독": "art", "편집감독": "editor", "음악감독": "composer"}
 TITLE_TO_STAGE = {"1차 기획 회의": "concept", "스토리·캐릭터 개발 회의": "story", "프리프로덕션 부서 검토 회의": "prepro",
                   "시나리오 집필 및 리딩": "script", "최종 기획 확정": "final", "비주얼·사운드 개발 회의": "visual"}
 

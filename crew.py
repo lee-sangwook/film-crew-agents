@@ -119,7 +119,8 @@ PHASES: list[Phase] = [
             ("art", "공간·소품·의상의 비주얼 콘셉트와 컬러 팔레트, 세트 제작 필요 여부를 제시한다."),
             ("dop", "촬영 콘셉트(화면비, 렌즈, 무빙)와 핵심 씬의 샷 아이디어, 장비 요구를 말한다."),
             ("gaffer", "주요 씬의 조명 콘셉트와 야간·실내 등 조명 난이도, 필요한 조건을 말한다."),
-            ("sound", "동시녹음 리스크가 있는 장소, 사운드 디자인·음악 방향을 제안한다."),
+            ("sound", "동시녹음 리스크가 있는 장소, 사운드 디자인 방향을 제안한다."),
+            ("composer", "음악 콘셉트를 제안한다: 장르 관례 대비 방향, 테마 선율 아이디어와 주 악기, 음악을 쓸 곳과 비울 곳."),
         ],
         free_turns=5,
         deliverable=(
@@ -179,7 +180,9 @@ VISUAL_PHASE = Phase(
                 "한 컷 5~10초, 무빙은 한 컷에 하나, 시선 방향 연결을 지킨다."),
         ("gaffer", "씬별 조명 문구를 정한다 (셋업 이름 → 키 라이트 광원·방향 → 빛의 질 → 색온도 → 대비비 → 보조광·림·실용 광원 → 분위기). "
                    "같은 씬의 모든 컷에 그대로 쓸 수 있는 한 줄로, 씬마다 컬러 매칭 기준 컷도 지목한다."),
-        ("sound", "인물별 목소리 설정(나이, 음색, 속도, 감정 톤), 대사별 말투 지시, 씬별 앰비언스·효과음·음악 큐(시작·끝 컷)를 정리한다."),
+        ("sound", "인물별 목소리 설정(나이, 음색, 속도, 감정 톤), 대사별 말투 지시, 씬별 앰비언스·효과음과 시그니처 사운드를 정리한다."),
+        ("composer", "작품 테마 선율과 인물 모티프, 장르 관례를 바탕으로 한 편성·템포(BPM)·화성, 큐 시트(큐마다 시작·끝 컷, 들어오고 빠지는 방식, 히트 포인트, "
+                     "음악을 비울 침묵 구간)를 제안하고, 큐마다 영어 연주곡 프롬프트 초안을 낸다."),
         ("editor", "편집 관점에서 씬별 목표 평균 컷 길이와 리듬, 컷마다 필요한 핸들(앞뒤 여유), 대사 장면의 J/L컷·리액션 컷, "
                    "전환(cut/dissolve/dip)을 쓸 곳, 늘어지거나 빠듯한 컷을 짚는다."),
         ("pd", "생성 크레딧 배분을 정한다. 크레딧을 집중할 컷(첫 3초, 감정의 정점, 마지막 컷)과 가장 싸게 처리할 컷(설정·전환 컷, 정지 화면으로 충분한 컷)을 지목하고, 목표 완성 1초당 비용과 핵심 컷 비율 상한을 제시한다."),
@@ -319,7 +322,9 @@ class CrewMeeting:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
     def _context_block(self) -> str:
-        return "## 프로젝트 개요\n" + self.brief + "\n\n## 지금까지의 회의록\n" + (
+        import genres
+        g = genres.guide_text(self.out_dir)  # 장르 가이드 (작품 폴더의 00_장르가이드.md, 있을 때만)
+        return "## 프로젝트 개요\n" + self.brief + ("\n\n" + g if g else "") + "\n\n## 지금까지의 회의록\n" + (
             "\n\n".join(self.transcript) if self.transcript else "(아직 없음)"
         )
 
@@ -468,6 +473,11 @@ class CrewMeeting:
             (self.out_dir / filename).write_text(doc, encoding="utf-8")
             print(f"\n\033[32m💾 저장: {self.out_dir / filename}\033[0m")
 
+        if phase.key == "concept":  # v0.3.1 장르 가이드 (기획안의 장르로 자동 지정, 바꾸려면 python genres.py set)
+            import genres
+            gs = genres.ensure(self.out_dir)
+            self._log(f"_(장르 가이드: {', '.join(gs)} → 00_장르가이드.md — 이후 부서별 관례의 출발점)_")
+
         if phase.key == "visual":
             self.build_shotlist()
             import sound
@@ -541,7 +551,9 @@ class CrewMeeting:
                 "(8) 앞 컷의 동작이 그대로 이어지는 컷(같은 위치에서 계속 걷기 등)만 chain_from_previous를 true로, 앵글이 바뀌는 컷은 false. "
                 "(9) performance는 감독의 연기 디렉션을 영어로: 시작 상태 → 행동 동사 → 끝 상태, 미세 표정. 결과 형용사(sad) 대신 보이는 행동. "
                 "(10) start_frame·end_frame은 카메라 감독의 시작·끝 구도(샷 크기, 인물 위치·자세). 콘티 image_prompt는 start_frame 순간을 그린다. "
-                "(11) lighting은 조명감독의 순서로: 셋업 이름 → 키 라이트 광원·방향 → 빛의 질 → 색온도 → 대비비 → 보조광·림·실용 광원 → 분위기."
+                "(11) lighting은 조명감독의 순서로: 셋업 이름 → 키 라이트 광원·방향 → 빛의 질 → 색온도 → 대비비 → 보조광·림·실용 광원 → 분위기. "
+                "(12) 장르 가이드가 있으면 style_prompt에 장르의 색·그레이드 어휘를, negative_prompt에 장르 네거티브를 더한다(회의 결정과 충돌하면 결정이 우선). "
+                "'cinematic', '4K' 같은 막연한 말 대신 보이는 것(광원, 렌즈, 무빙)을 쓴다."
             )
             with self.client.beta.messages.stream(
                 model=MODEL,
