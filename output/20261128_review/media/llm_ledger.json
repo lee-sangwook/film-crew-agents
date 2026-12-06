@@ -409,6 +409,86 @@
       "ok": true,
       "input_tokens": 35613,
       "output_tokens": 1208
+    },
+    {
+      "at": "2026-12-06T14:46:47",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "director",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 35445,
+      "output_tokens": 2539
+    },
+    {
+      "at": "2026-12-06T14:47:03",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "editor",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 30063,
+      "output_tokens": 1673
+    },
+    {
+      "at": "2026-12-06T14:47:46",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "dop",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 34956,
+      "output_tokens": 2716
+    },
+    {
+      "at": "2026-12-06T14:47:58",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "gaffer",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 34700,
+      "output_tokens": 1222
+    },
+    {
+      "at": "2026-12-06T14:48:14",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "sound",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 29607,
+      "output_tokens": 1181
+    },
+    {
+      "at": "2026-12-06T14:48:26",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "composer",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 29301,
+      "output_tokens": 1133
+    },
+    {
+      "at": "2026-12-06T14:48:44",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "techsup",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 29260,
+      "output_tokens": 1715
+    },
+    {
+      "at": "2026-12-06T14:48:57",
+      "kind": "discussion",
+      "phase": "visual",
+      "role": "ad",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "input_tokens": 28877,
+      "output_tokens": 1915
     }
   ]
 }
