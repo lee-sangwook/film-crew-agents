@@ -10,6 +10,7 @@
 | `sfx/` | ③ 범용 효과음·배경음 (파일 + `index.json`: 이름, 설명, 길이, 출처 서비스, 상업적 이용 조건) |
 | `genres.json` | 장르별 카메라·조명·색·미술·음악·편집 관례 (v0.3.1, `genres.py`) |
 | `model_notes.json` | 생성 기술감독의 모델별 프롬프트 요령·약점 (v0.4.0, `modelnotes.py`) — 작품이 끝날 때 후보 → 승인된 것만 |
+| `story_analysis.json` | 스토리 분석 — ST110~ST121 분석 질문·심기/회수·EDT·KB 연결, SA 체크리스트, 사용자 자료(`story.py import`) (v0.4.3, `story.py`) |
 | `cinematique.json` | Cinematique 3단 파이프라인 시네마틱 사전 — 기법 150·렌즈·필름 스톡·LUT·카메라·5블록·편집 규칙·품질 게이트 (v0.4.1, `cine.py`, 원본 시트에서 `cine.py import`) |
 | `luts/` | 마스터 LUT `.cube` 파일 (사용자가 구한 파일, 이름은 LUT 코드로 시작: `LUT-03.cube`) |
 | `checklists.md` | ④ 플랫폼 납품 규격, AI 생성 고지, 컴플라이언스 점검 항목 |

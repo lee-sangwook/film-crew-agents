@@ -340,7 +340,9 @@ def _context(out: Path, limit: int = 60000) -> str:
     import genres
     g = genres.guide_text(out)
     c = cine.guide_text(out)  # v0.4.1 시네마틱 사전 요약 (6단계부터)
-    return (g + "\n\n" if g else "") + (c + "\n\n" if c else "") + "## 지금까지의 회의록 (개요 포함)\n" + log
+    import story
+    st = story.guide_text(out)  # v0.4.3 스토리 분석 요약 (1단계부터)
+    return (g + "\n\n" if g else "") + (st + "\n\n" if st else "") + (c + "\n\n" if c else "") + "## 지금까지의 회의록 (개요 포함)\n" + log
 
 
 def _append_log(out: Path, phase: str, role: str, kind: str, text: str, model: str) -> None:

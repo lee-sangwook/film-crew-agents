@@ -665,6 +665,27 @@ for _k, _v in CINE_NOTES.items():
     ROLES[_k]["final_video"] += _v["final_video"]
     ROLES[_k]["qc"] += _v["qc"]
 
+# v0.4.3 스토리 분석(작품 폴더의 00_스토리분석.md, library/story_analysis.json에서 생성)
+# 이야기를 ST 코드·SA 체크리스트로 분석하고, 트리트먼트·시나리오의 '## 스토리 장치' 표가 샷 리스트 techniques까지 이어진다(27_스토리점검.md).
+STORY_NOTES: dict[str, dict[str, list[str]]] = {
+    "writer": {
+        "final_video": ["트리트먼트·시나리오 끝에 '## 스토리 장치' 표(ST 코드·장치·심는 씬·회수 씬)를 두고, 씬 번호가 바뀌면 표도 고친다. "
+                        "정보마다 관객이 아는 씬과 인물이 아는 씬을 정한다(ST110·ST117)."],
+        "qc": ["심은 복선·모티프(ST111·ST118)가 모두 회수되고, 회수 장면에 앞서 심은 것이 있는가 (27_스토리점검.md)"],
+    },
+    "director": {
+        "final_video": ["스토리 장치표의 심는 씬·회수 씬마다 그 장치를 보여 줄 컷을 지목해 techniques에 같은 ST 코드를 단다(SA-09)."],
+        "qc": [],
+    },
+    "pd": {
+        "final_video": ["리텐션 가설의 지점(첫 3초·15초·중간·마지막)마다 붙잡을 스토리 장치를 ST 코드로 정한다(SA-02)."],
+        "qc": ["리텐션 가설 지점마다 정한 스토리 장치가 완성본에서 실제로 작동하는가"],
+    },
+}
+for _k, _v in STORY_NOTES.items():
+    ROLES[_k]["final_video"] += _v["final_video"]
+    ROLES[_k]["qc"] += _v["qc"]
+
 
 def roster_text() -> str:
     """시스템 프롬프트에 들어가는 전체 역할표 (짧은 설명)."""

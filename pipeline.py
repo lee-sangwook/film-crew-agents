@@ -565,6 +565,13 @@ crew-director에게 결과 폴더 `{self.out}`의 `media/qc/animatic_timing.md`(
                 self.note(f"시네마틱 점검 {r['warnings']}건 — 25_시네마틱점검.md (다축 무빙·조명 불일치는 영상 생성 전에 샷 리스트에서)")
         except Exception as e:
             self.note(f"시네마틱 점검 건너뜀: {e}")
+        try:  # v0.4.3 스토리 장치표 ↔ 샷 리스트 (복선·모티프가 컷으로 이어졌는지)
+            import story
+            r = story.check(self.out)
+            if r["warnings"]:
+                self.note(f"스토리 점검 {r['warnings']}건 — 27_스토리점검.md (심는·회수 씬의 컷 techniques에 ST 코드, 회수 없는 복선)")
+        except Exception as e:
+            self.note(f"스토리 점검 건너뜀: {e}")
 
     def _colorscript(self, source: str) -> None:
         """컬러 스크립트 스트립 (v0.4.0, 크레딧 없음). 실패해도 제작을 막지 않는다."""

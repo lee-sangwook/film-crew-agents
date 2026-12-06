@@ -60,6 +60,18 @@ Cinematique 3단 프로덕션 파이프라인: **S1 키프레임 고정**(구도
 | `python cine.py gates <폴더>` | 끝 0.5초 정지·흑레벨 실측 → `26_품질게이트.md` (컬러 매칭 뒤 자동) |
 | `python cine.py import <xlsx>` | 원본 시트를 고쳤을 때 library로 다시 변환 |
 
+### 📖 스토리 분석 (v0.4.3, `story.py`, `library/story_analysis.json`)
+작가·감독·PD가 이야기를 Cinematique 스토리텔링 기법 **ST110~ST121**(정보 지연·복선과 회수·Show, Don't Tell·긴장 고조·병치·인물 궤적·주관 시선·극적 아이러니·모티프·템포 급변·공간 지리·감정적 여운)과
+스토리 분석 체크리스트 **SA-01~10**으로 분석합니다. 트리트먼트·시나리오 끝의 `## 스토리 장치` 표(ST 코드·심는 씬·회수 씬)가 6단계 샷 리스트의 컷 `techniques`까지 이어지고, 애니매틱 때 자동으로 점검합니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `python story.py export <폴더>` | `00_스토리분석.md` (1단계 회의 시작 때 자동) |
+| `python story.py show` | 회의 맥락에 들어가는 요약 |
+| `python story.py check <폴더>` | 스토리 장치표 ↔ 샷 리스트 점검(회수 없는 복선, 회수가 심기보다 앞, ST 코드 없는 컷) → `27_스토리점검.md` (애니매틱 때 자동) |
+| `python story.py import <파일> [--title 제목]` | 따로 정리한 스토리 분석 자료(.md .txt .csv .xlsx .json — 여러 작품 공통 내용만)를 라이브러리에 붙임 → 이후 작품의 `00_스토리분석.md`와 회의 맥락에 들어감 |
+| `python story.py remove <제목>` | 붙인 자료 빼기 |
+
 콘티 프롬프트에서는 동작 어휘를 빼고 룩 바이블을 붙이며, 첫 프레임이 있는 영상 프롬프트에는 움직임만 남깁니다(`media_config.json` `cine`).
 LUT `.cube` 파일을 `library/luts/LUT-03.cube`처럼 두면 룩 바이블의 LUT가 마스터링에 쓰입니다.
 
