@@ -52,8 +52,14 @@ DECISION_INSTRUCTION = (
 )
 
 
-def turn_prompt(role: str, instruction: str) -> str:
-    """한 역할의 발언 지시문 (Claude·MiniMax 공통)."""
+def turn_prompt(role: str, instruction: str, lead: bool = True) -> str:
+    """한 역할의 발언 지시문 (Claude·MiniMax 공통). lead=False(6단계 씬 루프의 비주도 역할)면 창작 제안을 빼고 주도 규칙 안에서 자기 필드만."""
+    if not lead:
+        return (f"[이번 발언]\n당신은 지금 '{ROLES[role]['name']}'입니다 (이 씬의 비주도). 아래는 당신의 역할 프로필입니다.\n\n"
+                f"{profile_text(role, include_moves=False)}\n\n"
+                "발언 원칙: 이 씬은 주도 역할의 편향을 따른다. 새 연출안을 덧붙이지 말고 subordinate_rule 안에서 자기 필드만 채우며, "
+                "부딪히는 점은 note에만 적는다.\n\n"
+                f"할 일: {instruction}")
     return (
         f"[이번 발언]\n당신은 지금 '{ROLES[role]['name']}'입니다. 아래는 당신의 역할 프로필입니다.\n\n"
         f"{profile_text(role)}\n\n"
@@ -573,7 +579,8 @@ class CrewMeeting:
         import genres
         g = genres.guide_text(self.out_dir)
         ctx = "## 프로젝트 개요\n" + self.brief[:3000] + ("\n\n## PD 결정 사항 (최근)\n" + dec if dec else "") + ("\n\n" + g if g else "")
-        text = ctx + "\n\n" + turn_prompt(role, prompt)
+        st_now = scene_loop.load(self.out_dir)
+        text = ctx + "\n\n" + turn_prompt(role, prompt, lead=scene_loop.is_lead(st_now, role))
         if llm.route("shotlist", "visual", role, self.out_dir) == "minimax":  # 예전 샷 리스트와 같은 배분 (decision 모드 = Claude)
             try:
                 d = llm.chat_json(SYSTEM_PROMPT, text, scene_loop.OPS_SCHEMA, out=self.out_dir,

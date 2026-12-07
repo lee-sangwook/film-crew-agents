@@ -1,5 +1,10 @@
 # 변경 기록
 
+## v0.5.4-beta (2026-12-07) — SceneBias 주입과 비주도 제약 모드 (에이전트 설계 PR 2)
+- 6단계 씬 루프: 작가 → 감독(씬 주도 편향 `scene_bias` + 비트별 디렉션) → 카메라 감독 … — 코어 호출 수 그대로
+- 주도 역할(`lead_voice`)은 그 씬에서 반드시 말하고, 비주도는 창작 제안 없이 `subordinate_rule` 안에서 자기 필드만(`crew.turn_prompt(lead=False)`, crew-* 지시)
+- `forbidden_defaults` 9종을 코드가 씬 끝에 검사해 `human_review`로 표시(생성은 막지 않음) — `tests/test_scene_bias.py`, `design/PR2_결과.md`
+
 ## v0.5.3-beta (2026-12-07) — ShotState 전달과 우선순위 락 (에이전트 설계 PR 3)
 - 컷 끝 상태 필드 `exit_screen_dir`·`exit_gaze`(카메라)·`key_light_side`(조명)·`prop_state`(미술) — 다음 씬에는 앞 컷의 이 값만 넘김, 안 불린 씬은 코드가 이어 씀
 - `priority.py`: 인물 고정 자산·시퀀스 연속성(키 라이트 방향·좌우 위치·이동 방향)을 어기는 패치는 `override_reason` 없으면 거부, 컬러 스크립트 반대 색 어휘는 경고
