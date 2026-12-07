@@ -123,6 +123,32 @@ def axes_of(camera: str) -> list[str]:
     return [a for a, pat in AXES.items() if re.search(pat, c)]
 
 
+# 복합 동작 (AGENT_DESIGN_PLAN PR 4) — 영상 모델이 한 클립에서 잘 못 버티는 조합. 카메라 한 축 + 피사체 동작 하나는 정상.
+_ACTION_PARTS = {
+    "손 디테일": r"\b(hands?|fingers?|grab(?:s|bing)?|grip(?:s|ping)?|picks? up|holds? up|types?|writes?|pours?|ties?|unlocks?|unbuttons?|presses?|taps?|flips?|dials?)\b",
+    "시선 전환": r"\b(looks?|glances?|gazes?|stares?|eyes (?:dart|shift|move)|turns? (?:her|his|their) (?:head|gaze|eyes))\b",
+    "이동": r"\b(walks?|runs?|steps?|crosses|enters|exits|sits? down|stands? up|leans?|kneels?|climbs?|jumps?)\b",
+    "접촉": r"\b(hugs?|kiss(?:es)?|shakes? hands|touches|embraces?|pushes|pulls)\b",
+}
+
+
+def compound_action(shot: dict) -> list[str]:
+    """video_prompt·camera에서 한 클립에 담기 어려운 동작 조합을 찾는다. 문제가 없으면 빈 목록.
+    기준: 피사체 동작 요소 2가지 이상(손 디테일·시선 전환·이동·접촉), 손 디테일 + 카메라 무빙, 카메라 2축 이상."""
+    vp = shot.get("video_prompt", "") or ""
+    text = vp.lower()
+    parts = [name for name, pat in _ACTION_PARTS.items() if re.search(pat, text)]
+    axes = axes_of((shot.get("camera", "") or "") + " " + vp)
+    why = []
+    if len(parts) >= 2:
+        why.append("피사체 동작 " + "+".join(parts))
+    if "손 디테일" in parts and axes:
+        why.append(f"손 디테일 + 카메라 무빙({', '.join(axes)})")
+    if len(axes) > 1:
+        why.append(f"카메라 {len(axes)}축")
+    return why
+
+
 def end_hold(prompt: str) -> str:
     c = cfg()
     if not c.get("end_hold") or END_HOLD_RE.search(prompt or ""):
@@ -246,6 +272,9 @@ def lint(out: Path, write: bool = True) -> dict:
         ax = axes_of(s.get("camera", "") + " " + s.get("video_prompt", ""))
         if len(ax) > 1:
             rows.append((sid, "S2 다축 무빙", f"카메라 축 {len(ax)}개 ({', '.join(ax)}) — 한 축만 남기세요 (CHK-CLP-02)"))
+        ca = [w for w in compound_action(s) if not w.startswith("카메라")] if not s.get("skip_video") else []
+        if ca:
+            rows.append((sid, "S2 복합 동작", f"{'; '.join(ca)} — 컷을 나누거나 동작 하나만 남기세요 (생성 전 게이트)"))
         for f in ("camera", "image_prompt", "video_prompt"):
             if _MM_RE.search(s.get(f, "")):
                 rows.append((sid, "35mm 표기", f"{f}의 'NNmm' 단독 표기 — 생성 때 'NNmm lens'로 바꿉니다 (필름은 'shot on 35mm film')"))

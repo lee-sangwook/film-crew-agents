@@ -54,6 +54,10 @@ SHOT_OWNERS: dict[str, set[str]] = {
     "onscreen_text": {"art"},
     "tier": {"pd"},
     "skip_video": {"ad"}, "order": {"ad"},
+    # PR 4 생성 전 거부권 (잠금 직전)
+    "split": {"techsup"},          # 복합 동작 컷 나누기: [{summary, video_prompt, duration_sec}, ...] 2~3개
+    "usable_window": {"techsup"},  # 생성 클립에서 쓸 구간 [시작초, 끝초] → edit.py in_sec 기본값
+    "audio_replace": {"sound"},    # 소리로 대신할 설명 컷: {cover: 리액션 컷 shot_id, offscreen_sfx, reason}
 }
 ELEMENT_OWNERS = {"characters": "casting", "locations": "location", "props": "art"}
 ELEMENT_FIELD_OVERRIDE = {("characters", "voice"): "sound"}
@@ -101,8 +105,12 @@ ROLE_TASK = {
            "image_prompt(S1 정적 구도), video_prompt(S2 단일 동작+1축 무빙, 끝 0.5초 정지). 씬 첫 컷은 설정 컷. 대사 씬에는 reaction·insert 컷 하나 이상.",
     "director": "이 씬 컷마다 performance(시작 상태 → 행동 동사 → 끝 상태, 미세 표정)와 emotion(한국어 한 단어), techniques(ST·ED 코드)를 쓴다. 첫 씬이면 style_prompt(target=top)도.",
     "editor": "이 씬 컷마다 duration_sec(대사·동작보다 1~2초 길게)와 chain_from_previous(같은 동작이 그대로 이어지는 컷만 true)를 쓴다.",
-    "sound": "모든 컷의 sfx와 인물 목소리(id='characters:<이름>', field=voice)를 쓴다.",
-    "techsup": "모든 컷의 image_prompt·video_prompt를 모델 문법으로 점검해 고칠 것만 고친다(복합 동작은 PR 4에서 분할 게이트로).",
+    "sound": "모든 컷의 sfx와 인물 목소리(id='characters:<이름>', field=voice)를 쓴다. 생성 전 거부권: 상황을 '설명'만 하는 컷 중 "
+             "화면 밖 소리 + 같은 씬의 리액션 컷으로 대신할 수 있는 컷에 audio_replace = {cover: 리액션 컷 shot_id, offscreen_sfx: 들려줄 소리(영어), reason}. "
+             "핵심 컷(tier key)·씬의 유일한 컷은 빼지 않는다. 확실할 때만.",
+    "techsup": "생성 전 거부권: 아래 '복합 동작 후보' 컷마다 (a) split = [{summary, video_prompt(단일 동작+1축 무빙), duration_sec}, …] 2~3개로 나누거나 "
+               "(b) video_prompt를 동작 하나로 고친다. 둘 다 못 하면 그대로 두면 잠금 때 정지 화면으로 돌려 크레딧을 쓰지 않는다. "
+               "모든 컷에 usable_window = [시작초, 끝초](생성 클립에서 쓸 구간 — 모델의 첫 프레임 흔들림·끝 정지를 고려) 기본값을 쓴다. 다른 컷의 프롬프트는 모델 문법상 꼭 필요할 때만.",
     "ad": "컷 수·순서·예산을 점검한다. 고칠 것만: order(컷 순서 정수), skip_video(정지 화면으로 충분한 컷 true).",
 }
 
@@ -342,6 +350,7 @@ def advance(st: dict, role: str) -> None:
                 st["queue"] = ["writer"]
             else:
                 st["phase"], st["queue"] = "veto", list(VETO)
+                st["gate"] = {"flagged": compound_flags(st["shotlist"]["shots"])}  # 생성 기술감독에게 보여 줄 복합 동작 후보
     elif st["phase"] == "veto" and not st["queue"]:
         st["phase"] = "locked_ready"
 
@@ -371,6 +380,9 @@ def prompt_for(out: Path, st: dict, role: str) -> str:
                                                         ensure_ascii=False))
     else:
         parts.append("## 전체 컷 (잠금 직전)\n" + json.dumps(sl["shots"], ensure_ascii=False))
+        if role == "techsup":
+            fl = st.get("gate", {}).get("flagged", {})
+            parts.append("## 복합 동작 후보 (cine.compound_action)\n" + (json.dumps(fl, ensure_ascii=False) if fl else "없음"))
     return "\n\n".join(parts)
 
 
@@ -381,9 +393,91 @@ def record_call(st: dict, role: str, prompt: str, out_text: str, applied: int, r
                         "applied": applied, "rejected": rejected})
 
 
+# ---------------------------------------------------------------- 생성 전 거부권 게이트 (PR 4)
+def compound_flags(shots: list[dict]) -> dict[str, list[str]]:
+    import cine
+    return {s["shot_id"]: w for s in shots if not s.get("skip_video") and (w := cine.compound_action(s))}
+
+
+def apply_gates(sl: dict, log: list[str]) -> dict:
+    """잠금 직전: ① 음향의 소리 대체(설명 컷 빼기) ② 생성 기술감독의 컷 나누기 ③ 남은 복합 동작은 정지 화면으로 막기 ④ usable_window 기본값.
+    반환: 건수. log에는 사람이 읽을 기록."""
+    import edit
+    n = {"audio_replaced": 0, "audio_refused": 0, "split": 0, "blocked": 0}
+    shots = sl["shots"]
+    by_id = {s["shot_id"]: s for s in shots}
+    # ① 소리 대체 — 핵심 컷·씬의 마지막 남은 컷·리액션 컷이 없으면 거절
+    for s in list(shots):
+        ar = s.pop("audio_replace", None)
+        if not ar:
+            continue
+        cover = by_id.get((ar or {}).get("cover", ""))
+        same = [x for x in shots if x["scene"] == s["scene"]]
+        why = ("핵심 컷" if s.get("tier") == "key" else "씬에 남는 컷 없음" if len(same) <= 1 else
+               "대신할 리액션 컷 없음" if not cover or cover is s or cover["scene"] != s["scene"] else "")
+        if why:
+            n["audio_refused"] += 1
+            log.append(f"소리 대체 거절 {s['shot_id']}: {why}")
+            continue
+        cover["duration_sec"] = int(cover.get("duration_sec", 0)) + int(s.get("duration_sec", 0))
+        cover["dialogue"] = (cover.get("dialogue") or []) + (s.get("dialogue") or [])  # 대사는 화면 밖 목소리로 리액션 컷 위에
+        cover["sfx"] = "; ".join(x for x in (cover.get("sfx", ""), f"offscreen: {ar.get('offscreen_sfx', '')}") if x)
+        shots.remove(s)
+        n["audio_replaced"] += 1
+        log.append(f"소리 대체 {s['shot_id']} → {cover['shot_id']} 위에 화면 밖 소리 '{ar.get('offscreen_sfx', '')}' ({ar.get('reason', '')})")
+    # ② 컷 나누기 — 앞 조각이 대사·첫 구도를 갖고, 뒤 조각은 앞 조각 끝에서 이어 생성
+    out = []
+    for s in shots:
+        parts = s.pop("split", None)
+        if not parts or len(parts) < 2:
+            out.append(s)
+            continue
+        for k, part in enumerate(parts[:3]):
+            p = dict(s)
+            p["shot_id"] = f"{s['shot_id']}{'abc'[k]}"
+            p["video_prompt"] = part.get("video_prompt", s.get("video_prompt", ""))
+            p["summary"] = part.get("summary") or f"{s.get('summary', '')} ({k + 1}/{len(parts[:3])})"
+            p["duration_sec"] = int(part.get("duration_sec") or max(2, int(s.get("duration_sec", 6)) // len(parts[:3])))
+            p["dialogue"] = s.get("dialogue", []) if k == 0 else []
+            p["chain_from_previous"] = s.get("chain_from_previous", False) if k == 0 else True
+            p.pop("usable_window", None)
+            out.append(p)
+        n["split"] += 1
+        log.append(f"컷 나누기 {s['shot_id']} → " + ", ".join(x["shot_id"] for x in out[-len(parts[:3]):]))
+    sl["shots"] = out
+    # ③ 남은 복합 동작 — 생성하지 않고 콘티 정지 화면으로 (크레딧 차단). 사람이 고치면 다시 잠근다.
+    for s, why in ((x, compound_flags([x]).get(x["shot_id"])) for x in sl["shots"]):
+        if why:
+            s["skip_video"] = True
+            s["gate_block"] = "; ".join(why)
+            n["blocked"] += 1
+            log.append(f"생성 차단 {s['shot_id']}: {'; '.join(why)} → 정지 화면 (고친 뒤 skip_video를 지우고 다시 잠금)")
+    # ④ usable_window 기본값 (생성 기술감독이 안 썼으면): 첫 프레임 흔들림만 잘라 냄 — edit.py in_sec 기본값
+    for s in sl["shots"]:
+        if not s.get("usable_window"):
+            s["usable_window"] = [edit.ED["trim_head_sec"], float(s.get("duration_sec", 6))]
+    return n
+
+
+def write_gate_doc(out: Path, st: dict) -> None:
+    g = st.get("gate", {})
+    lines = ["# 생성 전 게이트 (6단계 잠금 직전)", "",
+             "음향(소리 대체)·생성 기술감독(복합 동작 나누기)·코드(남은 복합 동작 차단)가 크레딧을 쓰기 전에 고친 내용입니다.", "",
+             f"- 복합 동작 후보 {len(g.get('flagged', {}))}컷 · 나눔 {g.get('split', 0)} · 고침 {g.get('fixed', 0)} · 정지 화면으로 차단 {g.get('blocked', 0)}",
+             f"- 소리로 대체해 뺀 설명 컷 {g.get('audio_replaced', 0)} · 대체 거절 {g.get('audio_refused', 0)}", ""]
+    lines += [f"- {x}" for x in g.get("log", [])] or ["- 고친 것 없음"]
+    (out / "06_생성전게이트.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def lock(out: Path, st: dict) -> dict:
-    """06_샷리스트.json으로 저장. 빠진 필드는 기본값, 컷 순서는 order(조연출) → 씬 → 생성 순."""
+    """06_샷리스트.json으로 저장. 생성 전 게이트 적용 → 빠진 필드는 기본값 → 컷 순서는 order(조연출) → 씬 → 생성 순."""
     sl = json.loads(json.dumps(st["shotlist"]))
+    g = st.setdefault("gate", {})
+    flagged = g.get("flagged", {})
+    log: list[str] = []
+    cnt = apply_gates(sl, log)
+    ids = {s["shot_id"]: s for s in sl["shots"]}
+    g.update(cnt, log=log, fixed=sum(1 for sid in flagged if sid in ids and not ids[sid].get("gate_block")))
     for i, s in enumerate(sl["shots"]):
         for k, v in SHOT_DEFAULTS.items():
             s.setdefault(k, v)
@@ -392,6 +486,7 @@ def lock(out: Path, st: dict) -> dict:
     for s in sl["shots"]:
         s.pop("order", None)
     (out / "06_샷리스트.json").write_text(json.dumps(sl, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_gate_doc(out, st)
     st["phase"] = "locked"
     save(out, st)
     return sl
@@ -415,8 +510,21 @@ def mock_ops(st: dict, role: str) -> list[dict]:
     scene = cur_scene(st)
     ops: list[dict] = []
     if scene is None:
+        shots = st["shotlist"]["shots"]
         if role == "sound":
-            ops += [{"target": "shot", "id": s["shot_id"], "field": "sfx", "value": j("rain on window")} for s in st["shotlist"]["shots"]]
+            ops += [{"target": "shot", "id": s["shot_id"], "field": "sfx", "value": j("rain on window")} for s in shots]
+            for s in shots:  # 시나리오의 [설명] 컷 → 같은 씬 리액션 컷 위의 화면 밖 소리로
+                cover = next((x for x in shots if x["scene"] == s["scene"] and x.get("shot_role") == "reaction"), None)
+                if "설명" in s.get("summary", "") and cover:
+                    ops.append({"target": "shot", "id": s["shot_id"], "field": "audio_replace",
+                                "value": j({"cover": cover["shot_id"], "offscreen_sfx": "muffled phone voice through the door", "reason": "통화 내용을 소리로"})})
+        if role == "techsup":
+            for sid in st.get("gate", {}).get("flagged", {}):
+                ops.append({"target": "shot", "id": sid, "field": "split", "value": j([
+                    {"summary": "전화기를 든다", "video_prompt": "she picks up the phone, locked-off", "duration_sec": 3},
+                    {"summary": "문을 본다", "video_prompt": "she glances at the door, slow push-in", "duration_sec": 3}])})
+            ops += [{"target": "shot", "id": s["shot_id"], "field": "usable_window", "value": j([0.4, s.get("duration_sec", 5)])}
+                    for s in shots if s["shot_id"] not in st.get("gate", {}).get("flagged", {})]
         return ops
     n = scene["scene"]
     hdr = scene["header"]
@@ -445,13 +553,20 @@ def mock_ops(st: dict, role: str) -> list[dict]:
         for p in facts.get("props", []):
             ops.append({"target": "element", "id": f"props:{p['name']}", "field": "states", "value": j([{"id": p["state"], "scenes": [n], "condition": p["state"]}])})
     elif role == "dop":
+        if "[설명]" in scene["text"]:  # 상황을 보여 주기만 하는 인서트 (음향의 소리 대체 후보)
+            sid = f"S{n:02d}_03"
+            for f, v in (("summary", "설명 인서트: 통화 화면"), ("shot_role", "insert"), ("beats", []), ("camera", "insert, 50mm lens, locked-off"),
+                         ("video_prompt", "phone screen glows, locked-off"), ("image_prompt", "phone on table")):
+                ops.append({"target": "shot", "id": sid, "field": f, "value": j(v)})
         for k in (1, 2):
             sid = f"S{n:02d}_{k:02d}"
             for f, v in (("summary", "설정" if k == 1 else "반응"), ("shot_role", "establishing" if k == 1 else "reaction"),
                          ("beats", [f"b{k}"]), ("characters", facts.get("characters", [])), ("location", facts.get("location", "")),
                          ("camera", "wide, 35mm lens, eye level, locked-off" if k == 1 else "close-up, 85mm lens, slow push-in"),
                          ("blocking", "screen-left facing right"), ("end_frame", "holds on face"),
-                         ("image_prompt", "hallway at night"), ("video_prompt", "she turns her head, slow push-in, holds still for the final 0.5 seconds")):
+                         ("image_prompt", "hallway at night"),
+                         ("video_prompt", "slow dolly in as she picks up the phone and glances at the door" if (k == 2 and "[복합]" in scene["text"])
+                          else "she turns her head, slow push-in, holds still for the final 0.5 seconds")):
                 ops.append({"target": "shot", "id": sid, "field": f, "value": j(v)})
     elif role == "gaffer":
         ops += [{"target": "shot", "id": s["shot_id"], "field": "lighting", "value": j(f"{tod} practical key from left, warm 3200K")} for s in scene_shots(st, n)]

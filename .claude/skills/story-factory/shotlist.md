@@ -31,7 +31,8 @@
 ## 쓰기 권한 (씬 루프, `scene_loop.py`의 OWNERS)
 작가 `dialogue`(비트로) · 감독 `performance`·`emotion`·`techniques`·`style_prompt` · 카메라 감독 컷 만들기·`camera`·`blocking`·`start_frame`·`end_frame`·`continuity`·프롬프트·`look_bible` ·
 편집감독 `duration_sec`·`chain_from_previous` · 조명 `lighting` · 음악 `music_cue` · 음향 `sfx`·인물 `voice` · 미술 소품·`palette`·`color_script`·`onscreen_text`·`negative_prompt` ·
-캐스팅 인물 · 로케이션 장소 · PD `tier` · 생성 기술감독 프롬프트 점검 · 조연출 순서·`skip_video`. 다른 역할 소유 필드를 바꾸면 거부된다.
+캐스팅 인물 · 로케이션 장소 · PD `tier` · 생성 기술감독 프롬프트 점검·`split`·`usable_window` · 음향 `audio_replace` · 조연출 순서·`skip_video`. 다른 역할 소유 필드를 바꾸면 거부된다.
+`usable_window` = 생성 클립에서 쓸 구간 [시작초, 끝초] — `edit.py` 편집안의 `in_sec` 기본값(음향 스파팅도 이 값을 따른다). `gate_block` = 잠금 때 복합 동작으로 생성이 막힌 사유(고친 뒤 지우고 다시 잠금).
 
 ## 품질 규칙
 - 한 컷에 행동 하나·무빙 하나. `video_prompt`는 '주체 + 행동 + 무빙'으로 보이는 것만.
