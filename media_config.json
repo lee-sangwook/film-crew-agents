@@ -216,5 +216,9 @@
     "end_hold_text": "the movement eases out and the camera holds still for the final 0.5 seconds",
     "look_in_image": true,
     "lut_dir": "library/luts"
+  },
+  "meeting": {
+    "_note": "6단계(샷 설계) 씬 하위 루프 — 3계층 호출 게이트·필드 쓰기 권한 (scene_loop.py, AGENT_DESIGN_PLAN PR 1). false면 예전처럼 작품 전체를 한 번에.",
+    "scene_loop": true
   }
 }
