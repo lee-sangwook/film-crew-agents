@@ -1,0 +1,3214 @@
+{
+ "_note": "Cinematique 3단 프로덕션 파이프라인 (사용자 제공 시트에서 변환: python cine.py import <xlsx>). 여러 작품에 공통인 촬영·조명·구도·편집·스토리텔링 기법 사전. 작품 고유 내용은 넣지 않는다.",
+ "techniques": [
+  {
+   "code": "CW001",
+   "category": "Camera Work",
+   "name": "Extreme Wide Shot (익스트림 와이드 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "광활한 공간 속 인물의 왜소함 강조",
+   "prompt": "Extreme wide shot of [Subject] dwarfed by vast environment, 18mm spherical lens, deep focus at f/8, natural atmospheric haze",
+   "note": "인물 비율을 배경 대비 극소로 잠그고 환경 디테일 우선 확보"
+  },
+  {
+   "code": "CW002",
+   "category": "Camera Work",
+   "name": "Wide Shot (와이드 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "인물 전신과 공간 맥락 동시 제시",
+   "prompt": "Wide shot of [Subject] head-to-toe within architectural environment, 24mm lens, eye-level horizon, crisp spatial geography",
+   "note": "전신과 공간 지리 관계 명확화, 인접 컷과 수평선 일치"
+  },
+  {
+   "code": "CW003",
+   "category": "Camera Work",
+   "name": "Full Shot (풀 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "머리부터 발끝까지 동작·실루엣 확보",
+   "prompt": "Full shot of [Subject] standing and moving across frame, 32mm lens, balanced headroom and footroom, natural perspective",
+   "note": "머리 위 헤드룸과 발끝 공간 확보, 실루엣 왜곡 점검"
+  },
+  {
+   "code": "CW004",
+   "category": "Camera Work",
+   "name": "Medium Wide Shot (미디엄 와이드 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "무릎 위 프레이밍, 동선과 제스처 균형",
+   "prompt": "Medium wide shot of [Subject] framed from knees up, 40mm lens, clear body language and surrounding props",
+   "note": "무릎 위 커팅선 유지, 주변 소품과 제스처 공간 확보"
+  },
+  {
+   "code": "CW005",
+   "category": "Camera Work",
+   "name": "Medium Shot (미디엄 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "허리 위 표준 대화·행동 샷",
+   "prompt": "Medium shot of [Subject] from waist up, 50mm lens at T2.8, natural eye-level camera, subtle background separation",
+   "note": "대화 씬 기준 샷, 인물 비율 및 시선 높이 일관성 유지"
+  },
+  {
+   "code": "CW006",
+   "category": "Camera Work",
+   "name": "Medium Close-Up (미디엄 클로즈업)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "가슴 위 표정과 상체 긴장 전달",
+   "prompt": "Medium close-up of [Subject] from chest up, Cooke S4 75mm at T2, shallow depth of field, organic skin texture",
+   "note": "가슴 위 바스트 프레이밍, 얕은 심도와 피부 질감 고정"
+  },
+  {
+   "code": "CW007",
+   "category": "Camera Work",
+   "name": "Close-Up (클로즈업)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "얼굴 미세 표정 집중",
+   "prompt": "Close-up of [Subject], 85mm prime at T2, eyes tack-sharp, soft background falloff, minimal camera movement",
+   "note": "눈 초점 선명도 확인, 첫 프레임 표정 및 피부 텍스처 잠금"
+  },
+  {
+   "code": "CW008",
+   "category": "Camera Work",
+   "name": "Extreme Close-Up (익스트림 클로즈업)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "눈·손·소품 디테일 극대화",
+   "prompt": "Extreme close-up of [Subject] detail, 100mm macro lens, razor-thin focus plane, tactile surface micro-contrast",
+   "note": "초점면 매우 얇음, 소품 및 미세 질감 마이크로 대비 고정"
+  },
+  {
+   "code": "CW009",
+   "category": "Camera Work",
+   "name": "Two-Shot (투 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "두 인물의 거리감·권력 관계 표현",
+   "prompt": "Two-shot of [Subject] in shared frame, 40mm lens, spatial distance signaling emotional tension",
+   "note": "두 인물 간 시선 거리와 프레임 내 비중 균형 확인"
+  },
+  {
+   "code": "CW010",
+   "category": "Camera Work",
+   "name": "Over-the-Shoulder Shot (OTS 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "화자 중심 시선 연결",
+   "prompt": "Over-the-shoulder shot past foreground shoulder onto [Subject], 65mm lens at T2.2, soft foreground blur",
+   "note": "전경 어깨 흐림과 시선 일치(180도 가상선 준수)"
+  },
+  {
+   "code": "CW011",
+   "category": "Camera Work",
+   "name": "Point-of-View (POV 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "인물 시점 직접 체험",
+   "prompt": "First-person POV of [Subject] environment, 28mm lens, organic head-turn inertia, eye-height placement",
+   "note": "시야 기준(1단계) 확정 후 자연스러운 시선 흔들림/회전(2단계)"
+  },
+  {
+   "code": "CW012",
+   "category": "Camera Work",
+   "name": "Eye-Level Shot (아이 레벨 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "중립적 관찰·동등한 시선",
+   "prompt": "Eye-level shot of [Subject], 50mm lens, level horizon, unforced documentary neutrality",
+   "note": "중립적 관찰 높이, 수평선 기준 컷 간 정합성 확보"
+  },
+  {
+   "code": "CW013",
+   "category": "Camera Work",
+   "name": "Low-Angle Shot (로우 앵글 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "위압감·영웅성·규모 확대",
+   "prompt": "Low-angle shot looking up at [Subject], 28mm lens, ceiling or sky towering behind subject",
+   "note": "위압감·권위 강조, 천장·배경 수직 왜곡 및 비율 점검"
+  },
+  {
+   "code": "CW014",
+   "category": "Camera Work",
+   "name": "High-Angle Shot (하이 앵글 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "취약함·고립·배치 파악",
+   "prompt": "High-angle shot looking down at [Subject], 35mm lens, floor geometry isolating figure",
+   "note": "바닥 지형 노출, 취약성 표현 및 카메라 틸트 각도 고정"
+  },
+  {
+   "code": "CW015",
+   "category": "Camera Work",
+   "name": "Bird's-Eye View (버즈 아이 뷰)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "수직 부감, 패턴·운명감 강조",
+   "prompt": "Overhead bird's-eye view of [Subject], 24mm lens pointing 90 degrees down, graphic blocking",
+   "note": "90도 수직 부감, 그래픽적 기하 배치와 수직 축 고정"
+  },
+  {
+   "code": "CW016",
+   "category": "Camera Work",
+   "name": "Worm's-Eye View (웜스 아이 뷰)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "지면 밀착 극단적 올려다보기",
+   "prompt": "Ground-level worm's-eye view of [Subject], 21mm lens, exaggerated vertical convergence",
+   "note": "지면 밀착 앙각, 극단적 원근 수렴 및 바닥 질감 관리"
+  },
+  {
+   "code": "CW017",
+   "category": "Camera Work",
+   "name": "Dutch Angle (더치 앵글)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "심리적 불안·세계관 균열",
+   "prompt": "Dutch-angle shot of [Subject] with 15-degree roll, 32mm lens, off-kilter verticals, tense stillness",
+   "note": "기울기 각도(10~15도) 고정, 과도한 남발 시 피로도 주의"
+  },
+  {
+   "code": "CW018",
+   "category": "Camera Work",
+   "name": "Static Locked-Off Shot (고정 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "고정 삼각대, 프레임 내부 움직임 부각",
+   "prompt": "Locked-off tripod shot of [Subject], 40mm lens, zero camera motion, movement contained inside frame",
+   "note": "카메라 무빙 수치 0 고정, 프레임 내 피사체 움직임만 허용"
+  },
+  {
+   "code": "CW019",
+   "category": "Camera Work",
+   "name": "Pan (패닝)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "없음",
+   "desc": "수평 회전으로 공간·시선 연결",
+   "prompt": "Smooth horizontal pan revealing [Subject], 35mm lens on fluid head, steady rotational pace",
+   "note": "고정 축 수평 회전, 회전 방향(좌/우)과 정지 지점 명시"
+  },
+  {
+   "code": "CW020",
+   "category": "Camera Work",
+   "name": "Tilt (틸트)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "없음",
+   "desc": "수직 회전으로 높이·위계 공개",
+   "prompt": "Controlled vertical tilt along [Subject], 35mm lens, revealing scale from base to top",
+   "note": "고정 축 수직 회전, 상/하 1축 회전 속도 제어 및 도착 구도 고정"
+  },
+  {
+   "code": "CW021",
+   "category": "Camera Work",
+   "name": "Whip Pan (휩 팬)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "빠른 수평 패닝, 에너지·전환",
+   "prompt": "Fast whip pan arriving on [Subject], 32mm lens, directional horizontal motion blur",
+   "note": "빠른 수평 패닝 모션블러, 컷 전환용 트랜지션으로 활용"
+  },
+  {
+   "code": "CW022",
+   "category": "Camera Work",
+   "name": "Dolly In (달리 인)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "심리 몰입·결정 순간 압축",
+   "prompt": "Slow dolly-in toward [Subject], 50mm lens on track, perspective shift compressing background",
+   "note": "1축 전진 트랙 이동, 배경 압축 변화와 시작/도착 거리 명시"
+  },
+  {
+   "code": "CW023",
+   "category": "Camera Work",
+   "name": "Dolly Out (달리 아웃)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "고립·상황 확장 공개",
+   "prompt": "Measured dolly-out from [Subject], 35mm lens, widening space to expose isolation",
+   "note": "후진 이동으로 고립·공간 공개, 끝점 0.5초 정지 안정성 확보"
+  },
+  {
+   "code": "CW024",
+   "category": "Camera Work",
+   "name": "Tracking Shot (트래킹 샷)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "피사체 속도·리듬 동행",
+   "prompt": "Lateral tracking shot pacing [Subject], 40mm lens, consistent subject size across travel",
+   "note": "피사체와 일정 거리 유지 동행, 측면/후면 상대 위치 고정"
+  },
+  {
+   "code": "CW025",
+   "category": "Camera Work",
+   "name": "Push-In (푸시 인)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "미세 전진으로 긴장 고조",
+   "prompt": "Subtle push-in on [Subject], 65mm lens, barely perceptible forward creep building pressure",
+   "note": "미세 저속 전진 크립, 과도한 속도로 인한 얼굴 왜곡 방지"
+  },
+  {
+   "code": "CW026",
+   "category": "Camera Work",
+   "name": "Pull-Back Reveal (풀백 리빌)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "가려진 맥락·위협 후공개",
+   "prompt": "Pull-back reveal from [Subject], 32mm lens, uncovering unexpected bystander or space",
+   "note": "가려진 전경에서 뒤로 빠지며 숨겨진 요소 노출 설계"
+  },
+  {
+   "code": "CW027",
+   "category": "Camera Work",
+   "name": "Steadicam Follow (스테디캠 팔로우)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "유영하듯 공간 관통 추적",
+   "prompt": "Fluid Steadicam follow behind and around [Subject], 28mm lens, gliding passage through doorways",
+   "note": "공간 유영 추적, 문턱 통과 동선 1개 경로 지정 및 떨림 억제"
+  },
+  {
+   "code": "CW028",
+   "category": "Camera Work",
+   "name": "Handheld Shot (핸드헬드 샷)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "현장감·불안정한 호흡",
+   "prompt": "Handheld shot of [Subject], 35mm lens, small organic micro-jitters without chaotic shake",
+   "note": "유기적 미세 떨림만 부여, 혼돈스러운 셰이크로 인한 붕괴 차단"
+  },
+  {
+   "code": "CW029",
+   "category": "Camera Work",
+   "name": "Crane / Jib Shot (크레인/집 샷)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "지면-상공 입체 고도 이동",
+   "prompt": "Rising crane shot lifting away from [Subject], 28mm lens, smooth vertical arc opening horizon",
+   "note": "상하 수직 호 이동, 기하학적 개방감과 도착 지점 프레이밍 확보"
+  },
+  {
+   "code": "CW030",
+   "category": "Camera Work",
+   "name": "Aerial Drone Shot (드론 항공 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "지형·이동 경로 거시 조망",
+   "prompt": "High aerial shot gliding over [Subject], 24mm equivalent, steady wind-damped trajectory",
+   "note": "구도 고정(1단계)과 비행 비디오 이동(2단계) 분리 작성"
+  },
+  {
+   "code": "CW031",
+   "category": "Camera Work",
+   "name": "Arc / 360 Orbit (아크/궤도 샷)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "인물 중심 세계 회전",
+   "prompt": "Slow 180-degree arc around [Subject], 50mm lens, shifting background parallax while face stays anchored",
+   "note": "인물 중심 원호 궤도 회전, 배경 시차 이동 시 얼굴 중심축 고정"
+  },
+  {
+   "code": "CW032",
+   "category": "Camera Work",
+   "name": "Vertigo / Dolly Zoom (돌리 줌)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "없음",
+   "desc": "초점거리·거리 반대로 조절해 현기증 유발",
+   "prompt": "Dolly-zoom on [Subject], tracking backward while zooming in, warping background scale as face holds size",
+   "note": "후진 달리+줌 인, 인물 크기 고정 및 배경 왜곡 착시 명시"
+  },
+  {
+   "code": "CW033",
+   "category": "Camera Work",
+   "name": "Rack Focus (랙 포커스)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "없음",
+   "desc": "전경-후경 시선 강제 전환",
+   "prompt": "Rack focus onto [Subject], 75mm at T2, focus shifting smoothly over two seconds from foreground to eyes",
+   "note": "전경↔후경 초점 이동, 시작 대상과 도착 대상 분리 명시"
+  },
+  {
+   "code": "CW034",
+   "category": "Camera Work",
+   "name": "Deep Focus (딥 포커스)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "전경·중경·후경 동시 판독",
+   "prompt": "Deep-focus staging of [Subject], 24mm lens at T8, foreground object and distant figure both sharp",
+   "note": "조리개 f/8 이상 팬포커스, 전경/중경/후경 모두 선명도 유지"
+  },
+  {
+   "code": "CW035",
+   "category": "Camera Work",
+   "name": "Shallow Depth of Field (얕은 심도)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "배경 소거, 인물 고립",
+   "prompt": "Shallow depth-of-field portrait of [Subject], 85mm at T1.4, creamy out-of-focus background",
+   "note": "대구경 조리개 보케 연출, 배경 단순화로 피사체 분리"
+  },
+  {
+   "code": "CW036",
+   "category": "Camera Work",
+   "name": "Split Diopter (스플릿 디옵터)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "근경·원경 동시 선명(이중 긴장)",
+   "prompt": "Split-diopter frame with [Subject], close foreground edge and deep background both sharp, subtle seam",
+   "note": "초근접 전경과 원경 동시 선명, 분할 경계선 이음매 자연스럽게 배치"
+  },
+  {
+   "code": "CW037",
+   "category": "Camera Work",
+   "name": "Snorricam (스노리캠)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "몸체 고정, 배경만 흔들리는 패닉",
+   "prompt": "Body-mounted Snorricam on [Subject], 21mm lens, face locked center while world lurches past",
+   "note": "몸체 고정 시점, 인물 얼굴은 화면 고정되고 배경만 롤링"
+  },
+  {
+   "code": "CW038",
+   "category": "Camera Work",
+   "name": "Foreground Obstruction (전경 가림)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "문틀·유리·인물 너머 관음/거리감",
+   "prompt": "Shot of [Subject] partially obscured by foreground frame edge, 65mm lens, soft out-of-focus barrier",
+   "note": "문틀/기둥 등 전경 장애물 배치로 관음적 깊이감 및 시선 집중"
+  },
+  {
+   "code": "CW039",
+   "category": "Camera Work",
+   "name": "One-Take Oner (원테이크 오너)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "컷 없이 공간·시간 연속 체험",
+   "prompt": "Continuous single-take movement following [Subject], 28mm lens, choreographed blocking across rooms",
+   "note": "단일 긴 샷 대신 2~3개 클립 모션 매칭 착시 연결 권장"
+  },
+  {
+   "code": "CW040",
+   "category": "Camera Work",
+   "name": "Telephoto Compression (망원 압축)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "원근 압축, 밀집·추적 압박",
+   "prompt": "Telephoto shot of [Subject], 135mm lens at T2.8, stacked background planes and flattened distance",
+   "note": "망원 렌즈 원근 압축, 피사체와 배경 간 거리감 축소 연출"
+  },
+  {
+   "code": "CW041",
+   "category": "Camera Work",
+   "name": "Head-On Shot (정면 돌진 샷)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "정면 대면 구도 및 정면 돌진",
+   "prompt": "Head-on shot of [Subject] framed squarely on central axis, direct confrontation",
+   "note": "정면 돌진 대면 구도, 수평/수직 대칭선 고정"
+  },
+  {
+   "code": "LT042",
+   "category": "Lighting",
+   "name": "Three-Point Lighting (3점 조명)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "키·필·림 기본 입체 분리",
+   "prompt": "Three-point lit [Subject], soft 45-degree key, restrained fill, crisp hair-rim separation",
+   "note": "키(45도)·필·림 광량비 4:2:1 기준 표준 입체감 분리"
+  },
+  {
+   "code": "LT043",
+   "category": "Lighting",
+   "name": "Key Light Dominance (주광 지배)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "주광 방향만으로 형태 조각",
+   "prompt": "Single directional key light on [Subject], minimal ambient bounce, clean shadow side",
+   "note": "주광 1개로 형태 조각, 반사 바운스 최소화로 그림자 면 정돈"
+  },
+  {
+   "code": "LT044",
+   "category": "Lighting",
+   "name": "High-Ratio Chiaroscuro (키아로스쿠로)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "8:1 이상 명암 대비, 비극·긴장",
+   "prompt": "Chiaroscuro lighting on [Subject], 8:1 contrast ratio, hard key carving face out of deep shadow",
+   "note": "명암비 8:1 이상, 깊은 암부 속 칼날 같은 윤곽 추출"
+  },
+  {
+   "code": "LT045",
+   "category": "Lighting",
+   "name": "Rembrandt Lighting (렘브란트 조명)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "뺨 아래 역삼각형 하이라이트",
+   "prompt": "Rembrandt-lit [Subject], 45-degree elevated key forming small lit triangle on shadow cheek",
+   "note": "그림자 쪽 뺨에 닫힌 역삼각형 하이라이트 형성 확인"
+  },
+  {
+   "code": "LT046",
+   "category": "Lighting",
+   "name": "Split Lighting (스플릿 조명)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "얼굴 절반 명암 양분, 이중성",
+   "prompt": "Split lighting on [Subject], 90-degree side key dividing face cleanly into light and shadow",
+   "note": "측면 90도 배치로 얼굴 정중앙을 명암으로 정확히 양분"
+  },
+  {
+   "code": "LT047",
+   "category": "Lighting",
+   "name": "Butterfly / Paramount (버터플라이 조명)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "정면 상단 키, 코 아래 나비 그림자",
+   "prompt": "Butterfly lighting on [Subject], high centered soft key, symmetrical cheekbone sheen",
+   "note": "코 바로 아래 대칭 나비 그림자 형성, 광대뼈 하이라이트"
+  },
+  {
+   "code": "LT048",
+   "category": "Lighting",
+   "name": "Loop Lighting (루프 조명)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "코 옆 짧은 대각선 그림자",
+   "prompt": "Loop lighting on [Subject], key slightly above eye line casting compact nose shadow",
+   "note": "코 옆 작고 부드러운 대각선 고리 모양 그림자 형성"
+  },
+  {
+   "code": "LT049",
+   "category": "Lighting",
+   "name": "Rim / Edge Lighting (림/에지 조명)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "윤곽선 분리, 어두운 배경 대비",
+   "prompt": "Strong rim lighting outlining [Subject], dark background, glowing shoulder and hair edge",
+   "note": "어두운 배경과 피사체 외곽선 분리, 머리카락·어깨 에지광"
+  },
+  {
+   "code": "LT050",
+   "category": "Lighting",
+   "name": "Backlighting (역광 조명)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "역광 실루엣·대기 산란",
+   "prompt": "Backlit [Subject], primary source behind figure, translucent haze catching light",
+   "note": "후방 광원 배치로 대기 산란 연무 및 실루엣 후광 연출"
+  },
+  {
+   "code": "LT051",
+   "category": "Lighting",
+   "name": "Silhouette (실루엣 조명)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "내부 디테일 소거, 외곽선 서사",
+   "prompt": "Full silhouette of [Subject] against bright opening, crushed shadow detail, crisp outline",
+   "note": "내부 질감 완전 배제, 외곽 형태선과 밝은 배경 대비 극대화"
+  },
+  {
+   "code": "LT052",
+   "category": "Lighting",
+   "name": "High-Key Lighting (하이키 조명)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "밝은 톤·낮은 대비, 경쾌/임상",
+   "prompt": "High-key lighting on [Subject], 2:1 contrast ratio, bright wrap and open shadows",
+   "note": "명암비 2:1 이하 밝은 톤, 암부 개방으로 화사하고 균일한 룩"
+  },
+  {
+   "code": "LT053",
+   "category": "Lighting",
+   "name": "Low-Key Lighting (로우키 조명)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "어둠 우세, 2700K vs 6500K 대비 가능",
+   "prompt": "Low-key lighting on [Subject], 2700K practical warmth against 6500K night ambient, deep shadow pools",
+   "note": "암부 우세, 2700K 온광과 6500K 냉광 대비로 공간 분리"
+  },
+  {
+   "code": "LT054",
+   "category": "Lighting",
+   "name": "Soft Diffused Light (소프트 확산광)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "큰 확산면, 부드러운 계조",
+   "prompt": "Large book-light diffusion on [Subject], gradual tonal roll-off, gentle shadows",
+   "note": "대형 디퓨저 투과, 부드러운 계조 전이와 완만한 그림자"
+  },
+  {
+   "code": "LT055",
+   "category": "Lighting",
+   "name": "Hard Direct Light (하드 직사광)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "작은 광원, 날카로운 그림자 경계",
+   "prompt": "Hard undiffused beam on [Subject], razor-sharp shadow edges, high micro-texture",
+   "note": "직사 빔 투사, 날카로운 그림자 경계와 미세 질감 강조"
+  },
+  {
+   "code": "LT056",
+   "category": "Lighting",
+   "name": "Motivated Lighting (동기화 조명)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "화면 내 실제 광원 논리 유지",
+   "prompt": "Motivated lighting on [Subject] traced to window or lamp, plausible falloff across room",
+   "note": "창문·조명등 등 화면 내 실재 광원 근거를 둔 빛 감쇠 유지"
+  },
+  {
+   "code": "LT057",
+   "category": "Lighting",
+   "name": "Practical Lights (프랙티컬 라이트)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "스탠드·네온 등 소품 자체 발광",
+   "prompt": "Scene of [Subject] lit by visible practical lamps, warm pools, natural inverse-square falloff",
+   "note": "화면 속 스탠드·네온 등 자체 발광 소품과 거리 역제곱 감쇠"
+  },
+  {
+   "code": "LT058",
+   "category": "Lighting",
+   "name": "Golden Hour (골든 아워 광원)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "낮은 태양, 긴 그림자와 따뜻한 역광",
+   "prompt": "Golden-hour sunlight on [Subject], low 10-degree sun angle, long shadows, warm rim",
+   "note": "10도 이하 낮은 태양각, 길게 늘어지는 그림자와 따뜻한 림광"
+  },
+  {
+   "code": "LT059",
+   "category": "Lighting",
+   "name": "Blue Hour (블루 아워 광원)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "일몰 직후 차가운 하늘광+실내 온광",
+   "prompt": "Blue-hour exterior with [Subject], cool twilight sky balanced against warm interior windows",
+   "note": "일몰 직후 차가운 텅스텐/하늘광과 실내 난색 창문광 밸런스"
+  },
+  {
+   "code": "LT060",
+   "category": "Lighting",
+   "name": "Overcast Daylight (흐린 날 확산광)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "구름 확산광, 색 일관성 확보",
+   "prompt": "Overcast daylight on [Subject], shadowless sky wrap, muted natural palette",
+   "note": "구름 확산 자연광, 무영광 상태로 차분하고 일관된 색상 유지"
+  },
+  {
+   "code": "LT061",
+   "category": "Lighting",
+   "name": "Dappled Sunlight (나뭇잎 얼룩빛)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "나뭇잎 사이 얼룩빛",
+   "prompt": "Dappled sunlight across [Subject], shifting leaf shadows over face and clothing",
+   "note": "나뭇잎 사이 투과된 반점 그림자, 얼굴·의복 표면 얼룩빛"
+  },
+  {
+   "code": "LT062",
+   "category": "Lighting",
+   "name": "Window Side Light (창가 측광)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "창가 방향성 자연광",
+   "prompt": "Window side light on [Subject], soft north-facing falloff, dark far wall",
+   "note": "창가 방향성 부드러운 북향광, 반대편 벽체 어두운 감쇠"
+  },
+  {
+   "code": "LT063",
+   "category": "Lighting",
+   "name": "Gobo Shadow Pattern (고보 패턴 조명)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "블라인드·격자 투영 패턴",
+   "prompt": "Gobo-projected blind shadows across [Subject], crisp diagonal light bars",
+   "note": "블라인드·창살 투영 고보 패턴, 날카로운 사선 명암 바"
+  },
+  {
+   "code": "LT064",
+   "category": "Lighting",
+   "name": "Neon Mixed Lighting (네온 혼합광)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "마젠타·시안 등 복합 인공광",
+   "prompt": "Mixed neon spill on [Subject], wet pavement reflections, controlled skin tone",
+   "note": "마젠타/시안 복합 인공광, 젖은 노면 반사 속 피부톤 제어"
+  },
+  {
+   "code": "LT065",
+   "category": "Lighting",
+   "name": "Sodium-Vapor Night (나트륨 야간등)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "야간 도로 나트륨등 단색감",
+   "prompt": "Night exterior of [Subject] under sodium-vapor streetlamp, amber pool into dark periphery",
+   "note": "야간 노란 나트륨 가로등 단색광 풀과 주변 암부 대비"
+  },
+  {
+   "code": "LT066",
+   "category": "Lighting",
+   "name": "Fluorescent Overhead (형광등 직하광)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "차갑고 평면적인 사무·복도광",
+   "prompt": "Overhead fluorescent light on [Subject], slight green-cyan cast, tired eye sockets",
+   "note": "천장 형광등의 평면적 조명, 미세한 녹색-시안 캐스트 표현"
+  },
+  {
+   "code": "LT067",
+   "category": "Lighting",
+   "name": "Candlelight / Firelight (촛불/모닥불)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "저조도 흔들리는 난색 광원",
+   "prompt": "Candlelit [Subject], 1900K flickering warm source, rapid falloff into darkness",
+   "note": "1900K 흔들리는 초저조도 난색광, 급격한 거리별 감쇠"
+  },
+  {
+   "code": "LT068",
+   "category": "Lighting",
+   "name": "Volumetric God Rays (틴들 갓레이)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "먼지·안개 속 빛줄기 가시화",
+   "prompt": "Volumetric light shafts cutting past [Subject], suspended dust catching beam",
+   "note": "먼지·안개 입자에 산란되는 틴들 현상 광선 줄기 시각화"
+  },
+  {
+   "code": "LT069",
+   "category": "Lighting",
+   "name": "Negative Fill (네거티브 필)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "반사 차단으로 그림자 깊이 확보",
+   "prompt": "Soft key with heavy negative fill beside [Subject], dense shadow contour on far cheek",
+   "note": "반사면 차단 플래그 설치로 그림자 쪽 암부 농도와 깊이 확보"
+  },
+  {
+   "code": "LT070",
+   "category": "Lighting",
+   "name": "Color-Temp Contrast (색온도 대비)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "한·난 광원 충돌로 공간 분리",
+   "prompt": "Dual color-temperature lighting on [Subject], 2900K desk lamp vs 6200K window fill",
+   "note": "한/난 광원 충돌(2900K 실내 vs 6200K 외광)로 공간 입체화"
+  },
+  {
+   "code": "LT071",
+   "category": "Lighting",
+   "name": "Top Spotlight (정수리 스포트라이트)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "머리 위 수직 집중 조명, 고립/심문",
+   "prompt": "High-angle overhead spotlight pinning [Subject], dark vignette surroundings",
+   "note": "정수리 수직 집중 스포트라이트, 주변 비네팅으로 고립·심문감; 광원 폴오프 전용(FX128과 동시 지정 금지)"
+  },
+  {
+   "code": "CP072",
+   "category": "Composition",
+   "name": "Rule of Thirds (3분할 법칙)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "3분할 교차점 배치, 시선 여유",
+   "prompt": "Rule-of-thirds composition placing [Subject] on vertical third, open space ahead",
+   "note": "수직 3분할 교차점에 인물 배치, 시선 전방 공간 확보"
+  },
+  {
+   "code": "CP073",
+   "category": "Composition",
+   "name": "Center Framing (중앙 배치)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "정중앙 배치, 집착·의식·권위",
+   "prompt": "Dead-center framing of [Subject], balanced left-right weight, direct confrontation",
+   "note": "정중앙 배치로 시각적 균형과 피사체의 직접적 대면감 강조"
+  },
+  {
+   "code": "CP074",
+   "category": "Composition",
+   "name": "One-Point Symmetry (1점 소실점 대칭)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "단일 소실점 좌우 대칭",
+   "prompt": "One-point perspective symmetry centering [Subject], converging architectural lines",
+   "note": "단일 소실점 중심 건축적 선 수렴, 완벽한 좌우 대칭 점검"
+  },
+  {
+   "code": "CP075",
+   "category": "Composition",
+   "name": "Leading Lines (시선 유도선)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "도로·난간·복도로 시선 수렴",
+   "prompt": "Leading lines guiding eye directly to [Subject], clean geometric recession",
+   "note": "도로·벽면·난간 선을 피사체로 집중 유도하는 기하학적 배치"
+  },
+  {
+   "code": "CP076",
+   "category": "Composition",
+   "name": "Frame Within a Frame (프레임 인 프레임)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "문·창·거울로 심리적 구속",
+   "prompt": "Frame-within-a-frame isolating [Subject] inside doorway, dark border margins",
+   "note": "문틀·창문·거울 프레임으로 인물을 가두어 심리적 고립 연출"
+  },
+  {
+   "code": "CP077",
+   "category": "Composition",
+   "name": "Negative Space (네거티브 스페이스)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "넓은 여백으로 고립·불안 증폭",
+   "prompt": "Vast negative space dwarfing [Subject] in lower corner, quiet tension",
+   "note": "화면 하단 모퉁이에 인물 고립, 광대한 여백으로 불안감 증폭"
+  },
+  {
+   "code": "CP078",
+   "category": "Composition",
+   "name": "Golden Ratio Spiral (황금비 나선)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "곡선 흐름으로 자연스러운 시선 유도",
+   "prompt": "Golden-ratio flow curving through environment toward [Subject], organic balance",
+   "note": "황금나선 곡선 경로를 따라 자연스럽게 피사체로 시선 유도"
+  },
+  {
+   "code": "CP079",
+   "category": "Composition",
+   "name": "Diagonal Tension (사선 대각 구도)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "사선 축으로 역동성·불안정 부여",
+   "prompt": "Diagonal composition slicing across [Subject], tilted architectural rhythm",
+   "note": "화면을 가로지르는 사선 구도로 시각적 긴장과 역동성 부여"
+  },
+  {
+   "code": "CP080",
+   "category": "Composition",
+   "name": "Depth Layering (3단 심도 레이어)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "3단 레이어 깊이 구축",
+   "prompt": "Layered staging with foreground prop, midground [Subject], and distant action",
+   "note": "전경 소품-중경 인물-원경 배경의 명확한 3단 심도 레이어"
+  },
+  {
+   "code": "CP081",
+   "category": "Composition",
+   "name": "Headroom Control (헤드룸 제어)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "머리 위 여백으로 압박/개방 조절",
+   "prompt": "Tight headroom framing [Subject], top edge crowding crown to heighten pressure",
+   "note": "머리 위 상단 여백을 극도로 좁혀 폐소공포적 압박감 연출"
+  },
+  {
+   "code": "CP082",
+   "category": "Composition",
+   "name": "Lead Room (시선 여유 공간)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "시선·이동 방향 여백 확보",
+   "prompt": "Generous look room ahead of [Subject], subject positioned near trailing edge",
+   "note": "인물의 시선 방향 및 진행 방향 전방에 넉넉한 여백 확보"
+  },
+  {
+   "code": "CP083",
+   "category": "Composition",
+   "name": "Short-Siding (쇼트 사이딩)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "시선 쪽을 막아 답답함·위협 연출",
+   "prompt": "Short-sided framing of [Subject], face near edge looking out into tight margin",
+   "note": "시선 방향 여백을 차단하고 프레임 가장자리를 바라보게 배치"
+  },
+  {
+   "code": "CP084",
+   "category": "Composition",
+   "name": "Triangular Blocking (삼각 블로킹)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "3인 이상 위계·긴장 구도",
+   "prompt": "Triangular blocking anchoring [Subject] at apex, clear sightlines between figures",
+   "note": "인물들을 삼각 정점에 배치하여 인물 간 권력 관계 및 시선 연결"
+  },
+  {
+   "code": "CP085",
+   "category": "Composition",
+   "name": "Horizon Placement (수평선 배치)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "수평선 상/하 배치로 하늘·지면 비중 조절",
+   "prompt": "Low horizon elevating [Subject] against expansive sky, crisp ground line",
+   "note": "수평선을 하단에 배치해 하늘을 넓게 열어 인물의 위상 고조"
+  },
+  {
+   "code": "CP086",
+   "category": "Composition",
+   "name": "Reflection Framing (반사 프레이밍)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "유리·물웅덩이 반사로 이중성 암시",
+   "prompt": "Reflection composition pairing [Subject] with fractured surface mirror image",
+   "note": "유리창·수면 반사를 함께 담아 인물의 내면적 이중성 시각화"
+  },
+  {
+   "code": "CP087",
+   "category": "Composition",
+   "name": "Shadow Composition (그림자 구도)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "본체보다 그림자 비중 확대",
+   "prompt": "Shadow-driven frame where elongated shadow of [Subject] dominates wall",
+   "note": "벽면에 드리운 인물의 길고 짙은 그림자를 주 피사체로 배치"
+  },
+  {
+   "code": "CP088",
+   "category": "Composition",
+   "name": "Mise-en-Scene Density (미장센 밀도)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "소품·동선·조명 통합 서사",
+   "prompt": "Dense mise-en-scene around [Subject], lived-in objects conveying backstory without dialogue",
+   "note": "생활감 있는 소품과 조명을 밀도 있게 채워 대사 없는 서사 부여"
+  },
+  {
+   "code": "CP089",
+   "category": "Composition",
+   "name": "Closed Form (폐쇄형 프레임)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "프레임 밖 확장 vs 내부 폐쇄",
+   "prompt": "Closed-form composition trapping [Subject] between vertical beams and low ceiling",
+   "note": "수직 기둥과 낮은 천장 사이에 인물을 가두는 폐쇄형 앵글"
+  },
+  {
+   "code": "CP090",
+   "category": "Composition",
+   "name": "Depth Staging (심도 축 동선)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "좌우 대신 전후 축 이동 활용",
+   "prompt": "Deep-axis staging with [Subject] moving toward lens from rear corridor",
+   "note": "좌우 이동 대신 카메라를 향해 다가오는 전후 축 깊이 동선"
+  },
+  {
+   "code": "CP091",
+   "category": "Composition",
+   "name": "Visual Asymmetry (비대칭 균형)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "큰 덩어리와 작은 강조점 균형",
+   "prompt": "Asymmetrical balance offsetting [Subject] against distant bright doorway",
+   "note": "큰 어두운 덩어리와 작은 밝은 포인트의 비대칭적 시각 균형"
+  },
+  {
+   "code": "CP092",
+   "category": "Composition",
+   "name": "Eye-Trace Continuity (시선 연속성)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "컷 간 시선 착지점 유지",
+   "prompt": "Clean composition holding [Subject] in upper-right zone for seamless cut continuity",
+   "note": "컷 전환 시 관객 시선이 머무는 지점을 우상단에 안정되게 고정"
+  },
+  {
+   "code": "ED093",
+   "category": "Editing",
+   "name": "Master Shot + Coverage (마스터+커버리지)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "마스터 샷과 개별 커버리지 결합",
+   "prompt": "Master shot establishing room blocking followed by close coverage of [Subject]",
+   "note": "3단계 샷 리스트 뼈대 선행 설계의 핵심, 씬 전체 동선 확정"
+  },
+  {
+   "code": "ED094",
+   "category": "Editing",
+   "name": "Insert Integration (인서트 결합)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "소품·맥락 인서트의 정밀 결합",
+   "prompt": "Crisp insert shot of key document cut between medium shots of [Subject]",
+   "note": "S1에서 이미지 생성 후 S3에서 컷 사이 호흡 조절 및 긴장 고조"
+  },
+  {
+   "code": "ED095",
+   "category": "Editing",
+   "name": "Eyeline Match (아이라인 매치)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "마주보는 인물 간 시선 각도 일치",
+   "prompt": "Eyeline match across cut, [Subject] looking screen-right matched to reverse screen-left",
+   "note": "컷 전환 시 인물들의 시선 각도와 높이를 일치시켜 시각 혼란 차단"
+  },
+  {
+   "code": "ED096",
+   "category": "Editing",
+   "name": "180-Degree Rule (180도 가상선)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "없음",
+   "desc": "가상 동작선 유지로 방향성 보존",
+   "prompt": "Maintaining 180-degree axis line during dialogue scene involving [Subject]",
+   "note": "카메라가 가상의 선을 넘지 않도록 통제하여 좌우 공간 관계 유지"
+  },
+  {
+   "code": "ED097",
+   "category": "Editing",
+   "name": "Match Cut (매치 컷)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "형태·동작 유사성을 이용한 전환",
+   "prompt": "Graphic match cut linking circular prop to round moon above [Subject]",
+   "note": "시각적 형태나 색상의 유사성을 매개로 시공간을 예술적으로 전환"
+  },
+  {
+   "code": "ED098",
+   "category": "Editing",
+   "name": "J-Cut (오디오 선행 J컷)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "없음",
+   "desc": "오디오가 화면보다 먼저 전환",
+   "prompt": "J-cut audio transition introducing footsteps before cutting visually to [Subject]",
+   "note": "차기 컷의 대사/음향이 1~2초 먼저 흘러나와 인지적 연결감 극대화"
+  },
+  {
+   "code": "ED099",
+   "category": "Editing",
+   "name": "L-Cut (오디오 잔류 L컷)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "없음",
+   "desc": "화면이 먼저 바뀌고 오디오 잔류",
+   "prompt": "L-cut transition where dialogue continues as visuals cut to reaction of [Subject]",
+   "note": "이전 컷의 대사나 여운이 다음 리액션 컷 위에 지속되는 서사적 기법"
+  },
+  {
+   "code": "ED100",
+   "category": "Editing",
+   "name": "Cross-Cutting (교차 편집)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "없음",
+   "desc": "동시 발생 2개 사건 교차 편집",
+   "prompt": "Cross-cutting between ticking clock and intense preparation of [Subject]",
+   "note": "두 장소의 사건을 번갈아 보여주어 시간 압박과 서스펜스 증폭"
+  },
+  {
+   "code": "ED101",
+   "category": "Editing",
+   "name": "Montage Sequence (몽타주 시퀀스)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "시간 압축 및 정보 집약 몽타주",
+   "prompt": "Dynamic montage compressing months of training into rapid clips of [Subject]",
+   "note": "짧은 샷들의 리드미컬한 결합으로 긴 시간의 변화를 효과적으로 압축"
+  },
+  {
+   "code": "ED102",
+   "category": "Editing",
+   "name": "Jump Cut (점프 컷)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "없음",
+   "desc": "시간 건너뛰기, 불안·단절감 연출",
+   "prompt": "Jump cut sequence skipping forward in time, jarring position shifts of [Subject]",
+   "note": "동일 구도 내 연속 촬영의 중간을 잘라 시간의 건너뜀과 심리적 불안 연출"
+  },
+  {
+   "code": "ED103",
+   "category": "Editing",
+   "name": "Cut on Action (동작 일치 컷)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "피사체 동작 중에 컷 전환",
+   "prompt": "Cut on action matching door opening movement smoothly across two angles of [Subject]",
+   "note": "동작의 정점이 아닌 진행 중에 자름으로써 컷의 이음새를 뇌에서 무의식 통과"
+  },
+  {
+   "code": "ED104",
+   "category": "Editing",
+   "name": "Smash Cut (스매시 컷)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "없음",
+   "desc": "정적-소음, 명-암 극단적 급전환",
+   "prompt": "Sudden smash cut from quiet whispering into explosive siren and rush of [Subject]",
+   "note": "극단적인 톤/볼륨/템포 차이를 이용해 충격과 반전을 유발하는 강제 컷"
+  },
+  {
+   "code": "ED105",
+   "category": "Editing",
+   "name": "Invisible Cut (무봉합 컷)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "전경 장애물·패닝을 통한 무봉합 컷",
+   "prompt": "Invisible wipe cut behind passing pillar revealing new environment for [Subject]",
+   "note": "기둥 통과나 휩팬 모션 블러 뒤에 컷을 숨겨 단일 롱테이크처럼 연출"
+  },
+  {
+   "code": "ED106",
+   "category": "Editing",
+   "name": "Pacing & Shot Duration (호흡 조절)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "없음",
+   "desc": "샷 길이 조절을 통한 씬 템포 통제",
+   "prompt": "Deliberate pacing lengthening shot duration to build thick atmosphere around [Subject]",
+   "note": "샷 지속 시간(초/프레임)을 서서히 줄이거나 늘려 감정 호흡을 통제"
+  },
+  {
+   "code": "ED107",
+   "category": "Editing",
+   "name": "Rhythmic Cutting (리듬 편집)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "없음",
+   "desc": "배경 음악 비트·음향 리듬 동기화",
+   "prompt": "Rhythmic cutting locked to musical cadence, punctuating gestures of [Subject]",
+   "note": "음악의 박자나 환경 음향의 타격점에 컷 전환을 정밀하게 싱크"
+  },
+  {
+   "code": "ED108",
+   "category": "Editing",
+   "name": "Dissolve Transition (디졸브)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "없음",
+   "desc": "디졸브/페이드 기반 서정적 전이",
+   "prompt": "Slow dissolve bridging evening memory into morning awakening of [Subject]",
+   "note": "두 이미지를 오버랩시켜 시간의 완만한 경과나 회상적 분위기 전달"
+  },
+  {
+   "code": "ED109",
+   "category": "Editing",
+   "name": "Freeze Frame (프리즈 프레임)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "동작 정지 화면, 결말·인상 각인",
+   "prompt": "Final freeze frame arresting mid-motion expression of [Subject], narrative finality",
+   "note": "결정적 순간에 프레임을 영구 정지시켜 강렬한 여운과 서사적 방점 부여"
+  },
+  {
+   "code": "ST110",
+   "category": "Storytelling",
+   "name": "Information Delay (정보 지연/공개)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "시각 정보 지연 및 점진적 공개",
+   "prompt": "Framing withholding key background threat until late reveal behind [Subject]",
+   "note": "관객에게 중요한 단서를 늦게 노출하여 서스펜스와 호기심 극대화"
+  },
+  {
+   "code": "ST111",
+   "category": "Storytelling",
+   "name": "Setup and Payoff (복선과 회수)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "시각적 복선 배치와 후반 회수",
+   "prompt": "Visual setup highlighting locked drawer early, paying off later with [Subject]",
+   "note": "초반에 무심코 비춘 소품이나 디테일이 후반 사건 해결의 열쇠가 됨"
+  },
+  {
+   "code": "ST112",
+   "category": "Storytelling",
+   "name": "Show, Don't Tell (시각적 묘사)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "대사 배제, 시각적 단서로 상황 묘사",
+   "prompt": "Visual storytelling showing trembling hands and spilled coffee of [Subject]",
+   "note": "대사 설명 대신 인물의 신체 반응, 낡은 소품, 환경으로 내면 전달"
+  },
+  {
+   "code": "ST113",
+   "category": "Storytelling",
+   "name": "Escalating Tension Arc (긴장 고조)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "점진적 긴장 증폭 곡선 설계",
+   "prompt": "Escalating narrative arc tightening camera distance and pacing around [Subject]",
+   "note": "샷 사이즈를 롱에서 클로즈업으로 점진 축소하고 컷 간격을 좁혀 압박"
+  },
+  {
+   "code": "ST114",
+   "category": "Storytelling",
+   "name": "Contrast & Juxtaposition (병치 대비)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "상반된 이미지 병치를 통한 주제 강조",
+   "prompt": "Juxtaposing opulent banquet with impoverished silhouette outside watching [Subject]",
+   "note": "부와 빈곤, 평화와 폭력 등 대조적 컷의 충돌로 제3의 의미 생성"
+  },
+  {
+   "code": "ST115",
+   "category": "Storytelling",
+   "name": "Character Objective & Arc (인물 궤적)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "인물 욕망과 서사적 변화 투영",
+   "prompt": "Visual staging emphasizing single-minded determination in stance of [Subject]",
+   "note": "프레이밍과 조명 변화를 통해 인물의 심리적 성장이나 타락을 시각화"
+  },
+  {
+   "code": "ST116",
+   "category": "Storytelling",
+   "name": "Unreliable View (주관적 왜곡 시선)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "인물 왜곡된 주관적 시선 반영",
+   "prompt": "Subjective distorted framing reflecting hallucinatory headspace of [Subject]",
+   "note": "비정상적인 색채, 렌즈 왜곡을 통해 인물의 광기나 착각을 그대로 투영"
+  },
+  {
+   "code": "ST117",
+   "category": "Storytelling",
+   "name": "Dramatic Irony (극적 아이러니)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "관객만 알고 인물은 모르는 위험",
+   "prompt": "Framing hiding approaching predator in shadow while [Subject] works unaware",
+   "note": "관객에게 위험 요소를 먼저 노출시켜 극도의 안타까움과 서스펜스 유도"
+  },
+  {
+   "code": "ST118",
+   "category": "Storytelling",
+   "name": "Motif & Visual Echo (시각적 모티프)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "반복 모티프와 시각적 울림",
+   "prompt": "Recurring hourglass motif echoing throughout key turning points for [Subject]",
+   "note": "특정 색상, 소품, 구도를 주기적으로 반복하여 서사의 통일성과 테마 부여"
+  },
+  {
+   "code": "ST119",
+   "category": "Storytelling",
+   "name": "Pacing Shift (템포 급변)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "평온에서 혼돈으로 급격한 템포 전환",
+   "prompt": "Abrupt tonal shift erupting from tranquil cafe into violent chase with [Subject]",
+   "note": "완만한 호흡의 씬에서 갑작스러운 속도감으로 전환해 관객 몰입 극대화"
+  },
+  {
+   "code": "ST120",
+   "category": "Storytelling",
+   "name": "Spatial Geography (공간 지리 명확성)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "공간 지리와 동선 명확성 유지",
+   "prompt": "Establishing clear spatial geography between doorway, desk, and cornered [Subject]",
+   "note": "복잡한 액션이나 추격 씬에서도 인물들의 상대적 위치를 명확히 인지시킴"
+  },
+  {
+   "code": "ST121",
+   "category": "Storytelling",
+   "name": "Emotional Subtext (감정적 여운)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "대사 이면의 감정적 여운과 서브텍스트",
+   "prompt": "Lingering framing capturing unspoken sorrow in quiet gaze of [Subject]",
+   "note": "침묵과 공백, 미세한 시선 떨림을 통해 대사 이상의 깊은 여운 형성"
+  },
+  {
+   "code": "FX122",
+   "category": "Visual Effects",
+   "name": "Film Grain & Halation (필름 입자/할레이션)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "필름 입자감 및 붉은 하이라이트 번짐",
+   "prompt": "Tactile 35mm film grain, subtle red halation along bright edges around [Subject]",
+   "note": "디지털의 차가움을 지우고 아날로그 필름 감광유제의 따뜻한 질감 구현; 입자·할레이션 강도 제어 전용(GS134와 역할 분리)"
+  },
+  {
+   "code": "FX123",
+   "category": "Visual Effects",
+   "name": "Lens Flare & Streak (플레어/광학 스트릭)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "렌즈 플레어 및 애너모픽 수평 줄무늬",
+   "prompt": "Anamorphic horizontal lens flare slicing behind [Subject], cinematic optical glint",
+   "note": "강한 광원이 렌즈에 닿을 때 발생하는 광학 줄무늬로 시네마틱 무드 연출"
+  },
+  {
+   "code": "FX124",
+   "category": "Visual Effects",
+   "name": "Chromatic Aberration (색수차 왜곡)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "외곽부 프리즘 색수차 및 광학 왜곡",
+   "prompt": "Subtle chromatic aberration fringing frame edges, vintage optical look on [Subject]",
+   "note": "렌즈 가장자리의 빨강/시안 색분리를 모사하여 빈티지 유리 질감 부여"
+  },
+  {
+   "code": "FX125",
+   "category": "Visual Effects",
+   "name": "Atmospheric Haze (대기 안개/헤이즈)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "없음",
+   "desc": "공기 중 틴들 안개 및 대기 산란",
+   "prompt": "Dense atmospheric haze diffusing sunlight into soft volumetric volume around [Subject]",
+   "note": "공간의 깊이감을 극대화하고 전경과 원경의 명암 분리를 돕는 대기층 연출"
+  },
+  {
+   "code": "FX126",
+   "category": "Visual Effects",
+   "name": "Rain & Wet Surface (빗줄기/젖은 노면)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "빗줄기 및 젖은 노면 광원 반사",
+   "prompt": "Heavy cinematic rainfall, shimmering neon reflections on wet asphalt behind [Subject]",
+   "note": "네온과 가로등 빛이 바닥에 반사되어 야간 씬의 시각적 밀도 대폭 상승"
+  },
+  {
+   "code": "FX127",
+   "category": "Visual Effects",
+   "name": "Motion Blur / Shutter (모션 블러)",
+   "stage": "2단계: 비디오 모션",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "셔터각 조절에 따른 동적 잔상 효과",
+   "prompt": "Cinematic 180-degree shutter motion blur trailing fast hand strike of [Subject]",
+   "note": "24fps 180도 셔터룰 기반 자연스러운 모션 블러로 역동적 움직임 완성"
+  },
+  {
+   "code": "FX128",
+   "category": "Visual Effects",
+   "name": "Vignette & Edge Falloff (비네팅 감쇠)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "주변부 광량 저하로 시선 중앙 집중",
+   "prompt": "Soft natural lens vignetting darkening frame corners to draw focus on [Subject]",
+   "note": "렌즈 광학 특성을 모사해 가장자리를 어둡게 하여 중앙 피사체로 집중; 렌즈/후반 주변부 감쇠 전용(LT071과 동시 지정 금지)"
+  },
+  {
+   "code": "FX129",
+   "category": "Visual Effects",
+   "name": "Subtle VFX Polish (환경 미세 디테일)",
+   "stage": "3단계: 시퀀스 편집",
+   "stage2": "1단계: 키프레임 고정",
+   "desc": "미세 입자·부유 먼지·환경 디테일 보정",
+   "prompt": "Floating dust motes illuminated by sunbeam, subtle environmental atmospheric polish on [Subject]",
+   "note": "공기 중 먼지, 연기, 불꽃 파편 등 미세 VFX 요소를 얹어 현실감 강화"
+  },
+  {
+   "code": "GS130",
+   "category": "Genres & Styles",
+   "name": "Film Noir (필름 누아르)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "필름 누아르, 하드 섀도우, 블라인드 고보",
+   "prompt": "Classic Film Noir aesthetic, high-contrast black-and-white, venetian blind shadows on [Subject]",
+   "note": "1940년대 범죄 드라마 톤, 깊은 그림자와 도덕적 모호성 시각화; 흑백·고대비 그림자 전용(네온 반사는 GS131로 분리)"
+  },
+  {
+   "code": "GS131",
+   "category": "Genres & Styles",
+   "name": "Neo-Noir / Cyberpunk (사이버펑크 네오누아르)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "네오 누아르, 사이버펑크, 젖은 네온 톤",
+   "prompt": "Cyberpunk Neo-Noir, wet rainy streets, vibrant magenta-cyan neon reflections framing [Subject]",
+   "note": "미래지향적 암울함, 고대비 인공광과 비 내리는 도시 풍경; 야간 네온·젖은 노면 반사 전용(흑백 누아르는 GS130으로 분리)"
+  },
+  {
+   "code": "GS132",
+   "category": "Genres & Styles",
+   "name": "Teal & Orange (틸 앤 오렌지 시네마틱)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "틸 앤 오렌지, 현대 블록버스터 컬러 톤",
+   "prompt": "Blockbuster Teal and Orange color grading, warm skin tones against deep cyan shadows on [Subject]",
+   "note": "피부의 온기(오렌지)와 배경의 냉기(틸) 보색 대비를 통한 피사체 분리"
+  },
+  {
+   "code": "GS133",
+   "category": "Genres & Styles",
+   "name": "Classic Hollywood (고전 할리우드)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "1930~50년대 고전 할리우드 글로우",
+   "prompt": "Golden-Age Hollywood glamour, soft key diffusion, glowing hair rim on [Subject], elegant chiaroscuro",
+   "note": "화려하고 매끄러운 피부 표현, 고전적인 스타 시스템의 우아한 조명"
+  },
+  {
+   "code": "GS134",
+   "category": "Genres & Styles",
+   "name": "1970s Vintage (1970년대 뉴할리우드)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "1970년대 아메리칸 뉴웨이브 빈티지",
+   "prompt": "1970s gritty American cinema look, warm amber cast, earthy tones, organic grain on [Subject]",
+   "note": "흙빛 톤, 약간 바랜 색감, 사실적이고 거친 거리 질감; 1970년대 색감·대비 톤 전용(입자 강도는 FX122로 분리)"
+  },
+  {
+   "code": "GS135",
+   "category": "Genres & Styles",
+   "name": "Documentary Verite (다큐 베리테)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "시네마 베리테, 핸드헬드 다큐 리얼리즘",
+   "prompt": "Cinema verite documentary style, natural available light, raw intimate proximity to [Subject]",
+   "note": "인공적 조명을 배제하고 실제 현장 조명과 자연스러운 호흡 강조"
+  },
+  {
+   "code": "GS136",
+   "category": "Genres & Styles",
+   "name": "Sci-Fi Futuristic (SF 퓨처리즘)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "SF 미니멀리즘, 차가운 클린 룩",
+   "prompt": "Pristine sci-fi aesthetic, clinical white-and-steel palette, cold diffused overheads on [Subject]",
+   "note": "절제된 금속 질감, 완벽한 수평수직 기하학, 차가운 형광/LED 조명"
+  },
+  {
+   "code": "GS137",
+   "category": "Genres & Styles",
+   "name": "Period Drama (시대극 드라마)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "시대극, 촛불·자연광 중심 클래식 룩",
+   "prompt": "Historical period drama, soft window daylight and candlelit interior wrapping [Subject]",
+   "note": "인공 광원을 숨기고 창문 자연광과 촛불 위주의 고풍스러운 명암비"
+  },
+  {
+   "code": "GS138",
+   "category": "Genres & Styles",
+   "name": "Frontier Western (웨스턴 서부극)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "서부극, 뜨거운 태양광, 먼지와 황토색",
+   "prompt": "Gritty Frontier Western, harsh high-noon sunlight, dry dusty earth tones surrounding [Subject]",
+   "note": "거친 질감, 뜨거운 햇살 아래 깊게 드리운 모자 챙 그림자와 흙먼지"
+  },
+  {
+   "code": "GS139",
+   "category": "Genres & Styles",
+   "name": "Psychological Thriller (심리 스릴러)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "심리 스릴러·호러, 불길한 녹색·저조도",
+   "prompt": "Psychological thriller tone, sickly green-fluorescent undertone, suffocating deep shadows around [Subject]",
+   "note": "언캐니한 색조(녹색/창백한 블루), 예측할 수 없는 암부 풀로 공포 유발"
+  },
+  {
+   "code": "GS140",
+   "category": "Genres & Styles",
+   "name": "Dreamy Romance (로맨틱 파스텔)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "로맨틱·몽환적 파스텔 룩",
+   "prompt": "Dreamy romantic aesthetic, pastel color palette, soft glowing highlights embracing [Subject]",
+   "note": "부드러운 확산광, 따뜻하고 몽환적인 핑크/골드 하이라이트 번짐"
+  },
+  {
+   "code": "GS141",
+   "category": "Genres & Styles",
+   "name": "High-Octane Action (액션 블록버스터)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "액션 블록버스터, 높은 대비와 질감",
+   "prompt": "High-octane action thriller, gritty textured skin, crisp micro-contrast, hard dynamic light on [Subject]",
+   "note": "칼날 같은 셔터 선예도, 땀과 먼지가 묻은 피부, 역동적인 조명"
+  },
+  {
+   "code": "GS142",
+   "category": "Genres & Styles",
+   "name": "Nordic Minimalist (노르딕 미니멀)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "노르딕 미니멀리즘, 차분한 블루그레이",
+   "prompt": "Nordic minimalist cinema, muted cool slate tones, clean negative space around quiet [Subject]",
+   "note": "채도를 낮춘 차가운 톤, 정갈한 직선 구도, 고요하고 사색적인 분위기"
+  },
+  {
+   "code": "GS143",
+   "category": "Genres & Styles",
+   "name": "Melancholy Drama (멜랑콜리 드라마)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "멜랑콜리 드라마, 비와 슬레이트 그레이",
+   "prompt": "Melancholic rainy drama, desaturated blue-gray mood, water droplets glistening on [Subject]",
+   "note": "회색빛 하늘, 차가운 빗방울, 고독과 상실감을 대변하는 채도 절제"
+  },
+  {
+   "code": "GS144",
+   "category": "Genres & Styles",
+   "name": "Warm Nostalgia (따스한 노스탤지어)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "따스한 노스탤지어, 슈퍼 8mm 룩",
+   "prompt": "Nostalgic memory tone, golden sepia warmth, soft optical falloff, vintage warmth on [Subject]",
+   "note": "빛바랜 앨범 같은 온기, 부드러운 하이라이트와 필름 그레인"
+  },
+  {
+   "code": "GS145",
+   "category": "Genres & Styles",
+   "name": "High-Fashion Editorial (하이패션 에디토리얼)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "하이패션 화보 룩, 극단적 스타일링",
+   "prompt": "High-fashion cinematic editorial, sculpted beauty lighting, rich saturated jewel tones on [Subject]",
+   "note": "극단적인 조명 설계, 정교한 의상 질감과 선명한 색채의 조화"
+  },
+  {
+   "code": "GS146",
+   "category": "Genres & Styles",
+   "name": "Indie Arthouse (인디 아트하우스)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "독립예술영화, 비전형적 프레이밍",
+   "prompt": "Indie arthouse sensibility, unconventional framing, moody practical-lit intimacy with [Subject]",
+   "note": "상업 영화 문법 탈피, 불완전함의 미학, 독특한 색채와 앵글"
+  },
+  {
+   "code": "GS147",
+   "category": "Genres & Styles",
+   "name": "Mythic Fantasy (신화적 판타지)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "신화적 판타지 서사시, 웅장한 대기감",
+   "prompt": "Mythic fantasy epic, majestic atmospheric scale, ethereal golden backlighting contouring [Subject]",
+   "note": "거대한 자연 스케일, 안개 속을 뚫고 나오는 장엄한 역광과 신비로운 색채"
+  },
+  {
+   "code": "GS148",
+   "category": "Genres & Styles",
+   "name": "Urban Street (어반 스트리트)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "2단계: 비디오 모션",
+   "desc": "어반 스트리트, 거친 광각과 그라피티",
+   "prompt": "Gritty urban street culture, punchy direct flash, saturated nighttime cityscape enclosing [Subject]",
+   "note": "직사 플래시 느낌, 붐비는 야간 도시, 젊음의 날것 그대로의 에너지"
+  },
+  {
+   "code": "GS149",
+   "category": "Genres & Styles",
+   "name": "Gothic Dark Fantasy (고딕 다크 판타지)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "고딕 다크 판타지, 중세 건축과 심연",
+   "prompt": "Gothic dark fantasy, towering stone arches, cold moonlight and flickering torchlight on [Subject]",
+   "note": "육중한 석조 건축, 차가운 달빛과 횃불의 대조, 묵직한 검은 암부"
+  },
+  {
+   "code": "GS150",
+   "category": "Genres & Styles",
+   "name": "Clean Commercial (클린 커머셜)",
+   "stage": "1단계: 키프레임 고정",
+   "stage2": "3단계: 시퀀스 편집",
+   "desc": "클린 커머셜 라이프스타일 룩",
+   "prompt": "Clean commercial lifestyle, bright natural wrap, luminous skin tones, vibrant airy environment around [Subject]",
+   "note": "결점 없는 깨끗한 조명, 화사한 화이트 밸런스, 건강하고 긍정적인 무드"
+  }
+ ],
+ "cameras": [
+  {
+   "code": "CAM-D001",
+   "maker": "ARRI",
+   "model": "ALEXA LF",
+   "sensor": "4.5K: 4448x3096",
+   "format": "ARRIRAW, ProRes 4444 XQ, ProRes 4444",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on ARRI ALEXA LF, large-format shallow falloff, smooth highlight roll-off, [Subject]",
+   "note": "라지포맷 얕은 심도와 부드러운 하이라이트 롤오프"
+  },
+  {
+   "code": "CAM-D002",
+   "maker": "ARRI",
+   "model": "ALEXA Mini LF",
+   "sensor": "4.5K: 4448x3096",
+   "format": "ARRIRAW, ProRes 4444 XQ, ProRes 4444",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on ARRI ALEXA Mini LF, handheld or Steadicam agility, organic skin tone, [Subject]",
+   "note": "기동성 높은 핸드헬드·스테디캠·짐벌 운용"
+  },
+  {
+   "code": "CAM-D003",
+   "maker": "ARRI",
+   "model": "ALEXA 65",
+   "sensor": "6K: 6560x3100",
+   "format": "ARRIRAW",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on ARRI ALEXA 65, 65mm ultra-wide spatial depth, minimal distortion, [Subject]",
+   "note": "65mm 초대형 포맷 공간감과 극장 스케일"
+  },
+  {
+   "code": "CAM-D004",
+   "maker": "ARRI",
+   "model": "ALEXA 35",
+   "sensor": "4.6K: 4608x3164",
+   "format": "ARRIRAW, ProRes 4444 XQ, ProRes 4444",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on ARRI ALEXA 35, Super 35 density, rich shadow separation, [Subject]",
+   "note": "풍부한 암부 분리와 자연스러운 필름성 톤"
+  },
+  {
+   "code": "CAM-D005",
+   "maker": "ARRI",
+   "model": "ALEXA 265",
+   "sensor": "6K: 6560x3100",
+   "format": "ARRIRAW",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on ARRI ALEXA 265, compact 65mm vista, crisp architectural geometry, [Subject]",
+   "note": "콤팩트 65mm 포맷의 정밀한 공간·건축 묘사"
+  },
+  {
+   "code": "CAM-D006",
+   "maker": "ARRI",
+   "model": "ALEXA 35 Xtreme",
+   "sensor": "4.6K: 4608x3164",
+   "format": "ARRIRAW, ARRICORE, ProRes 4444 XQ, ProRes 4444",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on ARRI ALEXA 35 Xtreme, crisp high-speed motion clarity, Super 35 texture, [Subject]",
+   "note": "고속 모션 선명도와 Super 35 텍스처"
+  },
+  {
+   "code": "CAM-D007",
+   "maker": "Canon",
+   "model": "C300 Mk II",
+   "sensor": "4K: 4096x2160",
+   "format": "Canon RAW, XF-AVC (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Canon C300 Mk II, grounded documentary realism, natural color, [Subject]",
+   "note": "다큐멘터리·현장 촬영용 4K 포맷"
+  },
+  {
+   "code": "CAM-D008",
+   "maker": "Canon",
+   "model": "C300 Mk III",
+   "sensor": "4K: 4096x2160",
+   "format": "Cinema RAW Light, XF-AVC (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Canon C300 Mk III, clean shadow retention in mixed light, [Subject]",
+   "note": "혼합광 환경 암부 보존력 우수"
+  },
+  {
+   "code": "CAM-D009",
+   "maker": "Canon",
+   "model": "C500 Mk II",
+   "sensor": "5.9K: 5952x3140",
+   "format": "Cinema RAW Light, XF-AVC (4K)",
+   "anamorphic": "가능 (Approved for anamorphic capture)",
+   "stage": "S1 / S3",
+   "prompt": "shot on Canon C500 Mk II, full-frame narrative framing, warm skin rendition, [Subject]",
+   "note": "풀프레임 5.9K 및 애너모픽 캡처 승인"
+  },
+  {
+   "code": "CAM-D010",
+   "maker": "Canon",
+   "model": "C500",
+   "sensor": "4K: 4096x2160",
+   "format": "Canon RAW",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Canon C500, classic early-digital cinema grain, restrained contrast, [Subject]",
+   "note": "Canon RAW 기반 4K 캡처"
+  },
+  {
+   "code": "CAM-D011",
+   "maker": "Canon",
+   "model": "C700",
+   "sensor": "4K: 4096x2160 / 4.5K: 4512x2376",
+   "format": "Canon RAW, XF-AVC (4K), ProRes HQ (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Canon C700, controlled studio lighting, balanced midtones, [Subject]",
+   "note": "스튜디오·멀티포맷 워크플로 대응"
+  },
+  {
+   "code": "CAM-D012",
+   "maker": "Canon",
+   "model": "C700 FF",
+   "sensor": "RAW FF: 5952x3140 / 4K: 4096x2160",
+   "format": "Canon RAW, XF-AVC (4K), ProRes HQ (4K)",
+   "anamorphic": "가능 (Approved for anamorphic capture)",
+   "stage": "S1 / S3",
+   "prompt": "shot on Canon C700 FF, widescreen full-frame depth, gentle bokeh, [Subject]",
+   "note": "풀프레임 2.35 와이드스크린 및 애너모픽 지원"
+  },
+  {
+   "code": "CAM-D013",
+   "maker": "Canon",
+   "model": "EOS C70",
+   "sensor": "4K: 4096x2160",
+   "format": "Cinema RAW Light, XF-AVC (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Canon EOS C70, nimble run-and-gun eye-level framing, [Subject]",
+   "note": "기동성 높은 콤팩트 시네마 바디"
+  },
+  {
+   "code": "CAM-D014",
+   "maker": "Canon",
+   "model": "EOS R5 C",
+   "sensor": "4K: 4096x2160",
+   "format": "XF-AVC (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Canon EOS R5 C, tight-location full-frame mobility, crisp detail, [Subject]",
+   "note": "협소 공간·기동 촬영용 4K 녹화"
+  },
+  {
+   "code": "CAM-D015",
+   "maker": "Canon",
+   "model": "EOS C400",
+   "sensor": "6K: 6000x3164",
+   "format": "Cinema RAW Light, XF-AVC (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Canon EOS C400, clean low-light full-frame capture, [Subject]",
+   "note": "6K 풀프레임 고감도·디테일 캡처"
+  },
+  {
+   "code": "CAM-D016",
+   "maker": "Canon",
+   "model": "EOS C80",
+   "sensor": "6K: 6000x3164",
+   "format": "Cinema RAW Light, XF-AVC (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Canon EOS C80, compact full-frame narrative coverage, [Subject]",
+   "note": "6K 풀프레임 컴팩트 제작용"
+  },
+  {
+   "code": "CAM-D017",
+   "maker": "Canon",
+   "model": "EOS C50",
+   "sensor": "7K: 6960x4640",
+   "format": "Cinema RAW Light, XF-AVC (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Canon EOS C50, tall open-gate framing margin, clean detail, [Subject]",
+   "note": "7K 오픈게이트 고해상도 캡처"
+  },
+  {
+   "code": "CAM-D018",
+   "maker": "Panasonic",
+   "model": "VariCam 35",
+   "sensor": "4K: 4096x2160",
+   "format": "V-RAW, AVC-Intra4K",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Panasonic VariCam 35, deep night shadows, restrained highlight roll-off, [Subject]",
+   "note": "야간·저조도 계조 및 V-RAW 지원"
+  },
+  {
+   "code": "CAM-D019",
+   "maker": "Panasonic",
+   "model": "VariCam LT",
+   "sensor": "4K: 4096x2160",
+   "format": "V-RAW, AVC-Intra4K",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Panasonic VariCam LT, shoulder-mounted night exterior realism, [Subject]",
+   "note": "경량화 야외·핸드헬드 촬영 대응"
+  },
+  {
+   "code": "CAM-D020",
+   "maker": "Panasonic",
+   "model": "VariCam Pure",
+   "sensor": "4K: 4096x2160",
+   "format": "V-RAW",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Panasonic VariCam Pure, uncompressed night-scene tonal depth, [Subject]",
+   "note": "비압축 V-RAW 기반 정밀 톤 캡처"
+  },
+  {
+   "code": "CAM-D021",
+   "maker": "Panasonic",
+   "model": "AU-EVA1",
+   "sensor": "4K: 4096x2160",
+   "format": "422 All-I 400Mb/s (펌웨어 2.02 이상 필요)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Panasonic AU-EVA1, compact indie Super 35 texture, [Subject]",
+   "note": "펌웨어 2.02 이상에서 422 All-I 400Mb/s 충족"
+  },
+  {
+   "code": "CAM-D022",
+   "maker": "Panasonic",
+   "model": "S1H",
+   "sensor": "4K: 4096x2160",
+   "format": "422 All-I 400Mb/s",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Panasonic S1H, low-profile full-frame street cinematography, [Subject]",
+   "note": "풀프레임 미러리스 422 All-I 400Mb/s"
+  },
+  {
+   "code": "CAM-D023",
+   "maker": "Panasonic",
+   "model": "BGH1",
+   "sensor": "4K: 4096x2160",
+   "format": "422 All-I 400Mb/s",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Panasonic BGH1, locked-off box-cam multi-angle rig, deep focus, [Subject]",
+   "note": "박스형 멀티캠·특수 리그 운용 적합"
+  },
+  {
+   "code": "CAM-D024",
+   "maker": "Panasonic",
+   "model": "BS1H",
+   "sensor": "4K: 4096x2160",
+   "format": "422 All-I 400Mb/s",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Panasonic BS1H, tight vehicle or crane full-frame mount, [Subject]",
+   "note": "풀프레임 박스형 차량·크레인 마운트 적합"
+  },
+  {
+   "code": "CAM-D025",
+   "maker": "Panasonic",
+   "model": "AK-UC4000",
+   "sensor": "UHD: 3840x2160",
+   "format": "베이스밴드 비디오",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Panasonic AK-UC4000, live multi-cam broadcast clarity, deep focus, [Subject]",
+   "note": "UHD 베이스밴드 비디오 출력 기준"
+  },
+  {
+   "code": "CAM-D026",
+   "maker": "RED",
+   "model": "DSMC2 / WEAPON MONSTRO 8K VV",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (최대 8:1)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED MONSTRO 8K VV, large-format edge-to-edge micro-contrast, [Subject]",
+   "note": "8K 비스타비전 대형 센서, REDCODE RAW 최대 8:1"
+  },
+  {
+   "code": "CAM-D027",
+   "maker": "RED",
+   "model": "WEAPON DRAGON 8K VV",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (최대 6:1)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED WEAPON DRAGON 8K VV, punchy contrast, crisp architectural lines, [Subject]",
+   "note": "REDCODE RAW 최대 6:1 기준"
+  },
+  {
+   "code": "CAM-D028",
+   "maker": "RED",
+   "model": "DSMC2 / WEAPON HELIUM 8K S35",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (최대 8:1)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED HELIUM 8K S35, razor-sharp Super 35 texture, cool shadow bias, [Subject]",
+   "note": "8K Super 35 고밀도 캡처"
+  },
+  {
+   "code": "CAM-D029",
+   "maker": "RED",
+   "model": "EPIC-W HELIUM 8K S35",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (최대 8:1)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED EPIC-W HELIUM 8K S35, high-acuity genre lighting, [Subject]",
+   "note": "REDCODE RAW 최대 8:1 기준"
+  },
+  {
+   "code": "CAM-D030",
+   "maker": "RED",
+   "model": "WEAPON DRAGON 6K S35",
+   "sensor": "6K: 6144x3160",
+   "format": "REDCODE RAW (최대 6:1)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED WEAPON DRAGON 6K S35, gritty mid-2010s digital cinema contrast, [Subject]",
+   "note": "6K Super 35, REDCODE RAW 최대 6:1"
+  },
+  {
+   "code": "CAM-D031",
+   "maker": "RED",
+   "model": "EPIC DRAGON 6K S35",
+   "sensor": "6K: 6144x3160",
+   "format": "REDCODE RAW (최대 6:1)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED EPIC DRAGON 6K S35, tactile hard-light modeling, [Subject]",
+   "note": "6K Super 35, REDCODE RAW 최대 6:1"
+  },
+  {
+   "code": "CAM-D032",
+   "maker": "RED",
+   "model": "DSMC2 / EPIC-W GEMINI 5K S35",
+   "sensor": "5K: 5120x3000",
+   "format": "REDCODE RAW (최대 8:1)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED GEMINI 5K S35, clean practical-lit night interiors, [Subject]",
+   "note": "5K Super 35, 듀얼 감도 특성 활용"
+  },
+  {
+   "code": "CAM-D033",
+   "maker": "RED",
+   "model": "SCARLET-W DRAGON 5K S35",
+   "sensor": "5K: 5120x2700",
+   "format": "REDCODE RAW (최대 6:1)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED SCARLET-W 5K S35, indie thriller contrast, tight framing, [Subject]",
+   "note": "5K Super 35, REDCODE RAW 최대 6:1"
+  },
+  {
+   "code": "CAM-D034",
+   "maker": "RED",
+   "model": "RAVEN 4.5K",
+   "sensor": "4.5K: 4608x2160",
+   "format": "REDCODE RAW (최대 6:1)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED RAVEN 4.5K, lightweight gimbal chase coverage, [Subject]",
+   "note": "4.5K 경량 바디, REDCODE RAW 최대 6:1"
+  },
+  {
+   "code": "CAM-D035",
+   "maker": "RED",
+   "model": "RANGER MONSTRO 8K VV",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (최대 8:1)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED RANGER MONSTRO 8K VV, studio-rigged VistaVision scale, [Subject]",
+   "note": "스튜디오 리그 특화 8K VV"
+  },
+  {
+   "code": "CAM-D036",
+   "maker": "RED",
+   "model": "RANGER HELIUM 8K S35",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (최대 8:1)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED RANGER HELIUM 8K S35, crisp VFX-ready studio plates, [Subject]",
+   "note": "스튜디오 리그 특화 8K S35"
+  },
+  {
+   "code": "CAM-D037",
+   "maker": "RED",
+   "model": "RANGER GEMINI 5K S35",
+   "sensor": "5K: 5120x3000",
+   "format": "REDCODE RAW (최대 8:1)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED RANGER GEMINI 5K S35, low-ambient night stage work, [Subject]",
+   "note": "스튜디오 리그 특화 5K S35"
+  },
+  {
+   "code": "CAM-D038",
+   "maker": "RED",
+   "model": "DSMC2 DRAGON-X 6K S35",
+   "sensor": "6K: 6144x3160",
+   "format": "REDCODE RAW (최대 6:1)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED DRAGON-X 6K S35, punchy narrative contrast, [Subject]",
+   "note": "6K Super 35, REDCODE RAW 최대 6:1"
+  },
+  {
+   "code": "CAM-D039",
+   "maker": "RED",
+   "model": "KOMODO 6K",
+   "sensor": "6K: 6144x3240",
+   "format": "REDCODE RAW (HQ 또는 MQ)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED KOMODO 6K, global-shutter whip pans with zero jello skew, [Subject]",
+   "note": "글로벌 셔터 기반 빠른 팬·액션 왜곡 억제"
+  },
+  {
+   "code": "CAM-D040",
+   "maker": "RED",
+   "model": "KOMODO-X 6K S35",
+   "sensor": "6K: 6144x3240",
+   "format": "REDCODE RAW (HQ 또는 MQ)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED KOMODO-X 6K S35, global-shutter action rig, crisp edges, [Subject]",
+   "note": "글로벌 셔터 고프레임·액션 rig 적합"
+  },
+  {
+   "code": "CAM-D041",
+   "maker": "RED",
+   "model": "V-RAPTOR 8K VV",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (HQ 또는 MQ)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED V-RAPTOR 8K VV, ultra-clean large-format night detail, [Subject]",
+   "note": "8K VV 고속·고해상도 캡처"
+  },
+  {
+   "code": "CAM-D042",
+   "maker": "RED",
+   "model": "V-RAPTOR XL 8K VV",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (HQ 또는 MQ)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED V-RAPTOR XL 8K VV, A-cam studio VistaVision polish, [Subject]",
+   "note": "대형 스튜디오·A카메라 운용 특화"
+  },
+  {
+   "code": "CAM-D043",
+   "maker": "RED",
+   "model": "V-RAPTOR 8K S35",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (HQ 또는 MQ)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED V-RAPTOR 8K S35, telephoto Super 35 reach and bite, [Subject]",
+   "note": "8K Super 35 포맷 캡처"
+  },
+  {
+   "code": "CAM-D044",
+   "maker": "RED",
+   "model": "V-RAPTOR XL 8K S35",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (HQ 또는 MQ)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED V-RAPTOR XL 8K S35, studio Super 35 action staging, [Subject]",
+   "note": "스튜디오 Super 35 구성 적합"
+  },
+  {
+   "code": "CAM-D045",
+   "maker": "RED",
+   "model": "V-RAPTOR [X] 8K VV",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (HQ 또는 MQ)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED V-RAPTOR [X] 8K VV, global-shutter large-format action, clean highlights, [Subject]",
+   "note": "글로벌 셔터 + 8K VV 조합"
+  },
+  {
+   "code": "CAM-D046",
+   "maker": "RED",
+   "model": "V-RAPTOR XL [X] 8K VV",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (HQ 또는 MQ)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED V-RAPTOR XL [X] 8K VV, flagship global-shutter studio frame, [Subject]",
+   "note": "플래그십 글로벌 셔터 대형 포맷"
+  },
+  {
+   "code": "CAM-D047",
+   "maker": "RED",
+   "model": "V-RAPTOR XE 8K VV",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (HQ 또는 MQ)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on RED V-RAPTOR XE 8K VV, stripped-down large-format narrative rig, [Subject]",
+   "note": "8K VV 내러티브 제작 특화"
+  },
+  {
+   "code": "CAM-D048",
+   "maker": "Panavision",
+   "model": "DXL2",
+   "sensor": "8K: 8192x4320",
+   "format": "REDCODE RAW (최대 8:1)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on Panavision DXL2, large-format theatrical polish, sculpted skin tones, [Subject]",
+   "note": "Panavision 대형 포맷·애너모픽 호환"
+  },
+  {
+   "code": "CAM-D049",
+   "maker": "Sony",
+   "model": "Venice",
+   "sensor": "6K: 6048x4032",
+   "format": "RAW (최대 4096x2160), X-OCN, XAVC-I (4K)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony Venice, clean neon-lit night streets, smooth highlight transition, [Subject]",
+   "note": "풀프레임 6K 센서 및 X-OCN 녹화"
+  },
+  {
+   "code": "CAM-D050",
+   "maker": "Sony",
+   "model": "Venice 2 6K",
+   "sensor": "6K: 6048x4032",
+   "format": "X-OCN RAW, ProRes 422HQ (4K)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony Venice 2 6K, controlled night contrast, natural skin color, [Subject]",
+   "note": "X-OCN RAW 및 ProRes 422HQ 지원"
+  },
+  {
+   "code": "CAM-D051",
+   "maker": "Sony",
+   "model": "Venice 2 8K",
+   "sensor": "8.6K: 8640x5760",
+   "format": "X-OCN RAW, ProRes 422HQ (4K)",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony Venice 2 8K, ultra-fine night city texture, subtle falloff, [Subject]",
+   "note": "8.6K 고해상도 풀프레임 시네마"
+  },
+  {
+   "code": "CAM-D052",
+   "maker": "Sony",
+   "model": "Burano",
+   "sensor": "8.6K: 8632x4856",
+   "format": "X-OCN RAW",
+   "anamorphic": "가능 (애너모픽 캡처 가능)",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony Burano, compact handheld full-frame cinema, [Subject]",
+   "note": "8.6K 콤팩트 풀프레임 시네마"
+  },
+  {
+   "code": "CAM-D053",
+   "maker": "Sony",
+   "model": "FX9",
+   "sensor": "4K: 4096x2160",
+   "format": "XAVC-I (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony FX9, observational verite framing, crisp subject separation, [Subject]",
+   "note": "다큐멘터리·기동 촬영용 풀프레임"
+  },
+  {
+   "code": "CAM-D054",
+   "maker": "Sony",
+   "model": "F55",
+   "sensor": "4K: 4096x2160",
+   "format": "F55RAW, X-OCN, XAVC-I (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony F55, global-shutter motion fidelity, neutral color, [Subject]",
+   "note": "글로벌 셔터 Super 35 시네마"
+  },
+  {
+   "code": "CAM-D055",
+   "maker": "Sony",
+   "model": "F65",
+   "sensor": "4K: 4096x2160",
+   "format": "F65RAW, F65RAW-LITE",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony F65, dense high-resolution studio color separation, [Subject]",
+   "note": "8K급 센서 기반 4K 마스터링"
+  },
+  {
+   "code": "CAM-D056",
+   "maker": "Sony",
+   "model": "FS7 / FS7 II",
+   "sensor": "4K: 4096x2160",
+   "format": "XAVC-I (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony FS7, shoulder-mounted documentary immediacy, [Subject]",
+   "note": "숄더마운트 다큐·제작 범용"
+  },
+  {
+   "code": "CAM-D057",
+   "maker": "Sony",
+   "model": "F5",
+   "sensor": "4K: 4096x2160",
+   "format": "XAVC-I (4K, 4K 업그레이드 라이선스 필요)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony F5, restrained mid-budget Super 35 look, [Subject]",
+   "note": "4K 업그레이드 라이선스 조건 확인"
+  },
+  {
+   "code": "CAM-D058",
+   "maker": "Sony",
+   "model": "FX6",
+   "sensor": "4K: 4096x2160",
+   "format": "XAVC-I (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony FX6, nimble low-light gimbal tracking, [Subject]",
+   "note": "경량 저조도·짐벌 운용 특화"
+  },
+  {
+   "code": "CAM-D059",
+   "maker": "Sony",
+   "model": "FR7",
+   "sensor": "4K: 4096x2160",
+   "format": "XAVC-I (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony FR7, smooth robotic pan-tilt in tight rooms, [Subject]",
+   "note": "PTZ 리모트 팬·틸트 운용"
+  },
+  {
+   "code": "CAM-D060",
+   "maker": "Sony",
+   "model": "PXW-Z450",
+   "sensor": "UHD: 3840x2160",
+   "format": "XAVC-I QFHD 300 모드",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony PXW-Z450, ENG shoulder coverage, deep focus, [Subject]",
+   "note": "UHD XAVC-I QFHD 300 모드"
+  },
+  {
+   "code": "CAM-D061",
+   "maker": "Sony",
+   "model": "PXW-Z750",
+   "sensor": "UHD: 3840x2160",
+   "format": "XAVC-I QFHD 300 모드",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony PXW-Z750, global-shutter broadcast sharpness, [Subject]",
+   "note": "글로벌 셔터 UHD 방송·다큐"
+  },
+  {
+   "code": "CAM-D062",
+   "maker": "Sony",
+   "model": "FX3",
+   "sensor": "UHD: 3840x2160",
+   "format": "XAVC S-I (4K)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony FX3, intimate low-light handheld realism, [Subject]",
+   "note": "초소형 풀프레임 저조도 기동"
+  },
+  {
+   "code": "CAM-D063",
+   "maker": "Sony",
+   "model": "HDC-F5500",
+   "sensor": "UHD: 3840x2160",
+   "format": "베이스밴드 비디오",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Sony HDC-F5500, Super 35 live-broadcast stage look, [Subject]",
+   "note": "라이브·스튜디오 베이스밴드 출력"
+  },
+  {
+   "code": "CAM-D064",
+   "maker": "Blackmagic Design",
+   "model": "URSA Mini 4.6K",
+   "sensor": "4.6K: 4608x2592",
+   "format": "CinemaDNG RAW (최대 4:1)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Blackmagic URSA Mini 4.6K, organic indie highlight roll-off, [Subject]",
+   "note": "CinemaDNG RAW 최대 4:1 기준"
+  },
+  {
+   "code": "CAM-D065",
+   "maker": "Blackmagic Design",
+   "model": "URSA Mini Pro 4.6K",
+   "sensor": "4.6K: 4608x2592",
+   "format": "Blackmagic RAW (최대 5:1)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Blackmagic URSA Mini Pro 4.6K, natural sunlit indie tone, [Subject]",
+   "note": "Blackmagic RAW 최대 5:1 기준"
+  },
+  {
+   "code": "CAM-D066",
+   "maker": "Blackmagic Design",
+   "model": "URSA Mini PRO 4.6K G2",
+   "sensor": "4.6K: 4608x2592",
+   "format": "Blackmagic RAW (최대 5:1)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Blackmagic URSA Mini Pro 4.6K G2, crisp slow-motion indie texture, [Subject]",
+   "note": "고프레임 지원 및 BRAW 최대 5:1"
+  },
+  {
+   "code": "CAM-D067",
+   "maker": "Blackmagic Design",
+   "model": "URSA Mini PRO 12K OLPF",
+   "sensor": "12K: 12288x6480",
+   "format": "Blackmagic RAW (최대 8:1)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Blackmagic URSA Mini Pro 12K OLPF, moire-free fine fabric detail, [Subject]",
+   "note": "12K OLPF 센서, BRAW 최대 8:1"
+  },
+  {
+   "code": "CAM-D068",
+   "maker": "Blackmagic Design",
+   "model": "URSA Cine 12K LF",
+   "sensor": "12K: 12288x8040",
+   "format": "Blackmagic RAW (최대 12:1)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Blackmagic URSA Cine 12K LF, open-gate large-format latitude, [Subject]",
+   "note": "12K 라지포맷, BRAW 최대 12:1"
+  },
+  {
+   "code": "CAM-D069",
+   "maker": "Blackmagic Design",
+   "model": "URSA Cine 17K 65",
+   "sensor": "17K: 17520x8040",
+   "format": "Blackmagic RAW (최대 12:1)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Blackmagic URSA Cine 17K 65, monumental 65mm architectural detail, [Subject]",
+   "note": "17K 65mm 초대형 포맷"
+  },
+  {
+   "code": "CAM-D070",
+   "maker": "Blackmagic Design",
+   "model": "PYXIS 12K",
+   "sensor": "17K: 17520x8040 [원문 표기 병기]",
+   "format": "Blackmagic RAW (최대 12:1)",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on Blackmagic PYXIS 12K, compact box-rig large-format framing, [Subject]",
+   "note": "원문 표기 17K 병기(실제 12K 풀프레임 박스 시네마)"
+  },
+  {
+   "code": "CAM-D071",
+   "maker": "DJI",
+   "model": "Inspire 3 Zenmuse X9-8K Air",
+   "sensor": "8K: 8192x4320",
+   "format": "ProRes RAW, ProRes 422 HQ",
+   "anamorphic": "—",
+   "stage": "S1 / S3",
+   "prompt": "shot on DJI Inspire 3 Zenmuse X9-8K Air, wind-damped low-altitude aerial glide, [Subject]",
+   "note": "8K 공중 촬영용 짐벌 시네마 카메라"
+  },
+  {
+   "code": "CAM-A001",
+   "maker": "ARRI Film",
+   "model": "Arriflex 416 / 235 / 535B",
+   "sensor": "아날로그 필름 (16mm / 35mm 스캔 DI)",
+   "format": "16mm / 35mm 셀룰로이드 (Vision3 등)",
+   "anamorphic": "가능 (35mm 애너모픽)",
+   "stage": "S1 / S3",
+   "prompt": "shot on Arriflex 35mm film camera, organic celluloid grain, smooth highlight roll-off, [Subject]",
+   "note": "35mm 영화 필름 특유의 계조와 입자감, 16mm는 거친 질감·다큐 톤"
+  },
+  {
+   "code": "CAM-A002",
+   "maker": "Panavision Film",
+   "model": "Panaflex Millennium XL2 / Platinum",
+   "sensor": "아날로그 필름 (35mm 스캔 DI 마스터)",
+   "format": "35mm 셀룰로이드 네거티브",
+   "anamorphic": "가능 (C-Series 애너모픽)",
+   "stage": "S1 / S3",
+   "prompt": "shot on Panaflex 35mm film camera, theatrical widescreen film grain, deep blacks, [Subject]",
+   "note": "정숙한 셔터·극장형 35mm 필름 내러티브 레퍼런스"
+  },
+  {
+   "code": "CAM-A003",
+   "maker": "Bolex Film",
+   "model": "Bolex H16 Rex-5",
+   "sensor": "아날로그 필름 (16mm / Super 16 스캔)",
+   "format": "16mm 셀룰로이드 필름",
+   "anamorphic": "제한적 / 특수 어댑터",
+   "stage": "S1 / S3",
+   "prompt": "shot on Bolex 16mm film camera, tactile retro grain, slight gate weave, nostalgic warmth, [Subject]",
+   "note": "회상·몽타주·인디 필름룩 연출에 활용 (과도한 게이트 흔들림 제어)"
+  },
+  {
+   "code": "CAM-A004",
+   "maker": "Leica",
+   "model": "Leica M6 / M3",
+   "sensor": "아날로그 35mm 스틸 필름 (135 포맷)",
+   "format": "35mm 컬러/흑백 네거티브·슬라이드",
+   "anamorphic": "해당 없음 (스틸 포맷)",
+   "stage": "S1 (키프레임 룩)",
+   "prompt": "shot on Leica M6 35mm rangefinder film, intimate street documentary feel, natural contrast, [Subject]",
+   "note": "스트리트·다큐멘터리·키프레임 룩 참조용 (1단계 키프레임 룩 활용)"
+  },
+  {
+   "code": "CAM-A005",
+   "maker": "Hasselblad",
+   "model": "Hasselblad 500C/M",
+   "sensor": "아날로그 120 중형 필름 (6x6cm)",
+   "format": "120 롤필름 (Portra / Tri-X 등)",
+   "anamorphic": "해당 없음 (6x6 스틸 포맷)",
+   "stage": "S1 (키프레임 룩)",
+   "prompt": "shot on Hasselblad 500C/M 6x6 medium format film, rich tonal gradation, tactile depth, [Subject]",
+   "note": "중형 포맷 특유의 촘촘한 계조와 차분한 구도 레퍼런스"
+  },
+  {
+   "code": "CAM-A006",
+   "maker": "Pentax",
+   "model": "Pentax 67II",
+   "sensor": "아날로그 120 중형 필름 (6x7cm)",
+   "format": "120 롤필름 (Portra 등)",
+   "anamorphic": "해당 없음 (6x7 스틸 포맷)",
+   "stage": "S1 (키프레임 룩)",
+   "prompt": "shot on Pentax 67II 6x7 medium format film, deep portrait presence, natural film grain, [Subject]",
+   "note": "괴물 렌즈 계열 얕은 심도·인물/풍경 스틸 레퍼런스"
+  },
+  {
+   "code": "CAM-A007",
+   "maker": "Nikon / Canon",
+   "model": "Nikon FM2 / Canon AE-1",
+   "sensor": "아날로그 35mm 스틸 필름 (135 포맷)",
+   "format": "35mm 컬러/흑백 필름",
+   "anamorphic": "해당 없음 (스틸 포맷)",
+   "stage": "S1 (키프레임 룩)",
+   "prompt": "shot on Nikon FM2 35mm film camera, crisp mechanical snap, classic film color, [Subject]",
+   "note": "복고·일상·청춘 톤 룩 참조용 (과도한 노이즈/스크래치 지양)"
+  }
+ ],
+ "luts": [
+  {
+   "code": "LUT-01",
+   "name": "Hollywood Warm Master",
+   "family": "시네마틱 웜",
+   "tone": "풍부한 황금빛 중간톤, 부드러운 하이라이트 롤오프, 안정된 흑레벨",
+   "genre": "고전 극영화, 대작 드라마, 인물 중심 서사",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Hollywood classic warm tone, rich golden midtones, velvety shadows",
+   "note": "헐리우드 대작 표준 톤, 인물 피부톤 보존 최우선"
+  },
+  {
+   "code": "LUT-02",
+   "name": "Blockbuster Teal & Orange",
+   "family": "보색 블록버스터",
+   "tone": "짙은 시안-틸 암부 vs 따뜻한 오렌지-앰버 피부톤 대비",
+   "genre": "액션, SF, 상업 대작, 여름 블록버스터",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Blockbuster teal and orange grade, deep cyan shadows, luminous warm skin",
+   "note": "피부톤과 배경의 극적인 분리감 제공, 야외 액션 최적화"
+  },
+  {
+   "code": "LUT-03",
+   "name": "Moody Shadow Cold",
+   "family": "쿨 누아르",
+   "tone": "차가운 네이비 블루 암부, 탈색된 중간톤, 단단한 명암비",
+   "genre": "심리 스릴러, 범죄, 수사물, 차가운 도시극",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Moody cold cinematic tone, icy blue-black shadow pools, restrained saturation",
+   "note": "암부의 차가운 톤으로 긴장감 유지, 과도한 언더노출 주의"
+  },
+  {
+   "code": "LUT-04",
+   "name": "Vintage 1970s Warmth",
+   "family": "레트로 빈티지",
+   "tone": "황갈색(Amber) 바랜 온기, 부드러운 콘트라스트, 필름 감채",
+   "genre": "1970년대 시대극, 로드무비, 회상 시퀀스",
+   "stage": "S3 (S1 룩)",
+   "prompt": "1970s vintage cinema grade, faded warm amber wash, organic film density",
+   "note": "바랜 인화지 질감, FS-004/005 스톡과 결합 시 극대화"
+  },
+  {
+   "code": "LUT-05",
+   "name": "Cyberpunk Neon Glow",
+   "family": "네온 퓨처리즘",
+   "tone": "채도 높은 마젠타-퍼플 하이라이트, 일렉트릭 시안 섀도우",
+   "genre": "사이버펑크, 네오누아르, 심야 SF 클럽",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Cyberpunk electric neon look, neon magenta highlights, vivid cyan reflections",
+   "note": "비 내리는 젖은 밤거리와 네온사인의 다이내믹 레인지 강조"
+  },
+  {
+   "code": "LUT-06",
+   "name": "Bleach Bypass Contrast",
+   "family": "블리치 바이패스",
+   "tone": "은염 잔류 효과, 탈색된 채도, 극단적인 고대비와 거친 질감",
+   "genre": "전쟁, 군사 액션, 디스토피아, 하드보일드",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Silver bleach bypass grade, desaturated gritty palette, brutal micro-contrast",
+   "note": "채도를 30% 이하로 낮추고 명암비를 극대화하여 비장미 연출"
+  },
+  {
+   "code": "LUT-07",
+   "name": "Nordic Desaturated Cool",
+   "family": "노르딕 쿨",
+   "tone": "청회색(Slate Blue) 차분한 톤, 낮은 채도, 담백한 하이라이트",
+   "genre": "북유럽 범죄 드라마, 고독한 심리극, 겨울 풍경",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Nordic desaturated cool tone, overcast slate blue bias, quiet minimalist texture",
+   "note": "구름 낀 하늘과 차가운 설원, 과묵한 인물의 내면 묘사"
+  },
+  {
+   "code": "LUT-08",
+   "name": "Golden Hour Amber Radiance",
+   "family": "자연광 앰버",
+   "tone": "짙은 호박색(Amber) 역광, 황금빛 햇살, 부드러운 온기 감싸임",
+   "genre": "일몰/일출, 로맨스, 감성 드라마, 노스탤지어",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Radiant golden-hour amber grade, glowing sun flare, soft honey skin tones",
+   "note": "10도 이하 낮은 태양광 연출, 따스하고 몽환적인 씬 완성"
+  },
+  {
+   "code": "LUT-09",
+   "name": "Silver Gelatin Monochrome",
+   "family": "은염 흑백",
+   "tone": "정밀한 그레이스케일 계조, 깊은 순흑(Deep Black), 투명한 흰색",
+   "genre": "순수 예술영화, 정통 누아르, 다큐멘터리 인물",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Fine-art silver gelatin black-and-white, dense velvety blacks, silvery highlights",
+   "note": "흑백 명암비의 극치, 색채 정보 대신 조명과 구도로만 승부"
+  },
+  {
+   "code": "LUT-10",
+   "name": "Technicolor 3-Strip",
+   "family": "테크니컬러",
+   "tone": "원색 분리 강조, 원색의 생생한 채도, 클래식 뮤지컬 글로우",
+   "genre": "1950년대 뮤지컬, 환상 동화, 레트로 판타지",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Technicolor 3-strip color saturation, vivid primaries, lush nostalgic warmth",
+   "note": "빨강, 초록, 파랑 원색의 뚜렷한 분리와 화려한 시대극 룩"
+  },
+  {
+   "code": "LUT-11",
+   "name": "Kodak Kodachrome Vivid",
+   "family": "슬라이드 빈티지",
+   "tone": "농밀한 적색과 청색, 높은 콘트라스트, 선명한 빈티지 입체감",
+   "genre": "여행 다큐, 레트로 모험, 빈티지 잡지 화보",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Kodachrome 64 slide look, deep saturated reds and blues, snappy contrast",
+   "note": "전설적인 슬라이드 필름의 밀도 높은 원색 발색 재현"
+  },
+  {
+   "code": "LUT-12",
+   "name": "Fuji Eterna Soft Film",
+   "family": "소프트 시네필름",
+   "tone": "완만한 하이라이트 롤오프, 파스텔톤 부드러운 계조, 편안한 톤",
+   "genre": "잔잔한 일상극, 서정적 인디영화, 감성 멜로",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Fuji Eterna soft cinematic roll-off, muted pastel undertones, gentle contrast",
+   "note": "후지 시네필름 특유의 차분하고 부드러운 계조로 편안함 전달"
+  },
+  {
+   "code": "LUT-13",
+   "name": "Agfa Vista Earthy Tone",
+   "family": "어시 빈티지",
+   "tone": "붉은빛이 감도는 흙빛(Earthy), 따스한 피부톤, 유기적 그레인",
+   "genre": "빈티지 로드무비, 가을 풍경, 인디 청춘물",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Agfa Vista earthy film tone, warm brick reds, rich organic grain texture",
+   "note": "가을 낙엽과 붉은 벽돌, 따스하고 편안한 인디 필름 분위기"
+  },
+  {
+   "code": "LUT-14",
+   "name": "Urban Street High-Contrast",
+   "family": "어반 하이콘트라스트",
+   "tone": "날카로운 엣지, 높은 콘트라스트, 차가운 아스팔트와 텅스텐",
+   "genre": "어반 액션, 힙합 뮤직비디오, 청춘 범죄극",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Urban street high-contrast look, gritty asphalt tone, punchy tungsten punch",
+   "note": "도시의 날것 그대로의 거친 에너지와 현대적 선예도"
+  },
+  {
+   "code": "LUT-15",
+   "name": "Retro VHS Cassette",
+   "family": "아날로그 테이프",
+   "tone": "약간의 색 번짐, 낮은 다이내믹 레인지, 1980년대 홈비디오",
+   "genre": "파운드 푸티지 호러, 8090 회상 씬, 실험 영상",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Retro VHS analog tape grade, subtle color bleed, warm magnetic saturation",
+   "note": "CRT 브라운관과 마그네틱 테이프 감성, 레트로 연출 전용"
+  },
+  {
+   "code": "LUT-16",
+   "name": "Melancholy Rainy Slate",
+   "family": "멜랑콜리 슬레이트",
+   "tone": "청록과 먹색의 조화, 채도 억제, 젖은 질감 반사 강조",
+   "genre": "비 오는 날의 비극, 이별 씬, 고요한 슬픔",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Melancholic rainy slate grade, muted charcoal-cyan palette, glistening reflections",
+   "note": "차가운 빗물과 축축한 도로의 반사광을 우아하게 살림"
+  },
+  {
+   "code": "LUT-17",
+   "name": "Desert Dust Sand Warm",
+   "family": "사막 앰버",
+   "tone": "모래빛 옐로우-오렌지, 건조한 대기 질감, 높은 하이라이트",
+   "genre": "서부극, 사막 횡단, 포스트 아포칼립스",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Dry desert sand dust look, sun-bleached ochre warmth, heat-haze texture",
+   "note": "메마른 황토 먼지와 타는 듯한 태양의 건조한 열기 시각화"
+  },
+  {
+   "code": "LUT-18",
+   "name": "Polar Ice Deep Blue",
+   "family": "극지 딥블루",
+   "tone": "짙은 코발트 블루와 순백의 얼음, 차가운 에지",
+   "genre": "극지 탐험, 극한 생존 스릴러, 초자연적 추위",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Polar ice deep cobalt blue grade, crisp glacial white balance, freezing clarity",
+   "note": "극한의 추위와 고립감을 시각적인 청백색 톤으로 극대화"
+  },
+  {
+   "code": "LUT-19",
+   "name": "Emerald Forest Lush",
+   "family": "에메랄드 포레스트",
+   "tone": "깊은 숲의 짙은 초록과 이끼 톤, 습윤한 대기감",
+   "genre": "자연 다큐, 숲속 판타지, 미스터리 오두막",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Emerald forest lush green tone, damp moss saturation, deep foliage shadows",
+   "note": "자연의 생명력과 숲의 신비로움을 깊이 있는 에메랄드 그린으로 묘사"
+  },
+  {
+   "code": "LUT-20",
+   "name": "Noir Deep Black & White",
+   "family": "정통 다크 누아르",
+   "tone": "순흑에 가까운 섀도우, 최소한의 앰비언트, 칼날 같은 윤곽",
+   "genre": "흑백 범죄 스릴러, 비정한 탐정물, 어두운 골목",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Deep noir low-key tone, razor-sharp edge light carving deep impenetrable blacks",
+   "note": "불필요한 주변 디테일을 어둠으로 지우고 피사체 윤곽만 살림"
+  },
+  {
+   "code": "LUT-21",
+   "name": "Sunset Crimson Radiance",
+   "family": "선셋 크림슨",
+   "tone": "붉은 노을빛, 마젠타와 오렌지의 극적인 그라데이션",
+   "genre": "해질녘 클라이맥스, 비장한 결투, 로맨틱 황혼",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Sunset crimson radiance, burning orange-magenta sky wrap, dramatic silhouette",
+   "note": "타오르는 노을빛으로 인물의 실루엣과 감정의 격정을 표현"
+  },
+  {
+   "code": "LUT-22",
+   "name": "Pastel Film Dream",
+   "family": "파스텔 드림",
+   "tone": "부드러운 핑크와 민트, 부유하는 빛, 로맨틱 글로우",
+   "genre": "환상 시퀀스, 웨딩 비디오, 봄날의 로맨스",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Pastel film dream look, ethereal mint and soft blush hues, blooming highlights",
+   "note": "꿈속을 걷는 듯한 몽환적이고 사랑스러운 파스텔 톤 완성"
+  },
+  {
+   "code": "LUT-23",
+   "name": "Cross Process Magenta-Green",
+   "family": "크로스 프로세스",
+   "tone": "반전 현상 특유의 청록빛 암부와 마젠타 하이라이트 충돌",
+   "genre": "패션 화보, 사이키델릭 트립, 90년대 인디 록",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Cross-processed color shift, toxic green shadows conflicting with magenta highlights",
+   "note": "화학적 현상 오류의 미학, 파격적이고 실험적인 시각 충격"
+  },
+  {
+   "code": "LUT-24",
+   "name": "Matte Black Minimalist",
+   "family": "매트 블랙 미니멀",
+   "tone": "흑레벨을 살짝 들어올린(Lifted) 매트한 질감, 절제된 명암",
+   "genre": "미니멀리즘 예술, 모던 건축, 차분한 인터뷰",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Matte black minimalist tone, lifted milky shadow floor, elegant tonal restraint",
+   "note": "잉크가 번진 듯한 부드러운 매트 블랙으로 세련된 모던미 부여"
+  },
+  {
+   "code": "LUT-25",
+   "name": "High Fashion Editorial",
+   "family": "하이패션 화보",
+   "tone": "극도로 정밀한 피부 디테일, 쥬얼 톤의 깊은 색채, 날카로운 선",
+   "genre": "패션 필름, 럭셔리 광고, 뷰티 클로즈업",
+   "stage": "S3 (S1 룩)",
+   "prompt": "High-fashion editorial color grade, jewel-toned rich saturation, polished skin precision",
+   "note": "보석 같은 딥 컬러와 완벽하게 조각된 하이라이트의 앙상블"
+  },
+  {
+   "code": "LUT-26",
+   "name": "Sci-Fi Tungsten Lab",
+   "family": "SF 텅스텐 랩",
+   "tone": "차가운 형광 청록과 날카로운 백색 LED 광원",
+   "genre": "연구소, 우주선 내부, 미래 의학 스릴러",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Sci-fi clinical laboratory look, sterile cyan-white bias, clean metallic sheen",
+   "note": "무균실 같은 차갑고 기계적인 인공미와 고도의 긴장감 조성"
+  },
+  {
+   "code": "LUT-27",
+   "name": "Autumn Amber Fall",
+   "family": "가을 앰버 폴",
+   "tone": "적갈색, 단풍빛 골드, 따스한 낙엽의 정취",
+   "genre": "만추 드라마, 감성 에세이, 가족의 재회",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Autumn amber rich golden grade, warm copper foliage, cozy evening fireplace mood",
+   "note": "따뜻한 니트와 단풍나무, 낭만적이고 온화한 계절감 전달"
+  },
+  {
+   "code": "LUT-28",
+   "name": "Deep Sea Ocean Blue",
+   "family": "심해 오션 블루",
+   "tone": "수중 틴트, 신비로운 청록-네이비, 흩어지는 빛줄기",
+   "genre": "해양 탐사, 수중 씬, 미지의 심연",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Deep ocean cyan-navy grade, gentle aquatic light caustics, soft blue falloff",
+   "note": "물속으로 스며드는 햇살과 신비로운 청록빛 심해의 공기감"
+  },
+  {
+   "code": "LUT-29",
+   "name": "Low-Contrast Editorial",
+   "family": "로우 콘트라스트",
+   "tone": "평탄한(Flat) 명암비, 넓은 다이내믹 레인지, 부드러운 빛",
+   "genre": "자연주의 다큐, 독립 장편, 서정적 인터뷰",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Low-contrast editorial flat curve, open shadow latitude, delicate gentle gradation",
+   "note": "과장된 명암을 피하고 현실의 미세한 계조를 가감 없이 보존"
+  },
+  {
+   "code": "LUT-30",
+   "name": "Punchy Commercial Pop",
+   "family": "펀치 커머셜 팝",
+   "tone": "생동감 넘치는 원색, 쨍한 콘트라스트, 맑고 투명한 피부",
+   "genre": "TV CF, 신제품 런칭 영상, 에너지 넘치는 브이로그",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Punchy vibrant commercial pop grade, crisp pristine whites, lively saturated colors",
+   "note": "눈길을 사로잡는 대중적이고 화사한 상업 영상의 표준 톤"
+  },
+  {
+   "code": "LUT-31",
+   "name": "Copper & Indigo Duo",
+   "family": "코퍼 앤 인디고",
+   "tone": "구리빛(Copper) 하이라이트와 짙은 남색(Indigo) 섀도우",
+   "genre": "현대 액션, 스파이 첩보물, 품격 있는 느와르",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Sophisticated copper and deep indigo duo-tone, metallic warm key vs navy shadows",
+   "note": "틸앤오렌지를 한 단계 고급화한 귀족적인 듀오톤 색채 분리"
+  },
+  {
+   "code": "LUT-32",
+   "name": "Vintage Sepia Memory",
+   "family": "빈티지 세피아 메모리",
+   "tone": "고전 세피아 브라운, 오래된 사진첩, 아련한 회상",
+   "genre": "100년 전 역사 회상, 유품 발견 씬, 아련한 추억",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Antique sepia memory wash, warm aged-paper patina, nostalgic monochrome softness",
+   "note": "세월의 풍화를 입은 앤틱한 종이 질감과 아련한 과거 회상"
+  },
+  {
+   "code": "LUT-33",
+   "name": "Acid Green Cyber Matrix",
+   "family": "애시드 그린 매트릭스",
+   "tone": "기괴한 형광 연두-초록 틴트, 기계적 암부",
+   "genre": "해킹, 디지털 디스토피아, 변종 바이러스",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Acid phosphor green cyber look, toxic green tint across midtones, cold matrix depth",
+   "note": "기계 시스템 내부나 오염된 세계관을 암시하는 불길한 녹색"
+  },
+  {
+   "code": "LUT-34",
+   "name": "Soft Champagne Wedding",
+   "family": "소프트 샴페인 웨딩",
+   "tone": "은은한 샴페인 골드, 화사한 미색, 눈부신 하이라이트",
+   "genre": "프리미엄 웨딩, 축제, 행복한 결말",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Soft champagne golden glow, airy luminous white highlights, flattering bridal warmth",
+   "note": "축복과 환희의 순간을 비추는 우아하고 따뜻한 미색 광채"
+  },
+  {
+   "code": "LUT-35",
+   "name": "Gritty Action War Film",
+   "family": "하드 액션 워필름",
+   "tone": "흙먼지 톤, 채도 탈락, 칼날 같은 텍스처, 거친 질감",
+   "genre": "전장 액션, 서바이벌 탈출극, 폭풍우",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Gritty battlefield desaturated look, raw mud and ash tones, aggressive textural bite",
+   "note": "진흙과 포연, 가혹한 생존 환경의 리얼리티를 날카롭게 부각"
+  },
+  {
+   "code": "LUT-36",
+   "name": "Midjourney Warm Cinematic",
+   "family": "AI 튜닝 웜 시네마",
+   "tone": "AI 생성 특유의 황금비 계조, 유려한 광원 융합, 고급 필름톤",
+   "genre": "AI 생성 시네마틱 씬, 고화질 키프레임 룩업",
+   "stage": "S1 / S3",
+   "prompt": "Midjourney-tuned warm cinematic balance, seamless light integration, rich midtone depth",
+   "note": "미드저니/AI 생성 컷과 실사 영상 간의 룩 일관성을 완벽히 매칭"
+  },
+  {
+   "code": "LUT-37",
+   "name": "Lumina Crisp Neutral",
+   "family": "루미나 뉴트럴 마스터",
+   "tone": "중립적인 화이트 밸런스, 왜곡 없는 정밀 색상, 칼선 선예도",
+   "genre": "현대 드라마, 정밀 CG 합성 씬, 표준 마스터본",
+   "stage": "S1 / S3",
+   "prompt": "Lumina crisp neutral studio master, uncolored precise primaries, crystal-clear clarity",
+   "note": "인위적 왜곡을 배제하여 VFX 합성 및 후반 편집의 기본 캔버스 제공"
+  },
+  {
+   "code": "LUT-38",
+   "name": "Charcoal Dark Thriller",
+   "family": "차콜 다크 스릴러",
+   "tone": "숯빛(Charcoal) 짙은 암부, 서늘한 무채색, 숨막히는 긴장감",
+   "genre": "연쇄살인 수사극, 잠입 스릴러, 어둠 속 잠복",
+   "stage": "S3 (S1 룩)",
+   "prompt": "Charcoal dark thriller atmosphere, dense suffocating shadow floor, pale skin contrast",
+   "note": "칠흑 같은 어둠 속에서 피사체를 한 줄기 빛으로 건져내는 서스펜스"
+  },
+  {
+   "code": "LUT-39",
+   "name": "Daylight Clean Rec709 Master",
+   "family": "클린 Rec.709 방송 마스터",
+   "tone": "표준 방송 규격 Rec.709 매핑, 결점 없는 다이내믹 레인지",
+   "genre": "최종 납품 마스터링, OTT 스트리밍 최종 게이트",
+   "stage": "S3 (최종 납품)",
+   "prompt": "Clean broadcast Rec.709 mastering grade, true color fidelity, calibrated legal levels",
+   "note": "넷플릭스 및 글로벌 OTT 송출 규격 준수, 무결점 최종 컬러본"
+  }
+ ],
+ "film_stocks": [
+  {
+   "code": "FS-001",
+   "name": "Kodak Vision3 500T 5219",
+   "maker": "Eastman Kodak",
+   "spec": "35mm 시네마 네거티브 / ISO 500",
+   "temp": "텅스텐 3200K (야간/실내)",
+   "grain": "풍부한 암부 계조, 부드러운 하이라이트 롤오프, 특유의 미세한 적색 할레이션",
+   "stage": "S1 / S3",
+   "prompt": "shot on 35mm Kodak Vision3 500T 5219 film, organic celluloid grain, soft highlight halation, [Subject]",
+   "note": "야간 실내 및 저조도 씬의 기준 필름룩, S3에서 .cube LUT 및 필름 그레인 결합"
+  },
+  {
+   "code": "FS-002",
+   "name": "Kodak Vision3 250D 5207",
+   "maker": "Eastman Kodak",
+   "spec": "35mm 시네마 네거티브 / ISO 250",
+   "temp": "데이라이트 5500K (주간 야외/혼합광)",
+   "grain": "자연스러운 피부톤 재현력, 깨끗하고 선명한 중간톤, 절제된 입자감",
+   "stage": "S1 / S3",
+   "prompt": "shot on 35mm Kodak Vision3 250D 5207 film, true-to-life skin tones, balanced daylight contrast, [Subject]",
+   "note": "주간 외경 및 혼합광 환경 표준 룩, 과도한 노이즈 없이 유기적인 질감 유지"
+  },
+  {
+   "code": "FS-003",
+   "name": "Kodak Vision3 50D 5203",
+   "maker": "Eastman Kodak",
+   "spec": "35mm 시네마 네거티브 / ISO 50",
+   "temp": "데이라이트 5500K (밝은 주간 야외)",
+   "grain": "극도로 미세한 입자, 칼날 같은 해상력, 투명하고 선명한 채도 표현",
+   "stage": "S1 / S3",
+   "prompt": "shot on 35mm Kodak Vision3 50D 5203 film, ultra-fine grain structure, razor-sharp daylight clarity, [Subject]",
+   "note": "강한 태양광 아래 풍경 및 인물 씬, 디지털에 가까운 극상의 선예도와 아날로그 톤 공존"
+  },
+  {
+   "code": "FS-004",
+   "name": "Kodak Portra 400 / 800",
+   "maker": "Eastman Kodak",
+   "spec": "120 중형 / 35mm 스틸 네거티브 / ISO 400-800",
+   "temp": "데이라이트 (스틸/키프레임 룩)",
+   "grain": "부드러운 파스텔 톤 렌더링, 화사하고 따뜻한 인물 피부색 발색, 완만한 콘트라스트",
+   "stage": "S1 (키프레임)",
+   "prompt": "shot on Kodak Portra 400 film, soft pastel color rendition, flattering natural skin warmth, [Subject]",
+   "note": "1단계 키프레임 인물 룩 고정 시 강력 추천, 감성적이고 따뜻한 내러티브 인물화"
+  },
+  {
+   "code": "FS-005",
+   "name": "Kodak Kodachrome 64 / Tri-X 400",
+   "maker": "Eastman Kodak",
+   "spec": "35mm 슬라이드 & 흑백 네거티브 / ISO 64 / 400",
+   "temp": "빈티지 컬러 / 클래식 모노크롬",
+   "grain": "Kodachrome: 짙고 농밀한 원색 / Tri-X: 묵직한 암부와 거친 은염 흑백 입자감",
+   "stage": "S1 / S3",
+   "prompt": "shot on 35mm Kodak Tri-X 400 film, gritty monochrome contrast, punchy silver-halide grain, [Subject]",
+   "note": "레트로 빈티지 및 고대비 흑백 누아르 씬 전용, 극적인 텍스처와 시대적 분위기 연출"
+  }
+ ],
+ "lenses": [
+  {
+   "code": "LNS-001",
+   "type": "Ultra-Wide Angle Lens (초광각 렌즈)",
+   "focal": "8–24mm (FF 기준, 84°–114°+ 화각)",
+   "aperture": "f/1.8–f/4, 깊은 심도, 전경 과장 및 원근 확장",
+   "use": "건축·실내 공간, 광활한 풍경, 전경 강조 시퀀스",
+   "stage": "S1 / S2",
+   "prompt": "Ultra-wide angle shot of [Subject] in expansive architectural space, 18mm rectilinear lens, deep depth of field at f/8, straight vertical lines, subtle atmospheric depth",
+   "note": "35mm' 숫자 단독 표기 지양 및 '18mm lens' 명시; 왜곡 불필요 시 rectilinear/straight lines 지정"
+  },
+  {
+   "code": "LNS-002",
+   "type": "Wide-Angle Lens (광각 렌즈)",
+   "focal": "24–35mm (FF 기준, 63°–84° 화각)",
+   "aperture": "f/1.4–f/2.8, 공간 맥락과 인물 동시 제시",
+   "use": "환경 인물(Environmental Portrait), 거리·로케이션 샷, 동선 기록",
+   "stage": "S1 / S2",
+   "prompt": "Wide-angle shot of [Subject] within surrounding environment, 28mm lens, natural spatial perspective, balanced horizon, clear background context",
+   "note": "필름 스톡('shot on 35mm film')과 혼동되지 않도록 '35mm lens'로 명확히 구분 표기"
+  },
+  {
+   "code": "LNS-003",
+   "type": "Standard / Normal Lens (표준 렌즈)",
+   "focal": "40–60mm (FF 기준, 대각 화각 약 50°, 40°–57°)",
+   "aperture": "f/1.2–f/2.8, 인체 시야에 가까운 자연스러운 원근감",
+   "use": "다큐멘터리, 대화 씬, 일상·리얼리즘 서사",
+   "stage": "S1 / S2",
+   "prompt": "Standard 50mm lens shot of [Subject], natural human-eye perspective, balanced foreground-background scale, subtle background separation",
+   "note": "과장된 왜곡을 줄이고 현실적인 거리감·비율을 유지할 때 기본값으로 활용"
+  },
+  {
+   "code": "LNS-004",
+   "type": "Portrait / Short Telephoto (준망원 렌즈)",
+   "focal": "85–135mm (FF 기준, 18°–29° 화각)",
+   "aperture": "f/1.4–f/2, 얕은 심도와 부드러운 배경 분리, 얼굴 왜곡 완화",
+   "use": "인물 클로즈업·바스트 샷, 패션·감정 연기 씬",
+   "stage": "S1 / S2",
+   "prompt": "Short telephoto portrait of [Subject], 85mm lens at f/1.8, flattering facial compression, creamy bokeh, sharp focus on eyes, soft background falloff",
+   "note": "카메라-피사체 거리를 확보한 상태에서 얕은 심도와 시선 집중을 만들 때 유리"
+  },
+  {
+   "code": "LNS-005",
+   "type": "Telephoto & Super-Telephoto (망원 렌즈)",
+   "focal": "150–800mm+ (FF 기준, 17° 이하~<5° 화각)",
+   "aperture": "f/2.8–f/6.3, 배경 레이어 압축 및 거리감 축소",
+   "use": "스포츠·야생, 원거리 감시·추격, 층위 쌓인 풍경",
+   "stage": "S1 / S2",
+   "prompt": "Telephoto shot of [Subject], 200mm lens at f/4, compressed background layers, narrowed field of view, crisp distant subject isolation",
+   "note": "원근 압축으로 배경 요소가 크게 다가오므로 공간 거리감 축소 연출에 적합; 망원 흔들림 제어"
+  },
+  {
+   "code": "LNS-006",
+   "type": "Prime Lens (단초점 렌즈)",
+   "focal": "단일 고정 초점거리 (예: 24mm, 35mm, 50mm, 85mm)",
+   "aperture": "큰 최대 조리개(f/1.2–f/2.8), 줌 대비 높은 해상력·광학 단순성",
+   "use": "저조도 촬영, 얕은 심도 인물, 고정 화각 기반 룩 통일",
+   "stage": "S1 / S2",
+   "prompt": "Prime lens shot of [Subject], 50mm f/1.4, high optical clarity, shallow depth of field, clean micro-contrast, natural tonal roll-off",
+   "note": "화각 변경 시 줌 대신 카메라 이동(달리·도보)으로 원근 변화를 함께 설계"
+  },
+  {
+   "code": "LNS-007",
+   "type": "Zoom Lens (줌 렌즈)",
+   "focal": "가변 초점거리 범위 (예: 16–35mm, 24–70mm, 70–200mm)",
+   "aperture": "가변 또는 고정 최대 조리개(f/2.8 등), 다중 렌즈 군 이동",
+   "use": "기동성 높은 현장·다큐, 프레이밍 빠른 전환, 줌 인/아웃",
+   "stage": "S1 / S2",
+   "prompt": "Zoom lens framing of [Subject], 24-70mm range at 50mm, f/2.8, versatile framing, smooth focal plane transition",
+   "note": "광학 요소가 많아 구면·색수차 타협이 생기므로 씬 룩 기준 샷은 주력 초점거리 고정 권장"
+  },
+  {
+   "code": "LNS-008",
+   "type": "Macro Lens (접사 렌즈)",
+   "focal": "60–200mm (최소 초점거리에서 1:1 등배 이상 배율)",
+   "aperture": "f/2.8–f/3.5, 극도로 얇은 초점면, 미세 질감 묘사",
+   "use": "소품·주얼리·곤충·식물, 단서·디테일 인서트 컷",
+   "stage": "S1 / S2",
+   "prompt": "Extreme close-up macro shot of [Subject], 100mm macro lens at f/2.8, 1:1 magnification, razor-thin focus plane, tactile surface detail",
+   "note": "초점면이 매우 얇아 피사체 핵심 포인트와 초점 이동 범위를 명확히 지정"
+  },
+  {
+   "code": "LNS-009",
+   "type": "Fisheye Lens (어안 렌즈)",
+   "focal": "8–16mm (최대 180° 화각, 곡선 투영)",
+   "aperture": "f/2.8–f/3.5, 직선을 곡선으로 휘게 만드는 비직선 투영",
+   "use": "주관적 환각·혼란, 액션·보드·특수 세계관 샷",
+   "stage": "S1 / S2",
+   "prompt": "Fisheye lens view of [Subject], 180-degree field of view, curved horizon and bowing lines, exaggerated spatial warp",
+   "note": "직선 건축물에도 곡선 왜곡이 발생하므로 일반 광각(Rectilinear)과 혼용 금지"
+  },
+  {
+   "code": "LNS-010",
+   "type": "Tilt-Shift Lens (틸트시프트 렌즈)",
+   "focal": "17–90mm (틸트·시프트 광축 이동 제어)",
+   "aperture": "f/3.5–f/4, 선택적 초점면(Scheimpflug) 및 수직선 보정",
+   "use": "건축 외관 수직선 유지, 미니어처 효과, 제품·평면 피사체",
+   "stage": "S1 / S2",
+   "prompt": "Perspective-controlled architectural shot of [Subject], shift lens keeping vertical lines straight, crisp building geometry",
+   "note": "수직선 교정 목적과 선택적 얕은 초점면(미니어처 룩) 목적을 구분해 서술"
+  },
+  {
+   "code": "LNS-011",
+   "type": "Anamorphic Lens (애너모픽 렌즈)",
+   "focal": "수평 압축(예: 1.8x/2x 스퀴즈) 기반 와이드스크린 화각",
+   "aperture": "타원형 보케, 수평 플레어, 독특한 비구면·원통형 광학 특성",
+   "use": "시네마틱 극영화·드라마, 와이드스크린 서사, 야간 광원 연출",
+   "stage": "S1 / S2",
+   "prompt": "Anamorphic lens shot of [Subject], horizontal squeeze, oval bokeh, subtle horizontal light streak, cinematic widescreen feel",
+   "note": "영상·이미지 모델에서 과도한 플레어나 왜곡이 생기지 않도록 강도를 절제해 지정"
+  },
+  {
+   "code": "LNS-012",
+   "type": "Optical Coatings & Aberrations (광학 코팅/수차)",
+   "focal": "다중 코팅, 조리개(f/T-stop), 플레어·비네팅·색수차 제어",
+   "aperture": "코팅 반사 억제, 조리개 개방/조임에 따른 빛·심도·회절 변화",
+   "use": "역광 플레어 제어, 야간 저조도 노출, 빈티지/클린 광학 톤 조절",
+   "stage": "S1 / S3",
+   "prompt": "Optical lens character on [Subject], multi-coated glass suppressing ghosting, controlled highlight roll-off, subtle natural vignette",
+   "note": "비구면·코팅·플레어·보케 특성은 1단계 키프레임 룩 고정 시 정의해 일관성 유지"
+  }
+ ],
+ "pipeline": [
+  {
+   "stage": "S1",
+   "name": "1단계: 키프레임 고정 (Keyframe Lock)",
+   "controls": "구도, 샷 사이즈/앵글, 광원 위치·비율, 색온도, 피사체 외형, 렌즈 특성, 표면 질감",
+   "codes": "S1, CAM-D, CAM-A, FS, LNS, CP(21), LT(30), CW 정적 기법",
+   "include": "샷 사이즈(Close-up, Wide), 카메라 높이/앵글, 3점 조명 및 광원 방향, 색온도(K), 렌즈 화각, 아날로그/디지털 룩",
+   "exclude": "Dolly, Tracking, Pan, Tilt, Zoom, Slow Motion 등 모든 시간/동작 어휘 완전 제외",
+   "gate": "인접 컷과 광원 방향·색온도·피사체 비율 일치, 실사 결합 시 흑레벨/그레인 매칭",
+   "output": "고해상도 마스터 키프레임 이미지 (I2V 시드용)"
+  },
+  {
+   "stage": "S2",
+   "name": "2단계: 비디오 모션 (Video Motion)",
+   "controls": "1축 카메라 무빙, 피사체 단일 동작, 초점 전환(Rack Focus), 모션 속도, 클립 끝 안정화",
+   "codes": "S2, CW 동적 기법(16종), KB2(동작), KB4(모션)",
+   "include": "1축 카메라 이동(Dolly, Track, Pan 등), 피사체의 자연스러운 단일 동작(시선 이동, 걷기 등), 끝점 0.5초 정지",
+   "exclude": "1단계 구도·조명·외형 중복 설명 금지(모션 왜곡 유발), 복합 다축 무빙 지양, 과도한 카메라 흔들림 금지",
+   "gate": "이동 끝점 0.5초(12~15프레임) 정지 안정성 확보, One-er 연출 시 2~3개 클립 착시 연결 설계",
+   "output": "컷별 모션 비디오 클립 (앞뒤 핸들 여유 12~24프레임 포함)"
+  },
+  {
+   "stage": "S3",
+   "name": "3단계: 시퀀스 편집 (Sequence Editing)",
+   "controls": "컷 연결, 씬 리듬, 시선/공간 축 연속성, 정보 지연/공개, 사운드 싱크, 컬러 LUT 마스터링",
+   "codes": "S3, ED(17), ST(12), EDT(4), LUT(39)",
+   "include": "샷 리스트 뼈대 사전 설계, 180도 축 준수, Cut on Action, J/L-Cut 사운드 선행, 인서트 샷 타이밍 배치, .cube LUT 통일",
+   "exclude": "1단계 전 샷 뼈대 미확정 시 불필요 컷 낭비 발생, 클립 간 감마/블랙레벨 불일치 방치 금지, 설명적 컷 전환 지양",
+   "gate": "무음 재생 시 공간 축(180도) 및 시선 일관성 유지, 사운드 결합 시 설명적 전환 회피, 톤 일치",
+   "output": "최종 완성 씬 타임라인, 사운드 리듬본, .cube LUT 적용 컬러 마스터본"
+  }
+ ],
+ "kling_blocks": [
+  {
+   "id": "KB1",
+   "name": "Subject (피사체)",
+   "controls": "인물 외모, 헤어, 의상 재질, 소품, 표정",
+   "stage": "S1 (키프레임 고정)",
+   "formula": "인물의 고유 외형, 의상 섬유 질감, 디테일을 S1에서 완벽히 묘사하여 기준 이미지로 고정",
+   "tip": "S2에서 피사체 외형을 재서술하면 얼굴 왜곡이나 의상 변형이 발생하므로 S2에서는 동작만 서술",
+   "note": "인물 일관성",
+   "links": "ST115"
+  },
+  {
+   "id": "KB2",
+   "name": "Subject Movement (피사체 동작)",
+   "controls": "행동, 제스처, 시선 이동, 보행 속도, 상호작용",
+   "stage": "S2 (비디오 모션)",
+   "formula": "단일하고 명확한 1개 동작 서술 (예: 'looks slowly to the right', 'takes two steps forward')",
+   "tip": "복합적인 연쇄 동작을 한 프롬프트에 넣으면 모션이 엉키거나 환각 발생, 단일 동작으로 분할",
+   "note": "모션 안정성",
+   "links": "ED103, ST115"
+  },
+  {
+   "id": "KB3",
+   "name": "Scene (공간 및 환경)",
+   "controls": "로케이션, 배경 건축, 시간대, 날씨, 계절, 깊이감",
+   "stage": "S1 (키프레임 고정)",
+   "formula": "공간의 원근, 건축선, 바닥/벽면 재질, 계절감을 S1 키프레임에 영구 잠금",
+   "tip": "S2에서 배경 요소를 추가 묘사하면 배경이 흔들리거나 변형되므로 카메라 무빙에 따른 시점 변화만 유도",
+   "note": "공간 일관성",
+   "links": "CP074, CP080"
+  },
+  {
+   "id": "KB4",
+   "name": "Camera Language (카메라 언어)",
+   "controls": "샷 사이즈, 앵글, 카메라 이동 궤적, 렌즈 화각",
+   "stage": "S1(정적) + S2(동적)",
+   "formula": "S1: 샷 사이즈(Close-up, Wide) 및 앵글(Eye-level, Low-angle) / S2: 이동 축(Dolly in, Pan right)",
+   "tip": "S1에 이동어를 넣지 말고, S2에는 1축 무빙과 속도('slow smooth dolly') 및 끝점 정지('steady hold') 명시",
+   "note": "카메라 통제 (CW020·CW025 소관)",
+   "links": "CW001~CW041 (CW020, CW025 포함)"
+  },
+  {
+   "id": "KB5",
+   "name": "Lighting + Atmosphere (조명 및 대기)",
+   "controls": "주광/보조광 방향, 명암비, 색온도, 안개/미세먼지",
+   "stage": "S1 (톤 기준) + S3 (LUT)",
+   "formula": "S1: 광원 위치(Key from right), 대기감(subtle haze), 색온도(warm 3200K) / S3: 전체 씬 통일 LUT",
+   "tip": "클립마다 조명 톤이 다르면 시퀀스 연결 시 깜빡임(flicker) 발생, S1에서 톤 기준을 잠그고 S3에서 마스터링",
+   "note": "톤/조명 일관성",
+   "links": "LT042~LT071, LUT-01~39"
+  }
+ ],
+ "edt": [
+  {
+   "id": "EDT-01",
+   "rule": "샷 리스트 뼈대 선행 설계 (Pre-Design Shot List)",
+   "when": "S1 제작 전 (사전 단계)",
+   "how": "마스터 샷(공간·동선 기준), 커버리지(대화·미디엄), 인서트(단서·소품) 샷 리스트 사전 확정. 인서트 샷은 S1에서 이미지를 생성하되 컷 내 배치 기능은 S3에서 최종 결정",
+   "gate": "씬 내 모든 컷의 연결 목적(Establishing -> Dialogue -> Tension Insert)이 대본과 부합하는지 검증",
+   "links": "ED093, ED094, ST110",
+   "output": "샷 리스트 & 스토리보드",
+   "priority": "필수 (P0)"
+  },
+  {
+   "id": "EDT-02",
+   "rule": "축·시선 연속성 검증 (Axis & Eyeline Continuity)",
+   "when": "S3 가편 단계",
+   "how": "180도 법칙(가상의 동작선 넘지 않기), 인물 간 아이라인 매치, 화면 내 피사체의 좌우 이동 방향 일관성 유지",
+   "gate": "사운드를 끈 채 무음으로 재생했을 때 인물 간 시선 교차와 공간적 위치 관계가 자연스럽게 읽히는지 확인",
+   "links": "ED095, ED096, ST120",
+   "output": "무음 연속성 가편본",
+   "priority": "필수 (P0)"
+  },
+  {
+   "id": "EDT-03",
+   "rule": "리듬·컷 타이밍 최적화 (Rhythm & Cut Timing)",
+   "when": "S2 클립 완료 후 (본편 편집)",
+   "how": "동작 중간에 자르는 Cut on Action 적용, 대사와 음향이 비디오보다 먼저/나중에 넘어가는 J-Cut / L-Cut 적극 활용, 컷 말미 0.5초 핸들 여유 확보",
+   "gate": "인위적인 컷 전환 느낌 없이 관객의 뇌가 시각 정보를 완벽히 인지하고 다음 컷으로 매끄럽게 연결되는가",
+   "links": "ED098, ED099, ED103, ED106",
+   "output": "리듬 컷 편집본",
+   "priority": "필수 (P0)"
+  },
+  {
+   "id": "EDT-04",
+   "rule": "하이브리드 클립 매칭 & LUT 마스터링 (LUT & Plate Matching)",
+   "when": "S3 최종 마스터링",
+   "how": "AI 생성 클립, 실사 촬영 클립, VFX 플레이트 간 흑레벨(Black Level), 필름 그레인 크기, 프레임레이트(24fps 통일) 정합. 씬 전체에 단일 .cube LUT 적용",
+   "gate": "클립 간 접합부에서 감마·채도·암부 들뜸 현상이 발생하지 않고 일관된 시네마틱 룩을 달성했는지 확인",
+   "links": "FX122, LUT-01~39",
+   "output": "최종 컬러 마스터본",
+   "priority": "필수 (P0)"
+  }
+ ],
+ "gates": [
+  {
+   "domain": "시각 연속성",
+   "code": "CHK-VIS-01",
+   "check": "180도 가상 동작선(Axis Line) 준수 여부 (인물 간 시선 축 교차 차단)",
+   "stage": "S3 (EDT-02, ED096)",
+   "pass": "100% 축 보존 (축 반전 금지)"
+  },
+  {
+   "domain": "시각 연속성",
+   "code": "CHK-VIS-02",
+   "check": "아이라인 매치(Eyeline Match) 정합성 (마주보는 시선 높이·수평각 일치)",
+   "stage": "S3 (ED095)",
+   "pass": "시선 오차 5도 이내"
+  },
+  {
+   "domain": "시각 연속성",
+   "code": "CHK-VIS-03",
+   "check": "컷 온 액션(Cut on Action) 타이밍 (동작 진행 중 컷 전환으로 인지 단절 해소)",
+   "stage": "S3 (ED103)",
+   "pass": "동작 궤적 일치율 95% 이상"
+  },
+  {
+   "domain": "클립 품질",
+   "code": "CHK-CLP-01",
+   "check": "클립 끝점 0.5초 정지(End Hold) 및 핸들 여유 확보 (컷 연결 안정화)",
+   "stage": "S2 (KB4, EDT-03)",
+   "pass": "컷 끝 최소 12~15프레임 정지"
+  },
+  {
+   "domain": "클립 품질",
+   "code": "CHK-CLP-02",
+   "check": "I2V 1축 모션 순도 (다축 복합 무빙으로 인한 프레임 뭉개짐/왜곡 차단)",
+   "stage": "S2 (KB2, KB4)",
+   "pass": "단일 축 무빙 준수"
+  },
+  {
+   "domain": "오디오 싱크",
+   "code": "CHK-AUD-01",
+   "check": "J-Cut / L-Cut 오디오 전환 설계 (대사·효과음 12~24프레임 선행/후행)",
+   "stage": "S3 (ED098, ED099)",
+   "pass": "자연스러운 청각적 흡입력"
+  },
+  {
+   "domain": "오디오 싱크",
+   "code": "CHK-AUD-02",
+   "check": "룸톤(Room Tone) 및 앰비언스 연속성 (클립 간 배경 소음 끊김 없는 패드)",
+   "stage": "S3 (Audio Mix)",
+   "pass": "암전 노이즈 단절 0건"
+  },
+  {
+   "domain": "컬러 마스터",
+   "code": "CHK-COL-01",
+   "check": "단일 .cube LUT 전 클립 일괄 적용 (클립 간 톤 불일치 및 플리커 방지)",
+   "stage": "S3 (EDT-04, LUT)",
+   "pass": "통일 LUT 적용률 100%"
+  },
+  {
+   "domain": "컬러 마스터",
+   "code": "CHK-COL-02",
+   "check": "흑레벨(Black Level) 및 암부 감마 일치 (0 IRE 기준 암부 들뜸/뭉개짐 점검)",
+   "stage": "S3 (Scopes)",
+   "pass": "RGB 퍼레이드 흑레벨 정합"
+  },
+  {
+   "domain": "컬러 마스터",
+   "code": "CHK-COL-03",
+   "check": "필름 그레인 및 샤프니스 정합 (VFX/AI 생성 클립 간 유기적 질감 일치)",
+   "stage": "S3 (FX122)",
+   "pass": "그레인 크기/밀도 일치"
+  }
+ ],
+ "terminology": [
+  {
+   "item": "표기 예외 관리 1",
+   "target": "CAM-D070 (Blackmagic PYXIS 12K)",
+   "current": "17K: 17520x8040 [원문 표기]",
+   "rule": "원문 표기 17K를 병기하되, 실제 하드웨어 규격인 12K 라인업(풀프레임 센서)을 함께 표기하여 제작진 혼선 방지",
+   "stage": "S1 / 제작 기획",
+   "priority": "상"
+  },
+  {
+   "item": "표기 예외 관리 2",
+   "target": "RED 녹화 포맷 (REDCODE RAW)",
+   "current": "RECODE RAW (일부 오기)",
+   "rule": "공식 규격 명칭인 'REDCODE RAW'로 표준화하여 통일 적용",
+   "stage": "S1 / 녹화 포맷",
+   "priority": "중"
+  },
+  {
+   "item": "광학·필름 용어 분리",
+   "target": "35mm 용어 분리",
+   "current": "35mm 단독 기재",
+   "rule": "35mm lens'(초점거리)와 'shot on 35mm film'(필름 스톡)으로 프롬프트상 명확히 분리하여 왜곡/오작동 방지",
+   "stage": "S1 프롬프트 작성",
+   "priority": "필수"
+  },
+  {
+   "item": "파이프라인 모션 분리",
+   "target": "I2V 카메라 무빙",
+   "current": "프롬프트에 앵글과 무빙 혼합",
+   "rule": "이미지 생성(S1)에는 정적 앵글만, 비디오 생성(S2)에는 1축 카메라 무빙만 서술하여 모션 왜곡 원천 차단",
+   "stage": "S1 -> S2 분리",
+   "priority": "필수"
+  },
+  {
+   "item": "화면 비율 및 프레임",
+   "target": "애너모픽 스퀴즈 (Anamorphic)",
+   "current": "가로세로 비율 혼동",
+   "rule": "2.39:1 와이드스크린 비율과 타원형 보케(Oval Bokeh) 프롬프트를 일관되게 적용",
+   "stage": "S1 -> S3 전체",
+   "priority": "상"
+  }
+ ],
+ "examples": [
+  {
+   "shot": "SC04_SH01",
+   "role": "Master Shot (공간·동선 제시 및 위계 확립)",
+   "blocks": "KB1(두 인물) + KB3(콘크리트 취조실) + KB4(Wide) + KB5(2900K vs 6200K)",
+   "s1": "Master shot of dark concrete interrogation room, Detective standing and Suspect seated across steel table, low-key lighting with single overhead practical lamp at 2900K, cool 6200K moonlight spilling through frosted high window, shot on ARRI ALEXA 35 with Cooke Anamorphic 32mm, deep focus, dense atmospheric haze, Kodak Vision3 500T texture --ar 2.39:1",
+   "s2": "Slow controlled push-in toward the table along central axis, camera glides at steady pace without wobble, Detective holds position behind chair, smooth deceleration holding still for final 12 frames (0.5s at 24fps)",
+   "s3": "씬 도입부 3.5초 유지 후 대사 시작 전 SH02로 컷 전환. EDT-01 공간 축 확립, 180도 가상선 기준 설정",
+   "spec": "4K ProRes 24p"
+  },
+  {
+   "shot": "SC04_SH02",
+   "role": "OTS Coverage (취조관 시선 주관 대면)",
+   "blocks": "KB1(인물 표정) + KB4(OTS Medium) + KB5(Rembrandt Key)",
+   "s1": "Over-the-shoulder shot looking past Detective dark shoulder onto Suspect face, eye-level framing, 45-degree harsh Rembrandt key light carving cheek, deep shadow on reverse side, shot on ARRI ALEXA 35, Cooke Anamorphic 50mm at T2.8, shallow depth of field, matte skin texture, sweat glistening on forehead, Kodak Vision3 500T --ar 2.39:1",
+   "s2": "Subtle handheld micro-float, Detective stays still while Suspect eyes slowly dart up toward Detective face, camera holds frame steadily for final 12 frames (0.5s at 24fps)",
+   "s3": "대사 발화 중 Cut on Action으로 SH03 연결, J-Cut(ED098)으로 취조관 목소리가 1초 선행 유지",
+   "spec": "4K ProRes 24p"
+  },
+  {
+   "shot": "SC04_SH03",
+   "role": "Close-Up Reaction (용의자 미세 동공/표정 떨림)",
+   "blocks": "KB1(동공/피부) + KB4(Close-Up 85mm) + KB5(Chiaroscuro 8:1)",
+   "s1": "Intense Close-Up on Suspect eyes and trembling mouth, tack-sharp focus on pupil reflecting desk lamp, high-ratio chiaroscuro 8:1 contrast, dark background falloff, shot on ARRI ALEXA 35, Cooke Anamorphic 85mm at T2, creamy oval bokeh, micro skin pores and nervous eye twitch, Kodak Vision3 500T --ar 2.39:1",
+   "s2": "Very slow micro dolly-in pushing toward Suspect pupil, Suspect swallows hard and blinks once, locked orientation, holding still for final 12 frames (0.5s at 24fps)",
+   "s3": "침묵 1.2초간 지속 후 심장박동 음향에 맞춰 L-Cut(ED099)으로 SH04 손목 인서트로 전이",
+   "spec": "4K ProRes 24p"
+  },
+  {
+   "shot": "SC04_SH04",
+   "role": "Insert Detail (수갑 찬 손목의 미세 긴장)",
+   "blocks": "KB1(손/수갑 소품) + KB4(Macro Insert) + KB5(Top Spotlight)",
+   "s1": "Insert shot of Suspect handcuffed wrists resting on cold steel table, fingers clenched tightly into a white-knuckled fist, harsh top spotlight, metallic scratched table reflections, macro lens close detail, razor-thin focal plane, Kodak Vision3 500T texture --ar 2.39:1",
+   "s2": "Locked-off tripod frame, fingers tighten slowly with knuckles turning white, zero camera movement, holding still for final 12 frames (0.5s at 24fps)",
+   "s3": "결정적 자백 직전 0.8초간 정보 지연(ST110), 이후 다시 SH02 클로즈업으로 스매시 전환(ED104)",
+   "spec": "4K ProRes 24p"
+  }
+ ]
+}

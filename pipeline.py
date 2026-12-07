@@ -151,9 +151,23 @@ class Pipeline:
         if not todo:
             print(f"  {stage}: MCP 생성 작업이 모두 끝났습니다.")
             return
+        import antigravity  # v0.4.6 이 PC에서 켜져 있으면 Kling 작업은 Antigravity가 (다른 PC에서는 예전처럼 세션 Claude가)
+        ag, todo = antigravity.split_jobs(todo)
+        ag_note = ""
+        if ag:
+            tp = antigravity.kling_task(self.out, stage, ag)
+            ag_note = (f"\n\n**Kling {len(ag)}건({', '.join(j['name'] for j in ag)})은 Antigravity가 맡습니다** — "
+                       f"Antigravity에서 `/kling-generate` (지시서 `{tp.relative_to(self.out).as_posix()}`). 이 작업들은 여기서 만들지 않습니다.")
+            if not todo:
+                self.handoff(f"Antigravity — Kling 생성 {STAGE_KO.get(stage, stage)} {len(ag)}건", f"""
+이 PC에서는 Kling 생성을 Antigravity가 맡습니다 (`python antigravity.py status`).
+1. Antigravity에서 이 저장소를 열고 `/kling-generate` 를 실행합니다. 지시서: `{tp.relative_to(self.out).as_posix()}`
+2. Antigravity가 영상을 `media/video/<컷>.mp4`에 저장하고 크레딧을 `credits.py record`로 기록하면, 여기서 다시 실행합니다.
+   다시 실행하면 기술 검사 → 1차 QC로 이어집니다.
+(이 PC에서 Antigravity를 쓰지 않으려면 `python antigravity.py disable` 후 다시 실행 — 세션 Claude가 Kling MCP로 만듭니다)""")
         st = credits.status(self.out)
         self.handoff(f"MCP 생성 — {STAGE_KO.get(stage, stage)} {len(todo)}건", f"""
-작업 목록: `media/mcp_jobs/{stage}.json` (남은 것: `python credits.py pending {self.out} --stage {stage}`)
+작업 목록: `media/mcp_jobs/{stage}.json` (남은 것: `python credits.py pending {self.out} --stage {stage}`){ag_note}
 현재 크레딧: {json.dumps(st, ensure_ascii=False)}
 
 순서 (story-factory 스킬의 production.md — 작업마다 service 필드의 서비스를 쓴다):
@@ -356,6 +370,14 @@ class Pipeline:
         import llm
         sl, only = self.shotlist, set(names)
         refs = {n for n, *_ in media.references(sl)}
+        import antigravity
+        if track == "video" and antigravity.active("video_qc"):  # v0.4.6 이 PC에서는 영상 1차 QC를 Antigravity가
+            tp = antigravity.video_qc_task(self.out, stage, names)
+            self.handoff(f"Antigravity — {STAGE_KO[stage]} 1차 QC {len(names)}컷", f"""
+1. Antigravity에서 `/video-qc` 를 실행합니다. 지시서: `{tp.relative_to(self.out).as_posix()}` (프레임은 이미 media/frames/에 뽑아 둠)
+2. Antigravity가 `{curate.review_path(self.out, track).relative_to(self.out).as_posix()}`에 컷별 판정(by: "antigravity")을 쓰면 여기서 다시 실행합니다.
+   retake 판정은 크레딧이 드는 결정이라 다음 실행에서 Claude가 확정합니다.
+(이 PC에서 Antigravity를 쓰지 않으려면 `python antigravity.py disable`)""")
         try:
             if track == "images":
                 media.review(self.out, sl, only=only)
@@ -403,7 +425,7 @@ class Pipeline:
         media.consistency(self.out, sl, include_video=True, only=only, frames_only=True, kind="review")
         rv = curate._reviews(self.out, track)  # Claude가 다시 지적하지 않은 후보는 통과
         for n in names:
-            if n in rv and rv[n].get("by") in ("minimax", "gemini"):
+            if n in rv and rv[n].get("by") in ("minimax", "gemini", "antigravity"):
                 rv[n].update(verdict="pass", by="claude")
         curate._write_reviews(self.out, track, rv)
 
@@ -443,6 +465,13 @@ start_fade_sec, end_fade_sec, rhythm_notes)만 돌려 달라고 합니다.
         import grade as grade_mod
         grade_mod.match(self.out)
         self._colorscript("video")
+        try:  # v0.4.5 품질 게이트 실측 (끝 0.5초 정지·흑레벨, 크레딧 없음)
+            import cine
+            g = cine.gates(self.out)
+            if "FAIL" in (g["CHK-CLP-01"], g["CHK-COL-02"]):
+                self.note("품질 게이트 실측 FAIL — 26_품질게이트.md (끝 정지 안 된 컷은 편집에서 끝을 잘라 쓰고, 흑레벨은 컬러 매칭 기준 확인)")
+        except Exception as e:
+            self.note(f"품질 게이트 실측 건너뜀: {e}")
         flags = grade_mod.flagged(self.out)
         if flags:
             self.note(f"컬러 매칭 한계 {len(flags)}컷 ({', '.join(flags[:6])}) — 20_컬러매칭.md. 기준 컷을 바꾸거나(`python grade.py ref`) "
@@ -501,6 +530,7 @@ MiniMax 1차 점검 결과: `{first}` — 이를 검토해 판정을 확정합�
     def animatic(self) -> None:
         media.assemble(self.out, self.shotlist, still_only=True, name="animatic.mp4")
         self._colorscript("images")
+        self._cine_lint()
         if not self.yes and "video_general" in self.approve:
             print("  애니매틱을 확인하세요 (media/animatic.mp4). 이야기 흐름·컷 길이가 괜찮으면 영상 단계로 넘어갑니다.")
 
@@ -525,6 +555,23 @@ crew-director에게 결과 폴더 `{self.out}`의 `media/qc/animatic_timing.md`(
         if not d.get("ready", True) and not self.yes:
             raise StopPipeline("애니매틱 리뷰: 영상 생성 전에 고칠 점이 있습니다 — 17_애니매틱리뷰.md의 '먼저 고칠 것'. "
                                "고친 뒤 그대로 진행하려면 media/qc/animatic_review.json의 ready를 true로 바꾸고 다시 실행하세요.")
+
+    def _cine_lint(self) -> None:
+        """v0.4.5 Cinematique 샷 리스트 점검 (S1/S2 분리·1축 무빙·35mm 표기·룩 바이블, 크레딧 없음). 영상 크레딧을 쓰기 전에."""
+        try:
+            import cine
+            r = cine.lint(self.out)
+            if r["warnings"]:
+                self.note(f"시네마틱 점검 {r['warnings']}건 — 25_시네마틱점검.md (다축 무빙·조명 불일치는 영상 생성 전에 샷 리스트에서)")
+        except Exception as e:
+            self.note(f"시네마틱 점검 건너뜀: {e}")
+        try:  # v0.4.7 스토리 장치표 ↔ 샷 리스트 (복선·모티프가 컷으로 이어졌는지)
+            import story
+            r = story.check(self.out)
+            if r["warnings"]:
+                self.note(f"스토리 점검 {r['warnings']}건 — 27_스토리점검.md (심는·회수 씬의 컷 techniques에 ST 코드, 회수 없는 복선)")
+        except Exception as e:
+            self.note(f"스토리 점검 건너뜀: {e}")
 
     def _colorscript(self, source: str) -> None:
         """컬러 스크립트 스트립 (v0.4.0, 크레딧 없음). 실패해도 제작을 막지 않는다."""

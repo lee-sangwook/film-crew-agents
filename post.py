@@ -147,10 +147,12 @@ def master(out: Path) -> Path:
         raise SystemExit("러프컷이 없습니다. 먼저 assemble을 실행하세요.")
     mix = sound_mix(out)
     vf = []
-    if ED.get("lut") and Path(ED["lut"]).exists():  # 작품 전체 룩 (컷 간 색 맞춤은 grade.py가 러프컷 단계에서)
-        vf.append(f"lut3d=file='{ED['lut']}'")
+    import cine  # v0.4.5 룩 바이블의 마스터 LUT 코드에 맞는 .cube가 있으면 씬 전체에 하나만 (EDT-04)
+    lut = ED["lut"] if ED.get("lut") and Path(ED["lut"]).exists() else cine.lut_file(out)
+    if lut:  # 작품 전체 룩 (컷 간 색 맞춤은 grade.py가 러프컷 단계에서)
+        vf.append(f"lut3d=file='{Path(lut).as_posix()}'")
     import genres  # v0.3.1 장르 룩: 주 장르의 채도·대비·밝기·따뜻함을 아주 약하게 (edit.genre_look 0 = 끔, 1 = 표 값 그대로)
-    gl = "" if ED.get("lut") else genres.look_filter(genres.look(out), float(ED.get("genre_look", 0) or 0))
+    gl = "" if lut else genres.look_filter(genres.look(out), float(ED.get("genre_look", 0) or 0))
     if gl:
         vf.append(gl)
     ot = onscreen_text_srt(out)

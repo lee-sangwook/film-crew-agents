@@ -85,6 +85,12 @@ def render(gid: str, spec: dict, level: str = "##") -> list[str]:
                 v = _fmt(sec[f])
                 L.append(f"- {KEY_KO.get(f, f)}: `{v}`" if f == "prompt" else f"- {KEY_KO.get(f, f)}: {v}")
         L.append("")
+    if spec.get("cinematique"):  # v0.4.5 시네마틱 사전(00_시네마틱사전.md) 코드 추천 — 룩 바이블·기법 코드의 출발점
+        import cine
+        ko = {"styles": "장르 룩 GS", "luts": "마스터 LUT", "film_stocks": "필름 스톡", "lenses": "렌즈", "lighting": "조명 LT", "composition": "구도 CP"}
+        L.append(f"{level}# 시네마틱 사전 추천 코드")
+        L += [f"- {ko.get(k, k)}: " + ", ".join(f"{c} {cine.name_of(c)}" for c in v) for k, v in spec["cinematique"].items()]
+        L.append("")
     if spec.get("performance"):
         L += [f"{level}# 연기 (감독)", f"- {spec['performance']}", ""]
     if spec.get("avoid"):

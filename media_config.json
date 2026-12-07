@@ -208,5 +208,13 @@
     "key_takes": 1,
     "max_shots": 4,
     "tier": "key"
+  },
+  "cine": {
+    "_note": "Cinematique 3단 규칙 (v0.4.5, cine.py). i2v_motion_only: 첫 프레임이 있는 영상 프롬프트에 외형·조명을 다시 쓰지 않는다. end_hold: 영상 프롬프트 끝에 0.5초 정지 문구. look_in_image: 룩 바이블(카메라·렌즈·필름)을 콘티 프롬프트에 붙인다. lut_dir: LUT 코드 이름의 .cube 파일을 두는 곳 (예: library/luts/LUT-03.cube)",
+    "i2v_motion_only": true,
+    "end_hold": true,
+    "end_hold_text": "the movement eases out and the camera holds still for the final 0.5 seconds",
+    "look_in_image": true,
+    "lut_dir": "library/luts"
   }
 }

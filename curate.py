@@ -331,7 +331,7 @@ def settle(out: Path, track: str, names: list[str], decided_by_claude: bool) -> 
             _log(it, it["status"], "", r.get("by", ""))
             res["passed"].append(n)
         elif r["verdict"] == "retake":
-            first_pass = r.get("by") in ("minimax", "gemini")
+            first_pass = r.get("by") in ("minimax", "gemini", "antigravity")  # 1차 판정 — retake는 Claude가 확정
             if first_pass and not decided_by_claude:
                 res["undecided"].append(n)
                 continue

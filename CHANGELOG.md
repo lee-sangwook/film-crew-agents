@@ -1,5 +1,54 @@
 # 변경 기록
 
+## v0.5.0-beta (2026-12-07) — 두 갈래의 v0.4 작업을 main에 통합
+- 따로 진행된 두 브랜치를 합침: 제작 보드·캐릭터 시트 검수 갈래(v0.4.1~v0.4.4)와 시네마틱 사전·Antigravity 실행자·스토리 분석 갈래
+- 두 갈래가 같은 번호(v0.4.1~v0.4.3)를 서로 다른 변경에 썼으므로, 나중에 만들어진 갈래를 **v0.4.5~v0.4.7로 다시 매김** (아래 각 항목에 원래 번호 표기)
+- 작품 산출물(`output/`)은 main에 넣지 않음 — 작품 작업 브랜치에만 있음
+
+## v0.4.7-beta (2026-12-06) — 스토리 분석 연결 *(funny-volta 브랜치에서는 v0.4.3)*
+스토리 분석이 시네마틱 사전과 따로 정리되면서, 이야기 단계(1~4단계)에서 쓸 기준이 회의에 들어가지 않았다(시네마틱 사전은 6단계부터).
+- **`library/story_analysis.json`** + **`story.py`**: Cinematique ST110~ST121마다 분석 질문·심는 곳·회수·편집 규칙(EDT)·Kling 블록(KB) 연결·리텐션 지점,
+  스토리 분석 체크리스트 SA-01~10(로그라인, 리텐션 가설별 장치, 인물 궤적, 정보 공개 순서, 복선 회수, 감정 곡선, Show Don't Tell·여운, 장르의 약속, 장치↔컷, 공간 지리)
+- **1단계 회의 시작 때 `00_스토리분석.md`** 를 작품 폴더로 복사하고, 요약을 회의 맥락(Claude·MiniMax 발언)과 crew-* 서브에이전트 읽기 목록에 넣었다
+- **회의 지시**: PD 리텐션 가설에 ST 코드(SA-02), 작가 로그라인(SA-01)·인물·정보 공개·복선·모티프 분석, 감독 감정 곡선·ST112. 
+  `02_트리트먼트.md`·`04_시나리오.md` 끝에 `## 스토리 장치` 표(ST 코드·장치·심는 씬·회수 씬·메모), 트리트먼트에는 `## 정보 공개 순서`
+- **샷 리스트**: 규칙 (21) — 장치표의 심는·회수 씬의 컷 techniques에 같은 ST 코드. 6단계 감독 발언에 장치별 컷 지목
+- **스토리 점검** (`story.py check`, 애니매틱 때 자동, 크레딧 없음 → `27_스토리점검.md`, 제작 보드 문서): 회수 없는 복선·모티프, 회수가 심기보다 앞, 장치 아닌 코드, 컷에 ST 코드 없음
+- **역할**: 작가(장치표 유지·정보 공개 시점, qc: 복선 회수), 감독(장치별 컷 지목), PD(리텐션 지점별 장치, qc: 완성본에서 작동하는가)
+- **사용자 자료 가져오기**: `python story.py import <파일> [--title]`(.md .txt .csv .xlsx .json) → `user_sections`에 붙어 이후 작품의 `00_스토리분석.md`·회의 맥락에 들어간다. 여러 작품 공통 내용만, `story.py remove <제목>`으로 뺀다
+
+## v0.4.6-beta (2026-12-06) — Antigravity 실행자 (Kling 생성·영상 1차 QC) *(funny-volta 브랜치에서는 v0.4.2)*
+사용자 PC의 Google Antigravity(Kling AI MCP 연결)에 Kling 생성과 영상 1차 검수를 맡긴다. Antigravity는 데스크톱 프로그램이라 파이프라인이 직접 부르지 못해 파일로 주고받는다.
+- **`antigravity.py`** (`enable`·`disable`·`status`): PC마다 켜고 끈다(`local_settings.json`, git 제외 · 환경 변수 `STORY_FACTORY_ANTIGRAVITY`가 우선).
+  켜지 않은 PC에서는 예전처럼 기존 에이전트가 맡는다 (Kling 생성: 세션 Claude + MCP, 영상 1차 QC: llm 배분대로 MiniMax·Gemini·Claude)
+- **Kling 생성**: MCP 작업 중 service가 kling인 것(기본 배정: 핵심 컷 영상)을 `media/antigravity/kling_<단계>.md|json` 지시서로 넘기고 멈춤.
+  같은 단계의 다른 서비스 작업(Higgsfield·Runway)은 세션 Claude가 그대로. 크레딧 확인·기록은 같은 `credits.py` 절차, 유료 결제 금지
+- **영상 1차 QC**: 큐레이션 루프의 영상 1차 QC를 `media/antigravity/video_qc.md` 지시서(프레임 3장·기준 이미지·샷 의도·체크리스트)로 넘기고,
+  Antigravity가 `media/review_video.json`에 `by: "antigravity"`로 판정. retake는 MiniMax·Gemini 1차 판정처럼 Claude가 확정(크레딧이 드는 결정)
+- **Antigravity 작업 공간 파일**: `.agents/rules/story-factory.md`(작품 폴더 밖 금지·결제 금지·프롬프트 그대로·스스로 재생성 금지),
+  워크플로 `.agents/workflows/kling-generate.md`(`/kling-generate`), `.agents/workflows/video-qc.md`(`/video-qc`)
+
+## v0.4.5-beta (2026-12-06) — 시네마틱 사전 (Cinematique 3단 프로덕션 파이프라인) *(funny-volta 브랜치에서는 v0.4.1)*
+사용자가 정리한 시트 'Cinematique 3단 프로덕션 파이프라인 정리'를 library로 옮기고 부서별로 연결했다.
+이미지 프롬프트와 영상 프롬프트를 어떻게 나눠야 하는지에 대한 규칙이 없어서, 영상에 외형·조명을 다시 써 얼굴·배경이 흔들리거나 다축 무빙이 섞이는 문제가 있었다.
+- **`library/cinematique.json`** + **`cine.py`**: 기법 150개(CW·LT·CP·ED·ST·FX·GS), 렌즈 12(LNS), 필름 스톡 5(FS), LUT 39, 카메라 78(CAM),
+  3단 파이프라인(S1 키프레임·S2 모션·S3 편집), Kling 5블록(KB1~5), 편집 규칙(EDT-01~04), 품질 게이트 10개(CHK), 용어 규칙, S1/S2/S3 예시.
+  시트를 고치면 `python cine.py import <xlsx>`로 다시 변환. 6단계 전에 `00_시네마틱사전.md`로 작품 폴더에 복사, 회의 맥락에는 요약(규칙 + 코드 목록)
+- **생성 프롬프트 3단 분리** (`media.build_prompt`·`_motion_prompt`, MCP 작업도 같은 함수):
+  콘티(S1)는 image_prompt의 시간·동작 구절을 빼고 룩 바이블(카메라·렌즈·필름·화면비)을 붙인다. 첫 프레임이 있는 영상(S2)은 동작·무빙만 — 조명·스타일·외형 재서술을 뺐다
+  (예전에는 외형 묘사 600자를 덧붙였음). 영상 프롬프트 끝에 0.5초 정지 문구(편집 핸들). 숫자만 쓴 'NNmm'은 'NNmm lens'로(필름은 'shot on 35mm film').
+  `media_config.json` cine(i2v_motion_only·end_hold·look_in_image·lut_dir)로 끌 수 있다
+- **샷 리스트**: 최상위 `look_bible`(camera·lens·film_stock·lut·aspect·codes — 작품 전체 잠금), 컷마다 `techniques`(기법 코드 2~5개), 규칙 (17)~(20)
+- **장르 가이드**: 장르마다 추천 코드(장르 룩 GS·LUT·필름 스톡·렌즈·조명 LT·구도 CP)
+- **역할**: 감독(ST 정보 공개), 작가(Show, Don't Tell·모티프), 카메라(룩 바이블·S1/S2 분리·1축 무빙·끝 정지·렌즈/필름 표기), 조명(LT 코드·광량비·색온도·KB5 S1 잠금),
+  미술(CP·FX·GS·FS·LUT), 조연출(EDT-01 뼈대·기법 코드), 편집(EDT-02~04, J/L컷 12~24프레임, 끝 정지 구간은 핸들), 음향(룸톤 연속), 생성 기술감독(Kling 5블록). 6단계 발언 지시에도 반영
+- **시네마틱 점검** (`cine.py lint`, 애니매틱 단계 자동, 크레딧 없음 → 25_시네마틱점검.md): S1 동작 어휘, 다축 무빙, 35mm 표기, 룩 바이블, 기법 코드, 씬 내 조명 문구 불일치
+- **품질 게이트 실측** (`cine.py gates`, 컬러 매칭 뒤 자동 → 26_품질게이트.md): 클립 끝 0.5초 정지(CHK-CLP-01), 같은 씬 흑레벨 일치(CHK-COL-02).
+  최종 컷 검수가 CHK 10개를 코드별 PASS/FAIL/NA로 판정(13_최종컷검수.md '품질 게이트')
+- **편집안**: 입력표에 기법 열, J컷 선행 12~24프레임, ED 코드 연결 의도, 끝 정지 구간을 핸들로 잘라 쓰기
+- **마스터 LUT**: 룩 바이블의 LUT 코드와 같은 이름의 `.cube`가 `media/luts/`나 `library/luts/`에 있으면 마스터링에 하나만 적용(EDT-04). 파일이 없으면 예전처럼 장르 룩
+- 제작 보드 문서 25·26, 문서(meeting·shotlist·production·README·library) 갱신
+
 ## v0.4.4-beta (2026-12-06) — 보드: 같은 단계의 PD 결정 절이 덮어써지던 문제
 - **문제**: `00_결정사항.md`에서 같은 단계로 묶이는 절(예: '1화 리메이크 편집 v1'과 '업스케일 견적')이 여럿이면
   모두 같은 문서 ID(`<보드ID>~d~00~<단계>`)로 올라가, 마지막 절만 남고 batches.json에 같은 문서가 두 번 들어가 보드 batch 쓰기가 거부될 수 있었다.

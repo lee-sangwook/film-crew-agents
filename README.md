@@ -37,6 +37,44 @@ python main.py "..." --dry-run                         # API 없이 흐름만 �
 장소 `floor_plan`·`reverse_angle`(리버스 앵글 기준 이미지), 음악 큐 `hit_points`가 추가됐습니다. 기획안에는 품질 기준·리텐션 가설·오프닝 2안이 들어가고
 최종 컷 검수가 그 지점을 평가합니다(립싱크 항목 포함). 납품 폴더에 대사·음악·효과(D/M/E) 스템이 함께 나갑니다.
 
+### 🛰️ Antigravity 실행자 (v0.4.6, `antigravity.py`)
+Antigravity(Kling AI MCP 연결)가 설치된 PC에서 **Kling 생성**과 **영상 1차 QC**를 맡깁니다. 그 PC에서 한 번만:
+
+```
+python antigravity.py enable            # 두 역할 모두 (하나만: --roles kling 또는 --roles video_qc)
+```
+
+파이프라인이 해당 단계에서 지시서(`output/<작품>/media/antigravity/`)를 만들고 멈추면, Antigravity에서 이 저장소를 열고 `/kling-generate` 또는 `/video-qc`를 실행한 뒤
+`python pipeline.py --out <작품>`을 다시 실행합니다. 켜지 않은 PC(다른 PC)에서는 기존 에이전트가 그대로 맡습니다. 끄기: `python antigravity.py disable`.
+Antigravity가 읽는 규칙·워크플로: `.agents/rules/story-factory.md`, `.agents/workflows/`. 재생성(retake) 확정은 Claude가 합니다.
+
+### 🎞️ 시네마틱 사전 (v0.4.5, `cine.py`, `library/cinematique.json`)
+Cinematique 3단 프로덕션 파이프라인: **S1 키프레임 고정**(구도·조명·질감 — 콘티) → **S2 비디오 모션**(1축 무빙·단일 동작·끝 0.5초 정지 — 영상) → **S3 시퀀스 편집**(축·J/L컷·단일 LUT).
+기법 150개(CW·LT·CP·ED·ST·FX·GS)와 렌즈·필름 스톡·LUT·카메라를 코드로 고르고, 샷 리스트에 룩 바이블(`look_bible`)과 컷별 기법 코드(`techniques`)를 남깁니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `python cine.py show [코드\|접두어]` | 코드 조회 (예: `show LT045`, `show LUT`) |
+| `python cine.py export <폴더>` | `00_시네마틱사전.md` (6단계 전 자동) |
+| `python cine.py lint <폴더>` | 샷 리스트 점검 → `25_시네마틱점검.md` (애니매틱 때 자동) |
+| `python cine.py gates <폴더>` | 끝 0.5초 정지·흑레벨 실측 → `26_품질게이트.md` (컬러 매칭 뒤 자동) |
+| `python cine.py import <xlsx>` | 원본 시트를 고쳤을 때 library로 다시 변환 |
+
+### 📖 스토리 분석 (v0.4.7, `story.py`, `library/story_analysis.json`)
+작가·감독·PD가 이야기를 Cinematique 스토리텔링 기법 **ST110~ST121**(정보 지연·복선과 회수·Show, Don't Tell·긴장 고조·병치·인물 궤적·주관 시선·극적 아이러니·모티프·템포 급변·공간 지리·감정적 여운)과
+스토리 분석 체크리스트 **SA-01~10**으로 분석합니다. 트리트먼트·시나리오 끝의 `## 스토리 장치` 표(ST 코드·심는 씬·회수 씬)가 6단계 샷 리스트의 컷 `techniques`까지 이어지고, 애니매틱 때 자동으로 점검합니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `python story.py export <폴더>` | `00_스토리분석.md` (1단계 회의 시작 때 자동) |
+| `python story.py show` | 회의 맥락에 들어가는 요약 |
+| `python story.py check <폴더>` | 스토리 장치표 ↔ 샷 리스트 점검(회수 없는 복선, 회수가 심기보다 앞, ST 코드 없는 컷) → `27_스토리점검.md` (애니매틱 때 자동) |
+| `python story.py import <파일> [--title 제목]` | 따로 정리한 스토리 분석 자료(.md .txt .csv .xlsx .json — 여러 작품 공통 내용만)를 라이브러리에 붙임 → 이후 작품의 `00_스토리분석.md`와 회의 맥락에 들어감 |
+| `python story.py remove <제목>` | 붙인 자료 빼기 |
+
+콘티 프롬프트에서는 동작 어휘를 빼고 룩 바이블을 붙이며, 첫 프레임이 있는 영상 프롬프트에는 움직임만 남깁니다(`media_config.json` `cine`).
+LUT `.cube` 파일을 `library/luts/LUT-03.cube`처럼 두면 룩 바이블의 LUT가 마스터링에 쓰입니다.
+
 ### 🎬 장르 가이드 (`genres.py`, `library/genres.json`)
 1차 기획 회의가 끝나면 기획안의 장르로 `00_장르가이드.md`를 만듭니다 (바꾸기: `python genres.py set <폴더> thriller --secondary short_vertical`).
 장르 12종(시네마틱·드라마·로맨스·스릴러·호러·코미디·액션·SF·판타지·누아르·다큐·숏폼 세로)마다 카메라(샷·무빙·렌즈·앵글·구도)·조명(스타일·대비·색온도·셋업)·
