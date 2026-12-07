@@ -1,5 +1,11 @@
 # 변경 기록
 
+## v0.5.3-beta (2026-12-07) — ShotState 전달과 우선순위 락 (에이전트 설계 PR 3)
+- 컷 끝 상태 필드 `exit_screen_dir`·`exit_gaze`(카메라)·`key_light_side`(조명)·`prop_state`(미술) — 다음 씬에는 앞 컷의 이 값만 넘김, 안 불린 씬은 코드가 이어 씀
+- `priority.py`: 인물 고정 자산·시퀀스 연속성(키 라이트 방향·좌우 위치·이동 방향)을 어기는 패치는 `override_reason` 없으면 거부, 컬러 스크립트 반대 색 어휘는 경고
+  — 생성 뒤 `sequence.py`가 잡던 연속성 오류 일부를 생성 전에 막음
+- 패치 형식에 `override_reason`, `tests/test_priority.py` — `design/PR3_결과.md`
+
 ## v0.5.2-beta (2026-12-07) — 생성 전 거부권 게이트 (에이전트 설계 PR 4, '생성 전 차단 우선' 결정으로 PR 3보다 먼저)
 - 6단계 잠금 직전: 음향 `audio_replace`(설명 컷을 화면 밖 소리 + 리액션 컷으로 — 핵심 컷·씬의 유일한 컷·리액션 컷 없음은 거절),
   생성 기술감독 `split`(복합 동작 컷을 2~3개 단일 동작 컷으로, 뒤 조각은 이어 생성)·`usable_window`, 남은 복합 동작 컷은 코드가 `skip_video`로 막음(크레딧 0) → `06_생성전게이트.md`

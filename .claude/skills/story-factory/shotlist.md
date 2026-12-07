@@ -32,6 +32,10 @@
 작가 `dialogue`(비트로) · 감독 `performance`·`emotion`·`techniques`·`style_prompt` · 카메라 감독 컷 만들기·`camera`·`blocking`·`start_frame`·`end_frame`·`continuity`·프롬프트·`look_bible` ·
 편집감독 `duration_sec`·`chain_from_previous` · 조명 `lighting` · 음악 `music_cue` · 음향 `sfx`·인물 `voice` · 미술 소품·`palette`·`color_script`·`onscreen_text`·`negative_prompt` ·
 캐스팅 인물 · 로케이션 장소 · PD `tier` · 생성 기술감독 프롬프트 점검·`split`·`usable_window` · 음향 `audio_replace` · 조연출 순서·`skip_video`. 다른 역할 소유 필드를 바꾸면 거부된다.
+**컷 끝 상태(ShotState, PR 3)**: `exit_screen_dir`·`exit_gaze`(카메라 감독), `key_light_side`(조명감독 — 같은 조명 셋업 안에서 고정, 안 불린 씬은 앞 씬 값),
+`prop_state`(미술 — 기본값은 작가 scene_facts). 다음 씬에는 앞 컷의 이 값만 넘긴다.
+**우선순위 락**: 인물 고정 요소(머리색·나이대, 정의된 attributes 재정의)와 시퀀스 연속성(같은 셋업의 키 라이트 방향, 앞 컷과 좌우 위치·이동 방향)을
+어기는 패치는 그 op의 `override_reason`(연출 이유)이 없으면 거부된다. 컬러 스크립트와 반대인 색 온도 어휘는 경고만. `priority.py`.
 `usable_window` = 생성 클립에서 쓸 구간 [시작초, 끝초] — `edit.py` 편집안의 `in_sec` 기본값(음향 스파팅도 이 값을 따른다). `gate_block` = 잠금 때 복합 동작으로 생성이 막힌 사유(고친 뒤 지우고 다시 잠금).
 
 ## 품질 규칙
