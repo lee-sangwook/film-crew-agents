@@ -35,7 +35,11 @@ KINDS = ["opening", "discussion", "moderator", "decision", "deliverable", "shotl
          # 프로덕션·포스트·QC·배급: *_first = 1차 검토(대량), 나머지는 결정
          "review_first", "review", "consistency_first", "video_qc_first", "pd_credit",
          "final_first", "final_decision", "compliance_first", "compliance_decision",
-         "metadata", "translate", "retake_prompt", "sequence_first"]
+         "metadata", "translate", "retake_prompt", "sequence_first",
+         # v0.3.0 편집감독: 애니매틱 리뷰(감독·편집, 영상 전) · 편집안(쓸 구간·전환·J/L컷)
+         "animatic_review", "edit_plan",
+         # v0.4.0 핵심 컷 멀티 테이크 선택 (감독)
+         "take_select"]
 
 
 class MinimaxUnavailable(RuntimeError):
@@ -311,19 +315,36 @@ def decide(draft: dict, question: str, schema: dict, kind: str, out: Path | None
     return structured(content + (extra or []), schema, kind, out, stage, role="pd")
 
 
-def looks_bad(text: str) -> str:
-    """MiniMax 출력의 흔한 문제(빈 응답, 중국어 섞임, 영어 단어 과다 섞임)를 잡는다. 문제가 없으면 ''."""
+def mixed_language(text: str) -> dict:
+    """MiniMax 출력에 섞인 외국어 양: 한자/중국어 글자 수와 (괄호·코드 밖) 영어 단어 수."""
+    t = text.strip()
+    han = len(re.findall(r"[\u4e00-\u9fff]", t))
+    latin = len(re.findall(r"(?<![A-Za-z])[A-Za-z]{3,}(?![A-Za-z])", re.sub(r"`[^`]*`|\([^)]*\)", "", t)))
+    return {"han": han, "latin": latin, "hangul": len(re.findall(r"[\uac00-\ud7a3]", t))}
+
+
+def looks_bad(text: str, out: Path | None = None) -> str:
+    """MiniMax 출력을 버려야 하는 문제를 잡는다. 문제가 없으면 ''.
+    빈 응답은 항상 버린다. 외국어 섞임은 정책 llm.minimax.quality.mixed_language가 "reject"일 때만 버리고,
+    기본("accept")은 받아서 기록한 뒤 PD 결정·최종 문서(Claude)에서 한글로 정리한다(영어 원어 작품은 영어 섞임이 정상)."""
     t = text.strip()
     if len(t) < 20:
         return "빈 응답"
-    han = len(re.findall(r"[\u4e00-\u9fff]", t))
-    if han > max(3, len(t) * 0.01):
-        return f"한자/중국어 {han}자"
-    hangul = len(re.findall(r"[\uac00-\ud7a3]", t))
-    latin_words = re.findall(r"(?<![A-Za-z])[A-Za-z]{3,}(?![A-Za-z])", re.sub(r"`[^`]*`|\([^)]*\)", "", t))
-    if hangul > 200 and len(latin_words) > hangul / 25:
-        return f"영어 단어 과다 {len(latin_words)}개"
+    q = policy(out).get("minimax", {}).get("quality", {})
+    if q.get("mixed_language", "accept") != "reject":
+        return ""
+    m = mixed_language(t)
+    if m["han"] > max(3, len(t) * 0.01):
+        return f"한자/중국어 {m['han']}자"
+    if m["hangul"] > 200 and m["latin"] > m["hangul"] / 25:
+        return f"영어 단어 과다 {m['latin']}개"
     return ""
+
+
+def mixed_note(text: str) -> str:
+    """받아들인 MiniMax 출력에 붙일 표시 (한자가 섞였을 때만 — 영어는 작품 언어라 표시하지 않음)."""
+    m = mixed_language(text)
+    return f"(MiniMax 원문 · 한자 {m['han']}자 섞임 — PD 결정·최종 문서에서 한글로 정리)" if m["han"] > 3 else ""
 
 
 # ---------- 회의 (구독 세션용) ----------
@@ -332,7 +353,13 @@ def _context(out: Path, limit: int = 60000) -> str:
     if len(log) > limit:  # 개요는 남기고 최근 기록 위주로
         head = log.split("\n## ", 2)
         log = "\n## ".join(head[:2])[:4000] + "\n\n…(앞부분 생략)…\n\n" + log[-(limit - 4000):]
-    return "## 지금까지의 회의록 (개요 포함)\n" + log
+    import cine
+    import genres
+    g = genres.guide_text(out)
+    c = cine.guide_text(out)  # v0.4.5 시네마틱 사전 요약 (6단계부터)
+    import story
+    st = story.guide_text(out)  # v0.4.7 스토리 분석 요약 (1단계부터)
+    return (g + "\n\n" if g else "") + (st + "\n\n" if st else "") + (c + "\n\n" if c else "") + "## 지금까지의 회의록 (개요 포함)\n" + log
 
 
 def _append_log(out: Path, phase: str, role: str, kind: str, text: str, model: str) -> None:
@@ -358,9 +385,12 @@ def turn(out: Path, phase: str, role: str, instruction: str, doc: str | None = N
     text = chat(SYSTEM_PROMPT, _context(out) + "\n\n" + turn_prompt(role, instruction), out=out,
                 meta={"kind": "deliverable" if doc else "discussion", "phase": phase, "role": role},
                 max_tokens=16000 if doc else 3000, dry_run=dry_run)
-    bad = "" if dry_run else looks_bad(text)
+    bad = "" if dry_run else looks_bad(text, out)
     if bad:  # 기록하지 않고 Claude로 넘긴다
         raise MinimaxUnavailable(f"출력 품질 문제({bad}) — 이 발언은 Claude로 다시 받으세요")
+    note = "" if dry_run else mixed_note(text)
+    if note:  # 받아서 기록하되, 회의록에 정리 대상이라고 표시
+        text = f"{text}\n\n_{note}_"
     _append_log(out, phase, role, kind, text, "minimax")
     if doc:
         (out / doc).write_text(text, encoding="utf-8")

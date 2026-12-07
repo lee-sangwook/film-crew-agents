@@ -225,10 +225,14 @@
     ]
   },
   "llm": {
-    "_note": "PD의 LLM 배분. Claude는 구독 세션(서브에이전트)·API 키 모두 가능, MiniMax는 M Plan 키(sk-cp-, 구매 크레딧 차감)로만. 선택자 형식 kind:phase:role ('*'·생략 = 전체). kind: 기획 opening, discussion, moderator, decision, deliverable, shotlist / 제작~배급 review_first, review, consistency_first, video_qc_first, pd_credit, sound_plan, final_first, final_decision, compliance_first, compliance_decision, metadata, translate",
+    "_note": "PD의 LLM 배분. Claude는 구독 세션(서브에이전트)·API 키 모두 가능, MiniMax는 M Plan 키(sk-cp-, 구매 크레딧 차감)로만. 선택자 형식 kind:phase:role ('*'·생략 = 전체). kind: 기획 opening, discussion, moderator, decision, deliverable, shotlist / 제작~배급 review_first, review, consistency_first, video_qc_first, pd_credit, sound_plan, final_first, final_decision, compliance_first, compliance_decision, metadata, translate, animatic_review, edit_plan, take_select",
     "pd_mode": "decision",
     "minimax": {
       "enabled": true,
+      "quality": {
+        "mixed_language": "accept",
+        "_mixed_language": "accept(기본): 영어·한자가 섞인 MiniMax 출력도 받아 회의록에 기록하고(한자는 표시), PD 결정·최종 문서(Claude)에서 한글로 정리한다. reject: 예전처럼 버리고 Claude로 다시 받는다. 빈 응답은 항상 버린다."
+      },
       "plan_confirmed": true,
       "_plan_confirmed": "M Plan 키(sk-cp-)는 플랜 할당량→구매 크레딧(2026-11-29 기준 25,000) 순으로만 차감되고 종량제 잔액을 쓰지 않는다. 종량제 키(잔액 $0, 자동 충전 Off)로 바뀌면 1008로 거절되어 Claude로 넘어간다. 구독(Subscribe)·추가 구매(Add more)는 하지 않는다.",
       "base_url": "https://api.minimax.io/anthropic",
@@ -273,7 +277,7 @@
     },
     "modes": {
       "decision": {
-        "_desc": "기본: 핵심 결정만 Claude. 기획 — 단계별 PD 결정·시나리오 최종고·샷 리스트. 프로덕션~배급 — 재생성 확정(review), PD 크레딧 판단, 최종 컷 재생성 결정, 컴플라이언스 판정. 그 밖의 발언·초안·1차 검수(이미지 포함)·사운드 플랜·메타데이터·다국어 자막은 MiniMax",
+        "_desc": "기본: 핵심 결정만 Claude. 기획 — 단계별 PD 결정·시나리오 최종고·샷 리스트. 프로덕션~배급 — 재생성 확정(review), PD 크레딧 판단, 최종 컷 재생성 결정, 컴플라이언스 판정. 그 밖의 발언·초안·1차 검수(이미지 포함)·사운드 플랜·메타데이터·다국어 자막은 MiniMax · v0.3.0: 애니매틱 리뷰·편집안도 Claude (작품 리듬을 정하는 결정) · v0.4.0: 핵심 컷 테이크 선택도 Claude",
         "default": "minimax",
         "claude": [
           "decision",
@@ -282,7 +286,10 @@
           "review",
           "pd_credit",
           "final_decision",
-          "compliance_decision"
+          "compliance_decision",
+          "animatic_review",
+          "edit_plan",
+          "take_select"
         ]
       },
       "save": {
@@ -311,7 +318,10 @@
           "pd_credit",
           "review",
           "shotlist",
-          "sound_plan"
+          "sound_plan",
+          "animatic_review",
+          "edit_plan",
+          "take_select"
         ]
       },
       "quality": {

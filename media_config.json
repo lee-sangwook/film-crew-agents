@@ -158,7 +158,20 @@
     "burn_subtitles": true,
     "font": "Noto Sans KR",
     "font_size": 22,
-    "lut": ""
+    "lut": "",
+    "grain": 0,
+    "trim_head_sec": 0.3,
+    "tail_sec": 0.6,
+    "start_fade_sec": 0.5,
+    "end_fade_sec": 1.5,
+    "grade": {
+      "enabled": true,
+      "strength": 0.8,
+      "max_gain": 1.25,
+      "max_offset": 40,
+      "flag_delta": 25
+    },
+    "genre_look": 0.5
   },
   "pipeline": {
     "budget_usd": 30,
@@ -178,7 +191,9 @@
     "ambience_loop_sec": 20,
     "duck_music_ratio": 8,
     "duck_ambience_ratio": 3,
-    "crossfade_sec": 1.0
+    "crossfade_sec": 1.0,
+    "ambience_prelap_sec": 0.8,
+    "spot_window_sec": 0.75
   },
   "curation": {
     "_note": "큐레이션 루프(curate.py): 컷당 최대 시도, 영상 파일럿 컷 수, 묶음 크기",
@@ -187,5 +202,19 @@
     "pilot_video_key": 1,
     "batch_video": 6,
     "batch_images": 12
+  },
+  "takes": {
+    "_note": "핵심 컷 멀티 테이크 (v0.4.0). key_takes = 컷당 총 테이크 수(1 = 끔). 2 이상이면 추가 생성 크레딧이 들어 PD·사용자 승인 대상",
+    "key_takes": 1,
+    "max_shots": 4,
+    "tier": "key"
+  },
+  "cine": {
+    "_note": "Cinematique 3단 규칙 (v0.4.5, cine.py). i2v_motion_only: 첫 프레임이 있는 영상 프롬프트에 외형·조명을 다시 쓰지 않는다. end_hold: 영상 프롬프트 끝에 0.5초 정지 문구. look_in_image: 룩 바이블(카메라·렌즈·필름)을 콘티 프롬프트에 붙인다. lut_dir: LUT 코드 이름의 .cube 파일을 두는 곳 (예: library/luts/LUT-03.cube)",
+    "i2v_motion_only": true,
+    "end_hold": true,
+    "end_hold_text": "the movement eases out and the camera holds still for the final 0.5 seconds",
+    "look_in_image": true,
+    "lut_dir": "library/luts"
   }
 }

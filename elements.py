@@ -91,6 +91,12 @@ def element_schema(kind: str) -> dict:
     }
     if kind == "character":
         props["voice"] = {"type": "string", "description": "목소리 설정 (한국어): 나이, 음색, 속도, 말버릇"}
+    if kind == "location":  # v0.4.0 로케이션 디렉터: 평면도·카메라 위치(180도 축의 근거)와 역방향 기준 이미지
+        props["floor_plan"] = {"type": "string", "description": (
+            "평면도 (영어): 위에서 본 배치를 방위로 — 문·창·랜드마크가 어느 벽(north/south/east/west)에 있는지, "
+            "인물이 주로 서는 자리, 이름 붙인 카메라 위치(예: 'A: south wall facing north (main), B: north side facing south (reverse)')")}
+        props["reverse_angle"] = {"type": "boolean", "description": (
+            "숏/리버스 숏(마주 보는 대화 등)이 있어 반대 방향 기준 이미지가 필요하면 true — 리버스 컷의 배경이 일치하도록")}
     return {"type": "array", "items": _obj(props, list(props))}
 
 
@@ -151,6 +157,16 @@ def references(shotlist: dict) -> list[tuple[str, str, dict, dict | None]]:
             variants = el.get(SPEC[kind]["variants_key"], []) or [None]
             for v in variants:
                 out.append((ref_name(kind, el, v), kind, el, v))
+    # v0.4.0 리버스 앵글 기준 이미지 (로케이션 디렉터가 reverse_angle=true로 정한 장소)
+    for el in elements_of(shotlist, "location"):
+        if el.get("reverse_angle"):
+            out.append((f"{SPEC['location']['prefix']}_{el['name']}__reverse", "location", el,
+                        {"id": "reverse", "scenes": [], "_extra": True, "_reverse": True}))
+    # v0.4.0 표정 시트 (casting.py expressions로 지정한 인물만 — 크레딧 추가). 변형과 짝이 없어 콘티 참조·일관성 비교에는 쓰지 않는다
+    chars = {c["name"]: c for c in elements_of(shotlist, "character")}
+    for n in shotlist.get("expression_sheets", []):
+        if n in chars:
+            out.append((f"expr_{n}", "character", chars[n], {"id": "expressions", "scenes": [], "_extra": True, "_expression": True}))
     return out
 
 
@@ -181,6 +197,8 @@ def element_book(shotlist: dict) -> str:
             lines += [f"### {el['name']}", el.get("summary", ""), ""]
             if kind == "character" and el.get("voice"):
                 lines += [f"- 목소리: {el['voice']}"]
+            if kind == "location" and el.get("floor_plan"):
+                lines += [f"- 평면도·카메라 위치: {el['floor_plan']}"] + (["- 리버스 앵글 기준 이미지: 만듦"] if el.get("reverse_angle") else [])
             lines += [f"- 등장 컷 ({len(shots)}): {', '.join(shots) if shots else '없음'}", "",
                       "| 고정 요소 | 내용 |", "|---|---|"]
             attrs = el.get("attributes") or {}

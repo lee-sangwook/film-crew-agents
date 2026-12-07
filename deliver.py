@@ -268,6 +268,30 @@ def _sha256(p: Path) -> str:
     return h.hexdigest()
 
 
+def dme_stems(out: Path) -> dict[str, Path]:
+    """v0.4.0 음향 감독: 사운드 스템을 방송·배급 관례대로 대사(D)·음악(M)·효과(E = 배경음 + 효과음) 세 개로 묶는다."""
+    src = out / "media" / "sound" / "stems"
+    dst = out / "media" / "deliver" / "stems"
+    if not (src / "dialogue.wav").exists():
+        return {}
+    dst.mkdir(parents=True, exist_ok=True)
+    res = {}
+    shutil.copy2(src / "dialogue.wav", dst / "D_dialogue.wav")
+    res["D 대사"] = dst / "D_dialogue.wav"
+    if (src / "music.wav").exists():
+        shutil.copy2(src / "music.wav", dst / "M_music.wav")
+        res["M 음악"] = dst / "M_music.wav"
+    fx = [p for p in (src / "ambience.wav", src / "sfx.wav") if p.exists()]
+    if len(fx) == 1:
+        shutil.copy2(fx[0], dst / "E_effects.wav")
+    elif fx:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *sum((["-i", str(p)] for p in fx), []),
+                        "-filter_complex", f"amix=inputs={len(fx)}:normalize=0:duration=longest", str(dst / "E_effects.wav")], check=False)
+    if (dst / "E_effects.wav").exists():
+        res["E 효과(배경음+효과음)"] = dst / "E_effects.wav"
+    return res
+
+
 def deliver(out: Path) -> Path:
     m = out / "media"
     dd = m / "deliver"
@@ -292,6 +316,7 @@ def deliver(out: Path) -> Path:
             if i == 1:
                 thumbs.append(thumbnail(out, Path(frames[label]), meta.get("thumbnail_text", ""), 1080, 1920, "thumbnail_1_9x16.jpg"))
     subs = localize(out, meta)
+    stems = dme_stems(out)
     meta_out = {k: v for k, v in meta.items() if not k.startswith("_")}
     meta_out["disclosure"] = disclosure
     (dd / "metadata.json").write_text(json.dumps(meta_out, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -301,6 +326,9 @@ def deliver(out: Path) -> Path:
     lines = ["# 배급 패키지", "", f"폴더: `media/deliver/`", "", "## 영상", "| 형식 | 플랫폼 | 파일 |", "|---|---|---|"]
     for key, p in outputs.items():
         lines.append(f"| {key} | {', '.join(FORMATS[key][2])} | `{p.relative_to(out)}` |")
+    if stems:
+        lines += ["", "## 사운드 스템 (D/M/E — 재더빙·현지화·재믹스용, 길이·시작점 동일)",
+                  *[f"- {k}: `{p.relative_to(out)}`" for k, p in stems.items()]]
     lines += ["", "## 썸네일", *[f"- `{t.relative_to(out)}`" for t in thumbs], "",
               "## 메타데이터", f"- 제목: {meta.get('title_ko', '')}", f"- Title: {meta.get('title_en', '')}",
               f"- 태그: {', '.join(meta.get('tags', []))}", f"- 숏폼 캡션: {meta.get('short_caption_ko', '')}",

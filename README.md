@@ -1,7 +1,7 @@
 # 제작진 멀티 에이전트 (Film Crew Agents)
 
-PD · 작가 · 감독 · 조연출 · 카메라 감독 · 조명감독 · 음향 감독 · 캐스팅 디렉터 · 로케이션 디렉터 · 미술감독,
-이렇게 10명의 Claude 에이전트가 회의하면서 **기획안 → 트리트먼트 → 제작 검토 → 시나리오 → 최종 기획안**을 만듭니다.
+PD · 작가 · 감독 · 조연출 · 카메라 감독 · 조명감독 · 음향 감독 · 음악감독 · 편집감독 · 생성 기술감독 · 캐스팅 디렉터 · 로케이션 디렉터 · 미술감독,
+이렇게 13명의 Claude 에이전트가 회의하면서 **기획안 → 트리트먼트 → 제작 검토 → 시나리오 → 최종 기획안**을 만듭니다.
 
 ## 설치 · 실행
 ```bash
@@ -18,12 +18,69 @@ python main.py "..." --dry-run                         # API 없이 흐름만 �
 |---|---|---|---|
 | 1차 기획 회의 | PD → 작가 → 감독 | PD가 지명(최대 4회) | `01_기획안_v1.md` (PD) |
 | 스토리·캐릭터 | 작가 → 감독 → 캐스팅 | 최대 4회 | `02_트리트먼트.md` (작가) |
-| 프리프로덕션 검토 | 조연출 → 로케이션 → 미술 → 카메라 → 조명 → 음향 | 최대 5회 | `03_제작검토노트.md` (조연출) |
+| 프리프로덕션 검토 | 조연출 → 로케이션 → 미술 → 카메라 → 조명 → 음향 → 음악 | 최대 5회 | `03_제작검토노트.md` (조연출) |
 | 시나리오 집필·리딩 | 작가 초고 → 감독 노트 → 조연출 | 최대 3회 | `04_시나리오.md` (작가 수정고) |
 | 최종 확정 | 감독 → 캐스팅 | — | `05_최종기획안.md` (PD) |
-| 비주얼·사운드 개발 | 감독 → 미술 → 카메라 → 조명 → 음향 → 조연출 | 최대 3회 | `06_비주얼사운드_바이블.md` (감독), `06_샷리스트.json` (조연출) |
+| 비주얼·사운드 개발 | 감독 → 캐스팅 → 미술 → 로케이션 → 카메라 → 조명 → 음향 → 음악 → 편집 → 생성 기술 → PD → 조연출 | 최대 3회 | `06_비주얼사운드_바이블.md` (감독), `06_샷리스트.json` (조연출) |
 
 전체 대화는 `회의록.md`에 남습니다.
+
+### 🧰 v0.4.0 부서 도구
+| 도구 | 담당 | 하는 일 |
+|---|---|---|
+| `takes.py plan·generate·select·use` | 조연출·감독·PD | 핵심 컷 멀티 테이크 (`media_config.json` takes.key_takes ≥ 2일 때, 추가 크레딧 승인 후) |
+| `casting.py expressions·audition·pick·voices` | 캐스팅 디렉터 | 표정 시트 기준 이미지, 음성 오디션(사람이 듣고 고름), 작품별 목소리 `media/voices.json` |
+| `colorscript.py` | 미술감독·조명감독 | 콘티/영상 컬러 스크립트 스트립과 팔레트(hex)·씬 계획 색 비교 |
+| `modelnotes.py export·candidates·add` | 생성 기술감독 | 모델별 프롬프트 요령·약점(`library/model_notes.json`), 작품이 끝나면 후보 → 승인된 것만 추가 |
+
+샷 리스트에 `shot_role`(커버리지: 리액션·인서트·컷어웨이), `onscreen_text`(화면 글자 — 생성하지 않고 마스터링에서 합성), `palette`·`color_script`,
+장소 `floor_plan`·`reverse_angle`(리버스 앵글 기준 이미지), 음악 큐 `hit_points`가 추가됐습니다. 기획안에는 품질 기준·리텐션 가설·오프닝 2안이 들어가고
+최종 컷 검수가 그 지점을 평가합니다(립싱크 항목 포함). 납품 폴더에 대사·음악·효과(D/M/E) 스템이 함께 나갑니다.
+
+### 🛰️ Antigravity 실행자 (v0.4.6, `antigravity.py`)
+Antigravity(Kling AI MCP 연결)가 설치된 PC에서 **Kling 생성**과 **영상 1차 QC**를 맡깁니다. 그 PC에서 한 번만:
+
+```
+python antigravity.py enable            # 두 역할 모두 (하나만: --roles kling 또는 --roles video_qc)
+```
+
+파이프라인이 해당 단계에서 지시서(`output/<작품>/media/antigravity/`)를 만들고 멈추면, Antigravity에서 이 저장소를 열고 `/kling-generate` 또는 `/video-qc`를 실행한 뒤
+`python pipeline.py --out <작품>`을 다시 실행합니다. 켜지 않은 PC(다른 PC)에서는 기존 에이전트가 그대로 맡습니다. 끄기: `python antigravity.py disable`.
+Antigravity가 읽는 규칙·워크플로: `.agents/rules/story-factory.md`, `.agents/workflows/`. 재생성(retake) 확정은 Claude가 합니다.
+
+### 🎞️ 시네마틱 사전 (v0.4.5, `cine.py`, `library/cinematique.json`)
+Cinematique 3단 프로덕션 파이프라인: **S1 키프레임 고정**(구도·조명·질감 — 콘티) → **S2 비디오 모션**(1축 무빙·단일 동작·끝 0.5초 정지 — 영상) → **S3 시퀀스 편집**(축·J/L컷·단일 LUT).
+기법 150개(CW·LT·CP·ED·ST·FX·GS)와 렌즈·필름 스톡·LUT·카메라를 코드로 고르고, 샷 리스트에 룩 바이블(`look_bible`)과 컷별 기법 코드(`techniques`)를 남깁니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `python cine.py show [코드\|접두어]` | 코드 조회 (예: `show LT045`, `show LUT`) |
+| `python cine.py export <폴더>` | `00_시네마틱사전.md` (6단계 전 자동) |
+| `python cine.py lint <폴더>` | 샷 리스트 점검 → `25_시네마틱점검.md` (애니매틱 때 자동) |
+| `python cine.py gates <폴더>` | 끝 0.5초 정지·흑레벨 실측 → `26_품질게이트.md` (컬러 매칭 뒤 자동) |
+| `python cine.py import <xlsx>` | 원본 시트를 고쳤을 때 library로 다시 변환 |
+
+### 📖 스토리 분석 (v0.4.7, `story.py`, `library/story_analysis.json`)
+작가·감독·PD가 이야기를 Cinematique 스토리텔링 기법 **ST110~ST121**(정보 지연·복선과 회수·Show, Don't Tell·긴장 고조·병치·인물 궤적·주관 시선·극적 아이러니·모티프·템포 급변·공간 지리·감정적 여운)과
+스토리 분석 체크리스트 **SA-01~10**으로 분석합니다. 트리트먼트·시나리오 끝의 `## 스토리 장치` 표(ST 코드·심는 씬·회수 씬)가 6단계 샷 리스트의 컷 `techniques`까지 이어지고, 애니매틱 때 자동으로 점검합니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `python story.py export <폴더>` | `00_스토리분석.md` (1단계 회의 시작 때 자동) |
+| `python story.py show` | 회의 맥락에 들어가는 요약 |
+| `python story.py check <폴더>` | 스토리 장치표 ↔ 샷 리스트 점검(회수 없는 복선, 회수가 심기보다 앞, ST 코드 없는 컷) → `27_스토리점검.md` (애니매틱 때 자동) |
+| `python story.py import <파일> [--title 제목]` | 따로 정리한 스토리 분석 자료(.md .txt .csv .xlsx .json — 여러 작품 공통 내용만)를 라이브러리에 붙임 → 이후 작품의 `00_스토리분석.md`와 회의 맥락에 들어감 |
+| `python story.py remove <제목>` | 붙인 자료 빼기 |
+
+콘티 프롬프트에서는 동작 어휘를 빼고 룩 바이블을 붙이며, 첫 프레임이 있는 영상 프롬프트에는 움직임만 남깁니다(`media_config.json` `cine`).
+LUT `.cube` 파일을 `library/luts/LUT-03.cube`처럼 두면 룩 바이블의 LUT가 마스터링에 쓰입니다.
+
+### 🎬 장르 가이드 (`genres.py`, `library/genres.json`)
+1차 기획 회의가 끝나면 기획안의 장르로 `00_장르가이드.md`를 만듭니다 (바꾸기: `python genres.py set <폴더> thriller --secondary short_vertical`).
+장르 12종(시네마틱·드라마·로맨스·스릴러·호러·코미디·액션·SF·판타지·누아르·다큐·숏폼 세로)마다 카메라(샷·무빙·렌즈·앵글·구도)·조명(스타일·대비·색온도·셋업)·
+색(팔레트·채도·그레이드)·미술(공간·의상·질감·소품)·음악(편성·템포·화성·침묵)·사운드·편집(평균 컷 길이·전환)·연기·피할 것·네거티브·장르 QC 질문과
+바로 쓰는 영어 프롬프트 어휘가 있습니다. 회의(MiniMax·Claude)·샷 리스트(style/negative)·사운드 플랜·애니매틱 타이밍·편집안·최종 검수가 함께 읽고,
+마스터링에서 주 장르 룩을 아주 약하게(`edit.genre_look` 0.5, 0 = 끔, LUT를 쓰면 생략) 겁니다. 장르는 규칙이 아니라 출발점입니다.
 
 ## 구조
 - `roles.py` — 역할별 프로필: 창작 철학, 전문 기술, 항상 던지는 질문, 고유한 창작 제안, 협업 방식, 하지 말 것. 여기를 고치면 성격이 바뀝니다.
@@ -40,7 +97,7 @@ python main.py "..." --dry-run                         # API 없이 흐름만 �
 
 ## 구독(Pro/Max)으로 실행하기 — Claude Code 버전
 API 키 없이 Claude 구독 사용량 안에서 돌리는 버전입니다.
-- `.claude/agents/crew-*.md` — 역할 10명 (PD·작가·감독은 Opus, 나머지 부서는 Sonnet)
+- `.claude/agents/crew-*.md` — 역할 13명 (PD·작가·감독·미술·편집감독은 Opus, 나머지 부서(음악감독·생성 기술감독 포함)는 Sonnet)
 - `.claude/skills/story-factory/` — **마스터 에이전트**(진입점 하나): `SKILL.md`(상태 → 할 일), `meeting.md`(회의), `shotlist.md`(샷 리스트 형식), `production.md`(생성·QC·납품), `board.md`(제작 보드)
 
 ```bash
@@ -60,9 +117,9 @@ python curate.py status output/내작품                          # 큐레이션
 
 ```
 ① 기획        회의 1~6단계 → 권리 사전 점검
-② 이미지      [기준 이미지] ⟳ → 게이트 → [콘티 묶음] ⟳ → 🎬 시퀀스 검수 → 음성 → 애니매틱
-③ 영상        [파일럿] ⟳ → 게이트 → [묶음] ⟳ …   (일반 컷 → 핵심 컷) → 🎬 시퀀스 검수
-④ 사운드·편집  사운드 트랙 → 러프컷 → 마스터링
+② 이미지      [기준 이미지] ⟳ → 게이트 → [콘티 묶음] ⟳ → 🎬 시퀀스 검수 → 음성 → 애니매틱 → 🎞 애니매틱 리뷰(컷 길이 확정)
+③ 영상        [파일럿] ⟳ → 게이트 → [묶음] ⟳ …   (일반 컷 → 핵심 컷) → 🎬 시퀀스 검수 → (선택) 핵심 컷 멀티 테이크·선택
+④ 편집·색·사운드  편집안(편집감독) → 컬러 매칭·컬러 스크립트 → 러프컷 → 사운드 트랙 → 스파팅 → 마스터링(장르 룩·화면 글자 합성)
 ⑤ QC·납품     최종 컷 검수(재생성 컷은 ③ 루프로) → 기술 QC → 컴플라이언스 → 배급 → 크레딧 리포트
 
 ⟳ 큐레이션 루프 (묶음마다):
@@ -76,7 +133,7 @@ python curate.py status output/내작품                          # 큐레이션
 | ① 기획 | 회의 산출물이 있는 단계는 건너뜀. 돈 쓰기 전에 권리·정책 점검 | 01~06 문서, 샷 리스트, 엘리먼트 북, `12` |
 | ② 이미지 | **기준 이미지(인물·장소·소품)가 모두 통과해야 콘티를 만든다.** 콘티는 통과한 기준 이미지를 참조로 생성 | `media/images/`, `07`, `08`, `15` |
 | ③ 영상 | **파일럿(일반 2컷·핵심 1컷)이 통과해야 나머지를 만든다.** 콘티를 첫 프레임으로 image-to-video, 6컷씩 묶어 QC. 핵심 컷도 같은 루프 | `media/video/`, `08`, `15` |
-| ④ 사운드·편집 | 대사 구간 음악 자동 낮춤, -14 LUFS 정규화, 자막 | `rough_cut.mp4`, `master.mp4` |
+| ④ 편집·색·사운드 | 편집안대로 쓸 구간·전환·J/L컷, 씬별 기준 컷에 컬러 매칭, 효과음을 화면 움직임에 맞춤, 다음 씬 배경음 프리랩, 대사 구간 음악 자동 낮춤, -14 LUFS, 자막 | `17`~`20`, `rough_cut.mp4`, `master.mp4` |
 | ⑤ QC·납품 | 최종 컷 검수의 재생성 결정은 ③ 루프로 돌아감. 기술 QC 실패·컴플라이언스 block이면 멈춤 | `11`~`14`, `media/deliver/` |
 
 ```
@@ -102,7 +159,7 @@ python curate.py status output/내작품                          # 큐레이션
   (`python crosscheck.py script|compliance <폴더>`, 파이프라인은 자동). API 키 로그인이면 과금을 막기 위해 부르지 않는다.
 - 상태: `python llm.py status <폴더>`
 
-단독 실행: `python post.py master|edl|mix <폴더>` · `python qc.py tech|final|compliance <폴더>` · `python deliver.py <폴더>`
+단독 실행: `python edit.py timing|animatic|plan|show <폴더>` · `python grade.py match <폴더>` · `python sound.py spot <폴더>` · `python post.py master|edl|mix <폴더>` · `python qc.py tech|final|compliance <폴더>` · `python deliver.py <폴더>`
 
 ### 🎧 사운드 트랙 (`sound.py`)
 6단계 회의 끝에 음향 감독이 **사운드 플랜**(`06_사운드플랜.md/.json`)을 씁니다: 작품 음악 테마, 음악 큐(M1, M2…: 시작·끝 컷, 서사 기능, 분위기·템포·악기, 페이드), 의도적 침묵 구간, 씬별 배경음, 컷별 효과음(행동 시점 offset).
@@ -111,7 +168,7 @@ python curate.py status output/내작품                          # 큐레이션
 |---|---|---|
 | 음악 | 큐 구간에 깔고 페이드 인/아웃, 짧으면 반복, **대사가 나오면 자동으로 낮춤(더킹)** | `manual_suno`(기본: Suno·MiniMax 웹·ElevenLabs 웹) · `minimax_music`(API, `music-2.5+` 연주곡 — ※2026-08-20 이후 신규 가입 불가) · `elevenlabs_music`(API, 형식 미확인) |
 | 배경음 | 씬 길이만큼 반복, 씬 경계 크로스페이드, 대사 때 살짝 낮춤 → 컷 단절감을 소리로 이어 줌 | `elevenlabs_sfx`(API) · `manual_sfx` |
-| 효과음 | 컷 시작 + offset 시점에 단발로 | `elevenlabs_sfx`(API) · `manual_sfx` |
+| 효과음 | 클립의 offset 시점 → **스파팅**(`sound.py spot`)이 화면 움직임이 시작되는 프레임에 맞추고, 편집에서 잘린 구간을 반영 | `elevenlabs_sfx`(API) · `manual_sfx` |
 
 ```bash
 python sound.py plan|estimate|export|generate|import|mix output/내작품
@@ -220,6 +277,10 @@ python media.py generate output/내작품 --what voice
 | 콘티·영상 검수 | 이미지·영상 프레임 1차 검수, 엘리먼트 일관성 점수 (MiniMax-M3 이미지 이해) | 재생성 후보만 보고 재생성 확정 (크레딧 지출 결정) |
 | PD 크레딧 검토 | — | 단계별 진행·절감안 판단 |
 | 사운드 | 사운드 플랜 (음악 큐·배경음·효과음) | — |
+| 애니매틱 리뷰 (영상 전) | — | 컷 길이·정지 화면·연기 지시 확정 (감독·편집감독) |
+| 편집안 | — | 쓸 구간·전환·J/L컷 (편집감독) |
+| 핵심 컷 멀티 테이크 (`takes.py`, 기본 꺼짐) | 추가 영상 크레딧 (PD·사용자 승인) | 컷당 2~3테이크 → 감독이 선택 (21_테이크선택.md) |
+| 컬러 스크립트 (`colorscript.py`) | — | 콘티·영상 스트립 + 계획 색 대비 (23_컬러스크립트.md) |
 | 최종 시사 | 컷별 1차 평가 | 재생성 제안 컷만 결정 |
 | 컴플라이언스 | 1차 위험 점검 초안 | 판정 확정 (문제가 있을 때, 완성본은 항상) |
 | 배급 | 썸네일 프레임 선택·제목·설명·태그, **다국어 자막·문구** (`subtitle_langs`, 기본 en·ja·zh) | — |
