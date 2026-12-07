@@ -258,9 +258,12 @@ def auto_cut(out: Path, s: dict, still: bool = False) -> dict:
     d = float(s["duration_sec"])
     want = max(d, needed_seconds(out, s))
     L = None if still else clip_seconds(out, s["shot_id"])
-    cin = ED["trim_head_sec"] if L and L - want >= ED["trim_head_sec"] else 0.0
+    uw = s.get("usable_window") if not still else None  # 샷 리스트의 사전 기본값 (생성 기술감독, 6단계 생성 전 게이트)
+    head = float(uw[0]) if uw else ED["trim_head_sec"]
+    cin = head if L and L - want >= head else (max(0.0, L - want) if (uw and L) else 0.0)
+    note = f"usable_window {uw[0]}~{uw[1]}초를 넘음 — 끝 프레임을 늘려 이어 붙임" if uw and len(uw) > 1 and cin + want > float(uw[1]) else ""
     return {"shot_id": s["shot_id"], "in_sec": round(cin, 2), "out_sec": round(cin + want, 2), "transition": "cut",
-            "transition_sec": 0.0, "audio_offset_sec": 0.0, "drop": False, "reason": ""}
+            "transition_sec": 0.0, "audio_offset_sec": 0.0, "drop": False, "reason": note}
 
 
 def auto_plan(out: Path, sl: dict | None = None) -> dict:
