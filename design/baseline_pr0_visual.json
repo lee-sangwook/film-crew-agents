@@ -1,0 +1,75 @@
+{
+  "brief": "[측정용 샘플] 비 오는 밤, 문틈으로 들려오는 통화 소리를 엿듣는 인물 한 명. 1씬, 6컷, 40초 숏폼. 인물 1명·장소 1곳·소품 1개(반쯤 열린 문).",
+  "chars_per_token": 1.6,
+  "mock_output_chars": {
+    "opening": 600,
+    "discussion": 600,
+    "moderator": 120,
+    "decision": 900,
+    "deliverable": 4000
+  },
+  "total": {
+    "calls": 20,
+    "agents_called": 12,
+    "calls_by_role": {
+      "pd": 5,
+      "director": 3,
+      "gaffer": 2,
+      "ad": 2,
+      "casting": 1,
+      "art": 1,
+      "location": 1,
+      "dop": 1,
+      "sound": 1,
+      "composer": 1,
+      "editor": 1,
+      "techsup": 1
+    },
+    "calls_by_kind": {
+      "opening": 12,
+      "moderator": 3,
+      "discussion": 2,
+      "decision": 1,
+      "deliverable": 1,
+      "shotlist": 1
+    },
+    "input_chars": 327746,
+    "input_tokens_est": 204841,
+    "output_tokens_est": 16226,
+    "max_context_tokens_est": 12986,
+    "profile_tokens_est_per_call": 1291
+  },
+  "by_phase": {
+    "visual": {
+      "calls": 20,
+      "agents_called": 12,
+      "calls_by_role": {
+        "pd": 5,
+        "director": 3,
+        "gaffer": 2,
+        "ad": 2,
+        "casting": 1,
+        "art": 1,
+        "location": 1,
+        "dop": 1,
+        "sound": 1,
+        "composer": 1,
+        "editor": 1,
+        "techsup": 1
+      },
+      "calls_by_kind": {
+        "opening": 12,
+        "moderator": 3,
+        "discussion": 2,
+        "decision": 1,
+        "deliverable": 1,
+        "shotlist": 1
+      },
+      "input_chars": 327746,
+      "input_tokens_est": 204841,
+      "output_tokens_est": 16226,
+      "max_context_tokens_est": 12986,
+      "profile_tokens_est_per_call": 1291
+    }
+  }
+}
