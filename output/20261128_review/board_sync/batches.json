@@ -6,14 +6,230 @@
    {
     "op": "set",
     "collection": "sections",
-    "doc_id": "20261128-review~d~auto-assemble~000",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~auto-assemble~000.json"
+    "doc_id": "20261128-review~d~04~000",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~000.json"
    },
    {
     "op": "set",
     "collection": "sections",
-    "doc_id": "20261128-review~d~00~assemble",
-    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~00~assemble.json"
+    "doc_id": "20261128-review~d~04~001",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~001.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~002",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~002.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~003",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~003.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~004",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~004.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~005",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~005.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~006",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~006.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~007",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~007.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~008",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~008.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~009",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~009.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~010",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~010.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~011",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~011.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~012",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~012.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~013",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~013.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~014",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~014.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~015",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~015.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~016",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~016.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~017",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~017.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~018",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~018.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~019",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~019.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~020",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~020.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~021",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~021.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~022",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~022.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~023",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~023.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~04~024",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~04~024.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~25~000",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~25~000.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~25~001",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~25~001.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~27~000",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~27~000.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~27~001",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~27~001.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~x6391d7c4~000",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~x6391d7c4~000.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~x6391d7c4~001",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~x6391d7c4~001.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~x6391d7c4~002",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~x6391d7c4~002.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~x6391d7c4~003",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~x6391d7c4~003.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~x6391d7c4~004",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~x6391d7c4~004.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~x6391d7c4~005",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~x6391d7c4~005.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~xa61242da~000",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xa61242da~000.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~xa61242da~001",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xa61242da~001.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~xa61242da~002",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~xa61242da~002.json"
    },
    {
     "op": "set",
