@@ -1,0 +1,194 @@
+{
+  "brief": "[측정용 샘플] 비 오는 밤, 문틈으로 들려오는 통화 소리를 엿듣는 인물 한 명. 1씬, 6컷, 40초 숏폼. 인물 1명·장소 1곳·소품 1개(반쯤 열린 문).",
+  "scenes": 1,
+  "scene_loop": false,
+  "chars_per_token": 1.6,
+  "mock_output_chars": {
+    "opening": 600,
+    "discussion": 600,
+    "moderator": 120,
+    "decision": 900,
+    "deliverable": 4000
+  },
+  "total": {
+    "calls": 76,
+    "agents_called": 13,
+    "calls_by_role": {
+      "pd": 32,
+      "writer": 8,
+      "director": 7,
+      "ad": 5,
+      "gaffer": 4,
+      "sound": 4,
+      "casting": 3,
+      "editor": 3,
+      "location": 2,
+      "art": 2,
+      "dop": 2,
+      "composer": 2,
+      "techsup": 2
+    },
+    "calls_by_kind": {
+      "opening": 30,
+      "moderator": 19,
+      "discussion": 14,
+      "decision": 6,
+      "deliverable": 6,
+      "shotlist": 1
+    },
+    "input_chars": 3011447,
+    "input_tokens_est": 1882154,
+    "output_tokens_est": 44444,
+    "max_context_tokens_est": 46036,
+    "profile_tokens_est_per_call": 1306
+  },
+  "by_phase": {
+    "concept": {
+      "calls": 12,
+      "agents_called": 5,
+      "calls_by_role": {
+        "pd": 7,
+        "director": 2,
+        "writer": 1,
+        "gaffer": 1,
+        "sound": 1
+      },
+      "calls_by_kind": {
+        "opening": 3,
+        "moderator": 4,
+        "discussion": 3,
+        "decision": 1,
+        "deliverable": 1
+      },
+      "input_chars": 91787,
+      "input_tokens_est": 57367,
+      "output_tokens_est": 5704,
+      "max_context_tokens_est": 4154,
+      "profile_tokens_est_per_call": 1417
+    },
+    "story": {
+      "calls": 12,
+      "agents_called": 5,
+      "calls_by_role": {
+        "pd": 6,
+        "writer": 3,
+        "director": 1,
+        "casting": 1,
+        "editor": 1
+      },
+      "calls_by_kind": {
+        "opening": 3,
+        "moderator": 4,
+        "discussion": 3,
+        "decision": 1,
+        "deliverable": 1
+      },
+      "input_chars": 276918,
+      "input_tokens_est": 173074,
+      "output_tokens_est": 5706,
+      "max_context_tokens_est": 13877,
+      "profile_tokens_est_per_call": 1304
+    },
+    "prepro": {
+      "calls": 18,
+      "agents_called": 10,
+      "calls_by_role": {
+        "pd": 7,
+        "ad": 2,
+        "gaffer": 2,
+        "location": 1,
+        "art": 1,
+        "dop": 1,
+        "sound": 1,
+        "composer": 1,
+        "techsup": 1,
+        "editor": 1
+      },
+      "calls_by_kind": {
+        "opening": 7,
+        "moderator": 5,
+        "discussion": 4,
+        "decision": 1,
+        "deliverable": 1
+      },
+      "input_chars": 611460,
+      "input_tokens_est": 382162,
+      "output_tokens_est": 7722,
+      "max_context_tokens_est": 21503,
+      "profile_tokens_est_per_call": 1266
+    },
+    "script": {
+      "calls": 10,
+      "agents_called": 4,
+      "calls_by_role": {
+        "pd": 5,
+        "writer": 3,
+        "director": 1,
+        "ad": 1
+      },
+      "calls_by_kind": {
+        "opening": 3,
+        "moderator": 3,
+        "discussion": 2,
+        "decision": 1,
+        "deliverable": 1
+      },
+      "input_chars": 439562,
+      "input_tokens_est": 274726,
+      "output_tokens_est": 5228,
+      "max_context_tokens_est": 26682,
+      "profile_tokens_est_per_call": 1301
+    },
+    "final": {
+      "calls": 4,
+      "agents_called": 3,
+      "calls_by_role": {
+        "pd": 2,
+        "director": 1,
+        "casting": 1
+      },
+      "calls_by_kind": {
+        "opening": 2,
+        "decision": 1,
+        "deliverable": 1
+      },
+      "input_chars": 206667,
+      "input_tokens_est": 129167,
+      "output_tokens_est": 3859,
+      "max_context_tokens_est": 30598,
+      "profile_tokens_est_per_call": 1328
+    },
+    "visual": {
+      "calls": 20,
+      "agents_called": 13,
+      "calls_by_role": {
+        "pd": 5,
+        "director": 2,
+        "sound": 2,
+        "ad": 2,
+        "casting": 1,
+        "art": 1,
+        "location": 1,
+        "dop": 1,
+        "gaffer": 1,
+        "composer": 1,
+        "editor": 1,
+        "techsup": 1,
+        "writer": 1
+      },
+      "calls_by_kind": {
+        "opening": 12,
+        "moderator": 3,
+        "discussion": 2,
+        "decision": 1,
+        "deliverable": 1,
+        "shotlist": 1
+      },
+      "input_chars": 1385053,
+      "input_tokens_est": 865658,
+      "output_tokens_est": 16226,
+      "max_context_tokens_est": 46036,
+      "profile_tokens_est_per_call": 1280
+    }
+  }
+}

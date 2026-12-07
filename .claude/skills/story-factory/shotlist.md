@@ -28,6 +28,11 @@
 `start_frame`·`end_frame` = 카메라 감독의 첫·끝 구도(샷 크기, 인물 위치·자세). 콘티 이미지는 start_frame을 그리고(영상의 첫 프레임), end_frame은 다음 컷과 붙는 지점.
 세 필드는 이미지·영상 프롬프트에 자동으로 들어간다 (`media.build_prompt`). 예전 샷 리스트에 없으면 빈 채로 동작.
 
+## 쓰기 권한 (씬 루프, `scene_loop.py`의 OWNERS)
+작가 `dialogue`(비트로) · 감독 `performance`·`emotion`·`techniques`·`style_prompt` · 카메라 감독 컷 만들기·`camera`·`blocking`·`start_frame`·`end_frame`·`continuity`·프롬프트·`look_bible` ·
+편집감독 `duration_sec`·`chain_from_previous` · 조명 `lighting` · 음악 `music_cue` · 음향 `sfx`·인물 `voice` · 미술 소품·`palette`·`color_script`·`onscreen_text`·`negative_prompt` ·
+캐스팅 인물 · 로케이션 장소 · PD `tier` · 생성 기술감독 프롬프트 점검 · 조연출 순서·`skip_video`. 다른 역할 소유 필드를 바꾸면 거부된다.
+
 ## 품질 규칙
 - 한 컷에 행동 하나·무빙 하나. `video_prompt`는 '주체 + 행동 + 무빙'으로 보이는 것만.
 - 씬마다 180도 축을 정하고 좌우 위치·시선·이동 방향을 컷끼리 맞춘다. 같은 크기·각도 컷을 연달아 붙이지 않는다(점프컷).

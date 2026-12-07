@@ -523,6 +523,9 @@ class CrewMeeting:
                     fn(self.out_dir)
                 except Exception as e:
                     print(f"{name} 건너뜀: {e}")
+            import scene_loop
+            if scene_loop.enabled():  # PR 1: 6단계는 씬 하위 루프 (3계층 호출 게이트·필드 쓰기 권한)
+                return self.run_visual_scene_loop(phase)
         for role, instr in phase.opening:
             self._turn(role, instr, long=(phase.key == "script" and role == "writer"), kind="opening")
 
@@ -556,6 +559,68 @@ class CrewMeeting:
             self._log(f"_(음향 감독: 사운드 플랜 — 음악 큐 {len(sp['music_cues'])}개, 배경음 {len(sp['ambience'])}개, "
                       f"효과음 {len(sp['sfx'])}개 → 06_사운드플랜.md)_")
 
+        self._human_feedback(phase)
+
+    # ---------- 6단계 씬 하위 루프 (scene_loop.py) ----------
+    def _ops_call(self, role: str, prompt: str) -> tuple[list[dict], str]:
+        """역할 하나의 패치(ops). 회의록 전체 대신 결정 사항·장르 가이드와 이 씬의 상태만 넘긴다."""
+        import scene_loop
+        if self.dry_run:
+            st = scene_loop.load(self.out_dir)
+            ops = scene_loop.mock_ops(st, role)
+            return ops, json.dumps({"ops": ops, "note": "모의"}, ensure_ascii=False)
+        dec = (self.out_dir / "00_결정사항.md").read_text(encoding="utf-8")[-6000:] if (self.out_dir / "00_결정사항.md").exists() else ""
+        import genres
+        g = genres.guide_text(self.out_dir)
+        ctx = "## 프로젝트 개요\n" + self.brief[:3000] + ("\n\n## PD 결정 사항 (최근)\n" + dec if dec else "") + ("\n\n" + g if g else "")
+        text = ctx + "\n\n" + turn_prompt(role, prompt)
+        if llm.route("shotlist", "visual", role, self.out_dir) == "minimax":  # 예전 샷 리스트와 같은 배분 (decision 모드 = Claude)
+            try:
+                d = llm.chat_json(SYSTEM_PROMPT, text, scene_loop.OPS_SCHEMA, out=self.out_dir,
+                                  meta={"kind": "scene_ops", "phase": "visual", "role": role}, max_tokens=8000)
+                self._last_llm = "minimax"
+                return d.get("ops", []), json.dumps(d, ensure_ascii=False)
+            except llm.MinimaxUnavailable as e:
+                print(f"  ⚠ MiniMax 사용 불가 → Claude로: {e}")
+        resp = self.client.beta.messages.create(
+            model=MODEL, max_tokens=16000, betas=BETAS, fallbacks="default", system=SYSTEM_PROMPT,
+            output_config={"effort": self.discussion_effort, "format": {"type": "json_schema", "schema": scene_loop.OPS_SCHEMA}},
+            messages=[{"role": "user", "content": text}])
+        self._last_llm = "claude"
+        if resp.stop_reason != "end_turn":
+            print(f"  ⚠ {ROLES[role]['name']} 패치가 완료되지 않음 ({resp.stop_reason}) — 빈 패치로 진행")
+            return [], ""
+        raw = next(b.text for b in resp.content if b.type == "text")
+        return json.loads(raw).get("ops", []), raw
+
+    def run_visual_scene_loop(self, phase: Phase) -> None:
+        """6단계: 씬마다 코어 4명 + 게이트가 깨운 조건부 역할, 끝에 잠금 직전 역할 → 샷 리스트 잠금 → PD 결정(그대로) → 바이블."""
+        import scene_loop
+        st = scene_loop.init(self.out_dir)
+        print(f"\n\033[1m▶ 씬 루프 시작: 씬 {len(st['scenes'])}개\033[0m")
+        while not scene_loop.next_step(st).get("done"):
+            step = scene_loop.next_step(st)
+            role = step["role"]
+            prompt = scene_loop.prompt_for(self.out_dir, st, role)
+            print(f"  · {'씬 ' + str(step['scene']) if step['scene'] else '잠금 직전'} {ROLES[role]['name']} ({step['kind']})")
+            ops, raw = self._ops_call(role, prompt)
+            n, rej = scene_loop.apply_ops(st, role, ops)
+            scene_loop.record_call(st, role, prompt, raw, n, len(rej))
+            for r in rej:
+                print(f"    ✗ 권한 밖 변경 거부: {r['op']['field']} — {r['reason']}")
+            scene_loop.advance(st, role)
+            scene_loop.save(self.out_dir, st)
+        data = scene_loop.lock(self.out_dir, st)
+        (self.out_dir / "06_엘리먼트북.md").write_text(element_book(data), encoding="utf-8")
+        self._log(f"_(씬 루프: {scene_loop.status(st).splitlines()[0]} → 06_샷리스트.json)_")
+        self._decide(phase)
+        role, filename, instr = phase.deliverable
+        instr += " 06_샷리스트.json(씬 루프 결과)과 'PD 결정 사항'을 그대로 반영한다."
+        doc = self._turn(role, instr, long=True, kind="deliverable")
+        (self.out_dir / filename).write_text(doc, encoding="utf-8")
+        import sound
+        sp = sound.plan(self.out_dir, dry_run=self.dry_run)
+        self._log(f"_(음향 감독: 사운드 플랜 — 음악 큐 {len(sp['music_cues'])}개, 배경음 {len(sp['ambience'])}개, 효과음 {len(sp['sfx'])}개)_")
         self._human_feedback(phase)
 
     def build_shotlist(self) -> dict:

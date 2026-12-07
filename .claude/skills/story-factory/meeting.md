@@ -44,6 +44,18 @@ PD는 리텐션 가설 지점마다 ST 코드(SA-02), 작가·감독은 2·4단�
 기법 150개·렌즈·필름 스톡·LUT·카메라 코드와 영어 템플릿). 카메라·조명·미술·편집·생성 기술감독이 코드로 기법을 고르고, 룩 바이블(카메라·렌즈·필름·LUT·화면비)을 이 단계에서 잠근다.
 장르 가이드의 '시네마틱 사전 추천 코드'가 출발점.
 
+**6단계는 씬 하위 루프** (`scene_loop.py`, AGENT_DESIGN_PLAN PR 1 — `media_config.json`의 `meeting.scene_loop`가 false면 위 표의 예전 방식):
+회의록 전체 대신 씬마다 이번 씬의 시나리오 조각과 현재 상태만 넘기고, 역할은 자기 필드만 패치한다.
+씬마다 코어 4명(작가 → 카메라 감독 → 감독 → 편집감독) + 게이트가 깨운 조건부 역할(새 인물 = 캐스팅, 새 장소 = 로케이션,
+새 소품·소품 상태 = 미술, 조명 셋업 변화 = 조명, 음악 진입·퇴장 = 음악감독, 첫·마지막·정점 씬 = PD의 tier 의견). 바뀐 것이 없는 씬은 코어 4명뿐이고
+조명 문구·음악 큐는 앞 씬에서 이어진다. 모든 씬이 끝나면 잠금 직전 음향(sfx·목소리) → 생성 기술감독(프롬프트) → 조연출(컷 수·순서).
+1. `python scene_loop.py init <폴더>`
+2. `python scene_loop.py next <폴더>` → `{role, scene, kind, prompt}`. crew-<role>에게 결과 폴더 경로와 prompt를 주고 OPS JSON만 받아
+   `<폴더>/media/scene_loop/ops.json`에 저장 → `python scene_loop.py apply <폴더> --role <role> --ops <폴더>/media/scene_loop/ops.json`
+   (권한 밖 변경은 거부되고 기록된다). `{"done": true}`가 나올 때까지 반복. 현황 `python scene_loop.py status <폴더>`.
+3. `python scene_loop.py lock <폴더>` → `06_샷리스트.json` → `python media.py export <폴더>`
+4. PD 핵심 결정(그대로) → `06_비주얼사운드_바이블.md`(감독, 샷 리스트를 반영) → `python sound.py plan <폴더>`
+
 4단계 산출물 직후(선택): `python crosscheck.py script <폴더>` — 종료 코드 4면 건너뜀(Codex 꺼짐). 결과가 있으면 crew-pd가 반영할 것만 골라 4단계 '수정 지시'에 덧붙인다.
 6단계 끝: `python sound.py plan <폴더>` (사운드 플랜 — 음향 감독·음악감독), `python media.py export <폴더>` (엘리먼트 북).
 선택(크레딧이 들어 사용자·PD 승인 후): 주요 인물 표정 시트 `python casting.py expressions <폴더> <인물,…>`, 음성 오디션 `python casting.py audition <폴더> --candidates <id,…>` → 사람이 듣고 `casting.py pick`.
