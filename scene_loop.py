@@ -58,7 +58,13 @@ SHOT_OWNERS: dict[str, set[str]] = {
     "split": {"techsup"},          # 복합 동작 컷 나누기: [{summary, video_prompt, duration_sec}, ...] 2~3개
     "usable_window": {"techsup"},  # 생성 클립에서 쓸 구간 [시작초, 끝초] → edit.py in_sec 기본값
     "audio_replace": {"sound"},    # 소리로 대신할 설명 컷: {cover: 리액션 컷 shot_id, offscreen_sfx, reason}
+    # PR 3 ShotState (컷 끝 상태 — 다음 컷·다음 씬에는 이것만 넘긴다)
+    "exit_screen_dir": {"dop"},    # left_to_right|right_to_left|toward_camera|away|static
+    "exit_gaze": {"dop"},          # camera_left|camera_right|camera|down|up|offscreen_left|offscreen_right
+    "key_light_side": {"gaffer"},  # left|right|front|back|top (같은 조명 셋업 안에서 고정)
+    "prop_state": {"art"},         # {소품 이름: 상태} (기본값은 작가 scene_facts)
 }
+SHOT_STATE_FIELDS = ("exit_screen_dir", "exit_gaze", "key_light_side", "prop_state", "usable_window")
 ELEMENT_OWNERS = {"characters": "casting", "locations": "location", "props": "art"}
 ELEMENT_FIELD_OVERRIDE = {("characters", "voice"): "sound"}
 TOP_OWNERS = {"style_prompt": {"director"}, "look_bible": {"dop"}, "palette": {"art"}, "color_script": {"art"},
@@ -80,8 +86,9 @@ OPS_SCHEMA = {
                 "id": {"type": "string", "description": "shot: shot_id (새 컷이면 새 id) / element: '<characters|locations|props>:<이름>' / top·scene: 빈 문자열"},
                 "field": {"type": "string"},
                 "value": {"type": "string", "description": "값을 JSON으로 인코딩한 문자열 (문자열 값도 따옴표 포함)"},
+                "override_reason": {"type": "string", "description": "인물 고정 요소·시퀀스 연속성(축·광원 방향)을 일부러 깨는 경우의 연출 이유. 아니면 빈 문자열"},
             },
-            "required": ["target", "id", "field", "value"], "additionalProperties": False}},
+            "required": ["target", "id", "field", "value", "override_reason"], "additionalProperties": False}},
         "note": {"type": "string", "description": "결정 이유 한두 문장 (한국어)"},
     },
     "required": ["ops", "note"], "additionalProperties": False,
@@ -97,12 +104,15 @@ ROLE_TASK = {
                 "floor_plan에 방위 기준 배치와 이름 붙인 카메라 위치.",
     "art": "새 소품·소품 상태 변화만 정의하고(id='props:<이름>', field=attributes·summary·states), 작품 팔레트가 없으면 palette·color_script(target=top), "
            "화면 속 글자가 있는 컷은 onscreen_text.",
-    "gaffer": "조명 셋업이 바뀐 이 씬의 lighting 문구를 이 씬의 모든 컷에 같은 문장으로 쓴다(셋업 → 키 라이트 광원·방향 → 질 → 색온도 → 대비비 → 보조광 → 분위기).",
+    "gaffer": "조명 셋업이 바뀐 이 씬의 lighting 문구를 이 씬의 모든 컷에 같은 문장으로 쓴다(셋업 → 키 라이트 광원·방향 → 질 → 색온도 → 대비비 → 보조광 → 분위기). "
+              "컷마다 key_light_side(left|right|front|back|top) — 같은 셋업 안에서는 하나로 고정.",
     "composer": "음악이 들어오거나 나가는 이 씬의 컷에 music_cue(큐 이름·진입/퇴장 방식·히트 포인트)를 쓴다.",
     "pd": "이 씬 컷들의 tier(key|general)만 정한다 — 크레딧을 집중할 컷(첫 3초·감정 정점·마지막)만 key, 나머지 general.",
     "dop": "이 씬을 컷으로 나눈다: 새 컷마다 shot_id(S<씬>_<번호 2자리>), summary, shot_role(establishing|main|reaction|insert|cutaway), beats(이 컷이 다루는 beat_id 목록), "
            "characters, location, props, camera(샷 크기·렌즈·앵글·무빙 하나), blocking(화면 좌우 위치·시선·이동 방향·축), start_frame, end_frame, "
-           "image_prompt(S1 정적 구도), video_prompt(S2 단일 동작+1축 무빙, 끝 0.5초 정지). 씬 첫 컷은 설정 컷. 대사 씬에는 reaction·insert 컷 하나 이상.",
+           "image_prompt(S1 정적 구도), video_prompt(S2 단일 동작+1축 무빙, 끝 0.5초 정지), 컷 끝 상태 exit_screen_dir(left_to_right|right_to_left|toward_camera|away|static)·"
+           "exit_gaze(camera_left|camera_right|camera|down|up|offscreen_left|offscreen_right). 씬 첫 컷은 설정 컷. 대사 씬에는 reaction·insert 컷 하나 이상. "
+           "앞 컷의 끝 상태(좌우 위치·이동 방향)를 이어 받는다 — 축을 일부러 넘으면 blocking에 'crosses the axis on purpose: 이유'.",
     "director": "이 씬 컷마다 performance(시작 상태 → 행동 동사 → 끝 상태, 미세 표정)와 emotion(한국어 한 단어), techniques(ST·ED 코드)를 쓴다. 첫 씬이면 style_prompt(target=top)도.",
     "editor": "이 씬 컷마다 duration_sec(대사·동작보다 1~2초 길게)와 chain_from_previous(같은 동작이 그대로 이어지는 컷만 true)를 쓴다.",
     "sound": "모든 컷의 sfx와 인물 목소리(id='characters:<이름>', field=voice)를 쓴다. 생성 전 거부권: 상황을 '설명'만 하는 컷 중 "
@@ -224,6 +234,17 @@ def _carry(st: dict, scene: dict, called: list[str]) -> None:
     for s in shots:
         if not s.get("lighting") and st["carry"]["lighting"].get(setup):
             s["lighting"] = st["carry"]["lighting"][setup]
+    keys = st["carry"].setdefault("key_light_side", {})
+    side = next((s["key_light_side"] for s in shots if s.get("key_light_side")), "")
+    if side and setup not in keys:
+        keys[setup] = side
+    for s in shots:
+        if not s.get("key_light_side") and keys.get(setup):
+            s["key_light_side"] = keys[setup]
+    states = {p["name"]: p.get("state", "") for p in f.get("props", []) if isinstance(p, dict) and p.get("name")}
+    for s in shots:  # 소품 상태 기본값 = 작가의 scene_facts (미술이 컷별로 다르게 쓴 값은 그대로)
+        if states and not s.get("prop_state"):
+            s["prop_state"] = {n: v for n, v in states.items() if not s.get("props") or n in s["props"]} or dict(states)
     if "composer" in called:
         cue = next((s["music_cue"] for s in shots if s.get("music_cue")), "")
         st["carry"]["music_cue"] = cue if f.get("music") != "exit" else ""
@@ -267,11 +288,22 @@ def apply_ops(st: dict, role: str, ops: list[dict]) -> tuple[int, list[dict]]:
     applied, rejected = 0, []
     for op in ops:
         why = _owner_ok(role, op, st, scene)
+        value = None
         if not why:
             try:
                 value = json.loads(op["value"])
             except (json.JSONDecodeError, TypeError):
                 why = "value가 JSON이 아님"
+        if not why:  # 우선순위 락 (PR 3): 1 인물 고정·2 시퀀스 연속성은 거부, 3 컬러 스크립트는 경고
+            import priority
+            reason = (op.get("override_reason") or "").strip()
+            for level, msg in priority.conflicts(st, role, op, value):
+                tag = f"우선순위 {level}({priority.LEVEL[level]}): {msg}"
+                if level in priority.BLOCK_LEVELS and not reason:
+                    why = tag
+                    break
+                (st.setdefault("overrides", []) if level in priority.BLOCK_LEVELS else st.setdefault("warnings", [])).append(
+                    {"role": role, "scene": scene["scene"] if scene else None, "op": op, "msg": tag, "override_reason": reason})
         if why:
             rejected.append({"role": role, "scene": scene["scene"] if scene else None, "op": op, "reason": why})
             continue
@@ -362,7 +394,8 @@ def prompt_for(out: Path, st: dict, role: str) -> str:
     sl = st["shotlist"]
     els = {k: [e["name"] for e in sl[k]] for k in ("characters", "locations", "props")}
     parts = [f"[6단계 샷 설계 — {ROLES[role]['name']}] {ROLE_TASK[role]}",
-             "출력: OPS_SCHEMA의 JSON(ops 목록 + note). 자기 소유 필드만 쓴다 — 다른 필드는 거부된다.",
+             "출력: OPS_SCHEMA의 JSON(ops 목록 + note). 자기 소유 필드만 쓴다 — 다른 필드는 거부된다. "
+             "인물 고정 요소·키 라이트 방향·좌우 위치·이동 방향을 일부러 깨면 그 op의 override_reason에 연출 이유를 쓴다(없으면 거부).",
              f"이미 정의된 엘리먼트: {json.dumps(els, ensure_ascii=False)}",
              "작품 결정·바이블은 `00_결정사항.md`, `06_비주얼사운드_바이블.md`(있으면)와 00_ 가이드 문서를 참고한다."]
     if scene:
@@ -374,16 +407,19 @@ def prompt_for(out: Path, st: dict, role: str) -> str:
         if shots:
             parts.append("## 이 씬의 컷 (현재 상태)\n" + json.dumps(shots, ensure_ascii=False))
         prev = scene_shots(st, st["scenes"][st["i"] - 1]["scene"]) if st["i"] > 0 else []
-        if prev:  # 앞 씬은 마지막 컷만 (PR 3에서 ShotState 종료값으로 구조화)
-            p = prev[-1]
-            parts.append("## 앞 씬 마지막 컷\n" + json.dumps({k: p.get(k) for k in ("shot_id", "blocking", "end_frame", "lighting", "props")},
-                                                        ensure_ascii=False))
+        if prev:  # 앞 씬은 회의록·컷 전체가 아니라 마지막 컷의 끝 상태(ShotState)만
+            parts.append("## 앞 컷 끝 상태 (ShotState)\n" + json.dumps(shot_state(prev[-1]), ensure_ascii=False))
     else:
         parts.append("## 전체 컷 (잠금 직전)\n" + json.dumps(sl["shots"], ensure_ascii=False))
         if role == "techsup":
             fl = st.get("gate", {}).get("flagged", {})
             parts.append("## 복합 동작 후보 (cine.compound_action)\n" + (json.dumps(fl, ensure_ascii=False) if fl else "없음"))
     return "\n\n".join(parts)
+
+
+def shot_state(s: dict) -> dict:
+    """컷 경계 상태 — 다음 컷에 넘기는 유일한 값 (AGENT_DESIGN_PLAN 데이터 계약 2)."""
+    return {"shot_id": s.get("shot_id"), **{k: s.get(k) for k in SHOT_STATE_FIELDS if s.get(k) not in (None, "", {}, [])}}
 
 
 def record_call(st: dict, role: str, prompt: str, out_text: str, applied: int, rejected: int) -> None:
@@ -563,13 +599,15 @@ def mock_ops(st: dict, role: str) -> list[dict]:
             for f, v in (("summary", "설정" if k == 1 else "반응"), ("shot_role", "establishing" if k == 1 else "reaction"),
                          ("beats", [f"b{k}"]), ("characters", facts.get("characters", [])), ("location", facts.get("location", "")),
                          ("camera", "wide, 35mm lens, eye level, locked-off" if k == 1 else "close-up, 85mm lens, slow push-in"),
-                         ("blocking", "screen-left facing right"), ("end_frame", "holds on face"),
+                         ("blocking", "MINA screen-left facing right"), ("end_frame", "holds on face"),
+                         ("exit_screen_dir", "static"), ("exit_gaze", "camera_right"),
                          ("image_prompt", "hallway at night"),
                          ("video_prompt", "slow dolly in as she picks up the phone and glances at the door" if (k == 2 and "[복합]" in scene["text"])
                           else "she turns her head, slow push-in, holds still for the final 0.5 seconds")):
                 ops.append({"target": "shot", "id": sid, "field": f, "value": j(v)})
     elif role == "gaffer":
-        ops += [{"target": "shot", "id": s["shot_id"], "field": "lighting", "value": j(f"{tod} practical key from left, warm 3200K")} for s in scene_shots(st, n)]
+        ops += [{"target": "shot", "id": s["shot_id"], "field": f, "value": j(v)} for s in scene_shots(st, n)
+                for f, v in (("lighting", f"{tod} practical key from left, warm 3200K"), ("key_light_side", "left"))]
     elif role == "composer":
         sh = scene_shots(st, n)
         if sh:
