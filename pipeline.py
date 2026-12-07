@@ -696,6 +696,12 @@ title_ko, title_en, description_ko(AI 생성 고지 포함), tags, short_caption
         dlv.deliver(self.out)
 
     def report(self) -> None:
+        try:  # 에이전트 설계 지표 4종 (metrics.py) — 작품 끝 스냅샷
+            import metrics
+            metrics.snapshot(self.out, "파이프라인 끝")
+            (self.out / "17_설계지표.md").write_text(metrics.report(self.out) + "\n", encoding="utf-8")
+        except Exception as e:
+            print(f"  (설계 지표 건너뜀: {e})")
         p = pdbudget.report(self.out, self.shotlist, self.budget)
         try:  # v0.4.0 작품이 끝날 때 모델 노트 후보 (library 추가는 사용자 승인 후 modelnotes.py add)
             import modelnotes

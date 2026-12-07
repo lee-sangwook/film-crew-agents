@@ -71,6 +71,7 @@ DOCS = {
     "13_최종컷검수.md": ("13", "final_review", False), "14_배급패키지.md": ("14", "deliver", False),
     "15_큐레이션현황.md": ("15", "qc", False),
     "06_생성전게이트.md": ("06-gate", "visual", False),
+    "17_설계지표.md": ("17", "report", False),
     "16_시퀀스검수.md": ("16", "qc", False),
     "17_애니매틱리뷰.md": ("17", "voice", False), "18_편집안.md": ("18", "assemble", False),
     "19_사운드스파팅.md": ("19", "sound", False), "20_컬러매칭.md": ("20", "assemble", False),

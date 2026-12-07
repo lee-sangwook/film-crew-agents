@@ -581,6 +581,7 @@ class CrewMeeting:
         ctx = "## 프로젝트 개요\n" + self.brief[:3000] + ("\n\n## PD 결정 사항 (최근)\n" + dec if dec else "") + ("\n\n" + g if g else "")
         st_now = scene_loop.load(self.out_dir)
         text = ctx + "\n\n" + turn_prompt(role, prompt, lead=scene_loop.is_lead(st_now, role))
+        self._last_in_chars = len(SYSTEM_PROMPT) + len(text)
         if llm.route("shotlist", "visual", role, self.out_dir) == "minimax":  # 예전 샷 리스트와 같은 배분 (decision 모드 = Claude)
             try:
                 d = llm.chat_json(SYSTEM_PROMPT, text, scene_loop.OPS_SCHEMA, out=self.out_dir,
@@ -610,15 +611,21 @@ class CrewMeeting:
             role = step["role"]
             prompt = scene_loop.prompt_for(self.out_dir, st, role)
             print(f"  · {'씬 ' + str(step['scene']) if step['scene'] else '잠금 직전'} {ROLES[role]['name']} ({step['kind']})")
+            import time
+            t0 = time.monotonic()
+            self._last_in_chars = None
             ops, raw = self._ops_call(role, prompt)
+            dt = None if self.dry_run else time.monotonic() - t0
             n, rej = scene_loop.apply_ops(st, role, ops)
-            scene_loop.record_call(st, role, prompt, raw, n, len(rej))
+            scene_loop.record_call(st, role, prompt, raw, n, len(rej), in_total=self._last_in_chars, latency=dt)
             for r in rej:
                 print(f"    ✗ 권한 밖 변경 거부: {r['op']['field']} — {r['reason']}")
             scene_loop.advance(st, role)
             scene_loop.save(self.out_dir, st)
         data = scene_loop.lock(self.out_dir, st)
         (self.out_dir / "06_엘리먼트북.md").write_text(element_book(data), encoding="utf-8")
+        import metrics
+        metrics.snapshot(self.out_dir, "6단계 잠금")
         self._log(f"_(씬 루프: {scene_loop.status(st).splitlines()[0]} → 06_샷리스트.json)_")
         self._decide(phase)
         role, filename, instr = phase.deliverable
