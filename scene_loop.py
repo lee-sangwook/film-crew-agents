@@ -69,7 +69,22 @@ ELEMENT_OWNERS = {"characters": "casting", "locations": "location", "props": "ar
 ELEMENT_FIELD_OVERRIDE = {("characters", "voice"): "sound"}
 TOP_OWNERS = {"style_prompt": {"director"}, "look_bible": {"dop"}, "palette": {"art"}, "color_script": {"art"},
               "negative_prompt": {"art", "techsup"}}
-SCENE_OWNERS = {"scene_facts": {"writer"}, "beats": {"writer"}}
+SCENE_OWNERS = {"scene_facts": {"writer"}, "beats": {"writer"}, "scene_bias": {"director"}, "beat_direction": {"director"}}
+LEAD_ROLES = CORE + CONDITIONAL + ["sound"]  # 씬을 주도할 수 있는 역할 (PR 2 SceneBias)
+
+# 금지 기본값 (SceneBias.forbidden_defaults의 code) — 코드가 이 씬의 컷에서 찾아 human_review로 넘긴다 (취향 영역이라 막지 않음)
+FORBIDDEN_RULES: dict[str, tuple[str, object]] = {
+    "wide_exposition": ("상황 설명용 와이드·설정 컷", lambda s: s.get("shot_role") in ("establishing", "insert", "cutaway")
+                        and bool(re.search(r"\b(?:extreme )?wide\b|establishing", (s.get("camera") or "").lower()))),
+    "reverse_per_line": ("대사마다 리버스 샷", None),  # 씬 단위 검사 (아래)
+    "follow_pan": ("인물을 따라가는 팬·트래킹", lambda s: bool(re.search(r"\b(pan|pans|panning|tracking|follow(?:s|ing)?)\b", (s.get("camera", "") + " " + s.get("video_prompt", "")).lower()))),
+    "handheld": ("핸드헬드", lambda s: "handheld" in (s.get("camera", "") + s.get("video_prompt", "")).lower()),
+    "slow_motion": ("슬로 모션", lambda s: bool(re.search(r"slow[- ]?mo(?:tion)?", (s.get("video_prompt") or "").lower()))),
+    "insert_shot": ("인서트 컷", lambda s: s.get("shot_role") == "insert"),
+    "close_up": ("클로즈업", lambda s: bool(re.search(r"\b(?:extreme )?close[- ]?up\b", (s.get("camera") or "").lower()))),
+    "dutch_angle": ("더치 앵글", lambda s: "dutch" in (s.get("camera") or "").lower()),
+    "music": ("음악 큐", lambda s: bool(s.get("music_cue"))),
+}
 
 SHOT_DEFAULTS = {"summary": "", "tier": "general", "duration_sec": 6, "characters": [], "location": "", "props": [],
                  "emotion": "", "camera": "", "lighting": "", "continuity": "", "blocking": "", "performance": "",
@@ -113,7 +128,13 @@ ROLE_TASK = {
            "image_prompt(S1 정적 구도), video_prompt(S2 단일 동작+1축 무빙, 끝 0.5초 정지), 컷 끝 상태 exit_screen_dir(left_to_right|right_to_left|toward_camera|away|static)·"
            "exit_gaze(camera_left|camera_right|camera|down|up|offscreen_left|offscreen_right). 씬 첫 컷은 설정 컷. 대사 씬에는 reaction·insert 컷 하나 이상. "
            "앞 컷의 끝 상태(좌우 위치·이동 방향)를 이어 받는다 — 축을 일부러 넘으면 blocking에 'crosses the axis on purpose: 이유'.",
-    "director": "이 씬 컷마다 performance(시작 상태 → 행동 동사 → 끝 상태, 미세 표정)와 emotion(한국어 한 단어), techniques(ST·ED 코드)를 쓴다. 첫 씬이면 style_prompt(target=top)도.",
+    "director": "작가의 비트를 보고 이 씬의 주도 편향과 비트별 디렉션을 정한다(컷은 아직 없다 — 카메라 감독이 이 결정을 보고 컷을 나눈다). "
+                "(1) target=scene, field=scene_bias = {lead_voice: 이 씬을 주도할 역할 키(writer|director|dop|editor|casting|location|art|gaffer|composer|pd|sound), "
+                "subordinate_rule: 나머지가 지킬 한 문장(예: '카메라는 인물을 따라 패닝하지 않고 문틈 고정 프레임을 유지한다'), "
+                "forbidden_defaults: [{code, note}] — 이 씬에서 쓰지 않을 무난한 기본값 (code: " + ", ".join("{}={}".format(k, v[0]) for k, v in FORBIDDEN_RULES.items()) + ")}. "
+                "무난한 커버리지로 수렴하지 않게 씬마다 하나를 앞세운다. "
+                "(2) field=beat_direction = [{beat_id, performance(시작 상태 → 행동 동사 → 끝 상태, 미세 표정), emotion(한국어 한 단어), techniques(ST·ED 코드)}] "
+                "— 비트를 맡은 컷에 그대로 들어간다. 첫 씬이면 style_prompt(target=top)도.",
     "editor": "이 씬 컷마다 duration_sec(대사·동작보다 1~2초 길게)와 chain_from_previous(같은 동작이 그대로 이어지는 컷만 true)를 쓴다.",
     "sound": "모든 컷의 sfx와 인물 목소리(id='characters:<이름>', field=voice)를 쓴다. 생성 전 거부권: 상황을 '설명'만 하는 컷 중 "
              "화면 밖 소리 + 같은 씬의 리액션 컷으로 대신할 수 있는 컷에 audio_replace = {cover: 리액션 컷 shot_id, offscreen_sfx: 들려줄 소리(영어), reason}. "
@@ -294,6 +315,11 @@ def apply_ops(st: dict, role: str, ops: list[dict]) -> tuple[int, list[dict]]:
                 value = json.loads(op["value"])
             except (json.JSONDecodeError, TypeError):
                 why = "value가 JSON이 아님"
+        if not why and op["target"] == "scene" and op["field"] == "scene_bias":
+            if not isinstance(value, dict) or value.get("lead_voice") not in LEAD_ROLES:
+                why = f"scene_bias.lead_voice는 {', '.join(LEAD_ROLES)} 중 하나"
+            elif not isinstance(value.get("forbidden_defaults", []), list):
+                why = "forbidden_defaults는 목록"
         if not why:  # 우선순위 락 (PR 3): 1 인물 고정·2 시퀀스 연속성은 거부, 3 컬러 스크립트는 경고
             import priority
             reason = (op.get("override_reason") or "").strip()
@@ -351,7 +377,8 @@ def next_step(st: dict) -> dict:
     """다음에 부를 역할. {"done": True}면 잠글 차례."""
     if st["phase"] == "scenes":
         scene = cur_scene(st)
-        return {"role": st["queue"][0], "scene": scene["scene"], "kind": _kind(st["queue"][0])}
+        r = st["queue"][0]
+        return {"role": r, "scene": scene["scene"], "kind": "lead" if r in VETO else _kind(r), "lead": is_lead(st, r)}
     if st["phase"] == "veto" and st["queue"]:
         return {"role": st["queue"][0], "scene": None, "kind": "veto"}
     return {"done": True}
@@ -361,20 +388,78 @@ def _kind(role: str) -> str:
     return "core" if role in CORE else "conditional" if role in CONDITIONAL else "veto"
 
 
+def lead_of(st: dict, scene: dict) -> str:
+    b = st["scene_data"].get(str(scene["scene"]), {}).get("scene_bias") or {}
+    return b.get("lead_voice") if b.get("lead_voice") in LEAD_ROLES else "director"
+
+
+def is_lead(st: dict, role: str) -> bool:
+    """이 씬의 주도 역할인가. 주도 편향이 아직 없으면(작가·감독 차례) 모두 주도로 본다."""
+    scene = cur_scene(st)
+    if scene is None or not (st["scene_data"].get(str(scene["scene"]), {}).get("scene_bias")):
+        return True
+    return lead_of(st, scene) == role
+
+
+def _fill_direction(st: dict, scene: dict) -> None:
+    """감독의 비트별 디렉션을 그 비트를 맡은 컷에 넣는다 (performance·emotion·techniques는 감독 소유 — 코드가 옮길 뿐, 이미 쓴 값은 그대로)."""
+    bd = {b.get("beat_id"): b for b in st["scene_data"].get(str(scene["scene"]), {}).get("beat_direction", []) or []}
+    for s in scene_shots(st, scene["scene"]):
+        b = next((bd[x] for x in s.get("beats", []) if x in bd), None)
+        if not b:
+            continue
+        for f in ("performance", "emotion"):
+            if not s.get(f) and b.get(f):
+                s[f] = b[f]
+        if b.get("techniques"):
+            s["techniques"] = list(dict.fromkeys((s.get("techniques") or []) + list(b["techniques"])))
+
+
+def check_forbidden(st: dict, scene: dict) -> list[str]:
+    """SceneBias.forbidden_defaults에 걸린 컷을 찾아 human_review로 넘긴다 (취향 영역 — 생성은 막지 않음)."""
+    b = st["scene_data"].get(str(scene["scene"]), {}).get("scene_bias") or {}
+    shots = scene_shots(st, scene["scene"])
+    hits = []
+    for fd in b.get("forbidden_defaults") or []:
+        code = fd.get("code") if isinstance(fd, dict) else str(fd)
+        label, test = FORBIDDEN_RULES.get(code, (None, None))
+        if label is None:
+            continue
+        if code == "reverse_per_line":
+            rev = [s for s in shots if "reverse" in (s.get("camera") or "").lower() and s.get("dialogue")]
+            bad = rev if len(rev) >= 2 else []
+        else:
+            bad = [s for s in shots if test(s)]
+        for s in bad:
+            msg = f"금지 기본값 '{label}'({code}) — 주도 {b.get('lead_voice')}: {b.get('subordinate_rule', '')}"
+            s["human_review"] = "; ".join(x for x in (s.get("human_review", ""), msg) if x)
+            hits.append(s["shot_id"])
+            st.setdefault("bias_flags", []).append({"scene": scene["scene"], "shot_id": s["shot_id"], "code": code, "msg": msg})
+    return hits
+
+
 def advance(st: dict, role: str) -> None:
     """방금 끝난 역할 다음 순서를 큐에 정한다."""
     st["queue"].pop(0)
     if st["phase"] == "scenes":
         scene = cur_scene(st)
         if role == "writer":
+            st["queue"] = ["director"]  # 감독이 주도 편향을 먼저 정하고, 컷은 그 뒤에
+        elif role == "director":
             cond = gate(st, scene)
+            lead = lead_of(st, scene)
+            if lead in CONDITIONAL and lead not in cond:
+                cond.append(lead)  # 주도 역할은 이 씬에서 반드시 한 번 말한다
+            cond = [r for r in CONDITIONAL if r in cond]
             st["conditional_by_scene"][str(scene["scene"])] = cond
             # 인물·장소 정의는 컷 만들기 전, 소품·조명·음악·크레딧 배분은 컷이 생긴 뒤 (컷 필드에 써야 하므로)
             before = [r for r in ("casting", "location") if r in cond]
-            after = [r for r in ("art", "gaffer", "composer", "pd") if r in cond]
-            st["queue"] = before + ["dop"] + after + ["director", "editor"]
+            after = [r for r in ("art", "gaffer", "composer", "pd") if r in cond] + (["sound"] if lead == "sound" else [])
+            st["queue"] = before + ["dop"] + after + ["editor"]
         if not st["queue"]:  # 씬 끝
             _fill_dialogue(st, scene)
+            _fill_direction(st, scene)
+            check_forbidden(st, scene)
             _carry(st, scene, st["conditional_by_scene"].get(str(scene["scene"]), []))
             _remember(st, scene)
             st["i"] += 1
@@ -402,7 +487,14 @@ def prompt_for(out: Path, st: dict, role: str) -> str:
         parts.append(f"## 이번 씬 {scene['header']}\n{scene['text']}")
         sd = st["scene_data"].get(str(scene["scene"]), {})
         if sd:
-            parts.append("## 이 씬의 사실·비트\n" + json.dumps(sd, ensure_ascii=False))
+            parts.append("## 이 씬의 사실·비트·디렉션\n" + json.dumps({k: v for k, v in sd.items() if k != "scene_bias"}, ensure_ascii=False))
+        bias = sd.get("scene_bias")
+        if bias:
+            lead = lead_of(st, scene)
+            parts.insert(1, "## 씬 주도 편향 (SceneBias)\n" + json.dumps(bias, ensure_ascii=False) + "\n" + (
+                f"당신이 이 씬의 주도({ROLES[lead]['name']})다. 이 씬을 당신의 관점으로 과감하게 끌고 간다." if role == lead else
+                f"주도는 {ROLES[lead]['name']}다. 당신은 비주도: 새 연출안을 덧붙이지 말고 subordinate_rule 안에서 자기 필드만 채운다. "
+                "forbidden_defaults를 쓰지 않는다. 주도 의도와 부딪히는 점은 note에만 적는다."))
         shots = scene_shots(st, scene["scene"])
         if shots:
             parts.append("## 이 씬의 컷 (현재 상태)\n" + json.dumps(shots, ensure_ascii=False))
@@ -424,7 +516,7 @@ def shot_state(s: dict) -> dict:
 
 def record_call(st: dict, role: str, prompt: str, out_text: str, applied: int, rejected: int) -> None:
     scene = cur_scene(st)
-    st["calls"].append({"role": role, "kind": _kind(role) if st["phase"] == "scenes" else "veto",
+    st["calls"].append({"role": role, "kind": ("lead" if role in VETO else _kind(role)) if st["phase"] == "scenes" else "veto",
                         "scene": scene["scene"] if scene else None, "in_chars": len(prompt), "out_chars": len(out_text),
                         "applied": applied, "rejected": rejected})
 
@@ -502,6 +594,9 @@ def write_gate_doc(out: Path, st: dict) -> None:
              f"- 복합 동작 후보 {len(g.get('flagged', {}))}컷 · 나눔 {g.get('split', 0)} · 고침 {g.get('fixed', 0)} · 정지 화면으로 차단 {g.get('blocked', 0)}",
              f"- 소리로 대체해 뺀 설명 컷 {g.get('audio_replaced', 0)} · 대체 거절 {g.get('audio_refused', 0)}", ""]
     lines += [f"- {x}" for x in g.get("log", [])] or ["- 고친 것 없음"]
+    flags = st.get("bias_flags", [])
+    lines += ["", "## 씬 주도 편향 — 사람 확인(human_review)", "금지 기본값에 걸린 컷입니다. 취향 영역이라 생성을 막지 않고 표시만 합니다.", ""]
+    lines += [f"- {f['shot_id']}: {f['msg']}" for f in flags] or ["- 없음"]
     (out / "06_생성전게이트.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -616,8 +711,14 @@ def mock_ops(st: dict, role: str) -> list[dict]:
         sh = scene_shots(st, n)
         ops += [{"target": "shot", "id": s["shot_id"], "field": "tier", "value": j("key" if i == len(sh) - 1 else "general")} for i, s in enumerate(sh)]
     elif role == "director":
-        ops += [{"target": "shot", "id": s["shot_id"], "field": f, "value": j(v)} for s in scene_shots(st, n)
-                for f, v in (("performance", "starts still, turns toward the door, ends listening"), ("emotion", "긴장"))]
+        sound_led = "[소리주도]" in scene["text"]
+        ops.append({"target": "scene", "id": "", "field": "scene_bias", "value": j({
+            "lead_voice": "sound" if sound_led else "director",
+            "subordinate_rule": "카메라는 문틈 고정 프레임을 유지하고 소리가 이야기를 끈다" if sound_led else "감정의 거리를 유지한다",
+            "forbidden_defaults": [{"code": "wide_exposition", "note": "설명용 와이드 금지"}, {"code": "follow_pan", "note": ""}] if sound_led else []})})
+        ops.append({"target": "scene", "id": "", "field": "beat_direction", "value": j([
+            {"beat_id": "b1", "performance": "starts still, turns toward the door, ends listening", "emotion": "긴장", "techniques": []},
+            {"beat_id": "b2", "performance": "holds breath, eyes drop, ends frozen", "emotion": "불안", "techniques": []}])})
         if n == 1:
             ops.append({"target": "top", "id": "", "field": "style_prompt", "value": j("muted amber night, 35mm film grain")})
     elif role == "editor":

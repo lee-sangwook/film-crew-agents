@@ -56,13 +56,14 @@ def measure(phases: list[str], scene_loop_on: bool | None = None, scenes: int = 
 
         def fake_ops(self, role, prompt):
             dec = (self.out_dir / "00_결정사항.md").read_text(encoding="utf-8")[-6000:] if (self.out_dir / "00_결정사항.md").exists() else ""
-            text = "## 프로젝트 개요\n" + self.brief[:3000] + ("\n\n## PD 결정 사항 (최근)\n" + dec if dec else "") + "\n\n" + crew.turn_prompt(role, prompt)
             st = scene_loop.load(self.out_dir)
+            tp = crew.turn_prompt(role, prompt, lead=scene_loop.is_lead(st, role))  # 실제 경로와 같게 (비주도는 창작 제안 절 없음)
+            text = "## 프로젝트 개요\n" + self.brief[:3000] + ("\n\n## PD 결정 사항 (최근)\n" + dec if dec else "") + "\n\n" + tp
             ops = scene_loop.mock_ops(st, role)
             raw = json.dumps({"ops": ops, "note": "모의"}, ensure_ascii=False)
             calls.append({"phase": "visual", "role": role, "kind": "scene_" + scene_loop._kind(role) if st["phase"] == "scenes" else "scene_veto",
-                          "in_chars": len(crew.SYSTEM_PROMPT) + len(text), "context_chars": len(text) - len(crew.turn_prompt(role, prompt)) + len(prompt),
-                          "profile_chars": len(crew.turn_prompt(role, prompt)) - len(prompt), "out_chars": max(len(raw), 1500)})
+                          "in_chars": len(crew.SYSTEM_PROMPT) + len(text), "context_chars": len(text) - len(tp) + len(prompt),
+                          "profile_chars": len(tp) - len(prompt), "out_chars": max(len(raw), 1500)})
             return ops, raw
 
         crew.CrewMeeting._ops_call = fake_ops

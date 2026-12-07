@@ -36,6 +36,9 @@
 `prop_state`(미술 — 기본값은 작가 scene_facts). 다음 씬에는 앞 컷의 이 값만 넘긴다.
 **우선순위 락**: 인물 고정 요소(머리색·나이대, 정의된 attributes 재정의)와 시퀀스 연속성(같은 셋업의 키 라이트 방향, 앞 컷과 좌우 위치·이동 방향)을
 어기는 패치는 그 op의 `override_reason`(연출 이유)이 없으면 거부된다. 컬러 스크립트와 반대인 색 온도 어휘는 경고만. `priority.py`.
+**씬 주도 편향(PR 2)**: 감독이 씬마다 `scene_bias` = {`lead_voice`, `subordinate_rule`, `forbidden_defaults`: [{code, note}]} (code는 `scene_loop.FORBIDDEN_RULES`:
+wide_exposition·reverse_per_line·follow_pan·handheld·slow_motion·insert_shot·close_up·dutch_angle·music)와 비트별 `performance`·`emotion`·`techniques`를 정하고, 코드가 비트를 맡은 컷에 넣는다.
+금지 기본값에 걸린 컷은 `human_review`(사람 확인) — 취향 영역이라 생성은 막지 않는다.
 `usable_window` = 생성 클립에서 쓸 구간 [시작초, 끝초] — `edit.py` 편집안의 `in_sec` 기본값(음향 스파팅도 이 값을 따른다). `gate_block` = 잠금 때 복합 동작으로 생성이 막힌 사유(고친 뒤 지우고 다시 잠금).
 
 ## 품질 규칙
