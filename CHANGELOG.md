@@ -1,5 +1,10 @@
 # 변경 기록
 
+## v0.5.5-beta (2026-12-07) — 성능 지표 4종 (에이전트 설계 PR 5)
+- `metrics.py`: 렌더 전 차단률·유효 컷당 재생성·씬 확정당 호출(토큰·지연)·사람 개입 사유(basic_break vs taste)를 작품 기록에서 계산 → `media/metrics.json` 스냅샷(6단계 잠금·파이프라인 끝 자동), `17_설계지표.md`
+- `metrics.py compare --scenes N`: 같은 샘플 씬으로 예전 6단계와 지금을 비교 (1씬 입력 −78%·호출 −25%, 3씬 −68%·+40%, 10씬 −45%·+180%, 모의 추정)
+- 씬 루프 호출 기록에 실제 입력 크기와 지연 시간 — `tests/test_metrics.py`, `design/PR5_결과.md`
+
 ## v0.5.4-beta (2026-12-07) — SceneBias 주입과 비주도 제약 모드 (에이전트 설계 PR 2)
 - 6단계 씬 루프: 작가 → 감독(씬 주도 편향 `scene_bias` + 비트별 디렉션) → 카메라 감독 … — 코어 호출 수 그대로
 - 주도 역할(`lead_voice`)은 그 씬에서 반드시 말하고, 비주도는 창작 제안 없이 `subordinate_rule` 안에서 자기 필드만(`crew.turn_prompt(lead=False)`, crew-* 지시)

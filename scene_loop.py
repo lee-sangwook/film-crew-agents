@@ -514,11 +514,13 @@ def shot_state(s: dict) -> dict:
     return {"shot_id": s.get("shot_id"), **{k: s.get(k) for k in SHOT_STATE_FIELDS if s.get(k) not in (None, "", {}, [])}}
 
 
-def record_call(st: dict, role: str, prompt: str, out_text: str, applied: int, rejected: int) -> None:
+def record_call(st: dict, role: str, prompt: str, out_text: str, applied: int, rejected: int,
+                in_total: int | None = None, latency: float | None = None) -> None:
+    """호출 기록 (PR 5 지표 3의 원자료). in_total = 시스템·맥락·역할 프로필까지 실제로 보낸 글자 수, latency = 실제 호출 시간(초, 모의면 없음)."""
     scene = cur_scene(st)
     st["calls"].append({"role": role, "kind": ("lead" if role in VETO else _kind(role)) if st["phase"] == "scenes" else "veto",
-                        "scene": scene["scene"] if scene else None, "in_chars": len(prompt), "out_chars": len(out_text),
-                        "applied": applied, "rejected": rejected})
+                        "scene": scene["scene"] if scene else None, "in_chars": in_total or len(prompt), "out_chars": len(out_text),
+                        "applied": applied, "rejected": rejected, "latency_sec": round(latency, 2) if latency is not None else None})
 
 
 # ---------------------------------------------------------------- 생성 전 거부권 게이트 (PR 4)
