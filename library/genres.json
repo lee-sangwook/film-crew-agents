@@ -1,5 +1,5 @@
 {
-  "_note": "장르별 카메라·조명·색·미술·음악·사운드·편집·연기 관례 (v0.3.1). 규칙이 아니라 출발점: 작품의 콘셉트가 우선이고, 의도적으로 비틀 때는 이유를 적는다. 주 장르 하나 + 보조 장르(포맷 포함)를 섞어 쓴다. prompt 칸은 생성 프롬프트에 바로 쓰는 영어 어휘. color.look은 마스터링에서 아주 약하게 거는 장르 룩(eq·colorbalance) — saturation·contrast 1 = 변화 없음, brightness·warmth 0 = 변화 없음.",
+  "_note": "장르별 카메라·조명·색·미술·음악·사운드·편집·연기 관례 (v0.3.1). 규칙이 아니라 출발점: 작품의 콘셉트가 우선이고, 의도적으로 비틀 때는 이유를 적는다. 주 장르 하나 + 보조 장르(포맷 포함)를 섞어 쓴다. prompt 칸은 생성 프롬프트에 바로 쓰는 영어 어휘. color.look은 마스터링에서 아주 약하게 거는 장르 룩(eq·colorbalance) — saturation·contrast 1 = 변화 없음, brightness·warmth 0 = 변화 없음. v0.4.5: 장르마다 cinematique(시네마틱 사전 코드 추천: 장르 룩 GS, LUT, 필름 스톡 FS, 렌즈 LNS, 조명 LT, 구도 CP).",
   "_sources": [
     "https://ohiostate.pressbooks.pub/introfilm/?p=245",
     "https://fiveable.me/advanced-cinematography/unit-2/lighting-genres-moods/study-guide/sIblWjXJim0tn7Ra",
@@ -32,7 +32,14 @@
   "genres": {
     "cinematic": {
       "name": "시네마틱 (장편 영화 룩, 기본값)",
-      "aliases": ["시네마틱", "영화", "장편", "필름", "cinematic", "film"],
+      "aliases": [
+        "시네마틱",
+        "영화",
+        "장편",
+        "필름",
+        "cinematic",
+        "film"
+      ],
       "summary": "모든 장르의 바탕이 되는 극영화 문법: 동기 있는 빛, 절제된 무빙, 의도된 색 대비, 얕은 심도로 시선 유도.",
       "camera": {
         "shots": "설정 컷 → 미디엄 → 클로즈업으로 씬을 연다. 감정 정점은 클로즈업, 여운은 와이드",
@@ -46,7 +53,12 @@
         "style": "동기 있는 자연스러운 빛, 중간 대비",
         "contrast": "3:1~4:1",
         "color_temp": "따뜻한 실내 실용광 3200K vs 차가운 창밖 5600K 대비",
-        "setups": ["motivated practicals", "soft key with negative fill", "rim light", "window light"],
+        "setups": [
+          "motivated practicals",
+          "soft key with negative fill",
+          "rim light",
+          "window light"
+        ],
         "prompt": "motivated soft key light from a window, negative fill on the shadow side, warm 3200K practical lamp in background, subtle rim light, 3:1 contrast"
       },
       "color": {
@@ -54,7 +66,12 @@
         "saturation": "중간 (약간 낮춤)",
         "grade": "필름 같은 부드러운 하이라이트 롤오프, 그림자에 약간의 색",
         "prompt": "filmic color grade, soft highlight roll-off, gentle teal shadows and warm skin tones",
-        "look": {"saturation": 0.97, "contrast": 1.03, "brightness": 0.0, "warmth": 0.0}
+        "look": {
+          "saturation": 0.97,
+          "contrast": 1.03,
+          "brightness": 0.0,
+          "warmth": 0.0
+        }
       },
       "art": {
         "design": "인물의 시간이 쌓인 공간, 질감 있는 표면, 배경을 정리해 주체를 살림",
@@ -65,21 +82,78 @@
       "music": {
         "role": "감정을 강요하지 않고 따라간다. 테마 선율 하나를 변주",
         "instrumentation": "현악, 피아노, 앰비언트 신스 패드",
-        "tempo_bpm": [60, 100],
+        "tempo_bpm": [
+          60,
+          100
+        ],
         "harmony": "단순한 화성, 클라이맥스에서만 확장",
         "silence": "결정적 순간 직전에 음악을 뺀다",
         "prompt": "restrained cinematic underscore, warm strings and felt piano, slow build, instrumental"
       },
-      "sound": {"design": "공간마다 고유한 앰비언스, 화면 밖 소리로 세계 확장, 사운드 브릿지로 장면 전환"},
-      "editing": {"asl_sec": [3.5, 6.0], "rhythm": "장면 내부는 대사 리듬, 감정 정점 앞에서 가속 후 정지", "transitions": "컷 기본, 시간 경과에만 디졸브"},
+      "sound": {
+        "design": "공간마다 고유한 앰비언스, 화면 밖 소리로 세계 확장, 사운드 브릿지로 장면 전환"
+      },
+      "editing": {
+        "asl_sec": [
+          3.5,
+          6.0
+        ],
+        "rhythm": "장면 내부는 대사 리듬, 감정 정점 앞에서 가속 후 정지",
+        "transitions": "컷 기본, 시간 경과에만 디졸브"
+      },
       "performance": "절제된 자연 연기, 감정은 행동과 시선으로",
-      "avoid": ["이유 없는 드론·짐벌 무빙", "모든 장면 같은 밝기", "음악으로 감정 설명하기"],
+      "avoid": [
+        "이유 없는 드론·짐벌 무빙",
+        "모든 장면 같은 밝기",
+        "음악으로 감정 설명하기"
+      ],
       "negative": "flat lighting, oversaturated colors, video look, overexposed sky",
-      "qc": ["빛에 동기가 있는가", "씬마다 샷 크기 흐름이 있는가", "색이 이야기의 감정 곡선을 따르는가"]
+      "qc": [
+        "빛에 동기가 있는가",
+        "씬마다 샷 크기 흐름이 있는가",
+        "색이 이야기의 감정 곡선을 따르는가"
+      ],
+      "cinematique": {
+        "styles": [
+          "GS132",
+          "GS133"
+        ],
+        "luts": [
+          "LUT-01",
+          "LUT-37",
+          "LUT-36"
+        ],
+        "film_stocks": [
+          "FS-001",
+          "FS-002"
+        ],
+        "lenses": [
+          "LNS-006",
+          "LNS-011"
+        ],
+        "lighting": [
+          "LT056",
+          "LT062",
+          "LT069"
+        ],
+        "composition": [
+          "CP072",
+          "CP076",
+          "CP080"
+        ]
+      }
     },
     "drama": {
       "name": "드라마 (휴먼·가족·성장)",
-      "aliases": ["드라마", "휴먼", "가족", "성장", "일상", "멜로드라마", "drama"],
+      "aliases": [
+        "드라마",
+        "휴먼",
+        "가족",
+        "성장",
+        "일상",
+        "멜로드라마",
+        "drama"
+      ],
       "summary": "인물의 얼굴과 관계가 주인공. 자연광 기반의 사실적 빛, 인물 거리로 감정 거리를 표현한다.",
       "camera": {
         "shots": "미디엄과 클로즈업 위주, 투샷으로 관계, 리액션 컷을 충분히",
@@ -93,7 +167,12 @@
         "style": "자연광·창문광 기반 사실 조명, 장면 감정에 따라 대비 조절",
         "contrast": "평온 2:1~3:1, 갈등 4:1 이상",
         "color_temp": "낮 5600K 창문광, 밤 3200K 실내등",
-        "setups": ["window light", "soft key", "practical lamps", "golden hour backlight for memory"],
+        "setups": [
+          "window light",
+          "soft key",
+          "practical lamps",
+          "golden hour backlight for memory"
+        ],
         "prompt": "soft natural window light from the side, warm 3200K practical lamp, gentle falloff, realistic shadows"
       },
       "color": {
@@ -101,7 +180,12 @@
         "saturation": "낮음~중간",
         "grade": "따뜻한 회상, 차가운 현재 같은 시간대별 색 규칙",
         "prompt": "naturalistic color grade, muted earthy palette, true-to-life skin tones",
-        "look": {"saturation": 0.95, "contrast": 1.0, "brightness": 0.0, "warmth": 0.02}
+        "look": {
+          "saturation": 0.95,
+          "contrast": 1.0,
+          "brightness": 0.0,
+          "warmth": 0.02
+        }
       },
       "art": {
         "design": "생활감 있는 공간: 정리 상태, 벽에 붙은 것, 낡음의 정도로 인물의 과거",
@@ -112,21 +196,76 @@
       "music": {
         "role": "인물의 내면을 대신 말하지 않고 여백을 채운다",
         "instrumentation": "피아노 솔로, 어쿠스틱 기타, 작은 현악 앙상블",
-        "tempo_bpm": [60, 90],
+        "tempo_bpm": [
+          60,
+          90
+        ],
         "harmony": "온음계 중심, 장조와 단조 사이를 오가는 따뜻한 화성",
         "silence": "대사 장면은 대부분 음악 없이, 장면 끝 여운에만",
         "prompt": "gentle solo piano with soft string quartet, intimate and warm, 72 bpm, instrumental"
       },
-      "sound": {"design": "생활 소음(시계, 냉장고, 창밖 아이들 소리)으로 공간의 시간감"},
-      "editing": {"asl_sec": [4.0, 7.0], "rhythm": "대사 후 리액션에 머문다, 침묵을 자르지 않는다", "transitions": "컷, 회상은 디졸브"},
+      "sound": {
+        "design": "생활 소음(시계, 냉장고, 창밖 아이들 소리)으로 공간의 시간감"
+      },
+      "editing": {
+        "asl_sec": [
+          4.0,
+          7.0
+        ],
+        "rhythm": "대사 후 리액션에 머문다, 침묵을 자르지 않는다",
+        "transitions": "컷, 회상은 디졸브"
+      },
       "performance": "생활 연기, 감정을 숨기려는 행동이 드러나는 순간",
-      "avoid": ["감정을 설명하는 클로즈업 남발", "과한 음악", "과장된 색"],
+      "avoid": [
+        "감정을 설명하는 클로즈업 남발",
+        "과한 음악",
+        "과장된 색"
+      ],
       "negative": "stylized neon colors, dramatic dutch angles, glossy commercial look",
-      "qc": ["리액션 컷이 감정을 받아 주는가", "침묵이 살아 있는가"]
+      "qc": [
+        "리액션 컷이 감정을 받아 주는가",
+        "침묵이 살아 있는가"
+      ],
+      "cinematique": {
+        "styles": [
+          "GS143",
+          "GS144"
+        ],
+        "luts": [
+          "LUT-12",
+          "LUT-16",
+          "LUT-27"
+        ],
+        "film_stocks": [
+          "FS-002"
+        ],
+        "lenses": [
+          "LNS-003",
+          "LNS-004"
+        ],
+        "lighting": [
+          "LT062",
+          "LT054",
+          "LT056"
+        ],
+        "composition": [
+          "CP077",
+          "CP082",
+          "CP076"
+        ]
+      }
     },
     "romance": {
       "name": "로맨스·멜로",
-      "aliases": ["로맨스", "멜로", "사랑", "연애", "로코", "romance", "love"],
+      "aliases": [
+        "로맨스",
+        "멜로",
+        "사랑",
+        "연애",
+        "로코",
+        "romance",
+        "love"
+      ],
       "summary": "부드러운 빛과 따뜻한 색, 두 사람의 거리 변화가 곧 이야기. 매직아워와 헤이즈로 꿈같은 질감.",
       "camera": {
         "shots": "투샷의 거리 변화, 시선 교환은 오버숄더 클로즈업, 손·눈 인서트",
@@ -140,7 +279,13 @@
         "style": "소프트·하이키에 가까운 따뜻한 빛, 역광 림",
         "contrast": "2:1 (부드럽게)",
         "color_temp": "골든아워 3000~4000K, 밤엔 따뜻한 보케 조명",
-        "setups": ["golden hour backlight", "soft diffused key", "hair/rim light", "light haze", "fairy-light bokeh"],
+        "setups": [
+          "golden hour backlight",
+          "soft diffused key",
+          "hair/rim light",
+          "light haze",
+          "fairy-light bokeh"
+        ],
         "prompt": "warm golden hour backlight, soft diffused key on faces, glowing hair rim light, light atmospheric haze, warm bokeh"
       },
       "color": {
@@ -148,7 +293,12 @@
         "saturation": "중간, 피부톤 따뜻하게",
         "grade": "하이라이트 부드럽게 뜨고 따뜻함, 블랙을 살짝 띄움",
         "prompt": "soft warm color grade, pastel palette, lifted blacks, glowing highlights, rosy skin tones",
-        "look": {"saturation": 1.02, "contrast": 0.96, "brightness": 0.015, "warmth": 0.05}
+        "look": {
+          "saturation": 1.02,
+          "contrast": 0.96,
+          "brightness": 0.015,
+          "warmth": 0.05
+        }
       },
       "art": {
         "design": "두 인물의 세계를 다른 팔레트로, 가까워질수록 섞이게",
@@ -159,21 +309,76 @@
       "music": {
         "role": "설렘·그리움의 테마. 두 사람의 테마가 합쳐지는 순간을 설계",
         "instrumentation": "현악 앙상블, 피아노, 첼로 솔로, 어쿠스틱 기타, 글로켄슈필",
-        "tempo_bpm": [60, 95],
+        "tempo_bpm": [
+          60,
+          95
+        ],
         "harmony": "서정적 장조 선율, 서스펜디드 코드로 설렘, 그리움은 단조 변주",
         "silence": "고백 직전에 음악을 끊고 숨소리만",
         "prompt": "lush romantic strings with tender piano melody, warm cello solo, gentle and yearning, 76 bpm, instrumental"
       },
-      "sound": {"design": "숨소리·옷 스치는 소리를 가깝게, 배경 소음을 낮춰 둘만의 세계"},
-      "editing": {"asl_sec": [4.0, 8.0], "rhythm": "시선 교환은 길게, 설렘 몽타주는 음악 박자에 맞춰", "transitions": "디졸브, 매치컷"},
+      "sound": {
+        "design": "숨소리·옷 스치는 소리를 가깝게, 배경 소음을 낮춰 둘만의 세계"
+      },
+      "editing": {
+        "asl_sec": [
+          4.0,
+          8.0
+        ],
+        "rhythm": "시선 교환은 길게, 설렘 몽타주는 음악 박자에 맞춰",
+        "transitions": "디졸브, 매치컷"
+      },
       "performance": "시선이 닿았다 피하는 순간, 망설이는 손",
-      "avoid": ["차갑고 딱딱한 조명", "과도한 슬로모션 반복"],
+      "avoid": [
+        "차갑고 딱딱한 조명",
+        "과도한 슬로모션 반복"
+      ],
       "negative": "harsh shadows, cold blue tint, gritty texture, horror lighting",
-      "qc": ["두 사람의 거리 변화가 화면에 보이는가", "피부톤이 따뜻하고 자연스러운가"]
+      "qc": [
+        "두 사람의 거리 변화가 화면에 보이는가",
+        "피부톤이 따뜻하고 자연스러운가"
+      ],
+      "cinematique": {
+        "styles": [
+          "GS140",
+          "GS144"
+        ],
+        "luts": [
+          "LUT-08",
+          "LUT-22",
+          "LUT-12"
+        ],
+        "film_stocks": [
+          "FS-004",
+          "FS-002"
+        ],
+        "lenses": [
+          "LNS-004",
+          "LNS-006"
+        ],
+        "lighting": [
+          "LT058",
+          "LT050",
+          "LT054"
+        ],
+        "composition": [
+          "CP078",
+          "CP086",
+          "CP072"
+        ]
+      }
     },
     "thriller": {
       "name": "스릴러·서스펜스",
-      "aliases": ["스릴러", "서스펜스", "미스터리", "추적", "thriller", "suspense", "mystery"],
+      "aliases": [
+        "스릴러",
+        "서스펜스",
+        "미스터리",
+        "추적",
+        "thriller",
+        "suspense",
+        "mystery"
+      ],
       "summary": "정보를 숨기는 프레임과 그림자. 관객이 인물보다 조금 더(또는 덜) 알게 하는 시점 설계.",
       "camera": {
         "shots": "관찰자 시점(문틈, 창 너머), 인서트로 단서, 불편하게 가까운 클로즈업",
@@ -187,7 +392,13 @@
         "style": "로우키, 경계가 분명한 그림자, 부분 조명",
         "contrast": "6:1 이상",
         "color_temp": "차가운 형광·모니터 빛 vs 고립된 따뜻한 실용광",
-        "setups": ["low-key", "hard side light", "practical-only", "venetian blind shadows", "screen glow"],
+        "setups": [
+          "low-key",
+          "hard side light",
+          "practical-only",
+          "venetian blind shadows",
+          "screen glow"
+        ],
         "prompt": "low-key lighting, hard side light leaving half the face in shadow, cold fluorescent spill, deep blacks, 8:1 contrast"
       },
       "color": {
@@ -195,7 +406,12 @@
         "saturation": "낮음",
         "grade": "차갑게, 블랙을 깊게, 하이라이트 절제",
         "prompt": "desaturated cool grade, teal shadows, sickly yellow highlights, crushed blacks",
-        "look": {"saturation": 0.88, "contrast": 1.08, "brightness": -0.015, "warmth": -0.04}
+        "look": {
+          "saturation": 0.88,
+          "contrast": 1.08,
+          "brightness": -0.015,
+          "warmth": -0.04
+        }
       },
       "art": {
         "design": "통제된 공간과 무너지는 질서, 반사면(유리·거울)으로 이중 시점",
@@ -206,21 +422,74 @@
       "music": {
         "role": "긴장을 쌓고 풀지 않는다. 오스티나토와 드론",
         "instrumentation": "로우 현악 오스티나토, 펄스 신스, 프리페어드 피아노, 저음 드론",
-        "tempo_bpm": [70, 120],
+        "tempo_bpm": [
+          70,
+          120
+        ],
         "harmony": "불협화, 반음계 상승, 해결되지 않는 화성",
         "silence": "반전 직전 완전한 침묵",
         "prompt": "tense minimalist thriller score, pulsing synth ostinato, low string drones, ticking percussion, unresolved, instrumental"
       },
-      "sound": {"design": "시계 초침, 숨소리, 화면 밖 발소리로 위협, 저음 럼블"},
-      "editing": {"asl_sec": [2.5, 5.0], "rhythm": "긴장 구간은 길게 버티다 정점에서 빠르게", "transitions": "하드 컷, 사운드 프리랩"},
+      "sound": {
+        "design": "시계 초침, 숨소리, 화면 밖 발소리로 위협, 저음 럼블"
+      },
+      "editing": {
+        "asl_sec": [
+          2.5,
+          5.0
+        ],
+        "rhythm": "긴장 구간은 길게 버티다 정점에서 빠르게",
+        "transitions": "하드 컷, 사운드 프리랩"
+      },
       "performance": "통제하려는 얼굴과 새어 나오는 불안(손, 침 삼킴)",
-      "avoid": ["모든 것을 밝게 보여 주기", "음악으로 반전 예고하기"],
+      "avoid": [
+        "모든 것을 밝게 보여 주기",
+        "음악으로 반전 예고하기"
+      ],
       "negative": "bright cheerful lighting, saturated colors, flat even light",
-      "qc": ["관객이 무엇을 모르는지(정보 통제)가 화면에서 지켜지는가", "그림자가 정보를 숨기는가"]
+      "qc": [
+        "관객이 무엇을 모르는지(정보 통제)가 화면에서 지켜지는가",
+        "그림자가 정보를 숨기는가"
+      ],
+      "cinematique": {
+        "styles": [
+          "GS139"
+        ],
+        "luts": [
+          "LUT-03",
+          "LUT-38",
+          "LUT-07"
+        ],
+        "film_stocks": [
+          "FS-001"
+        ],
+        "lenses": [
+          "LNS-004",
+          "LNS-005"
+        ],
+        "lighting": [
+          "LT044",
+          "LT053",
+          "LT066"
+        ],
+        "composition": [
+          "CP089",
+          "CP083",
+          "CP087"
+        ]
+      }
     },
     "horror": {
       "name": "호러·공포",
-      "aliases": ["호러", "공포", "괴담", "오컬트", "귀신", "horror", "occult"],
+      "aliases": [
+        "호러",
+        "공포",
+        "괴담",
+        "오컬트",
+        "귀신",
+        "horror",
+        "occult"
+      ],
       "summary": "보이지 않는 것이 가장 무섭다. 어둠, 부자연스러운 광원 방향, 침묵과 갑작스러운 소리.",
       "camera": {
         "shots": "인물 뒤 빈 공간을 남긴 와이드, 갑작스러운 클로즈업, 시점 숏",
@@ -234,7 +503,13 @@
         "style": "로우키, 언더라이팅·실루엣, 한 광원",
         "contrast": "8:1 이상, 블랙이 대부분",
         "color_temp": "차가운 달빛·형광, 병든 초록, 손전등",
-        "setups": ["under lighting", "single flashlight beam", "silhouette", "flickering practical", "moonlight through window"],
+        "setups": [
+          "under lighting",
+          "single flashlight beam",
+          "silhouette",
+          "flickering practical",
+          "moonlight through window"
+        ],
         "prompt": "single flickering practical light, harsh under-lighting on the face, cold moonlight from a window, deep shadows swallowing the frame"
       },
       "color": {
@@ -242,7 +517,12 @@
         "saturation": "매우 낮음",
         "grade": "차갑고 탁하게, 그림자에 녹색, 블랙 크러시",
         "prompt": "desaturated cold grade, green-tinted shadows, crushed blacks, muted skin tones",
-        "look": {"saturation": 0.8, "contrast": 1.1, "brightness": -0.03, "warmth": -0.06}
+        "look": {
+          "saturation": 0.8,
+          "contrast": 1.1,
+          "brightness": -0.03,
+          "warmth": -0.06
+        }
       },
       "art": {
         "design": "익숙한 공간이 조금씩 틀어짐(대칭의 붕괴, 낡은 벽지, 닫혀야 할 문이 열림)",
@@ -253,21 +533,74 @@
       "music": {
         "role": "음악보다 사운드 디자인이 주인공, 음악은 불안의 질감",
         "instrumentation": "확장 주법 현악(글리산도·클러스터), 저음 드론, 금속 마찰음, 아이 목소리 허밍",
-        "tempo_bpm": [40, 80],
+        "tempo_bpm": [
+          40,
+          80
+        ],
         "harmony": "무조성, 톤 클러스터, 미분음",
         "silence": "점프 스케어 직전 완전 무음, 이후 큰 타격",
         "prompt": "dark atonal horror soundscape, string clusters and glissandi, low drones, metallic scrapes, unsettling, instrumental"
       },
-      "sound": {"design": "화면 밖 소리(긁는 소리, 문 삐걱임), 저음 인프라 럼블, 갑작스러운 타격"},
-      "editing": {"asl_sec": [3.0, 7.0], "rhythm": "오래 버티는 롱테이크로 긴장, 스케어는 프레임 단위로 짧게", "transitions": "하드 컷, 블랙 딥"},
+      "sound": {
+        "design": "화면 밖 소리(긁는 소리, 문 삐걱임), 저음 인프라 럼블, 갑작스러운 타격"
+      },
+      "editing": {
+        "asl_sec": [
+          3.0,
+          7.0
+        ],
+        "rhythm": "오래 버티는 롱테이크로 긴장, 스케어는 프레임 단위로 짧게",
+        "transitions": "하드 컷, 블랙 딥"
+      },
       "performance": "공포를 참는 호흡, 소리에 반응해 굳는 몸",
-      "avoid": ["처음부터 괴물을 다 보여 주기", "밝고 고른 조명"],
+      "avoid": [
+        "처음부터 괴물을 다 보여 주기",
+        "밝고 고른 조명"
+      ],
       "negative": "bright even lighting, cheerful colors, cartoonish monster, gore close-up",
-      "qc": ["보여 주지 않는 것이 남아 있는가", "침묵과 타격의 대비가 있는가"]
+      "qc": [
+        "보여 주지 않는 것이 남아 있는가",
+        "침묵과 타격의 대비가 있는가"
+      ],
+      "cinematique": {
+        "styles": [
+          "GS149",
+          "GS139"
+        ],
+        "luts": [
+          "LUT-38",
+          "LUT-15",
+          "LUT-18"
+        ],
+        "film_stocks": [
+          "FS-001"
+        ],
+        "lenses": [
+          "LNS-001",
+          "LNS-002"
+        ],
+        "lighting": [
+          "LT053",
+          "LT051",
+          "LT071"
+        ],
+        "composition": [
+          "CP077",
+          "CP091",
+          "CP089"
+        ]
+      }
     },
     "comedy": {
       "name": "코미디",
-      "aliases": ["코미디", "코믹", "시트콤", "유머", "comedy", "sitcom"],
+      "aliases": [
+        "코미디",
+        "코믹",
+        "시트콤",
+        "유머",
+        "comedy",
+        "sitcom"
+      ],
       "summary": "얼굴과 몸 개그가 잘 보이게 밝고 고르게. 타이밍은 편집이 만든다.",
       "camera": {
         "shots": "미디엄·풀샷으로 몸짓 전체, 리액션 클로즈업, 정면 대칭 구도",
@@ -281,7 +614,11 @@
         "style": "하이키, 고르게 밝음",
         "contrast": "1.5:1~2:1",
         "color_temp": "중성~따뜻한 데이라이트",
-        "setups": ["high-key", "soft overhead fill", "even frontal key"],
+        "setups": [
+          "high-key",
+          "soft overhead fill",
+          "even frontal key"
+        ],
         "prompt": "bright high-key lighting, soft even fill, minimal shadows, cheerful daylight"
       },
       "color": {
@@ -289,7 +626,12 @@
         "saturation": "높음",
         "grade": "밝고 깨끗하게, 따뜻한 피부",
         "prompt": "bright saturated color grade, clean whites, poppy primary colors",
-        "look": {"saturation": 1.08, "contrast": 0.98, "brightness": 0.02, "warmth": 0.03}
+        "look": {
+          "saturation": 1.08,
+          "contrast": 0.98,
+          "brightness": 0.02,
+          "warmth": 0.03
+        }
       },
       "art": {
         "design": "과장된 디테일, 배경 속 시각 개그",
@@ -300,21 +642,76 @@
       "music": {
         "role": "타이밍을 돕되 웃음을 강요하지 않는다. 음악적 펀치라인",
         "instrumentation": "피치카토 현악, 우쿨렐레, 클라리넷·바순, 브러시 드럼, 실로폰",
-        "tempo_bpm": [100, 140],
+        "tempo_bpm": [
+          100,
+          140
+        ],
         "harmony": "밝은 장조, 반음 미끄러짐으로 어긋남 표현",
         "silence": "펀치라인 직후 한 박자 정적",
         "prompt": "playful quirky comedy score, pizzicato strings, bassoon and clarinet, light percussion, bouncy 120 bpm, instrumental"
       },
-      "sound": {"design": "과장된 폴리(삐걱, 퉁), 리액션 뒤 정적"},
-      "editing": {"asl_sec": [2.0, 4.0], "rhythm": "셋업-펀치라인-리액션, 리액션 컷 타이밍이 생명", "transitions": "하드 컷, 스매시 컷"},
+      "sound": {
+        "design": "과장된 폴리(삐걱, 퉁), 리액션 뒤 정적"
+      },
+      "editing": {
+        "asl_sec": [
+          2.0,
+          4.0
+        ],
+        "rhythm": "셋업-펀치라인-리액션, 리액션 컷 타이밍이 생명",
+        "transitions": "하드 컷, 스매시 컷"
+      },
       "performance": "진지하게 하는 엉뚱함, 리액션을 크게 받기",
-      "avoid": ["어두운 조명", "개그 뒤에 너무 빨리 자르기 또는 너무 오래 머물기"],
+      "avoid": [
+        "어두운 조명",
+        "개그 뒤에 너무 빨리 자르기 또는 너무 오래 머물기"
+      ],
       "negative": "dark moody lighting, desaturated grade, heavy shadows",
-      "qc": ["리액션 컷이 웃음 타이밍에 맞는가", "몸짓이 프레임 안에 다 보이는가"]
+      "qc": [
+        "리액션 컷이 웃음 타이밍에 맞는가",
+        "몸짓이 프레임 안에 다 보이는가"
+      ],
+      "cinematique": {
+        "styles": [
+          "GS150",
+          "GS148"
+        ],
+        "luts": [
+          "LUT-30",
+          "LUT-37"
+        ],
+        "film_stocks": [
+          "FS-002",
+          "FS-003"
+        ],
+        "lenses": [
+          "LNS-002",
+          "LNS-003"
+        ],
+        "lighting": [
+          "LT052",
+          "LT054",
+          "LT042"
+        ],
+        "composition": [
+          "CP073",
+          "CP084",
+          "CP088"
+        ]
+      }
     },
     "action": {
       "name": "액션",
-      "aliases": ["액션", "격투", "추격", "전투", "히어로", "action", "chase", "fight"],
+      "aliases": [
+        "액션",
+        "격투",
+        "추격",
+        "전투",
+        "히어로",
+        "action",
+        "chase",
+        "fight"
+      ],
       "summary": "에너지와 명확한 공간 지리. 빠르지만 읽히는 액션: 누가 어디서 무엇을 하는지 잃지 않는다.",
       "camera": {
         "shots": "설정 와이드로 지리 → 미디엄으로 동작 → 임팩트 클로즈업",
@@ -328,7 +725,13 @@
         "style": "고대비, 강한 역광·림, 불꽃·헤드라이트 같은 동기 광원",
         "contrast": "4:1~8:1",
         "color_temp": "틸 앤 오렌지: 차가운 환경광 vs 따뜻한 피부·불빛",
-        "setups": ["hard backlight", "rim light", "fire/explosion practicals", "car headlights", "sunset silhouette"],
+        "setups": [
+          "hard backlight",
+          "rim light",
+          "fire/explosion practicals",
+          "car headlights",
+          "sunset silhouette"
+        ],
         "prompt": "hard backlight with strong rim on the silhouette, warm explosion glow, cool ambient fill, dust in the air, high contrast"
       },
       "color": {
@@ -336,7 +739,12 @@
         "saturation": "중간~높음(대비 위주)",
         "grade": "보색 대비, 깊은 블랙, 선명한 하이라이트",
         "prompt": "teal and orange grade, punchy contrast, deep blacks, warm skin against cool environment",
-        "look": {"saturation": 1.03, "contrast": 1.1, "brightness": 0.0, "warmth": 0.0}
+        "look": {
+          "saturation": 1.03,
+          "contrast": 1.1,
+          "brightness": 0.0,
+          "warmth": 0.0
+        }
       },
       "art": {
         "design": "파괴될 수 있는 공간, 동선이 분명한 세트",
@@ -347,21 +755,80 @@
       "music": {
         "role": "추진력. 리듬이 편집을 끌고 간다",
         "instrumentation": "타이코·하이브리드 타악, 브라스, 스타카토 현악 오스티나토, 신스 베이스",
-        "tempo_bpm": [120, 170],
+        "tempo_bpm": [
+          120,
+          170
+        ],
         "harmony": "단조 리프, 파워풀한 상승",
         "silence": "결정타 직전 슬로모션과 함께 음악을 뺀다",
         "prompt": "epic hybrid action score, driving taiko percussion, staccato string ostinato, heavy brass hits, 140 bpm, instrumental"
       },
-      "sound": {"design": "타격·발소리를 크게, 저음 임팩트, 휘익 지나가는 소리"},
-      "editing": {"asl_sec": [1.5, 3.0], "rhythm": "컷 온 액션, 임팩트 앞뒤 프레임 정확히, 지리 컷을 가끔 다시", "transitions": "하드 컷, 스매시 컷"},
+      "sound": {
+        "design": "타격·발소리를 크게, 저음 임팩트, 휘익 지나가는 소리"
+      },
+      "editing": {
+        "asl_sec": [
+          1.5,
+          3.0
+        ],
+        "rhythm": "컷 온 액션, 임팩트 앞뒤 프레임 정확히, 지리 컷을 가끔 다시",
+        "transitions": "하드 컷, 스매시 컷"
+      },
       "performance": "목표가 분명한 몸, 숨 가쁨과 고통",
-      "avoid": ["지리를 잃는 무의미한 흔들림", "한 컷에 복합 무빙"],
+      "avoid": [
+        "지리를 잃는 무의미한 흔들림",
+        "한 컷에 복합 무빙"
+      ],
       "negative": "static boring framing, soft romantic light, morphing limbs, blurry faces",
-      "qc": ["동작 방향과 지리가 이어지는가", "임팩트 프레임이 정확한가"]
+      "qc": [
+        "동작 방향과 지리가 이어지는가",
+        "임팩트 프레임이 정확한가"
+      ],
+      "cinematique": {
+        "styles": [
+          "GS141",
+          "GS132"
+        ],
+        "luts": [
+          "LUT-02",
+          "LUT-35",
+          "LUT-31"
+        ],
+        "film_stocks": [
+          "FS-002",
+          "FS-003"
+        ],
+        "lenses": [
+          "LNS-002",
+          "LNS-005",
+          "LNS-011"
+        ],
+        "lighting": [
+          "LT055",
+          "LT049",
+          "LT070"
+        ],
+        "composition": [
+          "CP079",
+          "CP075",
+          "CP090"
+        ]
+      }
     },
     "scifi": {
       "name": "SF",
-      "aliases": ["SF", "에스에프", "공상과학", "미래", "사이버펑크", "우주", "디스토피아", "sci-fi", "scifi", "cyberpunk"],
+      "aliases": [
+        "SF",
+        "에스에프",
+        "공상과학",
+        "미래",
+        "사이버펑크",
+        "우주",
+        "디스토피아",
+        "sci-fi",
+        "scifi",
+        "cyberpunk"
+      ],
       "summary": "통제된 차가운 세계와 그 안의 인간. 대칭·스케일, 화면 속 광원(스크린·LED·네온)이 세계관을 말한다.",
       "camera": {
         "shots": "스케일을 보여 주는 익스트림 와이드, 인물 고립, 디테일 인서트(인터페이스)",
@@ -375,7 +842,13 @@
         "style": "화면 속 광원 중심(LED 스트립, 홀로그램, 모니터), 차갑고 깨끗한 빛 또는 네온 혼합",
         "contrast": "4:1~6:1",
         "color_temp": "6500K 이상의 차가운 빛, 사이버펑크는 마젠타·시안 네온",
-        "setups": ["LED strip practicals", "screen glow on faces", "neon spill", "volumetric light beams", "clean overhead panels"],
+        "setups": [
+          "LED strip practicals",
+          "screen glow on faces",
+          "neon spill",
+          "volumetric light beams",
+          "clean overhead panels"
+        ],
         "prompt": "cool LED strip practicals, holographic screen glow on the face, volumetric light beams through haze, magenta and cyan neon spill"
       },
       "color": {
@@ -383,7 +856,12 @@
         "saturation": "낮음(디스토피아) 또는 네온만 강하게",
         "grade": "차갑고 깨끗하게, 또는 한 가지 색으로 지배",
         "prompt": "cool monochromatic blue grade, clean whites, selective neon accents",
-        "look": {"saturation": 0.92, "contrast": 1.05, "brightness": 0.0, "warmth": -0.05}
+        "look": {
+          "saturation": 0.92,
+          "contrast": 1.05,
+          "brightness": 0.0,
+          "warmth": -0.05
+        }
       },
       "art": {
         "design": "기능이 읽히는 미래 디자인, 반복 모듈, 낡은 미래(used future)",
@@ -394,21 +872,75 @@
       "music": {
         "role": "세계의 스케일과 낯섦. 전자음과 오케스트라의 혼합",
         "instrumentation": "아날로그 신스 패드·아르페지오, 저음 브라스, 합창 패드",
-        "tempo_bpm": [70, 120],
+        "tempo_bpm": [
+          70,
+          120
+        ],
         "harmony": "모달·지속음, 느리게 변하는 화성",
         "silence": "우주·진공 장면은 거의 무음",
         "prompt": "atmospheric sci-fi score, warm analog synth pads, slow arpeggiator, deep brass swells, vast and cold, instrumental"
       },
-      "sound": {"design": "기계 험, 인터페이스 비프, 공간 잔향으로 스케일"},
-      "editing": {"asl_sec": [3.0, 6.0], "rhythm": "스케일 숏은 길게, 기술 디테일은 빠르게", "transitions": "컷, 매치컷"},
+      "sound": {
+        "design": "기계 험, 인터페이스 비프, 공간 잔향으로 스케일"
+      },
+      "editing": {
+        "asl_sec": [
+          3.0,
+          6.0
+        ],
+        "rhythm": "스케일 숏은 길게, 기술 디테일은 빠르게",
+        "transitions": "컷, 매치컷"
+      },
       "performance": "통제된 표정, 기계와 대비되는 작은 인간적 순간",
-      "avoid": ["현대 로고·스마트폰", "장면마다 다른 기술 디자인"],
+      "avoid": [
+        "현대 로고·스마트폰",
+        "장면마다 다른 기술 디자인"
+      ],
       "negative": "modern logos, contemporary smartphones, wooden rustic props, warm sepia",
-      "qc": ["기술 디자인 언어가 컷마다 같은가", "스케일이 느껴지는가"]
+      "qc": [
+        "기술 디자인 언어가 컷마다 같은가",
+        "스케일이 느껴지는가"
+      ],
+      "cinematique": {
+        "styles": [
+          "GS136",
+          "GS131"
+        ],
+        "luts": [
+          "LUT-26",
+          "LUT-05",
+          "LUT-33"
+        ],
+        "film_stocks": [
+          "FS-001"
+        ],
+        "lenses": [
+          "LNS-011",
+          "LNS-001"
+        ],
+        "lighting": [
+          "LT064",
+          "LT070",
+          "LT068"
+        ],
+        "composition": [
+          "CP074",
+          "CP077",
+          "CP080"
+        ]
+      }
     },
     "fantasy": {
       "name": "판타지",
-      "aliases": ["판타지", "동화", "마법", "신화", "fantasy", "fairy tale", "myth"],
+      "aliases": [
+        "판타지",
+        "동화",
+        "마법",
+        "신화",
+        "fantasy",
+        "fairy tale",
+        "myth"
+      ],
       "summary": "현실보다 한 단계 높은 색과 빛. 신비로운 빛줄기, 풍부한 질감, 경이감의 스케일.",
       "camera": {
         "shots": "경이감의 와이드, 인물의 놀란 얼굴 클로즈업, 마법 디테일 인서트",
@@ -422,7 +954,13 @@
         "style": "볼류메트릭 빛줄기, 마법 광원(불꽃, 반딧불, 룬), 따뜻함과 차가움의 대비",
         "contrast": "3:1~5:1",
         "color_temp": "따뜻한 횃불·햇살 vs 푸른 달빛·마법",
-        "setups": ["god rays", "volumetric fog", "magical practical glow", "candlelight", "moonlight"],
+        "setups": [
+          "god rays",
+          "volumetric fog",
+          "magical practical glow",
+          "candlelight",
+          "moonlight"
+        ],
         "prompt": "volumetric god rays through mist, warm candle and torch glow, cool blue moonlight, magical particles catching the light"
       },
       "color": {
@@ -430,7 +968,12 @@
         "saturation": "중간~높음",
         "grade": "풍부하고 따뜻한 하이라이트, 동화 같은 색",
         "prompt": "rich jewel-tone grade, emerald and gold, glowing highlights, painterly saturated color",
-        "look": {"saturation": 1.06, "contrast": 1.02, "brightness": 0.01, "warmth": 0.02}
+        "look": {
+          "saturation": 1.06,
+          "contrast": 1.02,
+          "brightness": 0.01,
+          "warmth": 0.02
+        }
       },
       "art": {
         "design": "세계관 규칙이 보이는 건축·문양, 손으로 만든 듯한 디테일",
@@ -441,21 +984,78 @@
       "music": {
         "role": "경이와 모험. 라이트모티프(인물·장소마다 선율)",
         "instrumentation": "풀 오케스트라, 하프, 셀레스타, 합창, 민속 악기(틴 휘슬, 류트)",
-        "tempo_bpm": [70, 130],
+        "tempo_bpm": [
+          70,
+          130
+        ],
         "harmony": "모달 믹스처, 장조로의 극적 전조",
         "silence": "경이의 순간 직전 숨 고르기",
         "prompt": "enchanting orchestral fantasy score, harp and celesta, soaring French horn theme, wordless choir, magical, instrumental"
       },
-      "sound": {"design": "마법 반짝임, 숲의 생명감, 공간 잔향을 크게"},
-      "editing": {"asl_sec": [3.5, 7.0], "rhythm": "리빌은 천천히, 모험 구간은 음악에 맞춰", "transitions": "디졸브, 빛으로 넘어가는 화이트 딥"},
+      "sound": {
+        "design": "마법 반짝임, 숲의 생명감, 공간 잔향을 크게"
+      },
+      "editing": {
+        "asl_sec": [
+          3.5,
+          7.0
+        ],
+        "rhythm": "리빌은 천천히, 모험 구간은 음악에 맞춰",
+        "transitions": "디졸브, 빛으로 넘어가는 화이트 딥"
+      },
       "performance": "경이에 찬 눈, 신화적 무게감",
-      "avoid": ["현대적 소품", "세계관 규칙과 어긋나는 디자인"],
+      "avoid": [
+        "현대적 소품",
+        "세계관 규칙과 어긋나는 디자인"
+      ],
       "negative": "modern clothing, cars, plastic, flat lighting, smartphone",
-      "qc": ["세계관 디자인이 일관되는가", "경이의 순간에 스케일이 있는가"]
+      "qc": [
+        "세계관 디자인이 일관되는가",
+        "경이의 순간에 스케일이 있는가"
+      ],
+      "cinematique": {
+        "styles": [
+          "GS147",
+          "GS149"
+        ],
+        "luts": [
+          "LUT-19",
+          "LUT-10",
+          "LUT-21"
+        ],
+        "film_stocks": [
+          "FS-002",
+          "FS-004"
+        ],
+        "lenses": [
+          "LNS-001",
+          "LNS-011"
+        ],
+        "lighting": [
+          "LT068",
+          "LT058",
+          "LT067"
+        ],
+        "composition": [
+          "CP074",
+          "CP078",
+          "CP080"
+        ]
+      }
     },
     "noir_crime": {
       "name": "누아르·범죄",
-      "aliases": ["누아르", "느와르", "범죄", "갱스터", "조직", "형사", "noir", "crime", "gangster"],
+      "aliases": [
+        "누아르",
+        "느와르",
+        "범죄",
+        "갱스터",
+        "조직",
+        "형사",
+        "noir",
+        "crime",
+        "gangster"
+      ],
       "summary": "도시의 밤, 하드 라이트와 그림자 줄무늬. 도덕적 모호함을 빛과 어둠의 경계로.",
       "camera": {
         "shots": "그림자 속 실루엣, 담배 연기 클로즈업, 거울·유리 반사 숏",
@@ -469,7 +1069,13 @@
         "style": "하드 라이트 키아로스쿠로, 젖은 거리의 반사, 네온",
         "contrast": "8:1 이상",
         "color_temp": "나트륨 가로등 주황 vs 네온 청록·적색",
-        "setups": ["chiaroscuro", "venetian blind shadows", "single hard key", "wet street reflections", "neon signage spill"],
+        "setups": [
+          "chiaroscuro",
+          "venetian blind shadows",
+          "single hard key",
+          "wet street reflections",
+          "neon signage spill"
+        ],
         "prompt": "chiaroscuro lighting, single hard key from above, venetian blind shadows, sodium streetlight orange and red neon reflected on wet asphalt"
       },
       "color": {
@@ -477,7 +1083,12 @@
         "saturation": "낮음, 포인트 색만",
         "grade": "깊은 블랙, 거친 그레인, 호박색 하이라이트",
         "prompt": "desaturated noir grade, deep inky blacks, amber highlights, selective red neon, heavy film grain",
-        "look": {"saturation": 0.82, "contrast": 1.12, "brightness": -0.02, "warmth": 0.02}
+        "look": {
+          "saturation": 0.82,
+          "contrast": 1.12,
+          "brightness": -0.02,
+          "warmth": 0.02
+        }
       },
       "art": {
         "design": "비 오는 골목, 낡은 사무실, 담배 연기, 비밀이 있는 공간",
@@ -488,21 +1099,76 @@
       "music": {
         "role": "도시의 고독과 운명. 재즈 블루스 또는 미니멀 전자",
         "instrumentation": "뮤트 트럼펫, 색소폰, 업라이트 베이스, 브러시 드럼, 어두운 신스",
-        "tempo_bpm": [60, 100],
+        "tempo_bpm": [
+          60,
+          100
+        ],
         "harmony": "블루스·재즈 화성, 감7·단9 코드",
         "silence": "폭력 장면은 음악 없이 현장음만",
         "prompt": "smoky late-night noir jazz, muted trumpet, brushed drums, walking upright bass, melancholic, instrumental"
       },
-      "sound": {"design": "빗소리, 멀리 사이렌, 네온 지직거림, 발소리 잔향"},
-      "editing": {"asl_sec": [3.0, 6.0], "rhythm": "대화는 길게 버티고 폭력은 짧고 갑작스럽게", "transitions": "하드 컷, 페이드 아웃"},
+      "sound": {
+        "design": "빗소리, 멀리 사이렌, 네온 지직거림, 발소리 잔향"
+      },
+      "editing": {
+        "asl_sec": [
+          3.0,
+          6.0
+        ],
+        "rhythm": "대화는 길게 버티고 폭력은 짧고 갑작스럽게",
+        "transitions": "하드 컷, 페이드 아웃"
+      },
       "performance": "말보다 침묵, 냉소, 숨긴 동기",
-      "avoid": ["밝고 평평한 빛", "모든 것을 설명하는 대사"],
+      "avoid": [
+        "밝고 평평한 빛",
+        "모든 것을 설명하는 대사"
+      ],
       "negative": "bright daylight, pastel colors, flat lighting, cheerful mood",
-      "qc": ["빛과 그림자의 경계가 인물의 모호함을 말하는가"]
+      "qc": [
+        "빛과 그림자의 경계가 인물의 모호함을 말하는가"
+      ],
+      "cinematique": {
+        "styles": [
+          "GS130",
+          "GS131"
+        ],
+        "luts": [
+          "LUT-20",
+          "LUT-09",
+          "LUT-03"
+        ],
+        "film_stocks": [
+          "FS-005",
+          "FS-001"
+        ],
+        "lenses": [
+          "LNS-002",
+          "LNS-006"
+        ],
+        "lighting": [
+          "LT044",
+          "LT063",
+          "LT065"
+        ],
+        "composition": [
+          "CP087",
+          "CP076",
+          "CP079"
+        ]
+      }
     },
     "documentary": {
       "name": "다큐멘터리·논픽션",
-      "aliases": ["다큐", "다큐멘터리", "논픽션", "인터뷰", "브이로그", "documentary", "vlog", "interview"],
+      "aliases": [
+        "다큐",
+        "다큐멘터리",
+        "논픽션",
+        "인터뷰",
+        "브이로그",
+        "documentary",
+        "vlog",
+        "interview"
+      ],
       "summary": "진정성: 자연광, 관찰자 카메라, 인터뷰와 B-roll의 교차.",
       "camera": {
         "shots": "인터뷰 미디엄 클로즈업(눈높이, 시선은 카메라 옆), 관찰 B-roll, 디테일 인서트",
@@ -516,7 +1182,12 @@
         "style": "자연광·현장광, 인터뷰는 큰 소프트 키 한쪽",
         "contrast": "2:1~3:1",
         "color_temp": "현장 그대로, 혼합 광원 허용",
-        "setups": ["large soft key beside camera", "window light", "available light", "bounce fill"],
+        "setups": [
+          "large soft key beside camera",
+          "window light",
+          "available light",
+          "bounce fill"
+        ],
         "prompt": "natural available light, large soft window key from one side, gentle bounce fill, authentic unpolished look"
       },
       "color": {
@@ -524,7 +1195,12 @@
         "saturation": "중간",
         "grade": "사실적, 피부톤 정확하게",
         "prompt": "naturalistic documentary color, accurate skin tones, minimal stylization",
-        "look": {"saturation": 0.98, "contrast": 1.0, "brightness": 0.0, "warmth": 0.0}
+        "look": {
+          "saturation": 0.98,
+          "contrast": 1.0,
+          "brightness": 0.0,
+          "warmth": 0.0
+        }
       },
       "art": {
         "design": "실제 공간 그대로, 인물의 삶이 보이는 배경",
@@ -535,21 +1211,78 @@
       "music": {
         "role": "정보를 방해하지 않는 바닥, 장 전환에서만 앞으로",
         "instrumentation": "앰비언트 피아노, 기타, 부드러운 신스 패드, 가벼운 퍼커션",
-        "tempo_bpm": [70, 110],
+        "tempo_bpm": [
+          70,
+          110
+        ],
         "harmony": "단순 반복, 열린 화성",
         "silence": "증언의 핵심 문장 뒤에는 음악을 뺀다",
         "prompt": "unobtrusive documentary underscore, ambient piano and soft guitar, gentle pulse, hopeful, instrumental"
       },
-      "sound": {"design": "현장음과 룸톤을 살린다, 인터뷰는 깨끗하게"},
-      "editing": {"asl_sec": [3.0, 6.0], "rhythm": "인터뷰 문장 단위, B-roll로 말의 내용을 보여 줌", "transitions": "컷, J컷으로 인터뷰 소리를 먼저"},
+      "sound": {
+        "design": "현장음과 룸톤을 살린다, 인터뷰는 깨끗하게"
+      },
+      "editing": {
+        "asl_sec": [
+          3.0,
+          6.0
+        ],
+        "rhythm": "인터뷰 문장 단위, B-roll로 말의 내용을 보여 줌",
+        "transitions": "컷, J컷으로 인터뷰 소리를 먼저"
+      },
       "performance": "꾸미지 않은 반응, 말 사이의 망설임",
-      "avoid": ["과한 연출 조명", "드라마 같은 극적 음악"],
+      "avoid": [
+        "과한 연출 조명",
+        "드라마 같은 극적 음악"
+      ],
       "negative": "staged studio lighting, fantasy colors, cinematic lens flares",
-      "qc": ["인터뷰 시선·프레이밍이 일관된가", "B-roll이 말의 내용을 보여 주는가"]
+      "qc": [
+        "인터뷰 시선·프레이밍이 일관된가",
+        "B-roll이 말의 내용을 보여 주는가"
+      ],
+      "cinematique": {
+        "styles": [
+          "GS135"
+        ],
+        "luts": [
+          "LUT-29",
+          "LUT-37",
+          "LUT-39"
+        ],
+        "film_stocks": [
+          "FS-002"
+        ],
+        "lenses": [
+          "LNS-007",
+          "LNS-003"
+        ],
+        "lighting": [
+          "LT060",
+          "LT062",
+          "LT057"
+        ],
+        "composition": [
+          "CP072",
+          "CP082",
+          "CP085"
+        ]
+      }
     },
     "short_vertical": {
       "name": "숏폼 세로 드라마 (9:16 포맷, 보조 장르로 함께 쓰기)",
-      "aliases": ["숏폼", "세로", "숏드라마", "마이크로드라마", "릴스", "쇼츠", "틱톡", "9:16", "vertical", "microdrama", "shorts"],
+      "aliases": [
+        "숏폼",
+        "세로",
+        "숏드라마",
+        "마이크로드라마",
+        "릴스",
+        "쇼츠",
+        "틱톡",
+        "9:16",
+        "vertical",
+        "microdrama",
+        "shorts"
+      ],
       "summary": "얼굴 중심 9:16. 첫 2~3초 훅, 갈등에서 바로 시작, 회차마다 클리프행어.",
       "camera": {
         "shots": "클로즈업·미디엄·오버숄더 위주, 와이드는 최소(디테일이 사라짐)",
@@ -563,7 +1296,11 @@
         "style": "얼굴이 확실히 보이는 밝은 키, 작은 화면에서도 읽히는 대비",
         "contrast": "3:1",
         "color_temp": "장르를 따르되 피부를 밝게",
-        "setups": ["bright soft key on face", "catchlight in eyes", "background separation rim"],
+        "setups": [
+          "bright soft key on face",
+          "catchlight in eyes",
+          "background separation rim"
+        ],
         "prompt": "bright soft key on the face with clear catchlights, rim light separating the subject from the background"
       },
       "color": {
@@ -571,7 +1308,12 @@
         "saturation": "중간~높음",
         "grade": "밝고 선명하게, 피부 깨끗하게",
         "prompt": "punchy clean color grade, bright skin tones, vivid but natural",
-        "look": {"saturation": 1.05, "contrast": 1.04, "brightness": 0.015, "warmth": 0.0}
+        "look": {
+          "saturation": 1.05,
+          "contrast": 1.04,
+          "brightness": 0.015,
+          "warmth": 0.0
+        }
       },
       "art": {
         "design": "한눈에 계층·관계가 읽히는 공간(재벌 저택 vs 원룸)",
@@ -582,17 +1324,63 @@
       "music": {
         "role": "훅과 반전을 강조하는 짧은 스팅어",
         "instrumentation": "트레일러식 임팩트, 신스 라이저, 짧은 현악 스팅",
-        "tempo_bpm": [90, 140],
+        "tempo_bpm": [
+          90,
+          140
+        ],
         "harmony": "단순하고 즉각적인 감정",
         "silence": "반전 대사 직전 한 박",
         "prompt": "short dramatic stinger, rising synth riser into a deep impact hit, tense strings, instrumental"
       },
-      "sound": {"design": "뺨 때리기·문 쾅 같은 결정적 순간의 효과음을 강하게, 대사는 또렷하게"},
-      "editing": {"asl_sec": [1.5, 3.0], "rhythm": "훅 → 고조 → 반전 → 클리프행어, 느린 빌드업 없이", "transitions": "하드 컷, 반전에 스매시 컷"},
+      "sound": {
+        "design": "뺨 때리기·문 쾅 같은 결정적 순간의 효과음을 강하게, 대사는 또렷하게"
+      },
+      "editing": {
+        "asl_sec": [
+          1.5,
+          3.0
+        ],
+        "rhythm": "훅 → 고조 → 반전 → 클리프행어, 느린 빌드업 없이",
+        "transitions": "하드 컷, 반전에 스매시 컷"
+      },
       "performance": "크고 분명한 감정, 작은 화면에서도 읽히는 표정",
-      "avoid": ["넓은 와이드로 지리 설명", "16:9를 잘라 쓴 구도", "느린 오프닝"],
+      "avoid": [
+        "넓은 와이드로 지리 설명",
+        "16:9를 잘라 쓴 구도",
+        "느린 오프닝"
+      ],
       "negative": "wide establishing landscape, tiny distant figures, letterbox bars",
-      "qc": ["첫 3초에 갈등이 보이는가", "자막·UI 안전 영역에 얼굴이 가리지 않는가"]
+      "qc": [
+        "첫 3초에 갈등이 보이는가",
+        "자막·UI 안전 영역에 얼굴이 가리지 않는가"
+      ],
+      "cinematique": {
+        "styles": [
+          "GS148",
+          "GS150"
+        ],
+        "luts": [
+          "LUT-30",
+          "LUT-37"
+        ],
+        "film_stocks": [
+          "FS-002"
+        ],
+        "lenses": [
+          "LNS-002",
+          "LNS-003"
+        ],
+        "lighting": [
+          "LT054",
+          "LT049",
+          "LT057"
+        ],
+        "composition": [
+          "CP073",
+          "CP081",
+          "CP077"
+        ]
+      }
     }
   }
 }

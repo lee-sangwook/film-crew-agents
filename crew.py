@@ -84,8 +84,9 @@ PHASES: list[Phase] = [
         opening=[
             ("pd", "프로젝트 개요를 바탕으로 기획 의도, 타깃, 포맷·분량, 예산 규모 가정을 제시하고 회의를 연다. "
                    "완성도 기준이 될 레퍼런스 3개(장르·톤·리듬의 느낌만 — 장면을 베끼지 않는다)와 각각에서 가져올 한 가지, "
-                   "리텐션 가설(첫 3초 훅, 15초 지점, 중간 이탈 위험 지점, 마지막 여운)을 함께 제시한다."),
-            ("writer", "이 개요로 가능한 이야기 방향 2~3가지를 로그라인 형태로 제안한다."),
+                   "리텐션 가설(첫 3초 훅, 15초 지점, 중간 이탈 위험 지점, 마지막 여운)을 함께 제시한다. "
+                   "지점마다 붙잡을 스토리 장치를 00_스토리분석.md의 ST 코드로 하나씩 단다(SA-02)."),
+            ("writer", "이 개요로 가능한 이야기 방향 2~3가지를 로그라인 형태로 제안한다. 로그라인마다 주인공·욕망·장애물·대가가 보이게(SA-01)."),
             ("director", "작가의 제안 중 연출적으로 가장 매력적인 방향과 톤앤매너를 제시한다."),
         ],
         free_turns=4,
@@ -94,7 +95,7 @@ PHASES: list[Phase] = [
             "지금까지의 논의를 정리해 '기획안 v1'을 마크다운으로 작성한다. 포함: 제목(가제), 장르, 포맷·분량, "
             "타깃, 기획 의도, 로그라인, 핵심 콘셉트, 톤앤매너, 주요 인물 개요, 예산 규모 가정, "
             "품질 기준(레퍼런스 3개와 각각에서 가져올 한 가지), '## 리텐션 가설' 표(| 시점(초) | 지점 | 관객이 남는 이유·이탈 위험 |: 첫 3초, 15초, 중간, 마지막), "
-            "오프닝 2안(첫 3초를 무엇으로 열지 두 가지와 PD 추천), 미결 사항.",
+            "오프닝 2안(첫 3초를 무엇으로 열지 두 가지와 PD 추천), 미결 사항. 리텐션 가설 표의 이유 칸에 쓸 스토리 장치 ST 코드를 함께.",
         ),
     ),
     Phase(
@@ -102,15 +103,20 @@ PHASES: list[Phase] = [
         title="스토리·캐릭터 개발 회의",
         goal="인물, 구조, 시놉시스를 구체화한다.",
         opening=[
-            ("writer", "기획안 v1을 바탕으로 주요 인물(욕망·결핍·변화)과 3막(또는 회차) 구조 초안을 제시한다."),
-            ("director", "구조에서 시각적으로 가장 강한 장면과 약한 지점을 짚고 보완을 제안한다."),
+            ("writer", "기획안 v1을 바탕으로 주요 인물(욕망·결핍·변화)과 3막(또는 회차) 구조 초안을 제시한다. "
+                       "00_스토리분석.md로 스스로 분석한다: 인물 궤적(ST115)이 처음·끝 장면으로 보이는가, 관객이 언제 무엇을 아는가(ST110·ST117), "
+                       "심을 복선과 회수(ST111), 반복할 모티프(ST118)."),
+            ("director", "구조에서 시각적으로 가장 강한 장면과 약한 지점을 짚고 보완을 제안한다. "
+                         "감정 곡선이 위기·절정으로 좁아지는지(ST113·ST119), 대사로 설명하는 곳을 그림으로 바꿀 수 있는지(ST112)를 ST 코드로 말한다."),
             ("casting", "주요 인물별 배우 유형과 캐스팅 현실성, 인물 설정에서 조정이 필요한 점을 말한다."),
         ],
         free_turns=4,
         deliverable=(
             "writer", "02_트리트먼트.md",
             "논의를 반영해 트리트먼트를 작성한다. 포함: 로그라인, 인물 소개(인물별 단락), "
-            "시놉시스(시작-전개-위기-절정-결말), 씬 리스트(번호, 장소, 시간대, 한 줄 내용).",
+            "시놉시스(시작-전개-위기-절정-결말), 씬 리스트(번호, 장소, 시간대, 한 줄 내용). "
+            "맨 끝에 '## 스토리 장치' 표(| ST 코드 | 장치 | 심는 씬 | 회수·효과 씬 | 메모 |, 씬은 씬 리스트 번호 — 00_스토리분석.md)와 "
+            "'## 정보 공개 순서'(정보마다 관객이 아는 씬·인물이 아는 씬).",
         ),
     ),
     Phase(
@@ -141,14 +147,16 @@ PHASES: list[Phase] = [
             ("writer",
              "트리트먼트와 제작 검토 노트의 수정 요청을 반영해 시나리오 초고를 쓴다. 표준 시나리오 형식"
              "(S#번호. 장소 - 시간 / 지문 / 인물: 대사)을 따르고 씬 리스트 전체를 다룬다. 이번 발언은 길게 써도 된다."),
-            ("director", "초고를 읽고 연출 관점의 노트(살릴 것, 바꿀 것, 대사 톤, 장면 순서)를 구체적 씬 번호와 함께 준다."),
+            ("director", "초고를 읽고 연출 관점의 노트(살릴 것, 바꿀 것, 대사 톤, 장면 순서)를 구체적 씬 번호와 함께 준다. "
+                         "트리트먼트의 스토리 장치표대로 복선이 심기고 회수되는지, 설명 대사(ST112)·여운 비트(ST121)·템포 급변(ST119)을 씬 번호와 ST 코드로 짚는다."),
             ("ad", "초고 기준으로 일정·제작 가능성에 걸리는 씬을 씬 번호와 함께 짚는다."),
         ],
         free_turns=3,
         deliverable=(
             "writer", "04_시나리오.md",
             "모든 피드백을 반영한 시나리오 수정고(완성본)를 작성한다. 맨 위에 제목, 등장인물표를 두고 "
-            "표준 시나리오 형식으로 전 씬을 쓴다. 맨 끝에 '수정 내역' 목록을 붙인다.",
+            "표준 시나리오 형식으로 전 씬을 쓴다. 맨 끝에 '수정 내역' 목록과, 최종 씬 번호로 고친 '## 스토리 장치' 표"
+            "(| ST 코드 | 장치 | 심는 씬 | 회수·효과 씬 | 메모 |)를 붙인다 — 6단계 샷 리스트가 이 표의 씬에 ST 코드를 단다.",
         ),
     ),
     Phase(
@@ -176,21 +184,27 @@ VISUAL_PHASE = Phase(
     goal="최종 시나리오를 영상·이미지·음성 생성이 가능한 샷 단위로 쪼개고, 컷마다 생성 모델 등급(핵심/일반)을 정한다.",
     opening=[
         ("director", "비주얼 스타일 바이블(화면 톤, 색감, 질감, 레퍼런스 느낌)을 확정하고, 감정적으로 가장 중요한 '핵심 컷'이 될 장면들을 지목한다. "
-                     "핵심 컷마다 연기 디렉션(시작 상태 → 행동 동사 → 끝 상태, 미세 표정)을 제시한다."),
+                     "핵심 컷마다 연기 디렉션(시작 상태 → 행동 동사 → 끝 상태, 미세 표정)을 제시한다. "
+                     "04_시나리오.md의 '## 스토리 장치' 표에서 심는 씬·회수 씬마다 그 장치를 보여 줄 컷을 지목한다(SA-09 — 샷 리스트 techniques에 같은 ST 코드)."),
         ("casting", "인물 엘리먼트를 정의한다. 고정 요소(나이·체형, 얼굴, 헤어, 피부, 고유 특징 1~2개)와 씬 구간별 의상 변형을 정하고, 인물끼리 실루엣·헤어·의상 색이 확실히 구분되게 한다."),
-        ("art", "작품 팔레트(색 3~5개)와 컬러 스크립트, 인물별 의상 변형의 구체 묘사(색·재질·상태), 소품 엘리먼트(형태·크기, 색, 재질, 디테일)와 이야기에 따른 상태 변화, 화면에 나오면 안 되는 금지 요소를 정의한다."),
+        ("art", "작품 팔레트(색 3~5개)와 컬러 스크립트, 인물별 의상 변형의 구체 묘사(색·재질·상태), 소품 엘리먼트(형태·크기, 색, 재질, 디테일)와 이야기에 따른 상태 변화, 화면에 나오면 안 되는 금지 요소를 정의한다. "
+                "구도(CP)·질감 효과(FX)·장르 룩(GS) 코드와 필름 스톡(FS)·마스터 LUT(LUT) 후보를 00_시네마틱사전.md에서 골라 이유와 함께 낸다."),
         ("location", "장소 엘리먼트를 정의한다. 고정 요소(공간 구조, 재질, 랜드마크, 색감, 시대감)와 씬별 시간대·날씨·조명 변형을 정하고, 공간 수를 줄이는 변주 방안을 낸다."),
         ("dop", "씬별 샷 구성(샷 크기, 렌즈, 앵글, 무빙 하나와 속도, 심도·초점, 길이)과 컷마다 시작·끝 프레임 구도를 영어 촬영 용어로 제안한다. "
-                "한 컷 5~10초, 무빙은 한 컷에 하나, 시선 방향 연결을 지킨다."),
+                "한 컷 5~10초, 무빙은 한 컷에 하나, 시선 방향 연결을 지킨다. 00_시네마틱사전.md에서 룩 바이블 후보(기준 카메라 CAM, 렌즈군 LNS, 필름 스톡 FS, 화면비)를 "
+                "코드로 내고, 샷마다 CW 코드와 S1 정적 구도 / S2 1축 무빙(끝 0.5초 정지)을 나눠 적는다."),
         ("gaffer", "씬별 조명 문구를 정한다 (셋업 이름 → 키 라이트 광원·방향 → 빛의 질 → 색온도 → 대비비 → 보조광·림·실용 광원 → 분위기). "
-                   "같은 씬의 모든 컷에 그대로 쓸 수 있는 한 줄로, 씬마다 컬러 매칭 기준 컷도 지목한다."),
+                   "같은 씬의 모든 컷에 그대로 쓸 수 있는 한 줄로, 씬마다 컬러 매칭 기준 컷도 지목한다. 셋업은 LT 코드로(예: LT045 렘브란트, LT070 색온도 대비), "
+                   "광량비(4:2:1, 8:1)와 색온도(K)를 숫자로 쓰고, 마스터 LUT 후보(LUT 코드)를 미술감독과 맞춘다."),
         ("sound", "인물별 목소리 설정(나이, 음색, 속도, 감정 톤), 대사별 말투 지시, 씬별 앰비언스·효과음과 시그니처 사운드를 정리한다."),
         ("composer", "작품 테마 선율과 인물 모티프, 장르 관례를 바탕으로 한 편성·템포(BPM)·화성, 큐 시트(큐마다 시작·끝 컷, 들어오고 빠지는 방식, 히트 포인트, "
                      "음악을 비울 침묵 구간)를 제안하고, 큐마다 영어 연주곡 프롬프트 초안을 낸다."),
         ("editor", "편집 관점에서 씬별 목표 평균 컷 길이와 리듬, 컷마다 필요한 핸들(앞뒤 여유), 대사 장면의 J/L컷·리액션 컷, "
-                   "전환(cut/dissolve/dip)을 쓸 곳, 늘어지거나 빠듯한 컷을 짚는다."),
+                   "전환(cut/dissolve/dip)을 쓸 곳, 늘어지거나 빠듯한 컷을 짚는다. EDT-01~04(마스터·커버리지·인서트 뼈대, 축·시선, 컷 온 액션·J/L컷 12~24프레임, "
+                   "단일 LUT·흑레벨 정합)를 기준으로 ED·ST 코드로 연결 의도를 적는다."),
         ("techsup", "00_모델노트.md를 바탕으로 컷 유형별 모델 배정을 제안하고, 깨지기 쉬운 컷(손·접촉·군중·글자·빠른 동작)과 대안(구도 단순화, 정지 화면, 인서트), "
-                    "모델별 프롬프트 문법 주의점을 짚는다."),
+                    "모델별 프롬프트 문법 주의점을 짚는다. 00_시네마틱사전.md의 Kling 5블록(KB1 피사체·KB3 공간·KB5 조명은 S1 이미지에서 잠그고, "
+                    "S2 영상 프롬프트에는 KB2 단일 동작과 KB4 1축 무빙만)으로 프롬프트 분리 원칙을 확인한다."),
         ("pd", "생성 크레딧 배분을 정한다. 크레딧을 집중할 컷(첫 3초, 감정의 정점, 마지막 컷)과 가장 싸게 처리할 컷(설정·전환 컷, 정지 화면으로 충분한 컷)을 지목하고, 목표 완성 1초당 비용과 핵심 컷 비율 상한을 제시한다."),
         ("ad", "핵심 컷과 일반 컷 비율(보통 2:8), 예상 컷 수, 생성 순서(캐릭터 시트 → 콘티 → 검수 → 일반 컷 시험 → 전체 → 핵심 컷), 편집 여유 길이를 제안한다."),
     ],
@@ -221,6 +235,17 @@ SHOTLIST_SCHEMA = {
                              "hex": {"type": "string", "description": "#RRGGBB (화면 전체 평균에 가까운 색: 어두운 씬은 어둡게)"},
                              "mood": {"type": "string", "description": "감정 (한국어)"}},
                              "required": ["scene", "dominant", "hex", "mood"], "additionalProperties": False}},
+        "look_bible": {"type": "object", "description": (
+            "룩 바이블 (v0.4.5, Cinematique S0 — 작품 전체에서 잠그고 컷마다 재해석하지 않는다). 00_시네마틱사전.md의 코드와 영어 이름. "
+            "카메라·렌즈·필름 스톡은 콘티(S1) 프롬프트에 자동으로 붙고, LUT는 마스터링(S3) 룩 기준"),
+            "properties": {
+                "camera": {"type": "string", "description": "기준 카메라 영어 이름 (예: ARRI ALEXA 35). 정하지 않으면 빈 문자열"},
+                "lens": {"type": "string", "description": "주력 렌즈군 (예: Cooke anamorphic primes 32/50/85mm lens). 'NNmm lens'로 렌즈임을 밝힌다"},
+                "film_stock": {"type": "string", "description": "필름 룩 (예: shot on 35mm Kodak Vision3 500T film) 또는 빈 문자열"},
+                "lut": {"type": "string", "description": "마스터 LUT 코드와 이름 (예: LUT-03 Moody Shadow Cold). 씬끼리 섞지 않는다"},
+                "aspect": {"type": "string", "description": "화면비 (예: 2.39:1, 16:9, 9:16). 애너모픽이면 2.39:1과 oval bokeh를 일관되게"},
+                "codes": {"type": "array", "items": {"type": "string"}, "description": "고른 코드 (CAM-D…, LNS-…, FS-…, LUT-…, GS…)"}},
+            "required": ["camera", "lens", "film_stock", "lut", "aspect", "codes"], "additionalProperties": False},
         "characters": element_schema("character"),
         "locations": element_schema("location"),
         "props": element_schema("prop"),
@@ -257,6 +282,9 @@ SHOTLIST_SCHEMA = {
                     "onscreen_text": {"type": "string", "description": (
                         "화면 속 글자(간판·문자 메시지·편지·자막 타이틀)가 필요하면 한국어 원문, 없으면 빈 문자열. "
                         "생성 이미지·영상에는 글자를 그리지 않고 후반에 합성한다(프롬프트에는 'blank sign' 등 빈 자리만)")},
+                    "techniques": {"type": "array", "items": {"type": "string"}, "description": (
+                        "이 컷에 쓰는 Cinematique 기법 코드 2~5개 (00_시네마틱사전.md): 샷 크기·앵글 CW, 조명 LT, 구도 CP, 편집 연결 ED, "
+                        "정보 공개 ST(04_시나리오.md 스토리 장치표의 심는·회수 씬이면 그 ST 코드 필수), 질감 FX. 예: ['CW010', 'LT045', 'CP083', 'ED098']")},
                     "chain_from_previous": {"type": "boolean", "description": "같은 씬의 앞 컷 마지막 프레임에서 이어 생성할지 (동작이 끊기지 않고 이어지는 컷만 true)"},
                     "image_prompt": {"type": "string", "description": "콘티 이미지용 영어 프롬프트"},
                     "video_prompt": {"type": "string", "description": "영상 생성용 영어 프롬프트 (동작과 카메라 무빙 포함)"},
@@ -275,13 +303,13 @@ SHOTLIST_SCHEMA = {
                 },
                 "required": ["shot_id", "scene", "summary", "tier", "duration_sec", "characters", "location", "props",
                              "emotion", "camera", "lighting", "continuity", "blocking", "performance", "start_frame", "end_frame",
-                             "chain_from_previous", "shot_role", "onscreen_text",
+                             "chain_from_previous", "shot_role", "onscreen_text", "techniques",
                              "image_prompt", "video_prompt", "dialogue", "sfx", "music_cue"],
                 "additionalProperties": False,
             },
         },
     },
-    "required": ["style_prompt", "negative_prompt", "palette", "color_script", "characters", "locations", "props", "shots"],
+    "required": ["style_prompt", "negative_prompt", "palette", "color_script", "look_bible", "characters", "locations", "props", "shots"],
     "additionalProperties": False,
 }
 
@@ -346,9 +374,13 @@ class CrewMeeting:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
     def _context_block(self) -> str:
+        import cine
         import genres
+        import story
         g = genres.guide_text(self.out_dir)  # 장르 가이드 (작품 폴더의 00_장르가이드.md, 있을 때만)
-        return "## 프로젝트 개요\n" + self.brief + ("\n\n" + g if g else "") + "\n\n## 지금까지의 회의록\n" + (
+        c = cine.guide_text(self.out_dir)  # v0.4.5 시네마틱 사전 요약 (00_시네마틱사전.md가 있을 때만 — 6단계부터)
+        st = story.guide_text(self.out_dir)  # v0.4.7 스토리 분석 요약 (00_스토리분석.md가 있을 때만 — 1단계부터)
+        return "## 프로젝트 개요\n" + self.brief + ("\n\n" + g if g else "") + ("\n\n" + st if st else "") + ("\n\n" + c if c else "") + "\n\n## 지금까지의 회의록\n" + (
             "\n\n".join(self.transcript) if self.transcript else "(아직 없음)"
         )
 
@@ -477,12 +509,20 @@ class CrewMeeting:
         self.stage = phase.key
         self._log(header, kind="stage", body=f"{phase.title} — {phase.goal}")
 
-        if phase.key == "visual":  # v0.4.0 생성 기술감독이 읽을 모델 노트 (작품 폴더로 복사)
-            import modelnotes
+        if phase.key == "concept":  # v0.4.7 스토리 분석 가이드 (작품 폴더로 복사, 1단계부터 회의 맥락에)
+            import story
             try:
-                modelnotes.export(self.out_dir)
+                story.export(self.out_dir)
             except Exception as e:
-                print(f"모델 노트 건너뜀: {e}")
+                print(f"스토리 분석 건너뜀: {e}")
+        if phase.key == "visual":  # v0.4.0 생성 기술감독이 읽을 모델 노트, v0.4.5 시네마틱 사전 (작품 폴더로 복사)
+            import cine
+            import modelnotes
+            for name, fn in (("모델 노트", modelnotes.export), ("시네마틱 사전", cine.export)):
+                try:
+                    fn(self.out_dir)
+                except Exception as e:
+                    print(f"{name} 건너뜀: {e}")
         for role, instr in phase.opening:
             self._turn(role, instr, long=(phase.key == "script" and role == "writer"), kind="opening")
 
@@ -527,6 +567,9 @@ class CrewMeeting:
                 "style_prompt": "cinematic, 35mm film look, muted teal and amber palette",
                 "palette": [{"name": "faded red", "hex": "#A23B32", "use": "부스·그리움"}, {"name": "sodium amber", "hex": "#D98E3A", "use": "가로등"}],
                 "color_script": [{"scene": 1, "dominant": "sodium amber", "hex": "#4A3A2A", "mood": "그리움"}],
+                "look_bible": {"camera": "ARRI ALEXA 35", "lens": "Cooke S4 spherical primes 32/50/85mm lens",
+                               "film_stock": "shot on 35mm Kodak Vision3 500T film", "lut": "LUT-01 Hollywood Warm Master",
+                               "aspect": "16:9", "codes": ["CAM-D004", "LNS-003", "FS-001", "LUT-01", "GS143"]},
                 "negative_prompt": "text, watermark, logo, extra fingers, distorted face",
                 "characters": [{
                     "name": "노인", "summary": "부스를 지키는 마지막 사람", "voice": "70대 남성, 낮고 느린 목소리",
@@ -560,6 +603,7 @@ class CrewMeeting:
                      "end_frame": "medium shot, old man's hand on the booth door, face in three-quarter view",
                      "chain_from_previous": i == 2,
                      "shot_role": ["establishing", "main", "reaction"][i - 1], "onscreen_text": "",
+                     "techniques": [["CW002", "LT065", "CP077"], ["CW005", "LT065", "ED103"], ["CW007", "LT045", "ED098"]][i - 1],
                      "image_prompt": "old phone booth at dusk",
                      "video_prompt": "slow push-in on an old phone booth at dusk",
                      "dialogue": [{"character": "노인", "line": "아직 여기 있구먼.", "delivery": "낮게, 혼잣말처럼"}] if i == 1 else [],
@@ -595,7 +639,15 @@ class CrewMeeting:
                 "(15) palette는 미술감독의 작품 팔레트(색 이름+hex+쓰임), color_script는 씬마다 지배 색(hex는 화면 평균에 가까운 밝기로)과 감정. "
                 "(16) 장소의 floor_plan에 방위 기준 배치와 이름 붙인 카메라 위치를 쓰고 blocking의 축과 맞춘다. 마주 보는 대화가 있는 장소는 reverse_angle을 true로, "
                 "리버스 컷의 camera에는 'reverse'를 쓴다. "
-                "(14) 화면 속 글자는 onscreen_text에만 쓰고 image_prompt·video_prompt에는 글자를 넣지 않는다(빈 간판·빈 화면으로)."
+                "(14) 화면 속 글자는 onscreen_text에만 쓰고 image_prompt·video_prompt에는 글자를 넣지 않는다(빈 간판·빈 화면으로). "
+                "(17) Cinematique 3단 분리: image_prompt(S1 키프레임)에는 샷 크기·앵글·렌즈·광원·색온도·질감만 쓰고 dolly·pan·tracking·zoom·rack focus·slow motion 같은 "
+                "시간·동작 어휘를 넣지 않는다. video_prompt(S2 모션)에는 외형·배경·조명을 다시 쓰지 않고 피사체의 단일 동작 하나와 카메라 한 축의 무빙과 속도만, "
+                "끝에 'holds still for the final 0.5 seconds'처럼 끝점 정지를 쓴다. 정지 컷은 'locked-off, no camera movement'. "
+                "(18) 렌즈는 '50mm lens', 필름은 'shot on 35mm film'으로 구분해 쓴다(숫자 단독 'NNmm' 금지). "
+                "(19) look_bible에 카메라·렌즈군·필름 스톡·LUT·화면비를 한 번 잠그고(회의 결정), 컷마다 바꾸지 않는다. "
+                "(20) techniques에 컷마다 기법 코드 2~5개를 적는다(00_시네마틱사전.md). 씬은 마스터(설정)→커버리지→인서트 뼈대로(EDT-01), "
+                "대화 커버리지는 180도 축과 아이라인을 지키고(ED095·ED096), 편집 연결 의도(ED098 J컷, ED103 컷 온 액션, ED104 스매시 컷 등)를 코드로 남긴다. "
+                "(21) 04_시나리오.md '## 스토리 장치' 표의 심는 씬·회수 씬마다 그 장치를 보여 주는 컷 하나 이상의 techniques에 같은 ST 코드를 넣는다(SA-09)."
             )
             with self.client.beta.messages.stream(
                 model=MODEL,
