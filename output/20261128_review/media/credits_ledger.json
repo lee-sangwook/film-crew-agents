@@ -1,7 +1,7 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 3708.24,
+      "credits": 3682.74,
       "at": "2026-12-06T07:05:38"
     },
     "kling": {
@@ -1648,6 +1648,62 @@
       "name": "E02R 영상 B1b 재촬영(화면 밖 대사 포함) 4s",
       "credits": 4.0,
       "job_id": "fe072152-6f32-423e-8633-b2c1df3772fb"
+    },
+    {
+      "at": "2026-12-07T22:01:14",
+      "service": "higgsfield",
+      "name": "E03R_sb_c03",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T22:01:14",
+      "service": "higgsfield",
+      "name": "E03R_sb_C3",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T22:01:14",
+      "service": "higgsfield",
+      "name": "E03R_sb_c14",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T23:32:56",
+      "service": "higgsfield",
+      "name": "E03R_sb_C3_r1",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T23:32:56",
+      "service": "higgsfield",
+      "name": "E03R_sb_c14_r1",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T23:33:34",
+      "service": "higgsfield",
+      "name": "E03R_vid_c03",
+      "credits": 5.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T23:33:34",
+      "service": "higgsfield",
+      "name": "E03R_vid_C3",
+      "credits": 6.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T23:33:34",
+      "service": "higgsfield",
+      "name": "E03R_vid_c14",
+      "credits": 7.0,
+      "job_id": ""
     }
   ]
 }
