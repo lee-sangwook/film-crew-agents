@@ -23,7 +23,7 @@ import media
 
 ED = {"width": 1280, "height": 720, "fps": 24, "loudness_lufs": -14, "true_peak_db": -1.5,
       "sfx_gain_db": -10, "music_gain_db": -16, "burn_subtitles": True, "font": "Noto Sans KR",
-      "font_size": 22, "lut": "", **media.CONFIG.get("edit", {})}
+      "font_size": 22, "lut": "", "grain": 0, "genre_look": 0.5, **media.CONFIG.get("edit", {})}
 
 
 def _run(cmd: list[str]) -> None:
@@ -42,7 +42,30 @@ def _edit_rows(out: Path) -> list[dict]:
         mm, ss = r["시작"].split(":")
         r["start"] = int(mm) * 60 + float(ss)
         r["dur"] = float(r["길이(초)"])
+        r["in"] = float(r.get("소스 in") or 0)
+        r["transition"] = r.get("전환") or "cut"
+        r["transition_sec"] = float(r.get("전환 길이") or 0)
     return rows
+
+
+def onscreen_text_srt(out: Path) -> Path | None:
+    """샷 리스트 onscreen_text를 편집표의 컷 시간에 맞춘 SRT로 (없으면 None). 정확한 위치 합성은 EDL로 편집 프로그램에서."""
+    sl_p = out / "06_샷리스트.json"
+    if not sl_p.exists():
+        return None
+    texts = {s["shot_id"]: (s.get("onscreen_text") or "").strip() for s in json.loads(sl_p.read_text(encoding="utf-8"))["shots"]}
+    cues = [(r["start"] + 0.2, r["start"] + r["dur"] - 0.2, texts[r["shot_id"]], "")
+            for r in _edit_rows(out) if texts.get(r["shot_id"]) and r["dur"] > 0.6]
+    if not cues:
+        return None
+    p = out / "media" / "onscreen_text.srt"
+    media.write_srt(p, cues)
+    return p
+
+
+def total_seconds(rows: list[dict]) -> float:
+    """타임라인 전체 길이 (디졸브로 겹치는 구간이 있어 길이 합이 아니라 마지막 컷의 끝)."""
+    return max((r["start"] + r["dur"] for r in rows), default=0.0)
 
 
 def sound_mix(out: Path) -> Path | None:
@@ -53,7 +76,7 @@ def sound_mix(out: Path) -> Path | None:
     m = out / "media"
     rough = m / "rough_cut.mp4"
     rows = _edit_rows(out)
-    total = sum(r["dur"] for r in rows)
+    total = total_seconds(rows)
     inputs, sfx_labels, music_labels, filters = ["-i", str(rough)], [], [], []
     idx = 1
     for r in rows:  # 효과음: 컷 시작 지점에 배치, 컷 길이로 자름
@@ -124,9 +147,30 @@ def master(out: Path) -> Path:
         raise SystemExit("러프컷이 없습니다. 먼저 assemble을 실행하세요.")
     mix = sound_mix(out)
     vf = []
-    if ED.get("lut") and Path(ED["lut"]).exists():  # 컷마다 다른 모델의 색감을 하나로 맞추는 LUT
+    if ED.get("lut") and Path(ED["lut"]).exists():  # 작품 전체 룩 (컷 간 색 맞춤은 grade.py가 러프컷 단계에서)
         vf.append(f"lut3d=file='{ED['lut']}'")
+    import genres  # v0.3.1 장르 룩: 주 장르의 채도·대비·밝기·따뜻함을 아주 약하게 (edit.genre_look 0 = 끔, 1 = 표 값 그대로)
+    gl = "" if ED.get("lut") else genres.look_filter(genres.look(out), float(ED.get("genre_look", 0) or 0))
+    if gl:
+        vf.append(gl)
+    ot = onscreen_text_srt(out)
+    if ot:  # v0.4.0 화면 속 글자(간판·문자·편지)는 생성하지 않고 화면 위쪽에 합성 — 자막이 아니라 그림의 일부라 자막 없는 버전에도 들어간다
+        style = (f"FontName={ED['font']},FontSize={int(ED['font_size'] * 0.9)},PrimaryColour=&H00FFFFFF,BackColour=&H80000000,"
+                 "BorderStyle=3,Outline=6,Shadow=0,Alignment=6,MarginV=24")
+        vf.append(f"subtitles='{ot.as_posix()}':charenc=UTF-8:force_style='{style}'")
+    if ED.get("grain"):  # 필름 그레인: 생성 모델마다 다른 매끈함·질감을 하나로 묶는다 (권장 4~8)
+        vf.append(f"noise=alls={int(ED['grain'])}:allf=t")
     norm = _loudnorm(mix or rough)
+    try:  # 편집안의 마지막 페이드 아웃에 맞춰 소리도 함께 줄인다
+        import edit
+        end_fade = float(json.loads(edit.plan_path(out).read_text(encoding="utf-8")).get("end_fade_sec", 0)) \
+            if edit.plan_path(out).exists() else 0.0
+    except Exception:
+        end_fade = 0.0
+    if end_fade > 0:
+        total = media._duration(rough) or 0
+        if total > end_fade:
+            norm += f",afade=t=out:st={total - end_fade:.3f}:d={end_fade:.3f}"
     base = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(rough)] + (["-i", str(mix)] if mix else [])
     amap = "1:a" if mix else "0:a"
     # 1) 자막 없는 마스터 (플랫폼에 자막 파일을 따로 올릴 때)
@@ -160,12 +204,21 @@ def edl(out: Path) -> Path:
         return f"{f // (3600 * fps):02d}:{f // (60 * fps) % 60:02d}:{f // fps % 60:02d}:{f % fps:02d}"
 
     lines = ["TITLE: " + out.name, "FCM: NON-DROP FRAME", ""]
+    prev = None
     for i, r in enumerate(rows, 1):
         src = Path(r["소스"]).name
         reel = r["shot_id"].replace("-", "")[:8].ljust(8)
         start = 3600 + r["start"]  # 01:00:00:00부터
-        lines += [f"{i:03d}  {reel} V     C        {tc(0)} {tc(r['dur'])} {tc(start)} {tc(start + r['dur'])}",
-                  f"* FROM CLIP NAME: {src}", f"* COMMENT: {r['shot_id']} 씬{r['씬']} {r['등급']}", ""]
+        s_in, s_out = r["in"], r["in"] + r["dur"]  # 편집안의 쓸 구간
+        if r["transition"] == "dissolve" and prev:  # CMX3600 디졸브: 앞 컷 꼬리 0길이 + 다음 컷 D 이벤트
+            f = int(round(r["transition_sec"] * fps))
+            lines += [f"{i:03d}  {prev['reel']} V     C        {tc(prev['out'])} {tc(prev['out'])} {tc(start)} {tc(start)}",
+                      f"{i:03d}  {reel} V     D    {f:03d} {tc(s_in)} {tc(s_out)} {tc(start)} {tc(start + r['dur'])}"]
+        else:
+            lines.append(f"{i:03d}  {reel} V     C        {tc(s_in)} {tc(s_out)} {tc(start)} {tc(start + r['dur'])}")
+        lines += [f"* FROM CLIP NAME: {src}", f"* COMMENT: {r['shot_id']} 씬{r['씬']} {r['등급']}"
+                  + (f" {r['transition']} {r['transition_sec']}s" if r["transition"] != "cut" else ""), ""]
+        prev = {"reel": reel, "out": s_out}
     p = out / "media" / "편집표.edl"
     p.write_text("\n".join(lines), encoding="utf-8")
     print(f"EDL: {p}")
