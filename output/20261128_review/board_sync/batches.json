@@ -11,6 +11,12 @@
    },
    {
     "op": "set",
+    "collection": "sections",
+    "doc_id": "20261128-review~d~auto-assemble~000",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~auto-assemble~000.json"
+   },
+   {
+    "op": "set",
     "collection": "projects",
     "doc_id": "20261128-review",
     "file_path": "output/20261128_review/board_sync/docs/projects__20261128-review.json"
