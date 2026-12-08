@@ -1,7 +1,7 @@
 {
   "balances": {
     "higgsfield": {
-      "credits": 3594.74,
+      "credits": 3583.24,
       "at": "2026-12-06T07:05:38"
     },
     "kling": {
@@ -9,7 +9,7 @@
       "at": "2026-11-29T11:03:18"
     },
     "runway": {
-      "credits": 2108.0,
+      "credits": 2100.0,
       "at": "2026-11-30T15:02:50"
     },
     "tapnow": {
@@ -1900,6 +1900,41 @@
       "name": "E03R_vid_c12b",
       "credits": 4.0,
       "job_id": "b5a03a7e-7da2-4c08-9d15-31d1f7ef6433"
+    },
+    {
+      "at": "2026-12-08T23:19:50",
+      "service": "higgsfield",
+      "name": "E03R_c11_r1_sb",
+      "credits": 1.5,
+      "job_id": "84748f32-c019-44b9-b32a-a73511114b84"
+    },
+    {
+      "at": "2026-12-08T23:19:50",
+      "service": "higgsfield",
+      "name": "E03R_C3_r2_vid",
+      "credits": 6.0,
+      "job_id": "58b7f94e-cd41-4ee2-bc85-5d6f4332598b"
+    },
+    {
+      "at": "2026-12-08T23:19:50",
+      "service": "runway",
+      "name": "E03R_M1",
+      "credits": 4.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T23:19:50",
+      "service": "runway",
+      "name": "E03R_M3",
+      "credits": 4.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T23:22:21",
+      "service": "higgsfield",
+      "name": "E03R_c11_r1_vid",
+      "credits": 4.0,
+      "job_id": "cfc44243-d6a8-41ef-9a7d-fa3b1c8de580"
     }
   ]
 }

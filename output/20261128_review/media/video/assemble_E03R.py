@@ -51,11 +51,11 @@ PLAN = [
                             txt=[('memo', 'Note — Leadership 9/10 · Team Trust 9/10', -1.6, -0.01)])),
  ('c09a', rm('c09a'),  dict(ss=0.2, dur=1.3, sub=['Yes, boss.'])),
  ('c09b', rm('c09b'),  dict(ss=0.3, dur=1.6, sub=['Nora.'])),
- ('C3',   rm('C3'),    dict(ss=0.5, dur=4.1, pre=DAY_DN, sub=['You took the stairs this morning.', 'You were in the elevator.'])),
+ ('C3',   rm('C3_r2'), dict(ss=0.4, dur=4.8, pre=DAY_DN, sub=['You took the stairs this morning.', 'You were in the elevator.'])),
  # D. 306~307 엘리베이터
  ('c10',  rm('c10'),   dict(ss=0.4, dur=3.2)),
  ('BLK',  None,        dict(still=f'{IMG}/E03R_black.png', dur=0.5, push=0.0, sfx=[('sfx_elevator_blackout', 0.0, -4)])),   # v2: 암전 컷
- ('c11',  rm('c11'),   dict(ss=0.3, dur=2.4, pre=AMBER)),
+ ('c11',  rm('c11_r1'), dict(ss=0.3, dur=2.4, pre=AMBER)),
  ('c12a', rm('c12a'),  dict(ss=0.8, dur=2.0, pre=AMBER, crop=(0.76, 0.76, 0.24, 0.06),
                             sub=['Tell me one thing\nyou hate about this company.'])),
  ('c12b', rm('c12b'),  dict(ss=1.3, dur=2.2, pre=AMBER2, sub=['...Elevators.'])),
@@ -93,12 +93,13 @@ def build(name):
     end = lambda c: st[c][0] + st[c][1]
     # ---- 음악 (경로, 시작, dB, 길이, 페이드인, 페이드아웃) — 시작은 룸톤만, 대사 구간 낮게
     music = [
-        (f'{M}/E01R_M2.mp3', st['c04n'][0], -21, end('C1b') - st['c04n'][0], True, True),         # 펜·IT 거짓말 — 낮은 펄스
-        (f'{S}/music_E03_elevator.mp3', st['c11'][0], -17, st['c14'][0] + 1.0 - st['c11'][0], True, True),   # 정전 — c14 대사 전에 빠짐
-        (f'{S}/music_end_sting.mp3', end('c14') - 3.0, -12, 3.0, False, True),                     # 마지막 홀드
+        (f'{M}/E03R_M1.mp3', st['c04n'][0], -21, end('C1b') - st['c04n'][0], True, True),         # 펜·IT 거짓말 — 낮은 펄스
+        (f'{M}/E03R_M3.mp3', st['c11'][0], -17, st['c14'][0] + 1.0 - st['c11'][0], True, True),   # 정전 — c14 대사 전에 빠짐
+        (f'{M}/E03R_M3_tail.mp3', end('c14') - 3.5, -13, 3.5, True, True),                       # 마지막 홀드
     ]
     # ---- 룸톤: 새벽 사무실 한 줄(브리지~c03), 낮 구간은 클립 원음, 엘리베이터 저음 한 줄
     sfx.append((f'{S}/amb_office_night.mp3', 0, 2, end('c03'), True, True))
+    sfx.append((f'{S}/amb_office_night.mp3', st['c06'][0], -6, end('c07') - st['c06'][0] + 0.3, True, True))   # v3: c07 원음 없음 — 무음 구간 메움
     sfx.append((f'{S}/amb_office_night.mp3', st['c11'][0], -2, total - st['c11'][0], True, True))
     # ---- 이어 붙이기
     lst = f'{A.T}/{name}.txt'
