@@ -1,0 +1,86 @@
+{
+ "decision": "proceed_with_changes",
+ "summary": "제작사가 정한 '1~3화 시험 생성 먼저'에 맞춰 이번 단계에서는 이미지 작업 7건만 만든다: sheet_Nora__suit, sheet_Eli__glasses, loc_Floor14 Open Plan__night_empty, loc_Corridor__day, prop_Eli Second Phone, E02_c06, E03_c09. 비용은 7건 x 2 = 14크레딧이고, 재생성 2회분을 넣어도 최대 28크레딧이다. 나머지 108건(216크레딧)은 삭제하지 않고 보류만 하며, 시험 결과로 품질과 단가를 확인한 뒤 확대한다. 두 시험 컷은 둘 다 일반 컷(Hailuo 2.3 Fast 6초, 개당 4크레딧)이다. 콘티 2장이 모두 검수를 통과하고 컴플라이언스 4절 2~5번을 마쳤을 때만 영상 2개(8크레딧, 재생성 포함 최대 16크레딧)를 만든다. 시험 전체 상한은 44크레딧으로 단계 승인선 100과 프로젝트 한도 800 안에 들어간다.",
+ "changes": [
+  {
+   "shot_id": "sheet_Nora__suit",
+   "action": "keep",
+   "reason": "두 시험 컷에 모두 나오는 Nora 정장판 기준 시트다. 실행 전에 프롬프트를 고친다: 시트 프롬프트에서 공통 style_prompt(9:16, 얕은 심도, 깊은 블랙, 위쪽 어두운 여백)를 빼서 '그림자 없는 중성 조명' 시트 규칙과 부딪치지 않게 하고, 'at home in scene 904…' 구절을 지운다. negative에는 'teenager, boyish face, school uniform, childlike features'를 넣는다(컴플라이언스 4-2).",
+   "saving_usd": 0
+  },
+  {
+   "shot_id": "sheet_Eli__glasses",
+   "action": "keep",
+   "reason": "두 시험 컷에 모두 나오는 Eli 안경판 시트다. 실행 전에 'in scene 101 the glasses are folded on the nightstand'를 지운다. 안경판 시트와 정면으로 모순되고, 모델이 안경을 벗겨 버릴 수 있다. 'rubs the tip of his nose after a lie'도 정지 화면에서 손이 코로 가는 오류를 부르므로 지운다. negative에는 성인 외형 4어와 'visible wristwatch'를 넣고 style_prompt는 뺀다.",
+   "saving_usd": 0
+  },
+  {
+   "shot_id": "loc_Floor14 Open Plan__night_empty",
+   "action": "keep",
+   "reason": "E02_c06의 '빈 공간 유지'를 검증할 기준 이미지다. 지금 프롬프트는 night_team과 글자 하나 다르지 않아서 비어 있다는 정보가 없다. 'all desks unoccupied, chairs pushed in, most monitors off'를 넣고 negative에 'random background people, no bystanders'를 붙인다(비주얼 확정 5).",
+   "saving_usd": 0
+  },
+  {
+   "shot_id": "loc_Corridor__day",
+   "action": "keep",
+   "reason": "E03_c09에 쓸 복도 기준 이미지다. 'not applicable' 같은 군더더기를 지운다. 장소 문장이 'dark end wall'이므로 E03_c09에 있는 'soft daylight from the end window'와 충돌하는데, 컷 쪽 구절을 지워 장소 문장에 맞춘다.",
+   "saving_usd": 0
+  },
+  {
+   "shot_id": "prop_Eli Second Phone",
+   "action": "keep",
+   "reason": "E02_c06의 핵심은 '케이스 없는 무광 검정 = 비밀 폰'이라는 정체성이다(1~3화 확정 2). 폰을 기준 이미지 없이 텍스트로만 그리면 회색 케이스 폰과 섞일 위험을 시험할 수 없다. 2크레딧이다.",
+   "saving_usd": 0
+  },
+  {
+   "shot_id": "E02_c06",
+   "action": "keep",
+   "reason": "시험 컷 A: 일반 컷이고 고립 와이드다. 빈 공간이 유지되는지와 두 번째 폰이 일관되게 나오는지 검증한다. negative에 'no bystanders'를 넣고, 인물 블록에서 scene 101 안경 구절과 코 문지르기 구절을 지운 뒤 생성한다. 콘티가 검수를 통과하면 Hailuo 2.3 Fast 6초 영상 1개(4크레딧)를 승인한다.",
+   "saving_usd": 0
+  },
+  {
+   "shot_id": "E03_c09",
+   "action": "keep",
+   "reason": "시험 컷 B: 일반 컷이고 낮 복도 투샷이다. 두 인물이 시트와 같은 사람으로 나오는지 검증한다. 'end window' 구절을 지우고, 두 인물 블록에서 scene 904와 scene 101 구절을 지운다. 영상은 무음으로 생성한다. 립싱크는 음성 도구 약관을 확인하기 전에는 하지 않는다(컴플라이언스 4-6).",
+   "saving_usd": 0
+  },
+  {
+   "shot_id": "sheet_* 나머지 12건 (Nora weekend·weekend_wet, Eli no_glasses, Henry, Ruth, Marcus, Victor, Tess, Priya, Gavin, Diane, Otis)",
+   "action": "drop",
+   "reason": "이번 단계에서는 보류하고 삭제하지 않는다. 시트 2장으로 유명인 닮음·나이 검수 절차와 시트 프롬프트의 정의(style_prompt 제거)가 통과하는지 먼저 확인하고, 같은 수정본으로 한 번에 확대한다. 정의를 고치기 전에 12장을 찍으면 12장을 다시 찍게 된다.",
+   "saving_usd": 24
+  },
+  {
+   "shot_id": "loc_* 나머지 31건",
+   "action": "drop",
+   "reason": "이번 단계 보류. 14층 야간과 복도 낮 두 장으로 '구조·재질 고정, 조명만 변형' 규칙이 지켜지는지 확인한 뒤 변형본(낮·새벽·주말 등)을 확대한다. 4~10화 전용 장소(지하철, 서버실, 강당, HR, 아파트 복도 등)는 1~3화 시험과 관계가 없다.",
+   "saving_usd": 62
+  },
+  {
+   "shot_id": "prop_* 나머지 25건",
+   "action": "drop",
+   "reason": "이번 단계 보류. 시험 컷 두 개에 정체성이 필요한 소품은 두 번째 폰 하나뿐이다. 서류철은 텍스트 묘사로 충분하다. 클릭펜, 52F 카드, 플래너 등은 확대 단계에서 1~3화 핵심 컷 순서로 만든다.",
+   "saving_usd": 50
+  },
+  {
+   "shot_id": "E01_c01~c14, E02_c01~c05·c07~c14, E03_c01~c08·c10~c14 (콘티 40건)",
+   "action": "drop",
+   "reason": "이번 단계 보류. 시험 결과(검수 통과, 재생성률, 실측 단가)가 나온 뒤 1~3화 콘티 42장 전체로 확대한다. 특히 E01_c02는 컴플라이언스 4-1의 조건부 negative와 L 판정 절차가 걸려 있어서 이번 시험 범위에 넣지 않는다.",
+   "saving_usd": 80
+  }
+ ],
+ "max_qc_rounds": 2,
+ "warnings": [
+  "이번 시험에서 만들 이미지는 이 7건뿐이다: sheet_Nora__suit, sheet_Eli__glasses, loc_Floor14 Open Plan__night_empty, loc_Corridor__day, prop_Eli Second Phone, E02_c06, E03_c09. images.json의 나머지 108건은 status를 todo로 두고 실행 대상에서 뺀다.",
+  "images.json의 모든 작업 params에 negative_prompt가 없다. 이대로 실행하면 확정된 공통 negative(비주얼 확정 5)와 컴플라이언스 4-2의 성인 외형 negative가 하나도 적용되지 않는다. 실행 전에 반드시 넣는다.",
+  "Eli 인물 블록의 'in scene 101 the glasses are folded on the nightstand'와 Nora 블록의 'at home in scene 904…'가 모든 콘티 프롬프트에 복사돼 있다. 시험 컷에서 안경과 의상이 흔들리면 그 원인은 모델이 아니라 이 정의다. 시험 7건부터 지우고, 확대할 때는 엘리먼트 정의 원본을 고쳐 다시 내보낸다.",
+  "시트 프롬프트에 공통 style_prompt(vertical 9:16, shallow depth of field, rich deep blacks, dark negative space above)가 붙어 있어 시트의 '그림자 없는 중성 조명, 16:9 다면 시트'와 충돌한다. 시트에서는 이 부분을 뺀다.",
+  "시트 2장은 컴플라이언스 4-3에 따라 감독·조연출의 유명인 닮음 검수와 '나이대로 읽히는가' 검수(Eli는 20대 후반, 소년처럼 보이면 불합격)를 통과해야 고정한다. 통과하기 전에는 E02_c06·E03_c09 콘티에 참조로 쓰지 않는다.",
+  "영상 2개는 다음 조건을 모두 만족할 때만 진행한다: (1) 콘티 2장이 모두 검수 통과, (2) 컴플라이언스 4절 2~5번 완료(4-1은 E01_c02가 범위 밖이라 해당 없음), (3) 시트 고정. 하나라도 안 되면 영상 단계는 보류한다. 1~3화 전체 영상은 기존 결정대로 42장 콘티의 검수 통과율이 80% 이상일 때만 시작한다.",
+  "E03_c09의 립싱크 시험은 이번에 할 수 없다. 음성 도구 약관을 확인하기 전에는 대사를 생성하지 않는다(컴플라이언스 4-6). 이번에는 두 인물의 동일성만 검증하고, 립싱크 시험은 약관을 확인한 뒤 같은 클립으로 따로 승인한다.",
+  "같은 컷을 재생성해도 2라운드 안에 통과하지 못하면 세 번째 생성을 하지 않는다. 프롬프트와 엘리먼트 정의를 고치는 것으로 넘긴다. 시험 상한은 이미지 28크레딧, 영상 16크레딧, 합계 44크레딧이다.",
+  "MiniMax image-01 대체 경로는 이번 시험에 쓰지 않는다. 단가 실측과 동일성 비교 기준을 Higgsfield nano_banana_pro 하나로 고정해야 시험 결과를 읽을 수 있다. 확대 단계에서 프로젝트 한도 800이 빠듯해지면 설정 컷과 소품 컷부터 대체 경로로 옮기는 안을 검토한다.",
+  "장소 기준 이미지는 16:9로 설정돼 있다. 이 이미지는 컷 프레임으로 잘라 쓰는 것이 아니라 구조 참조용이므로 비주얼 확정 1(9:16 생성)을 어기지 않는다. 다만 시험에서 세로 콘티와 구조가 어긋나면 확대 단계에서 장소 기준 이미지를 9:16으로 바꾼다.",
+  "결제, 충전, 플랜 변경은 하지 않는다. 시험 결과(실측 크레딧, 재생성률, 검수 통과율)는 credits_ledger.json에 기록한 뒤 확대를 결정한다."
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "20261128_review",
+  "title": "비밀 오피스 로맨스 (북미·뉴욕판)",
+  "board_id": "20261128-review",
+  "created": "2026-11-28T14:40:00",
+  "status": "active",
+  "brief": "숏폼 드라마 기획 문서 v0.3 점검 → 1부 수정고(v0.4)",
+  "genre": {
+    "primary": "romance",
+    "secondary": [
+      "short_vertical",
+      "drama"
+    ]
+  }
+}

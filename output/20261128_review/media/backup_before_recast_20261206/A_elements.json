@@ -1,0 +1,1333 @@
+{
+ "style_prompt": "Cinematic live-action vertical 9:16 frame, contemporary New York office romance with quiet suspense, restrained corporate realism, tactile close-ups of hands, pens, paper and door handles, shallow depth of field with a single point of focus, low-saturation palette of graphite, navy, concrete gray, brass and cold white, natural skin tones kept warmer than the cool surroundings, rich deep blacks with retained shadow detail, soft highlight roll-off, fine subtle film texture, clean uncluttered backgrounds, composition built top to bottom with dark negative space above and the key object or hands in the lower middle of the frame, blank surfaces wherever text would appear.",
+ "negative_prompt": "explicit nudity, sexual content, visible nipples, lingerie, fetish framing, seductive posing, sensual lip close-up, kissing, bodies pressed together, readable text, letters, numbers, captions, subtitles, logos, brand names, signage, app interface, watermark, red ink, red pen, red props, goldfish, aquarium, fireworks, neon lights, oversaturated colors, orange and teal grading, letterbox bars, horizontal framing, crushed blacks, blown highlights, flat bright lighting, plastic skin, beauty filter, heavy film grain, strong vignette, fisheye distortion, duplicate faces, extra fingers, deformed hands, bare shoulders, bare chest, bare back, exposed skin below the collarbone, teenager, boyish face, school uniform, childlike features",
+ "characters": [
+  {
+   "name": "Nora",
+   "summary": "14층 브랜드전략팀장. 곧게 선 세로선의 인물이며 유능함을 자세와 정확한 손으로만 보여 준다.",
+   "attributes": {
+    "age_body": "woman in her early 30s, average height, upright vertical posture",
+    "face": "long oval face, steady level gaze, minimal makeup",
+    "hair": "dark brown hair in a neat low bun",
+    "skin": "fair skin with cool undertone",
+    "distinctive": "precise steady hands, upright posture like a vertical line, no heavy makeup, no power-heel styling"
+   },
+   "outfits": [
+    {
+     "id": "suit",
+     "scenes": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      201,
+      202,
+      203,
+      205,
+      301,
+      302,
+      303,
+      305,
+      306,
+      307,
+      309,
+      401,
+      402,
+      403,
+      502,
+      801,
+      803,
+      804,
+      805,
+      903,
+      904,
+      905,
+      1001,
+      1002
+     ],
+     "description": "tailored charcoal or navy suit jacket and trousers over a plain pale blouse, low-heeled shoes, matte and unadorned"
+    },
+    {
+     "id": "weekend",
+     "scenes": [
+      601,
+      701,
+      702,
+      703,
+      704,
+      705
+     ],
+     "description": "oatmeal knit sweater, black trousers, camel trench coat, dry; in scene 701 (morning after, slept in the same clothes) a few loose strands escape the low bun, otherwise neat"
+    },
+    {
+     "id": "weekend_wet",
+     "scenes": [
+      602,
+      603
+     ],
+     "description": "same oatmeal knit sweater, black trousers and camel trench coat soaked by heavy rain, damp strands at the temples, water dripping from the hem"
+    }
+   ],
+   "voice": "30대 초반 여성, 영어. 낮고 또렷한 중저음, 짧고 정확하게 끊어 말한다. 화가 날수록 더 낮고 공식적이 되며 속도는 느려진다."
+  },
+  {
+   "name": "Eli",
+   "summary": "신입으로 위장한 회장 손자이자 Nora의 평가자. 몸을 줄이고 숨기는 선의 인물이며 정체가 드러나면 어깨를 편다.",
+   "attributes": {
+    "age_body": "man in his late 20s, tall lean frame",
+    "face": "narrow rounded-square face",
+    "hair": "short textured dark brown-black hair",
+    "skin": "light olive skin with warm undertone",
+    "distinctive": "messenger bag across the body, sleeve cuffs always cover the wrists, no visible wristwatch"
+   },
+   "outfits": [
+    {
+     "id": "glasses",
+     "scenes": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      205,
+      301,
+      302,
+      303,
+      305,
+      306,
+      307,
+      401,
+      402,
+      501,
+      502,
+      503,
+      601,
+      602,
+      603,
+      701,
+      703,
+      704,
+      801,
+      803,
+      804,
+      901,
+      902,
+      903,
+      904,
+      905,
+      1001
+     ],
+     "description": "oversized gray suit, pale shirt, narrow dark tie, scuffed dark shoes, round thin dark-frame non-prescription glasses, shoulders slightly rounded and folded in to look smaller"
+    },
+    {
+     "id": "no_glasses",
+     "scenes": [
+      1002
+     ],
+     "description": "same oversized gray suit, shirt, tie and messenger bag, no glasses on the face (kept out of frame), same face and hairline, shoulders straightened to full height"
+    }
+   ],
+   "voice": "20대 후반 남성, 영어. 부드러운 중음에 과하게 공손한 말투(Ma'am). 결정적인 순간에는 짧고 낮고 단호하게 말하며 속도가 오히려 느려진다."
+  },
+  {
+   "name": "Henry",
+   "summary": "81세 회장. 시험을 설계한 사람이며 10화에서 분노 없는 낮은 톤으로 진실을 밝힌다.",
+   "attributes": {
+    "age_body": "man in his early 80s, tall and upright, walks with a cane",
+    "face": "long face, deep-set eyes, fine deep wrinkles",
+    "hair": "thick white hair combed back",
+    "skin": "pale aged skin with fine age spots",
+    "distinctive": "plain dark wooden cane held in one hand, calm unangry bearing"
+   },
+   "outfits": [
+    {
+     "id": "three_piece",
+     "scenes": [
+      1001,
+      1002
+     ],
+     "description": "dark gray three-piece suit, white shirt, dark tie, polished dark shoes"
+    }
+   ],
+   "voice": "80대 초반 남성, 영어. 낮고 마른 저음, 느리고 평평하게 말한다. 분노 없이 반 박자 늦게 떨어뜨리는 말투."
+  },
+  {
+   "name": "Ruth",
+   "summary": "60대 회장 비서실장. 형식적이고 정확하며 마지막에 평가자 칸이 빈 봉투를 든다.",
+   "attributes": {
+    "age_body": "woman in her 60s, small frame, composed upright stance",
+    "face": "round face with fine lines",
+    "hair": "silver chin-length bob",
+    "skin": "fair skin with fine lines",
+    "distinctive": "thin silver-rim glasses, small notebook held in hand"
+   },
+   "outfits": [
+    {
+     "id": "charcoal_suit",
+     "scenes": [
+      102,
+      1001,
+      1002
+     ],
+     "description": "charcoal suit with a plain pale blouse, low flat shoes, no jewelry"
+    }
+   ],
+   "voice": "60대 여성, 영어. 형식적이고 낮은 존댓말 톤, 차분하고 일정한 속도. 감정을 드러내지 않는다."
+  },
+  {
+   "name": "Marcus",
+   "summary": "Victor 라인의 EVP. 정중하고 차가운 적대자.",
+   "attributes": {
+    "age_body": "man in his late 40s, broad-shouldered, composed stance",
+    "face": "broad cheekbones, thin lips",
+    "hair": "dark hair slicked back",
+    "skin": "medium-light skin with neutral undertone",
+    "distinctive": "silver wristwatch visible at the cuff"
+   },
+   "outfits": [
+    {
+     "id": "navy_suit",
+     "scenes": [
+      103,
+      203,
+      304,
+      503,
+      802,
+      803,
+      1001
+     ],
+     "description": "tailored dark navy suit, white shirt, dark tie, polished black shoes"
+    }
+   ],
+   "voice": "40대 후반 남성, 영어. 정중하고 차가운 중저음, 일정하고 느린 속도. 말끝을 부드럽게 눌러 위협을 만든다."
+  },
+  {
+   "name": "Victor",
+   "summary": "55세 부회장이자 Eli의 삼촌. 친근한 말투에 독을 넣는다.",
+   "attributes": {
+    "age_body": "man in his mid 50s, tall, relaxed confident stance",
+    "face": "long angular face, heavy brows",
+    "hair": "dark hair graying at the temples",
+    "skin": "light skin with a slight tan",
+    "distinctive": "cufflinks catching the light at the wrists"
+   },
+   "outfits": [
+    {
+     "id": "black_suit",
+     "scenes": [
+      704,
+      801
+     ],
+     "description": "immaculate black tailored suit, white shirt, black tie, polished black shoes"
+    }
+   ],
+   "voice": "50대 중반 남성, 영어. 따뜻하고 여유로운 중저음, 느긋한 속도. 친근하게 웃으며 독이 되는 단어에서만 살짝 눌러 말한다."
+  },
+  {
+   "name": "Tess",
+   "summary": "14층 같은 팀의 수다쟁이. 4화 지하철의 스티커 폰 케이스 주인이지만 1부에서는 신원이 드러나지 않는다.",
+   "attributes": {
+    "age_body": "woman in her late 20s, medium height, animated posture",
+    "face": "round face with freckles",
+    "hair": "light brown wavy hair half-up with a claw clip",
+    "skin": "fair skin with freckles",
+    "distinctive": "large statement earrings, sticker-covered phone case with muted stickers"
+   },
+   "outfits": [
+    {
+     "id": "bright_cardigan",
+     "scenes": [
+      103,
+      201,
+      303,
+      306,
+      401
+     ],
+     "description": "bright mustard-yellow cardigan over a cream top, dark trousers, flat shoes"
+    }
+   ],
+   "voice": "20대 후반 여성, 영어. 밝고 높은 중음, 빠르고 수다스러운 속도. 문장 끝이 올라간다."
+  },
+  {
+   "name": "Priya",
+   "summary": "팀 디자이너. 솔직하고 관찰력 있는 건조한 성격.",
+   "attributes": {
+    "age_body": "woman in her late 20s, slim build, relaxed posture",
+    "face": "narrow chin, observant dry expression",
+    "hair": "dark curly shoulder-length hair worn loose, never a ponytail",
+    "skin": "warm medium-brown skin",
+    "distinctive": "dry observant gaze, never caricatured"
+   },
+   "outfits": [
+    {
+     "id": "patterned_blouse",
+     "scenes": [
+      103,
+      201,
+      303
+     ],
+     "description": "patterned blouse in muted teal and cream geometric print, dark trousers"
+    }
+   ],
+   "voice": "20대 후반 여성, 영어. 솔직하고 건조한 중음, 보통 속도. 감정을 낮게 눌러 말한다."
+  },
+  {
+   "name": "Gavin",
+   "summary": "IT 보안 담당. Marcus의 심복이지만 9화에서 Eli에게 놓여나며 전향의 씨앗이 된다.",
+   "attributes": {
+    "age_body": "man in his late 30s, broad shoulders, slightly stooped",
+    "face": "heavy under-eye shadows, tired eyes",
+    "hair": "messy brown hair",
+    "skin": "pale skin, tired complexion",
+    "distinctive": "long lanyard hanging low on the chest, USB drive in hand"
+   },
+   "outfits": [
+    {
+     "id": "wrinkled_shirt",
+     "scenes": [
+      204,
+      902
+     ],
+     "description": "wrinkled light-blue shirt untucked at one side, loosened dark tie, dark trousers"
+    }
+   ],
+   "voice": "30대 후반 남성, 영어. 비굴하고 눈치를 보는 중음, 빠르고 불안한 속도. 말끝이 흐려진다."
+  },
+  {
+   "name": "Diane",
+   "summary": "HR 디렉터. 차분한 절차어로 압박한다.",
+   "attributes": {
+    "age_body": "woman in her early 50s, medium height, composed stance",
+    "face": "long face, calm precise expression",
+    "hair": "short tapered dark crop",
+    "skin": "light-medium skin with neutral undertone",
+    "distinctive": "file folder held against the chest"
+   },
+   "outfits": [
+    {
+     "id": "dark_gray_suit",
+     "scenes": [
+      403,
+      702
+     ],
+     "description": "dark gray suit with a plain white blouse, low flat shoes, no jewelry, file folder"
+    }
+   ],
+   "voice": "50대 초반 여성, 영어. 차분하고 평평한 중저음, 느리고 절차적인 말투. 질문도 서술문처럼 내리며 말한다."
+  },
+  {
+   "name": "Otis",
+   "summary": "7화 야간 경비. 손, 손전등, 목소리만 나온다.",
+   "attributes": {
+    "age_body": "man around 60, only hands and forearms ever in frame",
+    "face": "not shown",
+    "hair": "not shown",
+    "skin": "weathered hands with visible veins",
+    "distinctive": "handheld black flashlight, plain dark uniform sleeve without insignia"
+   },
+   "outfits": [
+    {
+     "id": "guard_sleeve",
+     "scenes": [
+      703
+     ],
+     "description": "plain dark navy uniform sleeve with no logo or patch, hand holding a flashlight or tapping an ID card on a reader"
+    }
+   ],
+   "voice": "60대 남성, 영어. 느긋하고 낮은 허스키 톤, 느린 속도. 프레임 밖 목소리로만 나온다."
+  }
+ ],
+ "locations": [
+  {
+   "name": "Floor14 Open Plan",
+   "summary": "14층 오픈 플랜 한 세트의 변형 일곱 개. 낮 103·302·304·401, 팀 밤 201, 야간 빈 사무실 205·805·901·903, 새벽 301·905, 저녁 502, 빈 주말 601, 공유 클립 전용 309(3화 c5 = 5화 c8).",
+   "attributes": {
+    "structure": "glass-partition corporate floor",
+    "materials": "pale oak, brushed aluminum, warm gray carpet",
+    "landmarks": "rectangular ceiling lights, single structural column, city-facing window wall",
+    "palette": "neutral stone and charcoal palette",
+    "era": "restrained corporate realism, late-2010s finishes"
+   },
+   "variants": [
+    {
+     "id": "day",
+     "scenes": [
+      103,
+      302,
+      304,
+      401
+     ],
+     "time_of_day": "daytime",
+     "weather": "overcast, soft gray light outside",
+     "lighting": "cool daylight from camera-left windows, soft gray bounce, restrained contrast, neutral skin tones"
+    },
+    {
+     "id": "night_team",
+     "scenes": [
+      201
+     ],
+     "time_of_day": "night",
+     "weather": "dark windows with distant out-of-focus city lights",
+     "lighting": "overhead practicals, cool fluorescent ambience, dark eye sockets, soft pool of desk light"
+    },
+    {
+     "id": "night_empty",
+     "scenes": [
+      205,
+      805,
+      901,
+      903
+     ],
+     "time_of_day": "night",
+     "weather": "dark windows with distant out-of-focus city lights; all desks unoccupied, chairs pushed in, most monitors off",
+     "lighting": "overhead practicals, cool fluorescent ambience, dark eye sockets, soft pool of desk light"
+    },
+    {
+     "id": "dawn",
+     "scenes": [
+      301,
+      905
+     ],
+     "time_of_day": "pre-dawn to early morning",
+     "weather": "clear, deep blue sky turning pale",
+     "lighting": "blue pre-dawn window light, low ambient level, narrow desk-lamp warm accent, deep controlled blacks"
+    },
+    {
+     "id": "evening",
+     "scenes": [
+      502
+     ],
+     "time_of_day": "evening",
+     "weather": "dusk sky, dry",
+     "lighting": "overhead practicals, cool fluorescent ambience, dark eye sockets, soft pool of desk light"
+    },
+    {
+     "id": "shared_clip",
+     "scenes": [
+      309
+     ],
+     "time_of_day": "lamp-lit desk insert, shared clip (E03_c05 = E05_c08)",
+     "weather": "not visible, background out of focus",
+     "lighting": "single warm desk-lamp pool on the planner, soft out-of-focus background"
+    },
+    {
+     "id": "weekend_empty",
+     "scenes": [
+      601
+     ],
+     "time_of_day": "Sunday daytime",
+     "weather": "steady rain streaking the windows",
+     "lighting": "flat gray rainy daylight from windows, monitors off, quiet cool ambience"
+    }
+   ]
+  },
+  {
+   "name": "Hotel Room",
+   "summary": "1화 호텔 방. 어둠 속 폰 빛 블록 100(c1), 아침 블록 101(c2~c4). 창가 시그니처 구도의 기준이며 1부에서는 c2뿐이다.",
+   "attributes": {
+    "structure": "older Midtown hotel room",
+    "materials": "charcoal upholstered headboard",
+    "landmarks": "compact desk, heavy blackout curtains, narrow city-facing window, warm brass details",
+    "palette": "slate blue, charcoal and brass palette",
+    "era": "anonymous urban transience, mid-century renovation"
+   },
+   "variants": [
+    {
+     "id": "dark",
+     "scenes": [
+      100
+     ],
+     "time_of_day": "darkness before dawn",
+     "weather": "clear and cold",
+     "lighting": "single phone-screen glow in darkness, cool soft light on hands only, surroundings falling to black"
+    },
+    {
+     "id": "morning",
+     "scenes": [
+      101
+     ],
+     "time_of_day": "early morning",
+     "weather": "clear and cold",
+     "lighting": "soft early-morning window light from camera-left, low warm-neutral fill, controlled highlights"
+    }
+   ]
+  },
+  {
+   "name": "Lobby Gate",
+   "summary": "로비와 보안 게이트. 1화 아침 게이트 102, 7화 저녁 로비 704. 리더기 LED는 생성하지 않고 후반에 합성한다.",
+   "attributes": {
+    "structure": "stone-and-glass corporate lobby",
+    "materials": "brushed metal turnstiles, dark access-card readers",
+    "landmarks": "elevator bank, low reception desk, tall city-facing windows, small unlit LED point on the reader",
+    "palette": "ivory, black and gunmetal palette",
+    "era": "anonymous institutional prestige, late-2010s finishes"
+   },
+   "variants": [
+    {
+     "id": "gate_morning",
+     "scenes": [
+      102
+     ],
+     "time_of_day": "morning",
+     "weather": "clear",
+     "lighting": "bright cool lobby daylight through tall windows, soft stone bounce, neutral skin tones"
+    },
+    {
+     "id": "lobby_evening",
+     "scenes": [
+      704
+     ],
+     "time_of_day": "evening",
+     "weather": "dry",
+     "lighting": "bright cool lobby daylight through tall windows, soft stone bounce, neutral skin tones"
+    }
+   ]
+  },
+  {
+   "name": "Emergency Stairwell",
+   "summary": "비상계단. 1화 c12~c13 블록 104, c14 폰 빛 블록 105, 8화 c1~c8 블록 801.",
+   "attributes": {
+    "structure": "narrow concrete fire stair",
+    "materials": "charcoal steel railings",
+    "landmarks": "exposed service door with narrow clear wire-glass window, frosted window (landing only), repeating landings",
+    "palette": "cold gray and muted amber palette",
+    "era": "institutional, late-2010s finishes"
+   },
+   "variants": [
+    {
+     "id": "stair_emergency",
+     "scenes": [
+      104,
+      801
+     ],
+     "time_of_day": "daytime",
+     "weather": "interior",
+     "lighting": "warm amber emergency source above the landing, hard downward shadows, cold-gray concrete bounce"
+    },
+    {
+     "id": "stair_phone",
+     "scenes": [
+      105
+     ],
+     "time_of_day": "daytime",
+     "weather": "interior",
+     "lighting": "single phone-screen glow in darkness, cool soft light on hands only, surroundings falling to black"
+    }
+   ]
+  },
+  {
+   "name": "Corridor",
+   "summary": "사무실 복도. 밤 202·204, 낮 305·802·804.",
+   "attributes": {
+    "structure": "long office corridor",
+    "materials": "pale oak veneer, smoked glass meeting-room doors",
+    "landmarks": "low ceiling grid, linear wall lights, dark end wall",
+    "palette": "warm gray and black palette",
+    "era": "restrained corporate realism"
+   },
+   "variants": [
+    {
+     "id": "night",
+     "scenes": [
+      202,
+      204
+     ],
+     "time_of_day": "night",
+     "weather": "interior",
+     "lighting": "overhead practicals, cool fluorescent ambience, dark eye sockets, soft pool of desk light"
+    },
+    {
+     "id": "day",
+     "scenes": [
+      305,
+      802,
+      804
+     ],
+     "time_of_day": "daytime",
+     "weather": "interior",
+     "lighting": "cool daylight from camera-left windows, soft gray bounce, restrained contrast, neutral skin tones"
+    }
+   ]
+  },
+  {
+   "name": "Marcus Office",
+   "summary": "Marcus의 코너 유리 사무실. 2화 밤 203, 8화 퇴근 직전 803.",
+   "attributes": {
+    "structure": "executive corner office",
+    "materials": "dark walnut wall panels, smoked glass",
+    "landmarks": "black desk, rear frosted window, brass desk lamp",
+    "palette": "navy and espresso palette",
+    "era": "old-money corporate, late-2010s finishes"
+   },
+   "variants": [
+    {
+     "id": "night",
+     "scenes": [
+      203
+     ],
+     "time_of_day": "night",
+     "weather": "dark window with distant city lights",
+     "lighting": "low brass desk-lamp key, dark window behind, dark walnut falloff"
+    },
+    {
+     "id": "late_day",
+     "scenes": [
+      803
+     ],
+     "time_of_day": "late afternoon before leaving time",
+     "weather": "overcast",
+     "lighting": "low brass desk-lamp key, cool window fill from behind, dark walnut falloff"
+    }
+   ]
+  },
+  {
+   "name": "Copy Room",
+   "summary": "5화 복사실. 불 켜진 상태 501·502(c7), 소등 후 503.",
+   "attributes": {
+    "structure": "corporate copy room",
+    "materials": "beige floor copier, gray cabinets",
+    "landmarks": "frosted partitions, stacked document trays, fluorescent ceiling panels",
+    "palette": "taupe and cool gray palette",
+    "era": "anonymous back-office realism"
+   },
+   "variants": [
+    {
+     "id": "lit",
+     "scenes": [
+      501,
+      502
+     ],
+     "time_of_day": "day to evening, interior",
+     "weather": "interior",
+     "lighting": "single overhead fluorescent panel, hard-edged pool of light, surrounding gray falloff, fluorescent green-gray skin cast"
+    },
+    {
+     "id": "lights_out",
+     "scenes": [
+      503
+     ],
+     "time_of_day": "evening, interior",
+     "weather": "interior",
+     "lighting": "darkness broken only by a moving copier scan light, cold sweep across hands and paper"
+    }
+   ]
+  },
+  {
+   "name": "Team Meeting Room",
+   "summary": "팀 회의실. 3화 c6 블록 303, 4화 c12~c14 블록 403. 고정 문장이 없는 보조 장소이며 14층 기준 이미지에서 파생한다.",
+   "attributes": {
+    "structure": "glass-walled meeting room with a long table, ten chairs, wall display, door facing the open plan",
+    "materials": "pale wood table, navy fabric chairs, clear glass with brass frames, concrete-gray carpet",
+    "landmarks": "long table, blank wall display, glass wall onto the open plan, no signage",
+    "palette": "navy, concrete gray, brass, cold white",
+    "era": "contemporary New York, finishes from the late 2010s"
+   },
+   "variants": [
+    {
+     "id": "day",
+     "scenes": [
+      303,
+      403
+     ],
+     "time_of_day": "daytime",
+     "weather": "overcast",
+     "lighting": "cool daylight from camera-left windows, soft gray bounce, restrained contrast, neutral skin tones"
+    }
+   ]
+  },
+  {
+   "name": "Elevator",
+   "summary": "3화 엘리베이터. 정상 조명 c10 블록 306, 정전 c11~c14 블록 307. 정전과 복귀 사이는 암전 컷으로 처리하고 정상 조명 복귀는 후반에서 한다.",
+   "attributes": {
+    "structure": "modern office elevator",
+    "materials": "brushed stainless-steel walls, dark stone floor",
+    "landmarks": "recessed ceiling light, narrow door seam, compact ceiling panel",
+    "palette": "silver and charcoal palette",
+    "era": "corporate functional realism, late-2010s finishes"
+   },
+   "variants": [
+    {
+     "id": "normal",
+     "scenes": [
+      306
+     ],
+     "time_of_day": "evening",
+     "weather": "interior",
+     "lighting": "cool-white ceiling panel, even metallic reflections"
+    },
+    {
+     "id": "blackout",
+     "scenes": [
+      307
+     ],
+     "time_of_day": "evening",
+     "weather": "interior",
+     "lighting": "very low amber emergency light from above, narrow vertical falloff, near-black steel reflections"
+    }
+   ]
+  },
+  {
+   "name": "Subway Two Cars",
+   "summary": "4화 지하철 두 칸 블록 402. 승강장, A칸, B칸, 연결문, 커브.",
+   "attributes": {
+    "structure": "older stainless-steel subway cars",
+    "materials": "green-gray bench seats, cream grab poles",
+    "landmarks": "wide glass connecting door, curved platform, fluorescent ceiling strip",
+    "palette": "teal-gray and cream palette",
+    "era": "worn urban transit, late-1990s refurbished cars"
+   },
+   "variants": [
+    {
+     "id": "evening",
+     "scenes": [
+      402
+     ],
+     "time_of_day": "evening rush",
+     "weather": "dry, tunnel darkness beyond the windows",
+     "lighting": "fluorescent ceiling strip, green-gray steel bounce, moving window reflections, low saturation, amber skin highlights"
+    }
+   ]
+  },
+  {
+   "name": "Server Room",
+   "summary": "9화 서버실 블록 902. 이후 화에서 구도를 뒤집어 다시 쓰므로 양방향 구도를 고정한다.",
+   "attributes": {
+    "structure": "tight server room",
+    "materials": "black rack cabinets, cold status LEDs",
+    "landmarks": "overhead cable trays, metal mesh door, blue-gray concrete floor",
+    "palette": "black and steel-blue palette",
+    "era": "utilitarian corporate back room, late-2010s finishes"
+   },
+   "variants": [
+    {
+     "id": "night",
+     "scenes": [
+      902
+     ],
+     "time_of_day": "night",
+     "weather": "interior",
+     "lighting": "cold rack LEDs, hard blue-steel highlights, deep black cable shadows, narrow face illumination"
+    }
+   ]
+  },
+  {
+   "name": "Auditorium",
+   "summary": "10화 강당. 연단·객석 블록 1001(c1~c10), 통로 블록 1002(c11~c14).",
+   "attributes": {
+    "structure": "modern corporate auditorium",
+    "materials": "pale limestone stage, dark oak wall",
+    "landmarks": "central lectern, large blank presentation screen, raked black seats",
+    "palette": "ivory, charcoal and muted gold palette",
+    "era": "institutional money, late-2010s finishes"
+   },
+   "variants": [
+    {
+     "id": "stage",
+     "scenes": [
+      1001
+     ],
+     "time_of_day": "daytime event",
+     "weather": "interior",
+     "lighting": "cool-white stage wash from above, narrow warm key on Henry, dark raked seating falloff, restrained contrast"
+    },
+    {
+     "id": "aisle",
+     "scenes": [
+      1002
+     ],
+     "time_of_day": "daytime event",
+     "weather": "interior",
+     "lighting": "cool-white stage wash from above, narrow warm key on Henry, dark raked seating falloff, restrained contrast"
+    }
+   ]
+  },
+  {
+   "name": "Nora Living Room",
+   "summary": "Nora의 집 거실. 7화 아침 701, 9화 소파 밤 904. 창은 노출하지 않는다.",
+   "attributes": {
+    "structure": "lived-in prewar Manhattan rental, small rectangular living room",
+    "materials": "olive fabric sofa, small square coffee table",
+    "landmarks": "low bookshelf, blackout curtain on city window",
+    "palette": "olive, charcoal and warm wood palette",
+    "era": "prewar Manhattan rental"
+   },
+   "variants": [
+    {
+     "id": "morning",
+     "scenes": [
+      701
+     ],
+     "time_of_day": "morning",
+     "weather": "clear, birdsong only, no rain",
+     "lighting": "soft overcast daylight, broad window bounce, warm interior practical, natural skin tones"
+    },
+    {
+     "id": "night_sofa",
+     "scenes": [
+      904
+     ],
+     "time_of_day": "night",
+     "weather": "dry",
+     "lighting": "single phone-screen glow, faint warm lamp from another room, deep shadows"
+    }
+   ]
+  },
+  {
+   "name": "Apartment Hallway",
+   "summary": "6화 아파트 복도(비) 블록 603. 현관 문턱과 엘리베이터 앞 포함. 건물 복도 고정 문장은 로케이션 디렉터가 6화 콘티 전까지 쓴다(임시 속성).",
+   "attributes": {
+    "structure": "narrow prewar apartment corridor with a row of doors, Nora's door at the end with a brass doorknob, elevator door at the other end, doorway threshold",
+    "materials": "worn tile floor, painted plaster walls, brass doorknob, wet footprints and drips",
+    "landmarks": "end apartment door with brass doorknob, threshold, elevator door, wall sconces",
+    "palette": "warm gray, brass, dark green wainscot, graphite",
+    "era": "lived-in prewar Manhattan building"
+   },
+   "variants": [
+    {
+     "id": "rain_night",
+     "scenes": [
+      603
+     ],
+     "time_of_day": "night",
+     "weather": "heavy rain outside, wet floor and dripping coats",
+     "lighting": "cold rain-window spill, wet-floor specular reflections, soft practical from doorway, low facial exposure"
+    }
+   ]
+  },
+  {
+   "name": "HR Office",
+   "summary": "7화 HR실 블록 702.",
+   "attributes": {
+    "structure": "formal HR interview room",
+    "materials": "pale oak table, gray upholstered chairs",
+    "landmarks": "frosted glass wall, framed blank notice, narrow vertical blinds",
+    "palette": "cool gray and muted beige palette",
+    "era": "procedural corporate authority, late-2010s finishes"
+   },
+   "variants": [
+    {
+     "id": "day",
+     "scenes": [
+      702
+     ],
+     "time_of_day": "daytime",
+     "weather": "overcast",
+     "lighting": "cool diffused daylight through vertical blinds, even neutral fill"
+    }
+   ]
+  },
+  {
+   "name": "Small Meeting Room",
+   "summary": "7화 저녁 작은 회의실 블록 703. 문밖 리더기와 유리띠 아래 웅크리기. 고정 문장이 없는 보조 장소.",
+   "attributes": {
+    "structure": "tiny meeting room with a small round table, a frosted opaque glass band at head height on the door side, badge reader outside the door in the corridor",
+    "materials": "frosted glass band, pale wood table, painted walls, gray carpet",
+    "landmarks": "opaque glass band, small round table, door with badge reader outside, small unlit LED point on the reader",
+    "palette": "concrete gray, frosted white, graphite",
+    "era": "contemporary New York office"
+   },
+   "variants": [
+    {
+     "id": "evening",
+     "scenes": [
+      703
+     ],
+     "time_of_day": "evening",
+     "weather": "interior",
+     "lighting": "dim evening room light, a flashlight beam sweeping above the frosted glass band"
+    }
+   ]
+  },
+  {
+   "name": "Building Entrance",
+   "summary": "사무실 건물 앞 인도. 6화 폭우 602, 7화 저녁 705. 고정 문장이 없는 보조 장소.",
+   "attributes": {
+    "structure": "street entrance of the office tower, revolving glass door, stone facade, sidewalk with a curb, shallow canopy",
+    "materials": "gray stone facade, glass, brass trim, concrete sidewalk",
+    "landmarks": "revolving glass door, stone canopy, curb, no signage or logos",
+    "palette": "stone gray, graphite, brass, cold white",
+    "era": "contemporary New York"
+   },
+   "variants": [
+    {
+     "id": "rain_night",
+     "scenes": [
+      602
+     ],
+     "time_of_day": "night",
+     "weather": "heavy rain, wet pavement, puddles",
+     "lighting": "heavy rain at night, cool streetlight from above, umbrella shadow on faces"
+    },
+    {
+     "id": "evening_dry",
+     "scenes": [
+      705
+     ],
+     "time_of_day": "evening",
+     "weather": "dry, cool",
+     "lighting": "overcast evening street light, phone-screen glow on hand"
+    }
+   ]
+  }
+ ],
+ "props": [
+  {
+   "name": "Black Click Pen",
+   "summary": "시리즈의 핵심 소품. 1~2·3화는 Eli, 4화 c3부터 Nora, 10화에서 낙하하며 딸칵 문법이 붙는다.",
+   "attributes": {
+    "shape_size": "standard click pen, about 14 cm long",
+    "color": "matte black with a silver metal clip",
+    "material": "matte body, silver metal clip, slightly worn grip",
+    "details": "matte black click pen, silver metal clip, slightly worn grip, no branding"
+   },
+   "states": [
+    {
+     "id": "with_eli",
+     "scenes": [
+      100,
+      101,
+      102,
+      104,
+      105,
+      205,
+      302
+     ],
+     "condition": "in Eli's hand or on his desk, same pen with a slightly worn grip"
+    },
+    {
+     "id": "handover",
+     "scenes": [
+      401
+     ],
+     "condition": "laid beside the tumbler on Nora's desk by Eli, then taken by Nora"
+    },
+    {
+     "id": "with_nora",
+     "scenes": [
+      402,
+      403,
+      502,
+      701,
+      702,
+      805,
+      1001,
+      1002
+     ],
+     "condition": "in Nora's hand or on her desk; in scene 701 lying on the floor between them; in scene 1002 slipping from her fingers and falling to the floor"
+    }
+   ]
+  },
+  {
+   "name": "52F Access Card",
+   "summary": "Eli의 52층 출입 카드. 9화 서버실 진입과 새벽 발견의 증거.",
+   "attributes": {
+    "shape_size": "credit-card sized access card",
+    "color": "matte black",
+    "material": "plastic with a faint satin sheen, clean edges",
+    "details": "matte black access card, clean edges, faint satin sheen; blank face, the 52F mark is added in post"
+   },
+   "states": [
+    {
+     "id": "in_use",
+     "scenes": [
+      902
+     ],
+     "condition": "held to the reader in Eli's hand"
+    },
+    {
+     "id": "in_drawer",
+     "scenes": [
+      903
+     ],
+     "condition": "placed in the desk drawer, drawer not fully closed"
+    },
+    {
+     "id": "found",
+     "scenes": [
+      905
+     ],
+     "condition": "visible in the half-open drawer, then lifted by Nora"
+    }
+   ]
+  },
+  {
+   "name": "Charcoal Planner",
+   "summary": "Nora의 플래너. 뒷장에 손글씨가 쌓이며 ② 두 번째 보고서가 된다.",
+   "attributes": {
+    "shape_size": "A5 hardbound planner",
+    "color": "charcoal with a muted navy elastic strap",
+    "material": "hardbound cover, elastic strap, cream pages",
+    "details": "charcoal hardbound planner, muted navy elastic strap; back pages blank in generation, handwriting added in post in black ink"
+   },
+   "states": [
+    {
+     "id": "in_use",
+     "scenes": [
+      302,
+      309,
+      502,
+      805
+     ],
+     "condition": "open at the back pages under a single desk lamp, only the wrist and pen tip in frame, writing not visible"
+    }
+   ]
+  },
+  {
+   "name": "Nora Tumbler",
+   "summary": "4화에서 펜이 옆에 놓이는 Nora의 텀블러.",
+   "attributes": {
+    "shape_size": "travel tumbler about 20 cm tall",
+    "color": "matte charcoal",
+    "material": "steel",
+    "details": "matte charcoal steel tumbler, blank label area; name added in post"
+   },
+   "states": [
+    {
+     "id": "on_desk",
+     "scenes": [
+      401
+     ],
+     "condition": "standing on Nora's desk, clean and unmarked"
+    }
+   ]
+  },
+  {
+   "name": "SEALED Envelope",
+   "summary": "10화 마지막 3초에 Ruth가 든 봉투. 평가자 칸이 비어 있다.",
+   "attributes": {
+    "shape_size": "standard business envelope",
+    "color": "white",
+    "material": "matte paper",
+    "details": "plain white envelope; no wax seal, no printed text, stamp and blank line added in post"
+   },
+   "states": [
+    {
+     "id": "held_by_ruth",
+     "scenes": [
+      1002
+     ],
+     "condition": "held flat in Ruth's hand in the aisle, blank face"
+    }
+   ]
+  },
+  {
+   "name": "ID Badge",
+   "summary": "사원증. 1화 c6에서 거꾸로 댄 Eli의 사원증이 이름을 드러낸다.",
+   "attributes": {
+    "shape_size": "credit-card sized badge on a lanyard",
+    "color": "white card in a clear holder",
+    "material": "PVC card, clear plastic holder",
+    "details": "white PVC ID badge in a clear plastic holder, blank photo area, blank name area; both added in post"
+   },
+   "states": [
+    {
+     "id": "eli_upside_down",
+     "scenes": [
+      102
+     ],
+     "condition": "held upside down by Nora's thumb, blank photo and name areas"
+    },
+    {
+     "id": "guard_tap",
+     "scenes": [
+      703
+     ],
+     "condition": "tapped on the reader by Otis's hand"
+    },
+    {
+     "id": "gavin_lanyard",
+     "scenes": [
+      204,
+      902
+     ],
+     "condition": "on a long lanyard hanging low on Gavin's chest"
+    }
+   ]
+  },
+  {
+   "name": "Eli Second Phone",
+   "summary": "Eli의 두 번째 폰. 1·2·6·9화에 평가 지시가 오는 도구.",
+   "attributes": {
+    "shape_size": "matte black smartphone with no case",
+    "color": "matte black",
+    "material": "matte metal body",
+    "details": "screen showing a blank softly glowing surface, content added in post"
+   },
+   "states": [
+    {
+     "id": "in_use",
+     "scenes": [
+      100,
+      104,
+      105,
+      205,
+      603,
+      904
+     ],
+     "condition": "screen lit, held in Eli's hand, lying on his lap, or lying on the desk; in scene 100 the alarm glow, in scene 205 lying on the desk with his hand beside it"
+    }
+   ]
+  },
+  {
+   "name": "Eli Phone",
+   "summary": "Eli의 일반 폰. 5화에서 청구서를 촬영하고 통화한다.",
+   "attributes": {
+    "shape_size": "smartphone in a gray silicone case",
+    "color": "gray",
+    "material": "silicone",
+    "details": "screen showing a blank softly glowing surface, no stickers, content added in post"
+   },
+   "states": [
+    {
+     "id": "in_use",
+     "scenes": [
+      501,
+      502
+     ],
+     "condition": "held up to photograph the invoice, later pinned between ear and shoulder"
+    }
+   ]
+  },
+  {
+   "name": "Nora Phone",
+   "summary": "Nora의 개인 폰. 7화 마지막 3초에 ELI WARREN 서류가 열린다.",
+   "attributes": {
+    "shape_size": "smartphone in a navy leather case",
+    "color": "navy",
+    "material": "leather",
+    "details": "screen showing a blank softly glowing surface, no stickers, content added in post"
+   },
+   "states": [
+    {
+     "id": "in_use",
+     "scenes": [
+      202,
+      402,
+      502,
+      705
+     ],
+     "condition": "held in Nora's hand, screen lit"
+    }
+   ]
+  },
+  {
+   "name": "Marcus Phone",
+   "summary": "Marcus가 계단 장면을 촬영하고 책상 위로 밀어 보내는 폰.",
+   "attributes": {
+    "shape_size": "smartphone with a silver metal frame",
+    "color": "graphite",
+    "material": "silver metal rim",
+    "details": "screen showing a blank softly glowing surface, no case, content added in post"
+   },
+   "states": [
+    {
+     "id": "in_use",
+     "scenes": [
+      802,
+      803
+     ],
+     "condition": "lens aimed through the stair door window; later slid across the desk screen-up"
+    }
+   ]
+  },
+  {
+   "name": "Tess Phone",
+   "summary": "4화 지하철 배경에 들린 폰. 초점 밖 실루엣만 허용하며 1부에서는 신원이 드러나지 않는다.",
+   "attributes": {
+    "shape_size": "smartphone in a sticker-covered case, muted stickers",
+    "color": "graphite body",
+    "material": "stickers only as out-of-focus shapes",
+    "details": "no readable pattern, owner not identifiable, screen showing a blank softly glowing surface"
+   },
+   "states": [
+    {
+     "id": "silhouette",
+     "scenes": [
+      402
+     ],
+     "condition": "raised in the out-of-focus foreground aimed at the connecting door, face and clothes outside the frame"
+    }
+   ]
+  },
+  {
+   "name": "Lunch Box and Spoons",
+   "summary": "6화 빈 주말 사무실의 도시락 하나와 숟가락 둘.",
+   "attributes": {
+    "shape_size": "rectangular lunch container about 18 cm wide with two spoons",
+    "color": "matte blue-gray container, stainless spoons",
+    "material": "plastic container with snap lid, stainless steel spoons",
+    "details": "plain container, no branding, neutral-colored food"
+   },
+   "states": [
+    {
+     "id": "shared",
+     "scenes": [
+      601
+     ],
+     "condition": "lid open on Eli's desk, two spoons, later one spoon laid on the lid"
+    }
+   ]
+  },
+  {
+   "name": "Umbrella",
+   "summary": "6화 비 오는 밤, Eli가 Nora 쪽으로 기울이는 우산 하나.",
+   "attributes": {
+    "shape_size": "large full-size umbrella",
+    "color": "plain black",
+    "material": "black nylon canopy, plain dark handle",
+    "details": "no logo, no pattern"
+   },
+   "states": [
+    {
+     "id": "rain_wet",
+     "scenes": [
+      602,
+      603
+     ],
+     "condition": "wet and dripping, tilted toward Nora"
+    }
+   ]
+  },
+  {
+   "name": "Ruth Notebook",
+   "summary": "1화 로비에서 Ruth가 덮는 작은 수첩.",
+   "attributes": {
+    "shape_size": "small pocket notebook about 12 cm tall",
+    "color": "black",
+    "material": "leatherette cover",
+    "details": "no text on the cover"
+   },
+   "states": [
+    {
+     "id": "closed",
+     "scenes": [
+      102
+     ],
+     "condition": "closed by Ruth with one hand as she steps next to Eli"
+    }
+   ]
+  },
+  {
+   "name": "Flashlight",
+   "summary": "7화 Otis의 손전등.",
+   "attributes": {
+    "shape_size": "handheld torch about 20 cm long",
+    "color": "matte black",
+    "material": "aluminum body with rubber grip",
+    "details": "no branding, narrow white beam"
+   },
+   "states": [
+    {
+     "id": "sweeping",
+     "scenes": [
+      703
+     ],
+     "condition": "beam sweeping across the frosted glass band"
+    }
+   ]
+  },
+  {
+   "name": "USB Drive",
+   "summary": "2화에서 Gavin이 서랍에 숨기는 USB.",
+   "attributes": {
+    "shape_size": "thumb-sized USB stick",
+    "color": "dark gray",
+    "material": "matte plastic with metal connector",
+    "details": "no logo, no label"
+   },
+   "states": [
+    {
+     "id": "hidden",
+     "scenes": [
+      204
+     ],
+     "condition": "pushed into the IT cart drawer by Gavin's hand"
+    }
+   ]
+  },
+  {
+   "name": "Sticky Note",
+   "summary": "9화 새벽 Nora가 들고 오는 포스트잇.",
+   "attributes": {
+    "shape_size": "small square sticky note about 7 cm wide",
+    "color": "pale yellow",
+    "material": "adhesive paper",
+    "details": "blank in generation, text added in post"
+   },
+   "states": [
+    {
+     "id": "in_hand",
+     "scenes": [
+      905
+     ],
+     "condition": "held in Nora's hand as she crosses the dawn office"
+    }
+   ]
+  },
+  {
+   "name": "Paper Coffee Cup",
+   "summary": "2화 새벽 문가의 커피 한 잔. 3화 c1로 이어진다.",
+   "attributes": {
+    "shape_size": "standard takeaway cup about 12 cm tall",
+    "color": "plain white",
+    "material": "paper with a plain cardboard sleeve",
+    "details": "no branding or printing"
+   },
+   "states": [
+    {
+     "id": "held",
+     "scenes": [
+      205,
+      301
+     ],
+     "condition": "held in Nora's hand, steam rising"
+    }
+   ]
+  },
+  {
+   "name": "Podium Microphone",
+   "summary": "10화 Henry가 잡는 연단 마이크.",
+   "attributes": {
+    "shape_size": "gooseneck podium microphone, about 40 cm tall",
+    "color": "matte black",
+    "material": "metal stem with foam head",
+    "details": "no logo"
+   },
+   "states": [
+    {
+     "id": "on_podium",
+     "scenes": [
+      1001
+     ],
+     "condition": "gripped by Henry's hand at the podium"
+    }
+   ]
+  },
+  {
+   "name": "Document Folder",
+   "summary": "Nora, Diane, Marcus가 드는 서류철.",
+   "attributes": {
+    "shape_size": "letter-sized folder about 31 cm tall",
+    "color": "slate gray",
+    "material": "matte cardboard",
+    "details": "no label, no text"
+   },
+   "states": [
+    {
+     "id": "held",
+     "scenes": [
+      103,
+      304,
+      305,
+      403,
+      801
+     ],
+     "condition": "held against the chest or closed on a desk, blank cover"
+    }
+   ]
+  }
+ ]
+}

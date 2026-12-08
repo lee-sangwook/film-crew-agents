@@ -1,0 +1,20 @@
+{
+  "done": {
+    "meeting": "2026-11-29T10:56:07",
+    "rights_check": "2026-11-29T11:03:14"
+  },
+  "notes": [
+    {
+      "at": "2026-11-29T05:39:50",
+      "text": "제작 회의 진행 → /home/user/film-crew-agents/output/20261128_review/media/handoff.md"
+    },
+    {
+      "at": "2026-11-29T10:59:25",
+      "text": "컴플라이언스 판정 — 대본·엘리먼트 단계 (세션 Claude, 핵심 결정) → /home/user/film-crew-agents/output/20261128_review/media/handoff.md"
+    },
+    {
+      "at": "2026-11-29T11:03:14",
+      "text": "PD 크레딧 검토 — 기준 이미지·콘티 생성 직전 (crew-pd) → /home/user/film-crew-agents/output/20261128_review/media/handoff.md"
+    }
+  ]
+}

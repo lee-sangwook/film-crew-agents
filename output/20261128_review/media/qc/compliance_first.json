@@ -1,0 +1,98 @@
+{
+  "verdict": "needs_fix",
+  "issues": [
+    {
+      "category": "real_person_likeness",
+      "where": "인물표 전체 (Eli Warren / Elias Ashcombe, Ruth Garrow, Marcus Reed, Victor Ashcombe, Nora Whitfield, Tess Lane, Priya Nair, Gavin Pike, Diane Cole, Henry Ashcombe, Otis)",
+      "detail": "전 인물의 실명·개명 후보명과 실존 인물·유명인 이름과의 문자열 충돌 가능성이 있다. 'Nora Whitfield'(실존 인물 이름과 동일), 'Elias Ashcombe'(Elias Khashoggi 등 통명 'Elias'와 결합), 'Ruth Garrow', 'Marcus Reed'(Marcus Reed/Reddit·실존 인물 다수), 'Henry Ashcombe', 'Victor Ashcombe', 'Gavin Pike', 'Diane Cole', 'Tess Lane', 'Priya Nair' 등 통명+성 결합 패턴이 광범위해 실존 인물과 오인될 소지가 있다. 제작사가 이미 'Walt Brennan'(실존 배우 이름과 유사)을 기각한 선행 사례가 있어 같은 기준을 전 인원에 적용해야 한다. 엘리먼트 북에는 'no branding' 규칙이 있어 AI 생성 얼굴을 특정 연예인으로 지정하는 프롬프트는 없으나, 결과물 얼굴이 실존 인물과 닮을 경우 이의를 분기할 수 있다.",
+      "fix": "1) 전 인물에 대해 전체 인명 DB 검색(IMDb/Wikidata/연예인 명부/LinkedIn컷) 결과표를 첨부하고 출처를 기록. 2) 충돌 시 대안 명칭 2~3개씩 제시 후 PD가 확정(예: 'Nora Whitfield'→'Nora Vale' 등). 3) 엘리먼트 북에 '특정 실존 인물의 닮은 얼굴/voice reference를 프롬프트에 포함하지 않는다'는 금지 문구를 명문화하고, 생성 결과물 전수 유사도 점검 후 재성급 일정을 잡을 것. 4) 허위 기억/실존 인물로 오인될 서사 요소(예: 'LATE-2010s', 실제 행사명)는 제거.",
+      "severity": "medium"
+    },
+    {
+      "category": "trademark_logo",
+      "where": "E05_c01 씬501(인서트) — 'LANTERN GROUP — VENDOR 7' 머리글 / E01_c05·c06 씬102 게이트 리더기 / E07_c14 폰 화면 / E04_c10 폰 케이스 / E09_c01 서버 콘솔 / E10_c11 대형 화면 / E10_c14 'SEALED' 봉투 / E08_c14·E11_c11 플래너 뒷장 / E11_c12 봉투 라벨 / E12 c12 'Reviewer: ____'",
+      "detail": "화면 내 텍스트·로고 노출 지점이 다수이며 대부분 '후반 합성'으로 예정되어 있다. 피험 인물·브랜드·사건과 혼동될 수 있는 고유명(가상 회사명 'Lantern Group'·'Halcyon'·'Ashcombe Global', 실제 전자Manufacturer·앱 UI 재현,.reader LED, real-looking ID badge, 물리 봉투 도장)은 그대로 두면 실존 상표·기관으로 읽힐 수 있다. 특히 E08 G(2초)는 '가상 UI, 실존 앱 재현 없음'라고 명시되어 있어 양호하나, E01_c06 사원증의 'ELI WARREN', E07_c14 'REFERRAL: 52F / DEPT: UNASSIGNED', E10 H 'OBSERVER: ELIAS ASHCOMBE'는 텍스트 해상도가 읽히는 상태여서 실존 서류로 오인될 수 있다. 반대로 E04_c10의 스티커 실루엣은 '읽히지 않는 수준'으로 지정되어 있어 원칙과 일치한다.",
+      "fix": "1) 합성 텍스트 위에 'FICTIONAL' 또는 'DRAMATIZATION' 워터마크를 최소 5초 단위 노출하거나, 화면 내 텍스트에 코너 표기('SIMULATED RECORD')를 넣는 것을 전 카드에 통일 적용. 2) 읽히는 텍스트는 판독 가능한 해상도·폰트 크기를 유지하되 실제 기관 서류 레이아웃·로고 형태를 그대로 모방하지 않도록 규격 점검. 3) E01_c06 사원증, E07_c14 폰 화면, E10 H 대형 화면, E08 H 손글씨, E12 c12 빈칸은 텍스트를 전부 후반 합성으로 통일(4번 검수 요청의 제안 채택)하고, 1화 사원증 이름은 'ELI WARREN' 대신 실존 인물과 겹치지 않는 대안으로 교체 검토. 4) 게이트 리더기 LED와 ACCESS DENIED 표시는 실존 제품 UI 재현이 아니라 무品牌·추상 표기로 지정. 5) 'Lantern Group'은 실존naud/group 명칭과 겹치지 않도록 최종 검색(-clearance) 결과 첨부.",
+      "severity": "medium"
+    },
+    {
+      "category": "copyrighted_work",
+      "where": "표시 규칙 전체 / E01_c01·c14, E02_c09, E03_c03, E04_c14, E05_c05·H, E06_c11, E07_c12, E08_c14, E09_c09, E10_c07·c11, E11_c14 (H 레이어 및 카드 문구)",
+      "detail": "연출/그래픽 미학이 기존 작품의 특정 컷·그래픽과 유사해 보일 수 있다. 특히 3단 사운드 하강(H 앰비언스→딸칵×1→완전 무음), '카드에 빈 밑줄 + 붉은 커서' 리듬, '검은 펜 1회 울림 후 떨어짐', '첫 3초는 텍스트, 마지막 3초는 빈칸'의 수미 구조는 매우 잘 알려진_'시네마틱 숏폼' 패턴이다. 실존 영화·드라마의 특정 장면(엘리베이터 정전 후 조명 복귀, 공개장소에서 손 잡는 클로즈업, 빈 회의실 악수 이미지에 허위 문서 화이트아웃)'의 유사 프레임은 금기 대상으로 검토해야 한다. 또한 금기/_RELEASE된 기존 영상 소스(자료庫 영상, 필터링된 오디오, 시스템 사운드)를 원본으로 쓰지 않는다는 명시적 문장이 없다.",
+      "fix": "1) 컷·프레임 단위로 기존 하이라이트 필름/스트리밍 콘텐츠와 시각 비교(shot match) 표를 작성하고 유사도 70% 이상 장면은 각도·동작·조명 변경. 2) H 레이어 카드 디자인·폰트·정렬을 사내 고유 그리드로 설계해 타 플랫폼 그래픽과 구분하고, 전 카드에 고유 시그니처(예: 좌상단 마크)를 부여. 3) '정지 홀드 + 붉은 커서' 모티프는 내부 전용으로 명시하고 타 프로젝트와 중복使用时 변형. 4) 샷 리스트에 '기존 영상·사진 클립 사용 금지, 전 프레임 신규 생성' 규칙과 확인 체크박스 항목 추가. 5) 음원 라이브러리 사용 시 출처·라이선스 범위 기록.",
+      "severity": "low"
+    },
+    {
+      "category": "music_rights",
+      "where": "샷 리스트 전 컷(E01_c01~E03_c14) '음악: 없음' 표기 / 사운드 항목(합성 알람, 오류음, 리더기음, Buzzer, ACCESS DENIED 거부음, 딸칵, 지하철 안내음, 빗소리, 새소리, 도시 앰비언스, 강당 공조음, 딸칵 신호, E03_c13 낮은 지속음)",
+      "detail": "모든 컷에 '음악: 없음'이라고 되어 있어 음악 라이선스는 발생하지 않는다. 그러나 대사 없는 원형 소리(사운드 FX)는 실존 음원(예: 특정 전자기 리더기 비프음, 인기 앱 알림음, 실제 브랜드 벨소리, subway PA, 시계 초침)에서 추출했다면 저작권·초록음 라이브러리 문제가 생긴다. 특히 '합성한 두 음짜리 알람'(E01_c01)은 실제 앱/기기 벨소리를 베낀 것으로 오인될 수 있고, '알림음 합창'(E04_c01), 'ACCESS DENIED 거부음×3'(E07_c07), '지하철 안내음(일반 문구)'(E04_c06)은 실존 제품/기관 음향 재현 위험이 있다. 또한 '오류음'(E02 G), '해제음'(E09_c02), '엘리베이터 재가동음', '급수행정'류는 파일 기반 사운드 라이브러리 사용 내역을 문서화해야 한다.",
+      "fix": "1) 사운드 FX 목록화 후 각 항목에 출처(자체 제작·CC0·상업 라이브러리·기록물) 및 라이선스 범위·크레딧 여부를 기입. 2) 특정 기기/앱/지하철 PA의 고유 음향은 조사·재현하지 말고 동일 기능의 추상 사운드로 대체(예: 리더기는 무음 또는 비음성 톤). 3) '기록물' 사용 시 출처 기록·정당화(환경음 표본은 보통 라이선스 범위 확인) 문서화. 4) 미래 '보조 밈 사운드'(E01 화제성 노트의 보조 밈 사운드) 사용 시 음원·라이선스 선행 확인 표 추가.",
+      "severity": "low"
+    },
+    {
+      "category": "sensitive_content",
+      "where": "E01_c02 씬101 (시트 실루엣, L5), E01_c12~c13/E03_c10~c14 (접촉 L1~L3), E06_c08~c14(아파트 복도, 문턱, 'Come in'), E07_c01~c03 및 c6~c11 (동일 의복 잠들기, 'high school' 언급, HR 면담 거짓말, 소파), E09_c09~c11 ('Reassign subject', 손바닥 접촉), E10_c12 (팔 뿌리침), E11 c6 ('Keep it. You like collecting things that aren't yours.'), E12 c7 ('I can't tell if I'm lying to her or to myself.')",
+      "detail": "성적·혐오 요소는 직접 없으나, 1부 서사 전체가 '직장 내 상사-부하 연애(HR 정책 위반 암시)' + 'Hotel에서의 야간 동거 암시(L5 시트 실루엣)' + '동일 의복 상태로 함께 잠듦'으로 구성되어 있어, 생성 영상에서 신원 미공개 인물(Eli·Nora, 성인 20대 후반·30대 초반 명시)의 친밀 접촉 장면이 성적 맥락으로 읽히면 플랫폼 성인 콘텐츠/누적 금지 대상이 될 수 있다. 특히 E01_c02는 '어깨선 위만'이라는 제한이 있어 AI가 L5를 넘어가 생성할 경우(몸 안쪽, 침구 위 접촉) 노출 위험이 있고, E06 c8 'Come in. Just... to dry off.' + 문 안 딸칵은 성적 암시로 판정될 소지가 있다. E07 c9 'I haven't felt like this since high school' + HR에 대한 거짓말('No')은 미성년 관련 오해 소지가 있는 문장으로 읽힐 수 있으며, 알고리즘/심사 기준에서 미성년 연애 암시로 분류될 수 있다. 그 밖의 폭력은 폭행·혈흔 없음(추락 펜, USB 은닉만).",
+      "fix": "1) E01_c02 생성 프롬프트에 '어깨선 위로만 노출, 침구 접촉 없음, 침대 위 두 사람의 얼굴·상체만, 눕지 않은 자세'를 명시하고 생성 후 전 프레임 문지라 수동 검증(키프레임 판정 절차에 L5 하드 실패 처리 추가). 2) E06 c8/c13~c14는 '문턱 밖에서 문 닫힘·딸칵 소리'까지만 유지하고 실내 침대/침구 접촉은 절대 생성하지 않는 금지 문구를 프롬프트에 삽입. 3) E07 c9 대사는 'I haven't felt like this since high school.'→'I haven't felt like this since I was your age.'로 교체하거나 'Since I was new here.' 등으로 변경해 미성년 연관 함의를 제거(미성년자 묘사 부제). 4) HR 거짓말 장면은 'No.' 대신 'There's nothing to disclose.' 또는 침묵으로 교체해 스스로를 보호하는 영웅화 방지. 5) E07 c1/c2는 '잠든 것'이 아니라 '한 밤을 나란히 보내다 dawn에 깬' 뉘앙스로 프롬프트 정정(동일 의복·동침 인상 최소화).",
+      "severity": "medium"
+    },
+    {
+      "category": "minors",
+      "where": "E01_c02 씬101, E06 c1~c8, E07 c01~c03·c09·c10, E04 c12~c14(카운터 D-84/D-83), E07 c4~c5(HR 면담)",
+      "detail": "등장인물은 모두 성인으로 표기(Eli 26, Nora 33, Tess 28, Priya 27)지만, (1) E07 c1~c3은 '옷을 입은 채 소파 앞 바닥에 나란히 앉아 잠든 모습'으로, 학교를 떠난 후 함께 지낸 밤으로 오인될 여지가 있고 'high school' 대사가 1화 주변에 위치해 미성년 연애 시맨틱과 결합된다. (2) HR 게시물 카드 'Team lead x new guy. Real or not?' 및 'REAL 214 · NOT 37'은 성인 간 성적/관계bara饿死 실적이 가상의 직원 설문으로 읽혀, 실제 학교·직장 내 성적ograd 조사와 오인될 소지가 있다. (3) 14층 오픈 플랜은 'late-2010s 마감'으로 기술되어 있어 학교/ treatable上说, 전체 빈 교실 유사 프레임으로 생성될 수 있다.",
+      "fix": "1) E07 c9 'high school' 대사 교체(위 sensitive_content 항목 참조). 2) G 카드(7화 c4~c5)의 문구를 실제 설문 데이터처럼 보이지 않게 'REAL 214 · NOT 37' 대신 비-realistic 표현('Mostly no') 또는 숫자 제거로 수정하고, 카드에 'FICTIONAL' 표기. 3) E01 c2/E07 c1~c3 프롬프트에 성인 외형 강제(성숙한 얼굴, 학생 제복·교복·학교 복장·수업 배경 금지) 명시. 4) 생성 결과 전수 점검 항목에 '성인 외형 이탈'와 '학교/캠퍼스 배경 오염' 항목을 추가.",
+      "severity": "medium"
+    },
+    {
+      "category": "misinformation",
+      "where": "E05_c01 'LANTERN GROUP — VENDOR 7', E04_c06 지하철 안내음, E07_c14 'ELI WARREN / REFERRAL: 52F / DEPT: UNASSIGNED', E09 G 'REVIEW_NW' 서버 콘솔, E10_c04 'Nora Whitfield has passed every review I could design', E12 c12 인쇄 시스템 칸 'Reviewer: ______' + 손글씨 'NORA WHITFIELD', E11_c12 'The Chairman says you may read it.'",
+      "detail": "이야기 내부에서 '실존 institutions 조작'이 암시되는 문서(사원증, 추천서, 서버 삭제 로그, 검수 보고서, 봉투/도장 'SEALED', '52F' 출입권)가 모두 사실적 포맷으로 제시되어, 최종 컷이 스탠드얼론으로 방영되면 실제 기업/기관의 인사·보안 문서 유출로 오인될 수 있다. 특히 E09의 'Deleting... 14 / 38 files — REVIEW_NW'와 E10의 '오늘의 승진 발표' 서사는 실존 회사의 내부 유출 건으로 오인될 수 있고, E12 c12는 '인쇄된 시스템 칸 + Reviewer 서명란'이라 실제 양식 재현 위험이 가장 높다. 또한 E01 c1 카드 'REVIEWER: [REDACTED]'와 10화 'Reviewer: ______' 빈칸은 실존 인사 계약서의 빈칸으로 읽힌다.",
+      "fix": "1) 전 문서/화면 텍스트에 워터마크 또는 'SIMULATED'/'FICTIONAL RECORD' 각주를 후반 합성으로 삽입. 2) 'SEALED' 도장·'52F'·'Vendor 7' 등 실제 양식 재현은 방지하고 비실용적/추상적 표기로 대체. 3) 전 카드/화면에 메타 서술(예: 'A fictional corporate thriller — all documents are invented')을 최소 1회(첫 3초 또는 마지막 3초) 노출. 4) E10 c4 Henry 대사는 실제 임원 인사 발표로 오인될 수 있으므로, 'Nora Whitfield has passed every review I could design.'을 유지하되 압축판 사내 행사 임명 티저임을 알려주는 표기 병행. 5) 서버 콘솔·접근 로그 텍스트는 실제 제품 UI를 복제하지 말고 약어·임의 ID로 대체.",
+      "severity": "medium"
+    },
+    {
+      "category": "platform_policy",
+      "where": "전 10화 (특히 E01/E03/E05/E08/E10의 G·H 카드 레이어, E04_c10+E07_c14+E15 자료, 시놉시스 전체)",
+      "detail": "AI로 생성한 사실적 영상이므로 플랫폼별 AI/합성 콘텐츠 표기 미흡 시 게시 제한·레이블 미부여 통보, 반복 시 계정 제한 대상이다. 현재 시나리오에 'AI 생성'이라는 단어가 본편·썸네일·SNS 캡션 텍스트 어디에도 없으며, 후반 합성 텍스트만으로 AI 표기를 대체할 수 없다. 또한 플랫폼 정책상 특정厂的 야한 수위: 동일 의복 잠옷+바닥 낮추기+손잡기 장면(E03 c10~c14, E07 c1~c3), 질문형 그래픽 'SEND / DON'T SEND'(E09), 썸네일 'NO NAMES. NO DATA.'는 스포일러·클릭베이트 정책 및 '불완전 그래픽·비정형 텍스트' 문제가 될 수 있다. 하루 3초 컷 카드 텍스트는 자막 안전 영역 미확정으로 가독성 저하 가능. '실존 인물·실존 장소 표기'(NY 자만적 / Midtown hotel 등 실존 장소·상표)는 앞서 §trademark_logo와 중복되나, 이번 건은 플랫폼의 '오해를 부르는 요소를 포함한 합성 콘텐츠' 표시 규칙(예: 유튜브 '알tered content' 체크, TikTok 'AI-generated' 토글)과 연결된다.",
+      "fix": "1) 전체 영상에 편집 후 표시를 추가(예: 전 화면 우상단 각 화 1~2초 'AI-GENERATED FICTION' 또는 최종 컷 3초 내 배치). 2) 설명란 첫 줄에 '이 영상의 모든 인물·장면·대사·문서·음성은 AI로 생성된 가상 픽션입니다.' 문구를 넣고, 해시태그로 AI/픽션 표기. 3) 썸네일·SNS 캡션에도 'AI 픽션' 각인을 포함(미세 텍스트가 아니라 자판 가능한 크기). 4) 실존 인물 이름 후보는 확정 전 클리어런스 완료(§real_person_likeness). 5) 카드 텍스트는 자막 안전 영역 규격 확정 후 배치하고, 세로·가로 크롭 시 핵심 정보가 잘리지 않도록 최소 크기 지정. 6) E07/E03 친밀 장면은 플랫폼별 '비직접적 표현' 표기 검토.",
+      "severity": "high"
+    },
+    {
+      "category": "other",
+      "where": "E01 c1/c14, E10 c7, 시나리오 10화 감정선 노트 및 수정 지시(10화 c7 음성 생성)",
+      "detail": "① E10 c7에 '음성 생성 테이크에 0.4초 쉼을 포함, 편집 보정 허용, 음성 도구 약관 확인 전에는 생성하지 않는다'는 규칙이 있으나, c11/H의 Henry(VO)와 전 대사 텍스트는 생성 AI 성우의 사용권·초상권 동의 범위가 불명확하다. Henry·Ruth·Marcus·Victor는 '[CL]' 검색 대상이지 승인 완료를 의미하지 않으므로, 유사 음성/특정 배우 voice reference가 프롬프트에 들어갈 여지가 있다. ② E05 c1 'LANTERN GROUP — VENDOR 7'[CL]은 '클리어런스 검색 대상' 표기만 있고 화면 노출 문구는 제작사 승인 완료로 닫혔다고 문서 서술과 있어 실제 화면 노출 단계에서 잔여 리스크가 남아 있다. ③ 메모/카드 텍스트에 'Day k' 등 내부 표기가 H 레이어에 그대로 노출될 경우 제작 용어가 화면에 뜨는 품질 이슈가 있다('Day 19 — Decision: protect first, report later').",
+      "fix": "1) 전 VO/성우 항목을 '원본 녹음 / 합성(비유사) 음성'으로 구분하고, 실존 배우/有声钮 특정이 없는 '비유사 음성 지시 + 동일 톤·화자 고정' 가이드를 엘리먼트 북에 추가. ② CL 항목은 '검색 대상'과 '노출 승인' 두 상태로 분리해 표기하고, 노출 컷(5화 c1, 7화 c14, 10화 H 등)에는 서명된 승인 번호 첨부. ③ H 카드 문구에서 'Day k' 같은 제작 내부 표기를 화면용 표현('19일 전 기록 — …')으로 치환하는 규칙 추가. ④ 표본 전 프레임에 화면 내 영문 오탈자·문법 검수 담당 지정.",
+      "severity": "low"
+    }
+  ],
+  "disclosure_ko": "이 영상은 AI로 생성된 가상 픽션입니다. 모든 인물, 얼굴, 목소리, 대사, 화면 속 문서·카드·로고 표시물, 사운드 효과는 실존 인물이나 실존 기관·기업의 자료가 아닌 오리지널로 생성·합성되었습니다. 실존 인물·조직의 사실적 기록으로 오인될 수 있는 화면 요소에는 'FICTIONAL / SIMULATED' 표기가 포함되어 있습니다. 실제 사건이나 실존 계약·인사 기록을 재현한 것이 아니며,(plot) 가상의 회사 'Ashcombe Global'와 가상의 인물들, 가상의 프로젝트 Halcyon에 관한 이야기입니다.",
+  "disclosure_en": "This video is an AI-generated fictional work. All characters, faces, voices, dialogue, on-screen documents, cards, logos and sound effects are original and were generated or composited by AI; they do not depict any real person, company, institution or actual event. Any document-like element that could be mistaken for a real record carries a 'FICTIONAL / SIMULATED' marker. Ashcombe Global, Halcyon and all named individuals are invented for this story.",
+  "platform_labels": [
+    {
+      "platform": "YouTube",
+      "setting": "업로드 시 'Contains altered or synthetic content'(변조·합성 콘텐츠) 체크 ON — 실인 합성/AI 생성 얼굴·목소리·화면 텍스트가 포함된 영상으로 선언. 설명란 첫 줄에 AI 픽션 고지 문구 삽입, 영상 내 후반 합성 워터마크 유지"
+    },
+    {
+      "platform": "TikTok",
+      "setting": "게시 시 'AI-generated content'(AI 생성 콘텐츠) 토글 ON + 영상 설명란에 'AI-generated fiction' 고지 문구, 영상 내 각 화 1~2초 'AI-GENERATED' 라벨 각인. 해당 토글 미사용 시 계정 제한 가능"
+    },
+    {
+      "platform": "Instagram Reels",
+      "setting": "Reel 편집 화면 'AI Label'(AI 라벨) 적용, 캡션 첫 줄에 'All characters and footage are AI-generated fiction' 기재, 썸네일/캡션에도 'AI 픽션' 표기"
+    },
+    {
+      "platform": "Facebook",
+      "setting": "비즈/크리에이터 계정 설정 'AI-generated content' 표기 ON, 설명란 고지 문구 + 영상 내 워터마크 유지"
+    },
+    {
+      "platform": "X (Twitter)",
+      "setting": "게시 라벨/설명란에 'AI-generated fiction' 명시 — X는 생성 AI 표기 의무가 약하므로 자체 각인(|caption+watermark) 필수"
+    },
+    {
+      "platform": "Bilibili / Weibo / Douyin",
+      "setting": "플랫폼별 'AI 생성·합성' 콘텐츠 라벨/게시 태그 적용, 영상 설명란 첫 줄에 AI 픽션 고지 + 영상 내 'AI-GENERATED' 각인 필수"
+    }
+  ],
+  "rating_note": "성인(20대 후반~30대 초반) 인물 간 직장 내 연애·갈등 중심 픽션으로 폭력·혈흔·성적 노출·욕설은 없으나, 1화 호텔 야간 장면(시트 실루엣), 3화 엘리베이터 접촉, 6화 문턱/수면 시퀀스, 7화 동일 의복 야간 장면과 'high school' 대사는 플랫폼·심사 시스템상 성적 또는 미성년 연관 콘텐츠로 오인될 수 있어 전 구간 teenage/young adult 함의 제거 후 검토. 권고: 전체 15세 이상, 1화 L5·3화 손 접촉·6화 문턱·7화 아침 장면은 16세 이상 권고 표시(사실적 표현 기준 미달 가능), 9화 서버실·10화 발표장은 13세 이상. 미성년者在 어느 장면에도 등장하지 않음을 명시하고, 생성 결과물에 교복·학교 배경·학생 복장이 섞이면 재검수.",
+  "_by": "minimax"
+}

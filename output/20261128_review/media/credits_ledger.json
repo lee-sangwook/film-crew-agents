@@ -1,0 +1,1940 @@
+{
+  "balances": {
+    "higgsfield": {
+      "credits": 3583.24,
+      "at": "2026-12-06T07:05:38"
+    },
+    "kling": {
+      "credits": 24317.0,
+      "at": "2026-11-29T11:03:18"
+    },
+    "runway": {
+      "credits": 2100.0,
+      "at": "2026-11-30T15:02:50"
+    },
+    "tapnow": {
+      "credits": 3730.0,
+      "at": "2026-11-30T03:13:09"
+    }
+  },
+  "entries": [
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "sheet_Nora__suit",
+      "credits": 2.0,
+      "job_id": "7dd8799c-f36f-41fe-8aa3-d4f008c443d5"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "sheet_Eli__glasses_r1_reject",
+      "credits": 2.0,
+      "job_id": "ffab723d-7678-47ea-a38c-161b7b53540f"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "loc_Floor14 Open Plan__night_empty",
+      "credits": 2.0,
+      "job_id": "da250a2e-fec6-4560-9f8b-97dd92c6fe94"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "loc_Corridor__day",
+      "credits": 2.0,
+      "job_id": "23e8cf1e-c500-4183-b6d1-5414e42d3b6b"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "prop_Eli Second Phone",
+      "credits": 2.0,
+      "job_id": "604b2867-7410-4201-892a-d9bf15836bf6"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "sheet_Eli__glasses",
+      "credits": 2.0,
+      "job_id": "d42380d3-67d0-482d-ac7a-bfd66f02ea20"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "E02_c06",
+      "credits": 2.0,
+      "job_id": "350b0970-1051-49a3-9174-ab5ea2926fed"
+    },
+    {
+      "at": "2026-11-29T11:44:36",
+      "service": "higgsfield",
+      "name": "E03_c09",
+      "credits": 2.0,
+      "job_id": "8b74ae8d-97f6-4c41-9aea-4c9ab0647531"
+    },
+    {
+      "at": "2026-11-29T11:50:45",
+      "service": "higgsfield",
+      "name": "video_E02_c06",
+      "credits": 4.0,
+      "job_id": "df892d52-29ee-40e5-a5c8-68ab611c7f4c"
+    },
+    {
+      "at": "2026-11-29T11:50:45",
+      "service": "higgsfield",
+      "name": "video_E03_c09",
+      "credits": 4.0,
+      "job_id": "ec398429-8132-421d-b4dd-4a1b06d2f98a"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "sheet_Marcus",
+      "credits": 2.0,
+      "job_id": "134c5657-7605-4988-bc8b-b03c9b7e3dff"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "sheet_Tess",
+      "credits": 2.0,
+      "job_id": "c70336ea-3531-43b9-bd0a-2af5f1323a83"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "sheet_Priya",
+      "credits": 2.0,
+      "job_id": "5c8c1f8a-df89-44b6-affb-3c326b00a73b"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "sheet_Ruth",
+      "credits": 2.0,
+      "job_id": "b5c328c7-ef41-4136-a549-2555988a755a"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "sheet_Gavin",
+      "credits": 2.0,
+      "job_id": "b6959dd3-051f-4135-8b78-1b6dbda1704b"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Corridor__night",
+      "credits": 2.0,
+      "job_id": "8b10a9ee-ebfd-4d9f-a148-1c081c22478b"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Elevator__blackout",
+      "credits": 2.0,
+      "job_id": "cb69deb5-b16e-416b-8ef4-73d85f3d0539"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Elevator__normal",
+      "credits": 2.0,
+      "job_id": "3237fc34-e824-47fb-b574-d4b08821360d"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Emergency Stairwell__stair_emergency",
+      "credits": 2.0,
+      "job_id": "5bc8be08-b844-4adb-bdf0-9efa358028be"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Emergency Stairwell__stair_phone",
+      "credits": 2.0,
+      "job_id": "1ac3b262-8e46-448e-b969-9df64ab15b3e"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Floor14 Open Plan__dawn",
+      "credits": 2.0,
+      "job_id": "38730da1-28a7-40e2-a2b2-0ca05412c737"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Floor14 Open Plan__day",
+      "credits": 2.0,
+      "job_id": "951908e0-4464-402d-923d-03b2bfbee7fe"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Floor14 Open Plan__night_team",
+      "credits": 2.0,
+      "job_id": "05b82773-ae52-4e41-91f6-b508441b4577"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Floor14 Open Plan__shared_clip",
+      "credits": 2.0,
+      "job_id": "e60dff33-ad20-4039-be31-bcfcabf5a0e8"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Hotel Room__dark",
+      "credits": 2.0,
+      "job_id": "53dfdb5e-5ecf-4e5d-8358-0514a5c8a578"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Hotel Room__morning",
+      "credits": 2.0,
+      "job_id": "8ee2c99d-00e6-4ff8-a5ad-6093e2f19033"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Lobby Gate__gate_morning",
+      "credits": 2.0,
+      "job_id": "10d0bc88-485b-4f1f-8af6-fa06b2b3faea"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Marcus Office__night",
+      "credits": 2.0,
+      "job_id": "cb7181d3-65c0-42a4-b2cd-7b8406f34679"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "loc_Team Meeting Room",
+      "credits": 2.0,
+      "job_id": "76a5c64d-f2bf-4a94-bd45-869402f817fa"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "prop_Black Click Pen__with_eli",
+      "credits": 2.0,
+      "job_id": "fe3b3bbd-20fc-4b98-a49c-17d2d101358c"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "prop_Charcoal Planner",
+      "credits": 2.0,
+      "job_id": "ad4c436d-8cbc-415b-b9f0-6e20f2c9f14d"
+    },
+    {
+      "at": "2026-11-29T14:42:35",
+      "service": "higgsfield",
+      "name": "prop_Document Folder",
+      "credits": 2.0,
+      "job_id": "11df9601-c558-4a53-b795-20dde2a736b3"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "prop_ID Badge__eli_upside_down",
+      "credits": 2.0,
+      "job_id": "1c91dae5-eee6-4fd4-8b0e-9a081b2925c8"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "prop_Nora Phone",
+      "credits": 2.0,
+      "job_id": "a42ed6f9-2564-4690-8924-b54bf46ac7b2"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "prop_Paper Coffee Cup",
+      "credits": 2.0,
+      "job_id": "ebf7641c-de0b-4544-b8be-82ea7662a156"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "prop_Ruth Notebook",
+      "credits": 2.0,
+      "job_id": "e11c924e-6ec0-4a91-a1c7-db869e7230b5"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "prop_USB Drive",
+      "credits": 2.0,
+      "job_id": "77b6aa82-e942-4cc4-80c4-d8ab76433af6"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c01",
+      "credits": 2.0,
+      "job_id": "6ea80b80-bedf-4395-85a0-ca43476d93dd"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c02",
+      "credits": 2.0,
+      "job_id": "1fb91002-4a02-4d83-8cc8-047e00c2f6b5"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c03",
+      "credits": 2.0,
+      "job_id": "74f71c5a-e5e0-48c4-ad44-bf98d6ce095e"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c04",
+      "credits": 2.0,
+      "job_id": "68ff63cb-cf38-49a7-8974-8b865cca731e"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c05",
+      "credits": 2.0,
+      "job_id": "1e7654be-b8d1-41b1-b2bb-be794e6ceb07"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c06",
+      "credits": 2.0,
+      "job_id": "247c6053-64bd-430d-a519-4e047dbfc670"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c07",
+      "credits": 2.0,
+      "job_id": "75c0ec7d-5f5f-42eb-935f-2c75bb700e19"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c08",
+      "credits": 2.0,
+      "job_id": "7f27ade7-89f3-4d80-8b60-45e91753dd59"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c09",
+      "credits": 2.0,
+      "job_id": "fa4f14ef-38f3-4cf8-bdca-ed737731699f"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c10",
+      "credits": 2.0,
+      "job_id": "36332341-408d-496e-98a0-4eb4f0c20dde"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c11",
+      "credits": 2.0,
+      "job_id": "6c18c513-4d9c-4bb7-b23a-8cc77b504fec"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c12",
+      "credits": 2.0,
+      "job_id": "5c9ce48a-d0b0-45bf-9e07-fef21a3e13df"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c13",
+      "credits": 2.0,
+      "job_id": "12f8e8d2-651b-4e93-83ae-c8a02e7514a8"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E01_c14",
+      "credits": 2.0,
+      "job_id": "bf800bd2-7094-449b-9c77-97520eb0a515"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E02_c01",
+      "credits": 2.0,
+      "job_id": "3f3da32f-bd04-4382-a778-c4e4214e5321"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E02_c02",
+      "credits": 2.0,
+      "job_id": "f3c0aa99-55ac-4097-badc-df70f5a52d78"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E02_c03",
+      "credits": 2.0,
+      "job_id": "6c408ff9-ba70-423b-b01b-d42d4e676cc2"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E02_c04",
+      "credits": 2.0,
+      "job_id": "fc438c61-968c-48e1-9247-dd7109884fb8"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E02_c05",
+      "credits": 2.0,
+      "job_id": "a712dae4-b647-4845-8e0f-183905b8115f"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E02_c07",
+      "credits": 2.0,
+      "job_id": "aa2184d4-d518-468d-b27a-d6ac7260b996"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E02_c08",
+      "credits": 2.0,
+      "job_id": "e58248ab-30f5-493f-835e-3de06ae19b68"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E02_c09",
+      "credits": 2.0,
+      "job_id": "38322f58-fb60-4879-bcf5-cb617ff251f6"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E02_c10",
+      "credits": 2.0,
+      "job_id": "dbe128f5-2a5f-45f7-8243-ca08df7bc173"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E02_c11",
+      "credits": 2.0,
+      "job_id": "d86325dc-0c09-4118-b97e-09d4a1b1d4bc"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E02_c12",
+      "credits": 2.0,
+      "job_id": "233a8bea-e2da-4546-8559-1c23dae1dbd0"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E02_c13",
+      "credits": 2.0,
+      "job_id": "62fcf807-b655-4bf7-aecf-089b9cfc4942"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E02_c14",
+      "credits": 2.0,
+      "job_id": "dee17aef-a3be-4d50-adce-fe6a9aa6dfd5"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E03_c01",
+      "credits": 2.0,
+      "job_id": "2f888be2-09de-4abd-af85-c6dcc72c2f1a"
+    },
+    {
+      "at": "2026-11-29T14:42:36",
+      "service": "higgsfield",
+      "name": "E03_c02",
+      "credits": 2.0,
+      "job_id": "ae90fe27-7a08-4ff6-8a5a-26c3e825d1c5"
+    },
+    {
+      "at": "2026-11-29T14:42:37",
+      "service": "higgsfield",
+      "name": "E03_c03",
+      "credits": 2.0,
+      "job_id": "b9602931-6eab-4f7a-80fb-18d029efe654"
+    },
+    {
+      "at": "2026-11-29T14:42:37",
+      "service": "higgsfield",
+      "name": "E03_c04",
+      "credits": 2.0,
+      "job_id": "77b3bab5-7b70-403a-bf90-de82688571ff"
+    },
+    {
+      "at": "2026-11-29T14:42:37",
+      "service": "higgsfield",
+      "name": "E03_c05",
+      "credits": 2.0,
+      "job_id": "660e7ad2-8ff4-4ac9-a29d-a1585bb10a6f"
+    },
+    {
+      "at": "2026-11-29T14:42:37",
+      "service": "higgsfield",
+      "name": "E03_c06",
+      "credits": 2.0,
+      "job_id": "4bb31cf8-931a-4f2b-a7fc-4f892f6304da"
+    },
+    {
+      "at": "2026-11-29T14:42:37",
+      "service": "higgsfield",
+      "name": "E03_c07",
+      "credits": 2.0,
+      "job_id": "799acbdb-26b0-4b96-bd68-c8753416b6be"
+    },
+    {
+      "at": "2026-11-29T14:42:37",
+      "service": "higgsfield",
+      "name": "E03_c08",
+      "credits": 2.0,
+      "job_id": "17d40f84-6e6f-47f0-90b0-45fa0700d7db"
+    },
+    {
+      "at": "2026-11-29T14:42:37",
+      "service": "higgsfield",
+      "name": "E03_c10_r1_reject",
+      "credits": 2.0,
+      "job_id": "c89512a9-7ed9-40b4-98f3-f4ae2e947bd2"
+    },
+    {
+      "at": "2026-11-29T14:42:37",
+      "service": "higgsfield",
+      "name": "E03_c11",
+      "credits": 2.0,
+      "job_id": "7b551b7b-3069-49ae-b20b-2f9b49356bb8"
+    },
+    {
+      "at": "2026-11-29T14:42:37",
+      "service": "higgsfield",
+      "name": "E03_c12",
+      "credits": 2.0,
+      "job_id": "a7f437f2-e37b-4326-80a5-8de84021b6ef"
+    },
+    {
+      "at": "2026-11-29T14:42:37",
+      "service": "higgsfield",
+      "name": "E03_c13",
+      "credits": 2.0,
+      "job_id": "f04d61f1-8930-43b1-9db1-ba3e3993bf7a"
+    },
+    {
+      "at": "2026-11-29T14:42:37",
+      "service": "higgsfield",
+      "name": "E03_c14",
+      "credits": 2.0,
+      "job_id": "a39ff0b8-f081-4f91-b920-8a5b1f463dd3"
+    },
+    {
+      "at": "2026-11-29T14:42:37",
+      "service": "higgsfield",
+      "name": "E03_c10",
+      "credits": 2.0,
+      "job_id": "94db85a2-bd64-4ce8-a8f5-06bc74f3b93d"
+    },
+    {
+      "at": "2026-11-29T14:42:37",
+      "service": "higgsfield",
+      "name": "balance_sync",
+      "credits": 0.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-29T14:47:02",
+      "service": "higgsfield",
+      "name": "E01_c02_v2_bare_shoulders",
+      "credits": 2.0,
+      "job_id": "375240a8-db1a-434b-b85b-c9a5b31db67b"
+    },
+    {
+      "at": "2026-11-29T15:04:13",
+      "service": "higgsfield",
+      "name": "E01_f1",
+      "credits": 2.0,
+      "job_id": "69a7d65a-3a65-4fab-837f-0d95c48f7e69"
+    },
+    {
+      "at": "2026-11-29T15:04:13",
+      "service": "higgsfield",
+      "name": "E01_f2",
+      "credits": 2.0,
+      "job_id": "244ba51c-c783-4815-89c5-54823c547b57"
+    },
+    {
+      "at": "2026-11-29T15:04:13",
+      "service": "higgsfield",
+      "name": "E01_f3",
+      "credits": 2.0,
+      "job_id": "b06a3d7f-0d72-40c6-a3a6-9229b8212444"
+    },
+    {
+      "at": "2026-11-29T15:08:11",
+      "service": "higgsfield",
+      "name": "E01_f1_v2",
+      "credits": 2.0,
+      "job_id": "9b973601-d8d1-4b0e-ad47-76bfe2901704"
+    },
+    {
+      "at": "2026-11-29T15:08:11",
+      "service": "higgsfield",
+      "name": "E01_f2_v2",
+      "credits": 2.0,
+      "job_id": "0fa61dc8-c42b-44e9-bf29-d0a8c01d76a1"
+    },
+    {
+      "at": "2026-11-29T15:08:11",
+      "service": "higgsfield",
+      "name": "E01_f3_v2",
+      "credits": 2.0,
+      "job_id": "09c8737e-a50b-4195-a58c-6ae77bcc0cf6"
+    },
+    {
+      "at": "2026-11-29T15:16:34",
+      "service": "higgsfield",
+      "name": "video_E01_c01",
+      "credits": 4.0,
+      "job_id": "6aabf94a-59e8-4f14-ad01-9ed852f39937"
+    },
+    {
+      "at": "2026-11-29T15:16:34",
+      "service": "higgsfield",
+      "name": "video_E01_c02",
+      "credits": 4.0,
+      "job_id": "06a10b4a-4953-4edb-8fab-df4943615cbc"
+    },
+    {
+      "at": "2026-11-29T15:16:34",
+      "service": "higgsfield",
+      "name": "video_E01_f1",
+      "credits": 4.0,
+      "job_id": "3d059611-c8bf-467a-9f92-338415a69d36"
+    },
+    {
+      "at": "2026-11-29T15:16:34",
+      "service": "higgsfield",
+      "name": "video_E01_c03",
+      "credits": 4.0,
+      "job_id": "99915983-87e0-4aa8-9613-393c552bfa4a"
+    },
+    {
+      "at": "2026-11-29T15:16:34",
+      "service": "higgsfield",
+      "name": "video_E01_c04",
+      "credits": 4.0,
+      "job_id": "4979b52a-47e2-4c21-8cfc-d78d710eb595"
+    },
+    {
+      "at": "2026-11-29T15:16:34",
+      "service": "higgsfield",
+      "name": "video_E01_c05",
+      "credits": 4.0,
+      "job_id": "3c0969a6-e9b8-4620-8e23-f156d6f65b30"
+    },
+    {
+      "at": "2026-11-29T15:16:34",
+      "service": "higgsfield",
+      "name": "video_E01_c06",
+      "credits": 4.0,
+      "job_id": "d8fadec0-16a6-45db-acd9-da570d6ef491"
+    },
+    {
+      "at": "2026-11-29T15:16:34",
+      "service": "higgsfield",
+      "name": "video_E01_c07",
+      "credits": 4.0,
+      "job_id": "445ac75a-4411-4014-a995-a1723b9b2ff9"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E01_c08",
+      "credits": 4.0,
+      "job_id": "24653798-63e2-4f54-aa25-b1b9d2f87be3"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E01_c09",
+      "credits": 4.0,
+      "job_id": "c5626f23-14ee-4d64-9626-7aca35e60f46"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E01_c10",
+      "credits": 4.0,
+      "job_id": "aff92bb0-5da8-4e25-97a3-fbe41f9c01cf"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E01_c11",
+      "credits": 4.0,
+      "job_id": "7563e6b7-b68e-4cee-8149-d0d9282f2546"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E01_c12",
+      "credits": 4.0,
+      "job_id": "05fff4ab-a6c9-4f85-ac95-618c732f4b19"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E01_f3",
+      "credits": 4.0,
+      "job_id": "57bf4f85-758c-43fa-aa55-cdcfeb6b0112"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E01_c13",
+      "credits": 4.0,
+      "job_id": "3e960056-fd1d-4360-97cb-6e7a1edada83"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E01_c14",
+      "credits": 4.0,
+      "job_id": "b9274246-7426-48d0-a602-95ed050c20d6"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E02_c01",
+      "credits": 4.0,
+      "job_id": "e90c73ab-9049-4af1-bcc8-da41bebb3b50"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E02_c02",
+      "credits": 4.0,
+      "job_id": "30ff292e-1af7-4fe8-921f-7e9d290f19f5"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E02_c03",
+      "credits": 4.0,
+      "job_id": "fd50e5b2-2193-49a1-9a5e-e42e3663e322"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E02_c04",
+      "credits": 4.0,
+      "job_id": "995d73d0-b7f4-425c-b5c2-56eab8b3bc22"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E02_c05",
+      "credits": 4.0,
+      "job_id": "0d552e5d-9ffd-4f83-82ba-3e4d62749396"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E02_c07",
+      "credits": 4.0,
+      "job_id": "820e8a03-799e-4e04-8fd6-3400d385523f"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E02_c08",
+      "credits": 4.0,
+      "job_id": "160d2a46-2004-4f38-b20d-f19875922ce2"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E02_c09_reject",
+      "credits": 4.0,
+      "job_id": "ae766f2c-73a9-497c-ae09-ee09a55dc1a1"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E02_c10",
+      "credits": 4.0,
+      "job_id": "978ddd84-3504-4a9a-96af-98a7120051e2"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E02_c11",
+      "credits": 4.0,
+      "job_id": "daad4c83-c4e3-4a4d-8437-4a70737db42e"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E02_c12",
+      "credits": 4.0,
+      "job_id": "8d1525c1-8ff3-413f-b141-a65670a59886"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E02_c13",
+      "credits": 4.0,
+      "job_id": "e344d123-13e4-4612-8343-17442a4f0e17"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E02_c14",
+      "credits": 4.0,
+      "job_id": "1cb9ce01-ded5-486f-adab-eda7920d1ac5"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E03_c01",
+      "credits": 4.0,
+      "job_id": "4660f77f-b725-4f39-802f-21636990d7bf"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E03_c02",
+      "credits": 4.0,
+      "job_id": "00cc39e2-00ff-4a2f-84b4-d58aaf384b31"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E03_c03",
+      "credits": 4.0,
+      "job_id": "f80baa46-1b4b-4de4-b138-4ec4865569e7"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E03_c04",
+      "credits": 4.0,
+      "job_id": "624e2b53-195e-4a0e-9336-33a8b3c8453b"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E03_c05_reject",
+      "credits": 4.0,
+      "job_id": "f0db52a2-3ce6-423c-a2ef-382fac045c3c"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E03_c06",
+      "credits": 4.0,
+      "job_id": "cc70b31a-3aee-4023-9872-840c5c2b6db6"
+    },
+    {
+      "at": "2026-11-29T15:16:35",
+      "service": "higgsfield",
+      "name": "video_E03_c07",
+      "credits": 4.0,
+      "job_id": "30eec382-79ae-401f-bdc1-a00fd59501da"
+    },
+    {
+      "at": "2026-11-29T15:16:36",
+      "service": "higgsfield",
+      "name": "video_E03_c08",
+      "credits": 4.0,
+      "job_id": "082ccf2f-0344-4af3-9653-d8cb68d2745a"
+    },
+    {
+      "at": "2026-11-29T15:16:36",
+      "service": "higgsfield",
+      "name": "video_E03_c10_reject",
+      "credits": 4.0,
+      "job_id": "30051002-851b-4577-bf9b-379ae7b5623e"
+    },
+    {
+      "at": "2026-11-29T15:16:36",
+      "service": "higgsfield",
+      "name": "video_E03_c11",
+      "credits": 4.0,
+      "job_id": "2073ec98-3d56-4dcb-9604-be5dc04a898c"
+    },
+    {
+      "at": "2026-11-29T15:16:36",
+      "service": "higgsfield",
+      "name": "video_E03_c12",
+      "credits": 4.0,
+      "job_id": "a739278d-779e-4be9-a1d7-c38e63d2c1a7"
+    },
+    {
+      "at": "2026-11-29T15:16:36",
+      "service": "higgsfield",
+      "name": "video_E03_c13",
+      "credits": 4.0,
+      "job_id": "2c575018-3d82-40c3-986e-0e5fda68731e"
+    },
+    {
+      "at": "2026-11-29T15:16:36",
+      "service": "higgsfield",
+      "name": "video_E03_c14",
+      "credits": 4.0,
+      "job_id": "477aa6c2-c34e-45f4-9e5c-92545bc02469"
+    },
+    {
+      "at": "2026-11-29T15:16:36",
+      "service": "higgsfield",
+      "name": "video_E01_f2_r2",
+      "credits": 4.0,
+      "job_id": "b2876453-90b9-4171-8971-55245d8688f8"
+    },
+    {
+      "at": "2026-11-29T15:16:36",
+      "service": "higgsfield",
+      "name": "video_E02_c09_r2",
+      "credits": 4.0,
+      "job_id": "ceaa8515-5bce-4d29-a020-aef7ac0bb27f"
+    },
+    {
+      "at": "2026-11-29T15:16:36",
+      "service": "higgsfield",
+      "name": "video_E03_c07_r2",
+      "credits": 4.0,
+      "job_id": "3d4f80ad-338d-4613-8098-cbdce6946722"
+    },
+    {
+      "at": "2026-11-29T15:16:36",
+      "service": "higgsfield",
+      "name": "video_E03_c10_r2",
+      "credits": 4.0,
+      "job_id": "ad4ce118-7037-44cf-9ef6-699b411103b5"
+    },
+    {
+      "at": "2026-11-29T15:16:36",
+      "service": "higgsfield",
+      "name": "balance_sync",
+      "credits": 0.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-29T15:40:06",
+      "service": "higgsfield",
+      "name": "E01_c01_v2",
+      "credits": 2.0,
+      "job_id": "ff4ca927-2c5a-4806-818c-32e968181355"
+    },
+    {
+      "at": "2026-11-29T15:40:06",
+      "service": "higgsfield",
+      "name": "E01_c03_v2",
+      "credits": 2.0,
+      "job_id": "7761379e-7e6b-4d3f-86c1-fda2ea82cce6"
+    },
+    {
+      "at": "2026-11-29T15:40:06",
+      "service": "higgsfield",
+      "name": "E01_c04_v2",
+      "credits": 2.0,
+      "job_id": "44da9f28-74f8-4c94-bbf4-daea430d1456"
+    },
+    {
+      "at": "2026-11-29T15:40:06",
+      "service": "higgsfield",
+      "name": "video_E01_c01_v2",
+      "credits": 4.0,
+      "job_id": "c5bf47d4-ee76-4d30-8e58-b712741a6f99"
+    },
+    {
+      "at": "2026-11-29T15:40:06",
+      "service": "higgsfield",
+      "name": "video_E01_c03_v2",
+      "credits": 4.0,
+      "job_id": "9a2737ee-b518-4f88-a8ba-cc92dc9b9e15"
+    },
+    {
+      "at": "2026-11-29T15:40:06",
+      "service": "higgsfield",
+      "name": "video_E01_c04_v2",
+      "credits": 4.0,
+      "job_id": "be94face-40bb-470e-b846-66b118e46832"
+    },
+    {
+      "at": "2026-11-29T15:45:32",
+      "service": "higgsfield",
+      "name": "audio_test_E01_c10",
+      "credits": 5.0,
+      "job_id": "c4901f32-e006-49eb-8cd3-983e13d6a7d8"
+    },
+    {
+      "at": "2026-11-29T15:45:32",
+      "service": "higgsfield",
+      "name": "audio_test_E03_c09",
+      "credits": 5.0,
+      "job_id": "e3e8cd00-9ac9-410c-84b7-bce5750c75c4"
+    },
+    {
+      "at": "2026-11-29T15:50:07",
+      "service": "runway",
+      "name": "runway_test_E01_c10",
+      "credits": 75.0,
+      "job_id": "f569f088-d096-421f-a47b-27bd0a7636a8"
+    },
+    {
+      "at": "2026-11-30T03:13:09",
+      "service": "higgsfield",
+      "name": "v05_new_storyboards_x9",
+      "credits": 18.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-30T03:13:09",
+      "service": "higgsfield",
+      "name": "v05_ep1_seedance_81s",
+      "credits": 81.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-30T03:13:09",
+      "service": "higgsfield",
+      "name": "v05_ep3_seedance_73s",
+      "credits": 73.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-30T03:13:09",
+      "service": "tapnow",
+      "name": "v05_ep2_seedance_58s",
+      "credits": 696.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-30T03:13:09",
+      "service": "minimax",
+      "name": "v05_inserts_hailuo_x13_mplan",
+      "credits": 0.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-30T04:09:41",
+      "service": "higgsfield",
+      "name": "fix_N_E03_C3_img_vid",
+      "credits": 10.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-30T15:02:50",
+      "service": "runway",
+      "name": "post_audio_music2_sfx13",
+      "credits": 58.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-11-30T15:02:50",
+      "service": "minimax",
+      "name": "E02_x1-x3_reaction_clips(M Plan)",
+      "credits": 0.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-06T07:05:37",
+      "service": "higgsfield",
+      "name": "cast_Nora_A",
+      "credits": 2.0,
+      "job_id": "00f0af39-ac19-4d5d-99de-db8a96269d19"
+    },
+    {
+      "at": "2026-12-06T07:05:38",
+      "service": "higgsfield",
+      "name": "cast_Nora_B",
+      "credits": 2.0,
+      "job_id": "5fd1835b-aa52-4b5f-afd5-aafe3a855abd"
+    },
+    {
+      "at": "2026-12-06T07:05:38",
+      "service": "higgsfield",
+      "name": "cast_Nora_C",
+      "credits": 2.0,
+      "job_id": "f90efa61-6c51-4e02-9b66-f6092057ab0d"
+    },
+    {
+      "at": "2026-12-06T07:14:31",
+      "service": "higgsfield",
+      "name": "sheet_Nora__suit_v1",
+      "credits": 2.0,
+      "job_id": "6195fd7e-676b-4ccd-b38a-f323900f6ceb"
+    },
+    {
+      "at": "2026-12-06T07:14:31",
+      "service": "higgsfield",
+      "name": "sheet_Nora__weekend_v1",
+      "credits": 2.0,
+      "job_id": "8d6614e3-6153-4d85-8735-6b6646b6f9a5"
+    },
+    {
+      "at": "2026-12-06T07:14:31",
+      "service": "higgsfield",
+      "name": "sheet_Nora__weekend_wet_v1",
+      "credits": 2.0,
+      "job_id": "28fb32e7-7fb1-4c59-afe2-e37b734e0480"
+    },
+    {
+      "at": "2026-12-06T07:14:32",
+      "service": "higgsfield",
+      "name": "sheet_Nora__suit_v2_young",
+      "credits": 2.0,
+      "job_id": "01474938-03ad-46a0-b514-362c2d9352b3"
+    },
+    {
+      "at": "2026-12-06T07:35:08",
+      "service": "higgsfield",
+      "name": "sheet_Nora__weekend_v2_woolcoat",
+      "credits": 2.0,
+      "job_id": "ec26da8b-034d-48ea-b403-5594877382ba"
+    },
+    {
+      "at": "2026-12-06T07:35:08",
+      "service": "higgsfield",
+      "name": "sheet_Nora__weekend_wet",
+      "credits": 2.0,
+      "job_id": "c83f811a-0014-46cc-9662-76af4a68579c"
+    },
+    {
+      "at": "2026-12-06T07:35:08",
+      "service": "higgsfield",
+      "name": "sheet_Nora__weekend",
+      "credits": 2.0,
+      "job_id": "5c2c144d-b197-4473-9c2b-0b94a54384c4"
+    },
+    {
+      "at": "2026-12-06T07:43:37",
+      "service": "higgsfield",
+      "name": "Nora_suit_발방향수정",
+      "credits": 2.0,
+      "job_id": "8923e8d1-8db1-4315-92d8-060445dac339"
+    },
+    {
+      "at": "2026-12-06T07:43:37",
+      "service": "higgsfield",
+      "name": "Nora_weekend_발방향수정",
+      "credits": 2.0,
+      "job_id": "fcc95046-0425-4cea-97b1-412ac3b1599c"
+    },
+    {
+      "at": "2026-12-06T07:43:37",
+      "service": "higgsfield",
+      "name": "Nora_weekend_wet_발방향수정",
+      "credits": 2.0,
+      "job_id": "88f3c048-0076-49ec-bb8b-5122be09d7ef"
+    },
+    {
+      "at": "2026-12-06T07:56:50",
+      "service": "higgsfield",
+      "name": "Priya_시트_재생성_참조형(실패)",
+      "credits": 2.0,
+      "job_id": "3518666b-729e-4ee5-9484-7dc3d8f19c20"
+    },
+    {
+      "at": "2026-12-06T07:56:50",
+      "service": "higgsfield",
+      "name": "Priya_시트_재생성",
+      "credits": 2.0,
+      "job_id": "fc39b389-dc87-4b42-bf19-cfda1899b69d"
+    },
+    {
+      "at": "2026-12-06T08:08:58",
+      "service": "higgsfield",
+      "name": "sheet_Priya side panel regen",
+      "credits": 1.5,
+      "job_id": "79eb660f-d8d8-4c6c-830d-6f3b6eaedb3e"
+    },
+    {
+      "at": "2026-12-06T08:14:48",
+      "service": "higgsfield",
+      "name": "E01R_c07_storyboard",
+      "credits": 1.5,
+      "job_id": "852765a7-88f8-4698-8291-8a01f7db268f"
+    },
+    {
+      "at": "2026-12-06T08:14:48",
+      "service": "higgsfield",
+      "name": "E01R_c10_storyboard",
+      "credits": 1.5,
+      "job_id": "2d23f688-96c9-4ba4-81b3-38d359414590"
+    },
+    {
+      "at": "2026-12-06T08:14:48",
+      "service": "higgsfield",
+      "name": "E01R_c14_storyboard",
+      "credits": 1.5,
+      "job_id": "7622d5c6-2381-4ac8-a568-14b9bc52908e"
+    },
+    {
+      "at": "2026-12-06T08:18:21",
+      "service": "higgsfield",
+      "name": "E01R_c07_video_seedance",
+      "credits": 5.0,
+      "job_id": "cb455a57-80f6-4d1a-a4cc-1d3766305dfe"
+    },
+    {
+      "at": "2026-12-06T08:18:21",
+      "service": "higgsfield",
+      "name": "E01R_c10_video_seedance",
+      "credits": 6.0,
+      "job_id": "047e1dba-fe87-4889-af9c-8205c150dae4"
+    },
+    {
+      "at": "2026-12-06T08:18:21",
+      "service": "higgsfield",
+      "name": "E01R_c14_video_seedance",
+      "credits": 5.0,
+      "job_id": "2c3e4cba-7185-419b-b605-017dd3ed262f"
+    },
+    {
+      "at": "2026-12-06T08:20:32",
+      "service": "higgsfield",
+      "name": "E01R_c07_video_take2",
+      "credits": 5.0,
+      "job_id": "fd826ab6-dd89-4c1b-a919-2bc740a133d5"
+    },
+    {
+      "at": "2026-12-06T08:27:29",
+      "service": "higgsfield",
+      "name": "E01R_c07_video_take3_fastpush",
+      "credits": 5.0,
+      "job_id": "f967ae81-f45a-45c0-a97d-89c8f23e1291"
+    },
+    {
+      "at": "2026-12-06T08:27:57",
+      "service": "higgsfield",
+      "name": "E01R_c14_video_take2_gripstart",
+      "credits": 5.0,
+      "job_id": "eb7d83e2-8beb-4208-9bee-736eed1d192c"
+    },
+    {
+      "at": "2026-12-06T08:46:11",
+      "service": "higgsfield",
+      "name": "E01R_c01_storyboard",
+      "credits": 1.5,
+      "job_id": "df79064e-5bc0-442d-b3de-c96d01574d93"
+    },
+    {
+      "at": "2026-12-06T08:46:12",
+      "service": "higgsfield",
+      "name": "E01R_c02b_storyboard",
+      "credits": 1.5,
+      "job_id": "fa5890c6-76ff-44bc-ad54-50cf8895692f"
+    },
+    {
+      "at": "2026-12-06T08:46:12",
+      "service": "higgsfield",
+      "name": "E01R_c07b_storyboard",
+      "credits": 1.5,
+      "job_id": "bfc79555-af76-4b6e-99fa-48a2df2159a9"
+    },
+    {
+      "at": "2026-12-06T08:46:12",
+      "service": "higgsfield",
+      "name": "E01R_c09_storyboard",
+      "credits": 1.5,
+      "job_id": "2053efcf-ec3d-4dd8-ad84-5be16453dd6e"
+    },
+    {
+      "at": "2026-12-06T08:46:12",
+      "service": "higgsfield",
+      "name": "E01R_c12b_storyboard",
+      "credits": 1.5,
+      "job_id": "3245f6a1-5d72-4377-a9d4-08a4c8387d28"
+    },
+    {
+      "at": "2026-12-06T08:46:12",
+      "service": "higgsfield",
+      "name": "E01R_c02_storyboard",
+      "credits": 1.5,
+      "job_id": "c17eab18-46fe-4c41-afee-7bd4500efe7e"
+    },
+    {
+      "at": "2026-12-06T08:46:12",
+      "service": "higgsfield",
+      "name": "E01R_c06_storyboard",
+      "credits": 1.5,
+      "job_id": "3400ae91-4c21-4652-ac1e-cc5b351e0ddb"
+    },
+    {
+      "at": "2026-12-06T08:46:12",
+      "service": "higgsfield",
+      "name": "E01R_c08_storyboard",
+      "credits": 1.5,
+      "job_id": "17645aeb-a723-4bd6-919c-00f911c9bc80"
+    },
+    {
+      "at": "2026-12-06T08:46:12",
+      "service": "higgsfield",
+      "name": "E01R_A2_storyboard",
+      "credits": 1.5,
+      "job_id": "79610fd4-dc2e-45f3-bb43-9fb5f2a2ebd6"
+    },
+    {
+      "at": "2026-12-06T08:46:12",
+      "service": "higgsfield",
+      "name": "E01R_c11_storyboard",
+      "credits": 1.5,
+      "job_id": "1d7e66de-178b-40d9-9696-6f20cbc72590"
+    },
+    {
+      "at": "2026-12-06T08:46:12",
+      "service": "higgsfield",
+      "name": "E01R_A3_storyboard",
+      "credits": 1.5,
+      "job_id": "1ce6510d-e3fa-4cd6-a20d-e8d3ba5ee22c"
+    },
+    {
+      "at": "2026-12-06T08:46:12",
+      "service": "higgsfield",
+      "name": "E01R_c12_storyboard",
+      "credits": 1.5,
+      "job_id": "dff5dd55-6738-4c5b-a498-c0a6f7b34982"
+    },
+    {
+      "at": "2026-12-06T09:08:06",
+      "service": "higgsfield",
+      "name": "E01R_c01_video_seedance",
+      "credits": 4.0,
+      "job_id": "8d081c0e-ed06-400a-a0c2-1f1efec07a03"
+    },
+    {
+      "at": "2026-12-06T09:08:06",
+      "service": "higgsfield",
+      "name": "E01R_c02b_video_seedance",
+      "credits": 4.0,
+      "job_id": "07823acf-4dcc-4f1e-ace3-6027ad0e113f"
+    },
+    {
+      "at": "2026-12-06T09:08:06",
+      "service": "higgsfield",
+      "name": "E01R_c09_video_seedance",
+      "credits": 4.0,
+      "job_id": "46fe7a78-8bb9-43ec-aa4f-cc4f95f9fc72"
+    },
+    {
+      "at": "2026-12-06T09:08:06",
+      "service": "higgsfield",
+      "name": "E01R_c12b_video_seedance",
+      "credits": 4.0,
+      "job_id": "bf6ab8f1-e1bd-46ec-83cb-cbea3481c124"
+    },
+    {
+      "at": "2026-12-06T09:08:06",
+      "service": "higgsfield",
+      "name": "E01R_c02_video_seedance",
+      "credits": 5.0,
+      "job_id": "c92d2524-fdc7-419e-a553-f7d25e0c865d"
+    },
+    {
+      "at": "2026-12-06T09:08:07",
+      "service": "higgsfield",
+      "name": "E01R_c06_video_seedance",
+      "credits": 4.0,
+      "job_id": "cb639555-a242-40e1-8a02-0351a62847e0"
+    },
+    {
+      "at": "2026-12-06T09:08:07",
+      "service": "higgsfield",
+      "name": "E01R_c08_video_seedance",
+      "credits": 5.0,
+      "job_id": "b99a7ef2-edca-4f81-bafc-c06160bf8244"
+    },
+    {
+      "at": "2026-12-06T09:08:07",
+      "service": "higgsfield",
+      "name": "E01R_A2_video_seedance",
+      "credits": 6.0,
+      "job_id": "7825fdb0-131c-44f6-ba9d-9adab2533e16"
+    },
+    {
+      "at": "2026-12-06T09:08:07",
+      "service": "higgsfield",
+      "name": "E01R_c11_video_seedance",
+      "credits": 4.0,
+      "job_id": "d7d83515-f958-4a2a-8d1f-74c0125f06ca"
+    },
+    {
+      "at": "2026-12-06T09:08:07",
+      "service": "higgsfield",
+      "name": "E01R_A3_video_seedance",
+      "credits": 4.0,
+      "job_id": "15f52ae5-9713-4391-8f5c-b481a23762c8"
+    },
+    {
+      "at": "2026-12-06T09:08:07",
+      "service": "higgsfield",
+      "name": "E01R_c12_video_seedance",
+      "credits": 5.0,
+      "job_id": "99a9335c-de50-4956-a923-8f5bcfe1f6f9"
+    },
+    {
+      "at": "2026-12-06T09:40:32",
+      "service": "higgsfield",
+      "name": "E01R_f1_sb",
+      "credits": 1.5,
+      "job_id": "1f9b2931-14d6-49b6-a5de-2278db6c6286"
+    },
+    {
+      "at": "2026-12-06T09:40:32",
+      "service": "higgsfield",
+      "name": "E01R_f2_sb",
+      "credits": 1.5,
+      "job_id": "33dc1c98-e04b-4387-bc33-689f89fd0906"
+    },
+    {
+      "at": "2026-12-06T09:40:32",
+      "service": "higgsfield",
+      "name": "E01R_f3_sb",
+      "credits": 1.5,
+      "job_id": "df1fd45a-adb2-48a7-b164-d7ca71061f74"
+    },
+    {
+      "at": "2026-12-06T09:41:56",
+      "service": "higgsfield",
+      "name": "E01R_c07b_video_seedance_retry",
+      "credits": 4.0,
+      "job_id": "2fcf879e-d306-4bf0-a92a-771f4c162db8"
+    },
+    {
+      "at": "2026-12-06T09:47:58",
+      "service": "runway",
+      "name": "E01R_M1_music",
+      "credits": 4.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-06T09:48:13",
+      "service": "runway",
+      "name": "E01R_M2_music",
+      "credits": 4.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-06T09:48:13",
+      "service": "runway",
+      "name": "E01R_M3_music",
+      "credits": 4.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-06T15:21:56",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c07b",
+      "credits": 1.5,
+      "job_id": "8169c31f-7653-4a07-b8c8-34ab4632187c"
+    },
+    {
+      "at": "2026-12-06T15:21:56",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c14",
+      "credits": 1.5,
+      "job_id": "72126a96-c12f-45ad-8b30-17e049a6cae8"
+    },
+    {
+      "at": "2026-12-06T15:21:56",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c04b",
+      "credits": 1.5,
+      "job_id": "332a8983-9054-40bf-903a-04fbae495e3a"
+    },
+    {
+      "at": "2026-12-06T15:33:03",
+      "service": "higgsfield",
+      "name": "E02R 영상 c07b 4s",
+      "credits": 4.0,
+      "job_id": "8150a44a-f822-4491-89eb-0735a5e21510"
+    },
+    {
+      "at": "2026-12-06T15:33:03",
+      "service": "higgsfield",
+      "name": "E02R 영상 c14 4s",
+      "credits": 4.0,
+      "job_id": "dcc63e76-9d01-4a22-9156-774cc3b8d9c6"
+    },
+    {
+      "at": "2026-12-06T15:33:03",
+      "service": "higgsfield",
+      "name": "E02R 영상 c04b 4s",
+      "credits": 4.0,
+      "job_id": "f327fc6f-ba6d-44cd-887e-5210e6ef6700"
+    },
+    {
+      "at": "2026-12-06T15:33:57",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c04b 재시도",
+      "credits": 1.5,
+      "job_id": "5f0a1e72-c368-4452-9ab4-d9a40dc30033"
+    },
+    {
+      "at": "2026-12-06T15:37:48",
+      "service": "higgsfield",
+      "name": "E02R 영상 c04b 재시도 4s",
+      "credits": 4.0,
+      "job_id": "66b423d5-5c38-4958-9a48-75af06b55348"
+    },
+    {
+      "at": "2026-12-06T16:15:53",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c00b",
+      "credits": 1.5,
+      "job_id": "d8010b0b-4c4e-4735-9939-246b8179c028"
+    },
+    {
+      "at": "2026-12-06T16:15:54",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c01",
+      "credits": 1.5,
+      "job_id": "547969af-dba1-49b4-b169-1fc000ebdb33"
+    },
+    {
+      "at": "2026-12-06T16:15:55",
+      "service": "higgsfield",
+      "name": "E02R 콘티 B1",
+      "credits": 1.5,
+      "job_id": "4dac1958-1e11-41cd-a6ff-d99321b6db07"
+    },
+    {
+      "at": "2026-12-06T16:15:55",
+      "service": "higgsfield",
+      "name": "E02R 콘티 B1b",
+      "credits": 1.5,
+      "job_id": "833fc061-a0a1-4565-9369-8a48eb57a3e9"
+    },
+    {
+      "at": "2026-12-06T16:15:57",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c02",
+      "credits": 1.5,
+      "job_id": "ce51e69f-8efb-4133-8064-d156c354e414"
+    },
+    {
+      "at": "2026-12-06T16:15:58",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c03",
+      "credits": 1.5,
+      "job_id": "e3f9025d-9ad1-4b23-bdd7-9b7bd406d705"
+    },
+    {
+      "at": "2026-12-06T16:15:59",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c04",
+      "credits": 1.5,
+      "job_id": "1e42b71e-d034-4b01-9028-a2ea1ed39d8e"
+    },
+    {
+      "at": "2026-12-06T16:16:00",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c12",
+      "credits": 1.5,
+      "job_id": "b739150f-db66-492d-9f1c-7cfac76a10a2"
+    },
+    {
+      "at": "2026-12-06T16:16:01",
+      "service": "higgsfield",
+      "name": "E02R 콘티 c13b",
+      "credits": 1.5,
+      "job_id": "e2ace31e-2664-4f45-b1cf-2a7437c4718b"
+    },
+    {
+      "at": "2026-12-06T21:20:28",
+      "service": "higgsfield",
+      "name": "E02R 영상 c00b 4s",
+      "credits": 4.0,
+      "job_id": "5b69c046-4529-4387-835c-be16b8485c0a"
+    },
+    {
+      "at": "2026-12-06T21:20:29",
+      "service": "higgsfield",
+      "name": "E02R 영상 c01 4s",
+      "credits": 4.0,
+      "job_id": "519d3fd9-c089-4e82-bb22-6ad40c5922f7"
+    },
+    {
+      "at": "2026-12-06T21:20:30",
+      "service": "higgsfield",
+      "name": "E02R 영상 B1 6s",
+      "credits": 6.0,
+      "job_id": "723da373-febc-4084-838b-ebd112fcacea"
+    },
+    {
+      "at": "2026-12-06T21:20:31",
+      "service": "higgsfield",
+      "name": "E02R 영상 B1b 4s",
+      "credits": 4.0,
+      "job_id": "8e577eea-7aec-43cc-9635-4241a04f2465"
+    },
+    {
+      "at": "2026-12-06T21:20:32",
+      "service": "higgsfield",
+      "name": "E02R 영상 c03 5s",
+      "credits": 5.0,
+      "job_id": "2dec503d-4a86-49a0-a13f-af4d91e57d65"
+    },
+    {
+      "at": "2026-12-06T21:20:33",
+      "service": "higgsfield",
+      "name": "E02R 영상 c04 5s",
+      "credits": 5.0,
+      "job_id": "43f20dfb-06a6-4eb8-adf3-e51d4f23eba2"
+    },
+    {
+      "at": "2026-12-06T21:20:33",
+      "service": "higgsfield",
+      "name": "E02R 영상 c12 5s",
+      "credits": 5.0,
+      "job_id": "da7441b8-3ae9-43d9-9e9d-f19440b3f947"
+    },
+    {
+      "at": "2026-12-06T21:20:47",
+      "service": "higgsfield",
+      "name": "E02R 영상 c13b 4s",
+      "credits": 4.0,
+      "job_id": "240eff56-5378-4afd-b0b8-f35b94685ad4"
+    },
+    {
+      "at": "2026-12-06T21:21:30",
+      "service": "runway",
+      "name": "E02R_M2 피아노",
+      "credits": 4.0,
+      "job_id": "62a9f808-ddd7-42eb-be9a-5d4d43da7a31"
+    },
+    {
+      "at": "2026-12-06T21:21:30",
+      "service": "runway",
+      "name": "E02R_M3 첼로",
+      "credits": 4.0,
+      "job_id": "2af427c0-2644-4493-9c71-4bc284550cb6"
+    },
+    {
+      "at": "2026-12-06T21:24:09",
+      "service": "higgsfield",
+      "name": "E02R 영상 B1b 재촬영(화면 밖 대사 포함) 4s",
+      "credits": 4.0,
+      "job_id": "fe072152-6f32-423e-8633-b2c1df3772fb"
+    },
+    {
+      "at": "2026-12-07T22:01:14",
+      "service": "higgsfield",
+      "name": "E03R_sb_c03",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T22:01:14",
+      "service": "higgsfield",
+      "name": "E03R_sb_C3",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T22:01:14",
+      "service": "higgsfield",
+      "name": "E03R_sb_c14",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T23:32:56",
+      "service": "higgsfield",
+      "name": "E03R_sb_C3_r1",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T23:32:56",
+      "service": "higgsfield",
+      "name": "E03R_sb_c14_r1",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T23:33:34",
+      "service": "higgsfield",
+      "name": "E03R_vid_c03",
+      "credits": 5.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T23:33:34",
+      "service": "higgsfield",
+      "name": "E03R_vid_C3",
+      "credits": 6.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-07T23:33:34",
+      "service": "higgsfield",
+      "name": "E03R_vid_c14",
+      "credits": 7.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:19",
+      "service": "higgsfield",
+      "name": "E03R_sb_c01a",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:19",
+      "service": "higgsfield",
+      "name": "E03R_sb_c02",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:19",
+      "service": "higgsfield",
+      "name": "E03R_sb_c04a",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:19",
+      "service": "higgsfield",
+      "name": "E03R_sb_c04n",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:19",
+      "service": "higgsfield",
+      "name": "E03R_sb_c05",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:19",
+      "service": "higgsfield",
+      "name": "E03R_sb_C1a",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:19",
+      "service": "higgsfield",
+      "name": "E03R_sb_C1b",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:19",
+      "service": "higgsfield",
+      "name": "E03R_sb_c08",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:19",
+      "service": "higgsfield",
+      "name": "E03R_sb_c09a",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:19",
+      "service": "higgsfield",
+      "name": "E03R_sb_c09b",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:19",
+      "service": "higgsfield",
+      "name": "E03R_sb_c10",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:19",
+      "service": "higgsfield",
+      "name": "E03R_sb_c11",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:20",
+      "service": "higgsfield",
+      "name": "E03R_sb_c12a",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T02:46:20",
+      "service": "higgsfield",
+      "name": "E03R_sb_c12b",
+      "credits": 1.5,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T03:39:26",
+      "service": "higgsfield",
+      "name": "E03R_vid_c01a",
+      "credits": 6.0,
+      "job_id": "2a1a8bc2-cf2f-44d3-8826-b9c0058ea039"
+    },
+    {
+      "at": "2026-12-08T03:39:26",
+      "service": "higgsfield",
+      "name": "E03R_vid_c02",
+      "credits": 6.0,
+      "job_id": "f627b249-c3d8-452a-b7f5-28a635b60d3f"
+    },
+    {
+      "at": "2026-12-08T03:39:26",
+      "service": "higgsfield",
+      "name": "E03R_vid_c04a",
+      "credits": 4.0,
+      "job_id": "a0f5fe91-c019-479e-b0a5-77ac78a69562"
+    },
+    {
+      "at": "2026-12-08T03:39:26",
+      "service": "higgsfield",
+      "name": "E03R_vid_c04n",
+      "credits": 4.0,
+      "job_id": "dd70b38f-c938-4509-b45f-54c5f1d2be43"
+    },
+    {
+      "at": "2026-12-08T03:39:27",
+      "service": "higgsfield",
+      "name": "E03R_vid_c05",
+      "credits": 7.0,
+      "job_id": "d9828bdf-2977-4682-95a0-7ec689af09c4"
+    },
+    {
+      "at": "2026-12-08T03:39:27",
+      "service": "higgsfield",
+      "name": "E03R_vid_C1a",
+      "credits": 6.0,
+      "job_id": "f2b43fd3-ff41-4cc7-a65e-655a36b1bdbc"
+    },
+    {
+      "at": "2026-12-08T03:39:27",
+      "service": "higgsfield",
+      "name": "E03R_vid_C1b",
+      "credits": 4.0,
+      "job_id": "eee987e4-7e39-40a6-bac5-05da45ad8f6e"
+    },
+    {
+      "at": "2026-12-08T03:39:27",
+      "service": "higgsfield",
+      "name": "E03R_vid_c08",
+      "credits": 6.0,
+      "job_id": "e27c3f9b-6acc-4522-a681-8bb08992ba95"
+    },
+    {
+      "at": "2026-12-08T03:39:27",
+      "service": "higgsfield",
+      "name": "E03R_vid_c09a",
+      "credits": 4.0,
+      "job_id": "7d413541-ccb8-42ee-b3ea-d5075bdad2af"
+    },
+    {
+      "at": "2026-12-08T03:39:27",
+      "service": "higgsfield",
+      "name": "E03R_vid_c09b",
+      "credits": 4.0,
+      "job_id": "a1112842-b506-4de0-9f61-286f0df8eb4d"
+    },
+    {
+      "at": "2026-12-08T03:39:27",
+      "service": "higgsfield",
+      "name": "E03R_vid_c10",
+      "credits": 4.0,
+      "job_id": "81608d7a-1bea-456c-b9f1-84dde1a163ea"
+    },
+    {
+      "at": "2026-12-08T03:39:27",
+      "service": "higgsfield",
+      "name": "E03R_vid_c11",
+      "credits": 4.0,
+      "job_id": "1dd5e228-fb66-40e9-b95c-d75ad9041de2"
+    },
+    {
+      "at": "2026-12-08T03:39:55",
+      "service": "higgsfield",
+      "name": "E03R_vid_c12a",
+      "credits": 4.0,
+      "job_id": "84b2678a-5f86-4e18-bc05-71f536f1866f"
+    },
+    {
+      "at": "2026-12-08T03:39:55",
+      "service": "higgsfield",
+      "name": "E03R_vid_c12b",
+      "credits": 4.0,
+      "job_id": "b5a03a7e-7da2-4c08-9d15-31d1f7ef6433"
+    },
+    {
+      "at": "2026-12-08T23:19:50",
+      "service": "higgsfield",
+      "name": "E03R_c11_r1_sb",
+      "credits": 1.5,
+      "job_id": "84748f32-c019-44b9-b32a-a73511114b84"
+    },
+    {
+      "at": "2026-12-08T23:19:50",
+      "service": "higgsfield",
+      "name": "E03R_C3_r2_vid",
+      "credits": 6.0,
+      "job_id": "58b7f94e-cd41-4ee2-bc85-5d6f4332598b"
+    },
+    {
+      "at": "2026-12-08T23:19:50",
+      "service": "runway",
+      "name": "E03R_M1",
+      "credits": 4.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T23:19:50",
+      "service": "runway",
+      "name": "E03R_M3",
+      "credits": 4.0,
+      "job_id": ""
+    },
+    {
+      "at": "2026-12-08T23:22:21",
+      "service": "higgsfield",
+      "name": "E03R_c11_r1_vid",
+      "credits": 4.0,
+      "job_id": "cfc44243-d6a8-41ef-9a7d-fa3b1c8de580"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+ "900": {
+  "shot": "E01_c02",
+  "job_id": "f39880e3-0b07-4168-be58-b8f0a7fc0fc6",
+  "svc": "higgsfield_seedance"
+ },
+ "901": {
+  "shot": "E01_c03",
+  "job_id": "d9035953-97c1-41de-b978-80343c575725",
+  "svc": "higgsfield_seedance"
+ },
+ "902": {
+  "shot": "E01_c05",
+  "job_id": "4ffc7bbf-7d15-4981-8c10-b67aedd18485",
+  "svc": "higgsfield_seedance"
+ },
+ "903": {
+  "shot": "E01_c06",
+  "job_id": "95d2131f-1b56-406b-8516-5925d8e7eee5",
+  "svc": "higgsfield_seedance"
+ },
+ "904": {
+  "shot": "E01_c07",
+  "job_id": "115c92fe-f70d-4d86-9a1f-ee725850bc35",
+  "svc": "higgsfield_seedance"
+ },
+ "905": {
+  "shot": "E01_c08",
+  "job_id": "8aa5d7f0-303f-4f0f-a811-2015ad27765b",
+  "svc": "higgsfield_seedance"
+ },
+ "906": {
+  "shot": "E01_c10",
+  "job_id": "591865f8-0fac-42c9-95ec-5dea680bb6d8",
+  "svc": "higgsfield_seedance"
+ },
+ "907": {
+  "shot": "E01_c12",
+  "job_id": "929cb72d-cce7-4125-a31c-66a137def09d",
+  "svc": "higgsfield_seedance"
+ },
+ "908": {
+  "shot": "E01_c14",
+  "job_id": "38c4400e-cdd1-4fce-88b1-234f329a950b",
+  "svc": "higgsfield_seedance"
+ },
+ "909": {
+  "shot": "N_E01_A1",
+  "job_id": "e75ebde3-92eb-4cdf-8a58-c9e9bc98ce3e",
+  "svc": "higgsfield_seedance"
+ },
+ "910": {
+  "shot": "N_E01_A2",
+  "job_id": "a25c4872-d9ba-40c1-a05e-1b33b9ce443c",
+  "svc": "higgsfield_seedance"
+ },
+ "911": {
+  "shot": "N_E01_A3",
+  "job_id": "f4bc1797-a7d3-4529-b5a3-f28c55adfe7a",
+  "svc": "higgsfield_seedance"
+ },
+ "920": {
+  "shot": "E03_c01",
+  "job_id": "a368d97e-af6d-45ab-ad2a-6aa38a9353e0",
+  "svc": "higgsfield_seedance"
+ },
+ "921": {
+  "shot": "E03_c02",
+  "job_id": "82ebd6a2-de08-4443-963c-157c596ab305",
+  "svc": "higgsfield_seedance"
+ },
+ "922": {
+  "shot": "E03_c03",
+  "job_id": "4c4ad181-182f-421e-a05b-a2bce71b0b6d",
+  "svc": "higgsfield_seedance"
+ },
+ "923": {
+  "shot": "E03_c04",
+  "job_id": "893db745-2380-4b84-b544-e1dac8d64e67",
+  "svc": "higgsfield_seedance"
+ },
+ "924": {
+  "shot": "E03_c08",
+  "job_id": "86564d36-b187-4d76-9645-bcf2256d9233",
+  "svc": "higgsfield_seedance"
+ },
+ "925": {
+  "shot": "E03_c12",
+  "job_id": "5fd675bd-a226-49f8-ad63-3749b1f82428",
+  "svc": "higgsfield_seedance"
+ },
+ "926": {
+  "shot": "E03_c14",
+  "job_id": "90ac97b1-f615-49cb-ae9b-8ea72b1939e6",
+  "svc": "higgsfield_seedance"
+ },
+ "927": {
+  "shot": "N_E03_C1",
+  "job_id": "6fb0375e-b1ea-4d1b-a9bb-85df86872f5c",
+  "svc": "higgsfield_seedance"
+ },
+ "928": {
+  "shot": "N_E03_C2",
+  "job_id": "88d72540-e1e0-492b-9fe5-c2f087289fa4",
+  "svc": "higgsfield_seedance"
+ },
+ "929": {
+  "shot": "N_E03_C3",
+  "job_id": "6985814c-be30-490c-a884-d485befe3865",
+  "svc": "higgsfield_seedance",
+  "status": "replaced: looked like inside the elevator car (space mismatch with c10)"
+ },
+ "tap_E02_c01": {
+  "shot": "E02_c01",
+  "node_id": "308d8668-3b52-4a7d-9259-ffd1d9ab5c78",
+  "svc": "tapnow",
+  "project": "1792bd89-05e6-5ac0-a7bf-65f3d38e34ef"
+ },
+ "tap_E02_c03": {
+  "shot": "E02_c03",
+  "node_id": "c5c26407-a71d-4706-9db4-4633106b9dc1",
+  "svc": "tapnow",
+  "project": "1792bd89-05e6-5ac0-a7bf-65f3d38e34ef"
+ },
+ "tap_E02_c04": {
+  "shot": "E02_c04",
+  "node_id": "0a866645-9534-4411-8afc-5076fd1e1f5c",
+  "svc": "tapnow",
+  "project": "1792bd89-05e6-5ac0-a7bf-65f3d38e34ef"
+ },
+ "tap_E02_c06": {
+  "shot": "E02_c06",
+  "node_id": "72d8b836-14c8-4f04-9a5e-31cd8f8e01d9",
+  "svc": "tapnow",
+  "project": "1792bd89-05e6-5ac0-a7bf-65f3d38e34ef"
+ },
+ "tap_E02_c07": {
+  "shot": "E02_c07",
+  "node_id": "54cdc054-bbd1-4c58-9b26-99627a5e9ccc",
+  "svc": "tapnow",
+  "project": "1792bd89-05e6-5ac0-a7bf-65f3d38e34ef"
+ },
+ "tap_E02_c11": {
+  "shot": "E02_c11",
+  "node_id": "e729ab08-23e0-4c91-98fb-c729eb721cb3",
+  "svc": "tapnow",
+  "project": "1792bd89-05e6-5ac0-a7bf-65f3d38e34ef"
+ },
+ "tap_E02_c14": {
+  "shot": "E02_c14",
+  "node_id": "2de82593-efe7-4547-a23a-9ab2ffadf510",
+  "svc": "tapnow",
+  "project": "1792bd89-05e6-5ac0-a7bf-65f3d38e34ef"
+ },
+ "tap_N_E02_B1": {
+  "shot": "N_E02_B1",
+  "node_id": "ea85eec6-bb8c-4aa0-ac5c-251e4c3b30be",
+  "svc": "tapnow",
+  "project": "1792bd89-05e6-5ac0-a7bf-65f3d38e34ef"
+ },
+ "tap_N_E02_B2": {
+  "shot": "N_E02_B2",
+  "node_id": "8d4d363d-cd44-41c0-94ce-5a5f1facbd84",
+  "svc": "tapnow",
+  "project": "1792bd89-05e6-5ac0-a7bf-65f3d38e34ef"
+ },
+ "931": {
+  "shot": "N_E03_C3",
+  "job_id": "1d5a6c47-3bb9-415d-ab7b-269874a09201",
+  "svc": "higgsfield_seedance",
+  "note": "v2 corridor elevator lobby, img ea269bc2"
+ }
+}

@@ -1,0 +1,195 @@
+{
+ "400": {
+  "shot": "E01_c01",
+  "job_id": "6aabf94a-59e8-4f14-ad01-9ed852f39937"
+ },
+ "401": {
+  "shot": "E01_c02",
+  "job_id": "06a10b4a-4953-4edb-8fab-df4943615cbc"
+ },
+ "402": {
+  "shot": "E01_f1",
+  "job_id": "3d059611-c8bf-467a-9f92-338415a69d36"
+ },
+ "403": {
+  "shot": "E01_c03",
+  "job_id": "99915983-87e0-4aa8-9613-393c552bfa4a"
+ },
+ "404": {
+  "shot": "E01_f2",
+  "job_id": "0edd9f76-c70a-4835-a1b5-323ea129c250",
+  "status": "nsfw_blocked"
+ },
+ "405": {
+  "shot": "E01_c04",
+  "job_id": "4979b52a-47e2-4c21-8cfc-d78d710eb595"
+ },
+ "406": {
+  "shot": "E01_c05",
+  "job_id": "3c0969a6-e9b8-4620-8e23-f156d6f65b30"
+ },
+ "407": {
+  "shot": "E01_c06",
+  "job_id": "d8fadec0-16a6-45db-acd9-da570d6ef491"
+ },
+ "408": {
+  "shot": "E01_c07",
+  "job_id": "445ac75a-4411-4014-a995-a1723b9b2ff9"
+ },
+ "409": {
+  "shot": "E01_c08",
+  "job_id": "24653798-63e2-4f54-aa25-b1b9d2f87be3"
+ },
+ "410": {
+  "shot": "E01_c09",
+  "job_id": "c5626f23-14ee-4d64-9626-7aca35e60f46"
+ },
+ "411": {
+  "shot": "E01_c10",
+  "job_id": "aff92bb0-5da8-4e25-97a3-fbe41f9c01cf"
+ },
+ "412": {
+  "shot": "E01_c11",
+  "job_id": "7563e6b7-b68e-4cee-8149-d0d9282f2546"
+ },
+ "413": {
+  "shot": "E01_c12",
+  "job_id": "05fff4ab-a6c9-4f85-ac95-618c732f4b19"
+ },
+ "414": {
+  "shot": "E01_f3",
+  "job_id": "57bf4f85-758c-43fa-aa55-cdcfeb6b0112"
+ },
+ "415": {
+  "shot": "E01_c13",
+  "job_id": "3e960056-fd1d-4360-97cb-6e7a1edada83"
+ },
+ "416": {
+  "shot": "E01_c14",
+  "job_id": "b9274246-7426-48d0-a602-95ed050c20d6"
+ },
+ "417": {
+  "shot": "E02_c01",
+  "job_id": "e90c73ab-9049-4af1-bcc8-da41bebb3b50"
+ },
+ "418": {
+  "shot": "E02_c02",
+  "job_id": "30ff292e-1af7-4fe8-921f-7e9d290f19f5"
+ },
+ "419": {
+  "shot": "E02_c03",
+  "job_id": "fd50e5b2-2193-49a1-9a5e-e42e3663e322"
+ },
+ "420": {
+  "shot": "E02_c04",
+  "job_id": "995d73d0-b7f4-425c-b5c2-56eab8b3bc22"
+ },
+ "421": {
+  "shot": "E02_c05",
+  "job_id": "0d552e5d-9ffd-4f83-82ba-3e4d62749396"
+ },
+ "422": {
+  "shot": "E02_c07",
+  "job_id": "820e8a03-799e-4e04-8fd6-3400d385523f"
+ },
+ "423": {
+  "shot": "E02_c08",
+  "job_id": "160d2a46-2004-4f38-b20d-f19875922ce2"
+ },
+ "424": {
+  "shot": "E02_c09",
+  "job_id": "ae766f2c-73a9-497c-ae09-ee09a55dc1a1",
+  "status": "reject: gibberish text on slide"
+ },
+ "425": {
+  "shot": "E02_c10",
+  "job_id": "978ddd84-3504-4a9a-96af-98a7120051e2"
+ },
+ "426": {
+  "shot": "E02_c11",
+  "job_id": "daad4c83-c4e3-4a4d-8437-4a70737db42e"
+ },
+ "427": {
+  "shot": "E02_c12",
+  "job_id": "8d1525c1-8ff3-413f-b141-a65670a59886"
+ },
+ "428": {
+  "shot": "E02_c13",
+  "job_id": "e344d123-13e4-4612-8343-17442a4f0e17"
+ },
+ "429": {
+  "shot": "E02_c14",
+  "job_id": "1cb9ce01-ded5-486f-adab-eda7920d1ac5"
+ },
+ "430": {
+  "shot": "E03_c01",
+  "job_id": "4660f77f-b725-4f39-802f-21636990d7bf"
+ },
+ "431": {
+  "shot": "E03_c02",
+  "job_id": "00cc39e2-00ff-4a2f-84b4-d58aaf384b31"
+ },
+ "432": {
+  "shot": "E03_c03",
+  "job_id": "f80baa46-1b4b-4de4-b138-4ec4865569e7"
+ },
+ "433": {
+  "shot": "E03_c04",
+  "job_id": "624e2b53-195e-4a0e-9336-33a8b3c8453b"
+ },
+ "434": {
+  "shot": "E03_c05",
+  "job_id": "f0db52a2-3ce6-423c-a2ef-382fac045c3c",
+  "status": "reject: paper with text"
+ },
+ "435": {
+  "shot": "E03_c06",
+  "job_id": "cc70b31a-3aee-4023-9872-840c5c2b6db6"
+ },
+ "436": {
+  "shot": "E03_c07",
+  "job_id": "30eec382-79ae-401f-bdc1-a00fd59501da"
+ },
+ "437": {
+  "shot": "E03_c08",
+  "job_id": "082ccf2f-0344-4af3-9653-d8cb68d2745a"
+ },
+ "438": {
+  "shot": "E03_c10",
+  "job_id": "30051002-851b-4577-bf9b-379ae7b5623e",
+  "status": "reject: doors did not close"
+ },
+ "439": {
+  "shot": "E03_c11",
+  "job_id": "2073ec98-3d56-4dcb-9604-be5dc04a898c"
+ },
+ "440": {
+  "shot": "E03_c12",
+  "job_id": "a739278d-779e-4be9-a1d7-c38e63d2c1a7"
+ },
+ "441": {
+  "shot": "E03_c13",
+  "job_id": "2c575018-3d82-40c3-986e-0e5fda68731e"
+ },
+ "442": {
+  "shot": "E03_c14",
+  "job_id": "477aa6c2-c34e-45f4-9e5c-92545bc02469"
+ },
+ "404r": {
+  "shot": "E01_f2",
+  "job_id": "b2876453-90b9-4171-8971-55245d8688f8",
+  "note": "retry"
+ },
+ "424r": {
+  "shot": "E02_c09",
+  "job_id": "ceaa8515-5bce-4d29-a020-aef7ac0bb27f"
+ },
+ "434r": {
+  "shot": "E03_c07",
+  "job_id": "3d4f80ad-338d-4613-8098-cbdce6946722"
+ },
+ "438r": {
+  "shot": "E03_c10",
+  "job_id": "ad4ce118-7037-44cf-9ef6-699b411103b5"
+ }
+}
