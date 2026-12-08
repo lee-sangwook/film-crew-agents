@@ -6,6 +6,12 @@
    {
     "op": "set",
     "collection": "sections",
+    "doc_id": "20261128-review~d~auto-budget~000",
+    "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~auto-budget~000.json"
+   },
+   {
+    "op": "set",
+    "collection": "sections",
     "doc_id": "20261128-review~d~auto-assemble~000",
     "file_path": "output/20261128_review/board_sync/docs/sections__20261128-review~d~auto-assemble~000.json"
    },
