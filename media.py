@@ -103,7 +103,10 @@ def negative(shotlist: dict) -> str:
 
 
 CHARACTER_SHEET_TEMPLATE = Path(__file__).resolve().parent / "library" / "prompts" / "character_sheet.txt"
+CHARACTER_SHEET_LAYOUT_CHECK = CHARACTER_SHEET_TEMPLATE.with_name("character_sheet_layout_check.txt")  # v0.5.9 배치 검사 문구 (항상 끝에)
 CHARACTER_SHEET_ASPECT = "16:9"  # 템플릿이 가로 3패널이라 작품 화면비와 상관없이 가로
+CHARACTER_SHEET_PARAMS = {"model": "nano_banana_3", "aspect_ratio": CHARACTER_SHEET_ASPECT, "resolution": "2k",
+                          "thinking_level": "high"}  # Higgsfield (v0.5.10 나노바나나 3, 배치 규칙 때문에 추론 높게)
 
 
 def character_sheet_prompt(fixed: str, var: str = "", has_reference: bool = True, outfit_from_text: bool = False) -> str:
@@ -116,9 +119,11 @@ def character_sheet_prompt(fixed: str, var: str = "", has_reference: bool = True
         notes.append("NOTE — No reference image is attached for this sheet: treat the CHARACTER description below "
                      "as the single source of truth instead of an uploaded image.")
     elif outfit_from_text:
-        notes.append("NOTE — The attached image fixes identity, face, hair and body only. For this sheet the wardrobe "
-                     "is the outfit written in the CHARACTER description below; render it exactly, keeping everything else from the reference.")
-    return "\n\n".join([base, *notes, f"CHARACTER (for identification): {who}."])
+        notes.append("NOTE — The attached image fixes identity, face, skin tone and body only. For this sheet the hairstyle and the wardrobe "
+                     "are the ones written in the CHARACTER description below; render them exactly, and ignore any hairstyle, jewelry, "
+                     "make-up effects or clothing in the reference that the description does not mention.")
+    check = CHARACTER_SHEET_LAYOUT_CHECK.read_text(encoding="utf-8").strip() if CHARACTER_SHEET_LAYOUT_CHECK.exists() else ""
+    return "\n\n".join([base, *notes, f"CHARACTER (for identification): {who}.", *([check] if check else [])])
 
 
 def ref_prompt(shotlist: dict, kind: str, el: dict, v: dict | None) -> str:

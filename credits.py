@@ -186,15 +186,22 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
                     reference_images=[base_f.relative_to(out).as_posix()] if base_f else [])
                 continue
             # v0.5.8 범용 캐릭터 시트 템플릿: 기준 이미지를 붙여 그대로 옮기게 한다.
-            # 우선순위: media/casting/<시트이름>.* (의상까지) > 이미 있는 같은 시트(재생성) > media/casting/<인물>.* · 기본 시트 (얼굴만, 의상은 텍스트)
-            full = media._find_any(cast_dir, name) or media._find_any(imgs, name)
-            face = None if full else (media._find_any(cast_dir, el["name"]) or base_f)
+            # 우선순위: media/casting/<시트이름>.* (의상까지) > 이미 있는 같은 시트(재생성) > 인물의 기본 시트 (얼굴만, 의상은 텍스트).
+            # v0.5.9 media/casting/<인물>.*(얼굴 기준 사진)이 그 시트보다 새로우면 얼굴 사진이 먼저 — 얼굴을 바꿀 때.
+            #   얼굴 사진으로 기본 시트를 새로 만들면 그 시트가 더 새로우므로 변형 시트는 다시 기본 시트를 따른다.
+            cast_face = media._find_any(cast_dir, el["name"])
+            own = media._find_any(imgs, name)
+
+            def _stale(f):  # 얼굴 사진보다 오래된 시트
+                return bool(cast_face and f and cast_face.stat().st_mtime > f.stat().st_mtime)
+            full = media._find_any(cast_dir, name) or (own if own and not _stale(own) else None)
+            face = None if full else (base_f if base_f and not _stale(base_f) else (cast_face or base_f))
             from elements import fixed_text, variant_text
             prompt = media.character_sheet_prompt(fixed_text(el, kind), variant_text(v, kind),
                                                   has_reference=bool(full or face), outfit_from_text=bool(face))
             ref = full or face
             add("reference_image", name, f"media/images/{name}.png", prompt,
-                {"aspect_ratio": media.CHARACTER_SHEET_ASPECT}, reference_images=[ref.relative_to(out).as_posix()] if ref else [])
+                {k: v for k, v in media.CHARACTER_SHEET_PARAMS.items() if k != "model"}, reference_images=[ref.relative_to(out).as_posix()] if ref else [])
         for s in sl["shots"]:
             # 통과한 기준 이미지(인물 시트·장소·소품)를 참조로 넘겨 콘티의 일관성을 텍스트가 아니라 이미지로 잡는다
             use = []

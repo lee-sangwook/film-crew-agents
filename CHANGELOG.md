@@ -1,5 +1,23 @@
 # 변경 기록
 
+## v0.5.10-beta (2026-12-09) — 이미지 기본 모델을 Nano Banana 3로
+- 사용자 결정: 이후 이미지(캐릭터 시트·기준 이미지·콘티)는 Higgsfield `nano_banana_3`. 16:9 2k 견적 0.75 크레딧(프로 2) — `credit_policy.json` routing·단가표, `media.CHARACTER_SHEET_PARAMS`(thinking_level high), 스킬·제작 절차·캐스팅 역할 문서 갱신.
+  첫 두 장(루이즈 귀걸이 수정, 베르트랑 칸 폭 수정)이 모두 1회에 통과, 작업 기록 모델명도 `nano_banana_3`로 맞게 찍힘
+- `hfsheet.py requests --names`가 `credits.plan(only=)`을 불러 `media/mcp_jobs/images.json`을 지정한 몇 개 작업만으로 덮어쓰던 문제 → 전체를 계획한 뒤 이름으로 거름
+- `hfsheet.py save`의 기본 크레딧을 모델별 단가(`unit_price()`)로
+
+## v0.5.9-beta (2026-12-09) — Higgsfield 캐릭터 시트 스킬과 검수 기준
+- 새 스킬 `hf-character-sheet`: 나노바나나 프로 · 16:9 · 2k · 범용 3패널 템플릿 · 기준 이미지 첨부 → 생성 → 7개 항목 검수 → 재생성(시트당 2회) 절차.
+  story-factory 제작 절차(production)의 캐릭터 시트 단계가 이 스킬을 따름
+- 실제 시트 14장 생성에서 나온 배치 실패(4칸 이상·뒷모습 두 번·칸 폭 불균등·빈 띠·떠 있는 소품·정면 얼굴) →
+  배치 검사 문구 `library/prompts/character_sheet_layout_check.txt`를 모든 시트 프롬프트 끝에 기본으로 붙임 (템플릿 원문은 그대로). 재생성 6장 중 5장이 이 문구로 통과
+- `hfsheet.py`: `requests`(작업 목록 → generate_image_batch 요청, Higgsfield job_id를 기준 이미지로 바로 참조) · `save`(이전 판 takes 보관, job_id `media/images/hf_ids.json`, 크레딧 기록) · `ids` · `prompt`(작품 밖 단독) · `qc`
+- 시트 요청에 `resolution: 2k` 고정 (`media.CHARACTER_SHEET_PARAMS`)
+- 얼굴 바꾸기: `media/casting/<인물>.*`(얼굴 기준 사진)이 기존 시트보다 새로우면 얼굴 사진을 먼저 기준으로 씀 (이전에는 기존 시트가 우선이라 얼굴이 안 바뀜).
+  새 기본 시트가 만들어지면 그 시트가 더 새로우므로 변형 시트는 다시 기본 시트를 따름. 얼굴만 가져올 때는 머리 모양도 설명을 따르게 NOTE 수정(의상 단계마다 머리가 바뀜)
+- `hfsheet.py requests --ref <이름>=none`: 기준 이미지 없이 설명만으로 — 외형(의상·얼굴)을 새로 정해 기존 시트를 따라가면 안 될 때
+- `hfsheet.py requests`의 출력 파일을 `media/hf_sheets.json`으로 옮김 — `media/mcp_jobs/`에 두면 `credits.py record`가 모든 파일에 `jobs`가 있다고 보고 멈췀
+
 ## v0.5.8-beta (2026-12-09) — 범용 캐릭터 시트 템플릿 (사용자 지정)
 - 캐릭터 시트 프롬프트를 사용자가 준 범용 템플릿으로 교체 → `library/prompts/character_sheet.txt` (원문 그대로).
   가로 3패널(머리 뺀 정면 전신 · 뒷모습 전신 · 얼굴/상반신 클로즈업), #808080 이음매 없는 배경, 85mm 소프트 조명. 생성은 Higgsfield Nano Banana Pro, 화면비는 작품과 상관없이 16:9

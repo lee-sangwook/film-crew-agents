@@ -40,14 +40,19 @@
     "reference_image": {
       "service": "higgsfield",
       "tool": "generate_image",
-      "model": "nano_banana_pro",
-      "params": {}
+      "model": "nano_banana_3",
+      "params": {
+        "resolution": "2k",
+        "thinking_level": "high"
+      }
     },
     "storyboard_image": {
       "service": "higgsfield",
       "tool": "generate_image",
-      "model": "nano_banana_pro",
-      "params": {}
+      "model": "nano_banana_3",
+      "params": {
+        "resolution": "2k"
+      }
     },
     "video_general": {
       "service": "higgsfield",
@@ -104,13 +109,15 @@
     }
   },
   "reference_estimates_credits": {
-    "_note": "2026-11-28 Higgsfield 견적 도구로 확인한 값 (실제 생성 전 매번 다시 견적)",
+    "_note": "2026-11-28 Higgsfield 견적 도구로 확인한 값 (실제 생성 전 매번 다시 견적) · 2026-12-09 nano_banana_3 추가 (사용자 결정으로 기본 이미지 모델)",
     "nano_banana_pro 이미지 1장": 2,
     "minimax_hailuo 2.3-fast 768 6초": 4,
     "kling3_0_turbo 720p 5초": 7.5,
     "kling3_0 pro 무음 5초": 7.5,
     "seedance_2_5_flash 720p 무음 5초": 25,
-    "seedance_2_5 720p 무음 5초": 35
+    "seedance_2_5 720p 무음 5초": 35,
+    "nano_banana_3 이미지 1장 (2k, thinking high 포함)": 0.75,
+    "nano_banana_3 이미지 1장 (1k)": 0.5
   },
   "price_table": {
     "_note": "MCP 도구 설명·견적 도구에서 확인한 단가 (2026-11-28). kling 항목은 첫 생성 후 실측값으로 갱신",
@@ -120,7 +127,9 @@
       "kling3_0_turbo:720p/5s": 7.5,
       "kling3_0:pro:silent/5s": 7.5,
       "seedance_2_5_flash:720p:silent/5s": 25,
-      "seedance_2_5:720p:silent/5s": 35
+      "seedance_2_5:720p:silent/5s": 35,
+      "nano_banana_3:2k/image": 0.75,
+      "nano_banana_3:1k/image": 0.5
     },
     "runway": {
       "seedance-2.5:720p/s": 30,

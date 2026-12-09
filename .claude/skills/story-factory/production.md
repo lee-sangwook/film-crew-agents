@@ -14,7 +14,7 @@
 ## 서비스 (기본 배정은 `credit_policy.json`의 `mcp_routing`, 바꾸려면 작품 폴더의 `credit_policy.json`에 덮어씀)
 | | 업로드(첫 프레임·참조) | 생성 | 결과 확인 |
 |---|---|---|---|
-| Higgsfield (기준 이미지·콘티 nano_banana_pro, 일반 컷 minimax_hailuo) | `media_upload` → PUT → `media_confirm` | `generate_image/video/audio` | `jobs_wait` |
+| Higgsfield (기준 이미지·콘티 nano_banana_3, 일반 컷 minimax_hailuo) | `media_upload` → PUT → `media_confirm` | `generate_image/video/audio` | `jobs_wait` |
 | Kling AI (핵심 컷 kling-video-v3_0_turbo, 먼저 `who_am_i`) | `file_upload` | `text_to_image`, `image_to_video`, `omni_ref_video` | `query_tasks` |
 | Runway (대사 eleven_v4 ko, 음악 lyria-3-clip, 효과음·배경음 sound-effects) | `init_upload` → PUT → `complete_upload` | `generate_speech/music/sound_effect` 등 | `get_task` |
 
@@ -30,6 +30,7 @@
 | 멈춘 곳 | 할 일 |
 |---|---|
 | PD 크레딧 검토 (이미지·일반 컷·핵심 컷·사운드 직전) | 잔액·견적 → `python budget.py metrics <폴더> --stage <단계>`를 crew-pd에게 → `budget.py` PD_SCHEMA JSON(첫 3초·감정 정점·마지막 컷은 품질 유지, 설정·전환 컷은 절감) → 사용자 확인 → `media/pd/<단계>.json` |
+| 캐릭터 시트 | `hf-character-sheet` 스킬 절차로 만든다 (Higgsfield 나노바나나 3 · 범용 3패널 템플릿 · 기준 이미지 첨부 · `python hfsheet.py requests/save/qc`). 콘티·장소·소품은 아래 MCP 생성 |
 | MCP 생성 (묶음) | `python credits.py pending <폴더> --stage <단계>`의 작업마다 `service` 도구로 생성 → `target`에 저장. `start_image`·`reference_images`는 업로드해 참조로, `prompt`에 보완 문구가 이미 붙어 있음 |
 | 1차 QC (MiniMax 불가 시) | handoff에 적힌 파일을 Read로 보고 `media/review.json`(이미지)·`media/review_video.json`(영상)에 `{name, verdict, issues, prompt_fix, emotion_score, by: "claude"}` |
 | 애니매틱 리뷰 (영상 직전) | crew-director(필요하면 crew-editor 의견 먼저)에게 `media/qc/animatic_timing.md`·샷 리스트·콘티를 읽혀 `edit.py` ANIMATIC_SCHEMA JSON → `media/qc/animatic_review.json`(`_by: "claude"`). 다시 실행하면 샷 리스트에 반영(원본 백업 `media/edit/`)·애니매틱 재생성. `ready: false`면 멈춤 |
