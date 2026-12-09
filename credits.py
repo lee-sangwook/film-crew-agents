@@ -175,6 +175,16 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
                 cur = primary.get(el["name"])
                 if cur is None or (not media._find_any(imgs, cur) and media._find_any(imgs, name)):
                     primary[el["name"]] = name
+        # v0.5.11 한 번 정한 기본 시트는 고정 — 목록 앞쪽 변형 시트가 나중에 만들어져도 기준이 그쪽으로 옮겨가지 않게
+        pin_f = imgs / "primary_sheets.json"
+        pinned = json.loads(pin_f.read_text(encoding="utf-8")) if pin_f.exists() else {}
+        for who, name in list(primary.items()):
+            if pinned.get(who) and media._find_any(imgs, pinned[who]):
+                primary[who] = pinned[who]
+            elif media._find_any(imgs, name):
+                pinned[who] = name
+        if pinned and imgs.exists():
+            pin_f.write_text(json.dumps(pinned, ensure_ascii=False, indent=1), encoding="utf-8")
         for name, kind, el, v in refs:
             if kind != "character":
                 add("reference_image", name, f"media/images/{name}.png", media.ref_prompt(sl, kind, el, v))
