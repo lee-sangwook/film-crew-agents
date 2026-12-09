@@ -1,0 +1,16 @@
+{
+  "done": {
+    "meeting": "2026-12-09T15:34:51",
+    "rights_check": "2026-12-09T22:00:34"
+  },
+  "notes": [
+    {
+      "at": "2026-12-09T15:36:00",
+      "text": "컴플라이언스 판정 — 대본·엘리먼트 단계 (세션 Claude, 핵심 결정) → /home/user/film-crew-agents/output/20261208_강쇠_베르사유에_떨어지다/media/handoff.md"
+    },
+    {
+      "at": "2026-12-09T22:00:34",
+      "text": "PD 크레딧 검토 — 이미지 — 기준 이미지 → 콘티 (큐레이션 루프) 직전 (crew-pd) → /home/user/film-crew-agents/output/20261208_강쇠_베르사유에_떨어지다/media/handoff.md"
+    }
+  ]
+}

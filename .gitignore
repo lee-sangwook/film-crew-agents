@@ -1,5 +1,11 @@
 __pycache__/
-output/
+# 작품 폴더: 문서만 올리고 media/는 제외 (이미지는 hf_ids.json의 작업 id로 Higgsfield에서 다시 받음)
+output/*
+!output/20261208_강쇠_베르사유에_떨어지다/
+output/*/media/*
+!output/*/media/images/
+output/*/media/images/*
+!output/*/media/images/hf_ids.json
 .env
 *.zip
 local_settings.json
