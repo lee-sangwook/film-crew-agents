@@ -167,9 +167,34 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
                      "status": "done" if (out / target).exists() else "todo", "est_credits": None})
 
     if stage == "images":
-        for name, kind, el, v in references(sl):
-            add("reference_image", name, f"media/images/{name}.png", media.ref_prompt(sl, kind, el, v))
         refs = references(sl)
+        imgs, cast_dir = out / "media" / "images", out / "media" / "casting"
+        primary = {}  # 인물별 첫 시트(기본 의상) — 변형·표정 시트의 얼굴 기준
+        for name, kind, el, v in refs:  # 이미 만든(승인 대상) 시트가 있으면 그것, 없으면 첫 변형
+            if kind == "character" and not (v or {}).get("_extra"):
+                cur = primary.get(el["name"])
+                if cur is None or (not media._find_any(imgs, cur) and media._find_any(imgs, name)):
+                    primary[el["name"]] = name
+        for name, kind, el, v in refs:
+            if kind != "character":
+                add("reference_image", name, f"media/images/{name}.png", media.ref_prompt(sl, kind, el, v))
+                continue
+            base = primary.get(el["name"])
+            base_f = media._find_any(imgs, base) if base and base != name else None
+            if (v or {}).get("_expression"):
+                add("reference_image", name, f"media/images/{name}.png", media.ref_prompt(sl, kind, el, v),
+                    reference_images=[base_f.relative_to(out).as_posix()] if base_f else [])
+                continue
+            # v0.5.8 범용 캐릭터 시트 템플릿: 기준 이미지를 붙여 그대로 옮기게 한다.
+            # 우선순위: media/casting/<시트이름>.* (의상까지) > 이미 있는 같은 시트(재생성) > media/casting/<인물>.* · 기본 시트 (얼굴만, 의상은 텍스트)
+            full = media._find_any(cast_dir, name) or media._find_any(imgs, name)
+            face = None if full else (media._find_any(cast_dir, el["name"]) or base_f)
+            from elements import fixed_text, variant_text
+            prompt = media.character_sheet_prompt(fixed_text(el, kind), variant_text(v, kind),
+                                                  has_reference=bool(full or face), outfit_from_text=bool(face))
+            ref = full or face
+            add("reference_image", name, f"media/images/{name}.png", prompt,
+                {"aspect_ratio": media.CHARACTER_SHEET_ASPECT}, reference_images=[ref.relative_to(out).as_posix()] if ref else [])
         for s in sl["shots"]:
             # 통과한 기준 이미지(인물 시트·장소·소품)를 참조로 넘겨 콘티의 일관성을 텍스트가 아니라 이미지로 잡는다
             use = []

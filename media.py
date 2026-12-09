@@ -102,6 +102,25 @@ def negative(shotlist: dict) -> str:
     return shotlist.get("negative_prompt", "text, watermark, logo, distorted face, extra fingers")
 
 
+CHARACTER_SHEET_TEMPLATE = Path(__file__).resolve().parent / "library" / "prompts" / "character_sheet.txt"
+CHARACTER_SHEET_ASPECT = "16:9"  # 템플릿이 가로 3패널이라 작품 화면비와 상관없이 가로
+
+
+def character_sheet_prompt(fixed: str, var: str = "", has_reference: bool = True, outfit_from_text: bool = False) -> str:
+    """범용 캐릭터 시트 프롬프트 = 템플릿 원문 + 인물 식별용 설명.
+    has_reference=False: 첨부할 기준 사진이 아직 없을 때 (텍스트 설명이 기준). outfit_from_text: 얼굴은 첨부 이미지, 의상은 텍스트 변형."""
+    base = CHARACTER_SHEET_TEMPLATE.read_text(encoding="utf-8").strip()
+    who = f"{fixed}{', wearing ' + var if var else ''}"
+    notes = []
+    if not has_reference:
+        notes.append("NOTE — No reference image is attached for this sheet: treat the CHARACTER description below "
+                     "as the single source of truth instead of an uploaded image.")
+    elif outfit_from_text:
+        notes.append("NOTE — The attached image fixes identity, face, hair and body only. For this sheet the wardrobe "
+                     "is the outfit written in the CHARACTER description below; render it exactly, keeping everything else from the reference.")
+    return "\n\n".join([base, *notes, f"CHARACTER (for identification): {who}."])
+
+
 def ref_prompt(shotlist: dict, kind: str, el: dict, v: dict | None) -> str:
     """엘리먼트 기준 이미지 프롬프트. 고정 요소 + 해당 변형(의상·시간대·상태)."""
     if v and v.get("_expression"):  # v0.4.0 캐스팅의 표정 시트
@@ -114,9 +133,9 @@ def ref_prompt(shotlist: dict, kind: str, el: dict, v: dict | None) -> str:
     style = shotlist.get("style_prompt", "")
     fixed, var = fixed_text(el, kind), variant_text(v, kind)
     if kind == "character":
-        return ("character reference sheet, front view, three-quarter view, side view and back view of the same person, "
-                "full body and face close-up, neutral expression, flat even lighting with no shadows, neutral 18% grey background. "
-                f"{fixed}{', wearing ' + var if var else ''}. {style}")
+        # v0.5.8 사용자 지정 범용 캐릭터 시트 템플릿 (library/prompts/character_sheet.txt).
+        # 장면 스타일(style_prompt — 전경·깊이 레이어 등)은 회색 시트와 충돌하므로 붙이지 않는다.
+        return character_sheet_prompt(fixed, var, has_reference=False)  # API 경로는 첨부 없음 (MCP는 credits.plan이 첨부)
     if kind == "location":
         return ("establishing wide shot of an empty location, no people, clear view of the whole space and its landmark details. "
                 f"{fixed}{', ' + var if var else ', neutral daylight'}. {style}")
