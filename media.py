@@ -178,6 +178,10 @@ def print_estimate(est: dict) -> None:
 
 
 # ---------------------------------------------------------------- 내보내기
+def char_voice(c):
+    """인물 목소리 설정: 스키마는 attributes.voice, 예전 샷 리스트는 최상위 voice."""
+    return c.get("voice") or c.get("attributes", {}).get("voice", "")
+
 def export(out_dir: Path, shotlist: dict) -> None:
     exp = out_dir / "media" / "export"
     exp.mkdir(parents=True, exist_ok=True)
@@ -200,7 +204,7 @@ def export(out_dir: Path, shotlist: dict) -> None:
     with (exp / "대사_녹음대본.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["shot_id", "인물", "대사", "말투·감정", "목소리 설정"])
-        voices = {c["name"]: c["voice"] for c in shotlist["characters"]}
+        voices = {c["name"]: char_voice(c) for c in shotlist["characters"]}
         for s in shotlist["shots"]:
             for d in s["dialogue"]:
                 w.writerow([s["shot_id"], d["character"], d["line"], d.get("delivery", ""), voices.get(d["character"], "")])

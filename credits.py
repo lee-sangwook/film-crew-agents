@@ -195,7 +195,7 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
     elif stage == "voice":
         import casting  # 음성 오디션으로 확정한 목소리(media/voices.json)가 있으면 함께 넘긴다
         pv = casting.project_voices(out)
-        voices = {c["name"]: c.get("voice", "") + (f" (확정 목소리: {pv[c['name']]})" if pv.get(c["name"]) else "")
+        voices = {c["name"]: media.char_voice(c) + (f" (확정 목소리: {pv[c['name']]})" if pv.get(c["name"]) else "")
                   for c in sl.get("characters", [])}
         for s in sl["shots"]:
             for i, d in enumerate(s.get("dialogue", []), 1):

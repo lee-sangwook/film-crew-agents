@@ -1,5 +1,9 @@
 # 변경 기록
 
+## v0.5.6-beta (2026-12-09) — 인물 목소리 설정 읽기 수정
+- `media.py export`가 인물 목소리 설정을 최상위 `voice`에서만 읽어, 스키마(`elements.py`)대로 `attributes.voice`에 둔 샷 리스트에서 `KeyError: 'voice'`로 멈추던 문제
+  → `media.char_voice()`가 두 위치를 모두 읽음. 같은 값을 빈칸으로 넘기던 `casting.py`(오디션 대본·출력)·`credits.py`(음성 작업 목록)도 이 함수로 통일
+
 ## v0.5.5-beta (2026-12-07) — 성능 지표 4종 (에이전트 설계 PR 5)
 - `metrics.py`: 렌더 전 차단률·유효 컷당 재생성·씬 확정당 호출(토큰·지연)·사람 개입 사유(basic_break vs taste)를 작품 기록에서 계산 → `media/metrics.json` 스냅샷(6단계 잠금·파이프라인 끝 자동), `17_설계지표.md`
 - `metrics.py compare --scenes N`: 같은 샘플 씬으로 예전 6단계와 지금을 비교 (1씬 입력 −78%·호출 −25%, 3씬 −68%·+40%, 10씬 −45%·+180%, 모의 추정)

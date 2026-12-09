@@ -130,7 +130,7 @@ def write_doc(out: Path, sl: dict, candidates: list[str]) -> None:
         if not line:
             continue
         files = sorted(d.glob(f"{c['name']}__*.mp3")) if d.exists() else []
-        lines += [f"## {c['name']} — 설정: {c.get('voice', '')}", f"대사: \"{line}\" ({delivery})",
+        lines += [f"## {c['name']} — 설정: {media.char_voice(c)}", f"대사: \"{line}\" ({delivery})",
                   f"확정: {cur.get(c['name'], '(미정)')}", "", "| 후보 | 파일 |", "|---|---|"]
         lines += [f"| {f.stem.split('__', 1)[1]} | media/casting/voice/{f.name} |" for f in files] or [f"| {x} | (아직 없음) |" for x in candidates]
         lines.append("")
@@ -173,7 +173,7 @@ def main() -> None:
         sl = json.loads(_sl_path(out).read_text(encoding="utf-8"))
         pname = media.ROUTING["voice"]
         for c in sl.get("characters", []):
-            print(f"{c['name']}: {voice_for(out, c['name'], pname)}  ({c.get('voice', '')})")
+            print(f"{c['name']}: {voice_for(out, c['name'], pname)}  ({media.char_voice(c)})")
 
 
 if __name__ == "__main__":
