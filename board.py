@@ -80,6 +80,31 @@ DOCS = {
     "25_시네마틱점검.md": ("25", "voice", False), "26_품질게이트.md": ("26", "assemble", False),
     "27_스토리점검.md": ("27", "voice", False),
 }
+_VER_RE = re.compile(r"^(.*?)(?:_v(\d+))?\.md$")
+
+
+def _doc_base(name: str) -> str:
+    """'01_기획안_v2.md' → '01_기획안' (버전 꼬리 없는 이름)."""
+    return _VER_RE.match(name).group(1)
+
+
+DOC_BY_BASE = {_doc_base(f): spec for f, spec in DOCS.items()}
+
+
+def doc_spec(fname: str):
+    """문서 이름(버전 꼬리 포함 가능) → DOCS의 (key, 단계, 수정 가능)."""
+    return DOCS.get(fname) or DOC_BY_BASE.get(_doc_base(fname))
+
+
+def current_doc(out: Path, fname: str) -> Path | None:
+    """같은 문서의 현재판: 꼬리 없는 이름이 있으면 그것(_v1 등은 백업), 없으면 가장 높은 _vN."""
+    base = _doc_base(fname)
+    if (out / f"{base}.md").exists():
+        return out / f"{base}.md"
+    vers = [p for p in out.glob(f"{base}_v*.md") if _doc_base(p.name) == base]
+    return max(vers, key=lambda p: int(_VER_RE.match(p.name).group(2))) if vers else None
+
+
 PIPE_TO_STAGE = {"meeting": "visual", "rights_check": "rights_check", "images": "images", "qc": "qc",
                  "voice": "voice", "animatic": "voice", "animatic_review": "voice", "video_general": "video", "video_qc": "video",
                  "video_key": "video", "key_takes": "video", "sound": "sound", "assemble": "assemble", "master": "master",
@@ -325,9 +350,10 @@ def export(out: Path, pid: str | None, title: str | None, changed_only: bool = T
 
     doc_stats: dict[str, list[str]] = {}
     for fname, (key, stage, editable) in DOCS.items():
-        p = out / fname
-        if not p.exists():
+        p = current_doc(out, fname)  # 고친 판(_v2 …)이 있으면 그것을 같은 자리에
+        if p is None:
             continue
+        fname = p.name
         secs = split_sections(p.read_text(encoding="utf-8"))
         doc_stats.setdefault(stage, []).append(fname)
         for i, sct in enumerate(secs):
@@ -337,8 +363,8 @@ def export(out: Path, pid: str | None, title: str | None, changed_only: bool = T
 
     # DOCS 목록에 없는 작품별 문서(NN_*.md: 크레딧 현황, 워크플로우, 리메이크 현황 등)도 이름으로 단계를 찾아 올린다 (읽기 전용)
     for p in sorted(out.glob("[0-9][0-9]*_*.md")):
-        if p.name in DOCS or p.name == "00_결정사항.md":
-            continue
+        if p.name == "00_결정사항.md" or _doc_base(p.name) in DOC_BY_BASE or current_doc(out, p.name) != p:
+            continue  # 위에서 올린 문서와 그 이전 판(_v1 백업 등)은 빼고 현재판만
         stage = stage_key(p.stem.split("_", 1)[1])
         if not stage:
             unknown.add(p.name)
@@ -364,9 +390,16 @@ def export(out: Path, pid: str | None, title: str | None, changed_only: bool = T
     if dp.exists():
         # 같은 단계로 묶이는 절이 여럿이면 문서 ID가 같아지므로 단계별로 합쳐 한 번만 올린다
         by_stage: dict[str, list[tuple[str, str]]] = {}
+        last = None  # '## 1 확정 사항 / 2 수정 지시 / 3 미결'은 앞 단계 결정의 본문으로 붙인다
         for part in dp.read_text(encoding="utf-8").split("\n## ")[1:]:
             head, _, body = part.partition("\n")
-            stage = stage_key(head.strip())
+            if last and re.match(r"\d+\s*(확정 사항|수정 지시|미결)", head.strip()):
+                h, b = by_stage[last][-1]
+                by_stage[last][-1] = (h, f"{b}\n\n### {head.strip()}\n{body.strip()}".strip())
+                continue
+            num = re.match(r"([1-6])\s", head.strip())  # '5 최종 확정 (v2 재개)' 식 = 회의 단계 번호
+            stage = STAGES[int(num.group(1)) - 1][0] if num else stage_key(head.strip())
+            last = stage
             if stage:
                 by_stage.setdefault(stage, []).append((head.strip(), body.strip()))
         for stage, parts in by_stage.items():
@@ -397,15 +430,20 @@ def export(out: Path, pid: str | None, title: str | None, changed_only: bool = T
     if lp.exists():
         ledger = json.loads(lp.read_text(encoding="utf-8"))
     stages = []
+    order = [k for k, _, _ in STAGES]  # 회의 발언이 없어도 PD 결정이 더 뒤 단계에 있으면 그 단계가 진행 중
+    for st in by_stage if dp.exists() else []:
+        if st in order and (not last_stage or order.index(st) > order.index(last_stage)) and order.index(st) <= order.index("visual"):
+            last_stage = st
     current = last_stage if last_stage and "deliver" not in state else ""  # 가장 최근 회의·결정이 열린 단계 = 진행 중
     for key, label, group in STAGES:
-        has = counts.get(key, 0) > 0 or key in doc_stats or key in made
+        # 제작 단계는 문서가 붙어 있는 것만으로 완료가 아니다 (모델노트·견적 문서 등) — 회의·결과물이 있어야
+        has = counts.get(key, 0) > 0 or key in made or (key in doc_stats and group == "기획·프리프로덕션")
         status = "doing" if key == current else "done" if key in state or has else "todo"
         stages.append({"key": key, "label": label, "group": group, "goal": GOALS.get(key, ""), "status": status,
                        "messages": counts.get(key, 0), "docs": doc_stats.get(key, [])})
     brief = ""
     if (out / "회의록.md").exists():
-        brief = (out / "회의록.md").read_text(encoding="utf-8").split("## 프로젝트 개요\n", 1)[-1].split("\n## ", 1)[0].strip()[:3000]
+        brief = (out / "회의록.md").read_text(encoding="utf-8").split("## 프로젝트 개요\n", 1)[-1].split("\n## ", 1)[0].split("\n\n**", 1)[0].strip()[:3000]  # 첫 발언 앞까지 = 사용자 개요
     if unknown:
         print("보드 단계를 찾지 못한 이름(보드에 안 보임 — board.py STAGE_ALIASES에 추가):", ", ".join(sorted(unknown)))
     put("projects", pid, {"title": title or out.name, "brief": brief, "stages": stages, "notes": notes, "current": current,
@@ -452,7 +490,7 @@ def apply(out: Path, bundle: Path, pid: str | None = None) -> None:
     # 문서: 파일별로 섹션을 순서대로 이어 붙여 다시 쓴다 (수정 가능한 문서만)
     by_file: dict[str, dict[int, str]] = {}
     for s in data.get("sections", []):
-        if s.get("editable", True) and DOCS.get(s["file"], (None, None, False))[2]:
+        if s.get("editable", True) and (doc_spec(s["file"]) or (None, None, False))[2]:
             by_file.setdefault(s["file"], {})[int(s["idx"])] = s["body"]
     for fname, parts in by_file.items():
         p = out / fname
