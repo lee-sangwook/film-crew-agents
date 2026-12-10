@@ -79,7 +79,7 @@ def tech(out: Path) -> str:
     v = next((s for s in info.get("streams", []) if s["codec_type"] == "video"), None)
     a = next((s for s in info.get("streams", []) if s["codec_type"] == "audio"), None)
     dur = float(info.get("format", {}).get("duration", 0))
-    planned = sum(s["duration_sec"] for s in sl["shots"])
+    planned = sum(s["duration_sec"] for s in media.cut_shots(sl))
     if v:
         num, den = (v.get("r_frame_rate", "0/1").split("/") + ["1"])[:2]
         fps = float(num) / float(den or 1)

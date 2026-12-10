@@ -40,6 +40,21 @@ from elements import (SPEC, check_attributes, describe, element_book, elements_o
 
 
 # ---------------------------------------------------------------- 프롬프트 조립
+def cut_version(version: str | None = None) -> str:
+    """편집판: "15"(15세 편집본, 기본) 또는 "19"(19금 마스터). 인자가 없으면 환경변수 SF_CUT."""
+    v = str(version or os.environ.get("SF_CUT") or "15")
+    if v not in ("15", "19"):
+        raise SystemExit(f"편집판은 15 또는 19입니다: {v}")
+    return v
+
+
+def cut_shots(shotlist: dict, version: str | None = None) -> list[dict]:
+    """v0.5.12 편집판별 타임라인. 컷의 "cut"이 "19"면 19금 마스터 전용, "15"면 15+ 대체(15세 편집본 전용), 없으면 공통.
+    생성·견적·검수는 모든 컷을 대상으로 하고, 타임라인(편집·러프컷·길이 검사)만 판에 맞는 컷으로 짠다."""
+    drop = "15" if cut_version(version) == "19" else "19"
+    return [s for s in shotlist["shots"] if s.get("cut") != drop]
+
+
 def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
     """샷 하나의 최종 생성 프롬프트. kind = 'image' | 'video'.
     순서: 주체·행동(+무빙) → 카메라 → 조명 → 인물·장소·소품 고정 묘사 → 공통 스타일.
@@ -60,7 +75,7 @@ def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
         parts.append("Any sign, screen, note or page in frame is blank with no readable letters or writing")
     if shot.get("blocking"):  # 화면 방향을 프롬프트로 고정해 컷 연결(시선·이동 방향, 180도 축)을 지킨다
         parts.append(f"Screen direction: {shot['blocking']}")
-    who = [f"{n}: {describe(chars[n], 'character', scene)}" for n in shot.get("characters", []) if n in chars]
+    who = [f"{n}: {describe(chars[n], 'character', scene, shot)}" for n in shot.get("characters", []) if n in chars]
     if who:
         parts.append("Characters — " + "; ".join(who))
     if shot.get("location") in places:
@@ -188,7 +203,7 @@ def estimate(shotlist: dict, retakes: int | None = None) -> dict:
                  chars * 2 / 1_000_000 * tts["usd_per_million_chars"]))
 
     total = sum(r[3] for r in rows)
-    final_sec = sum(s["duration_sec"] for s in shots)
+    final_sec = sum(s["duration_sec"] for s in cut_shots(shotlist))
     return {"rows": rows, "total": total, "final_seconds": final_sec}
 
 
@@ -866,7 +881,7 @@ def consistency(out_dir: Path, shotlist: dict, include_video: bool = False, batc
         label = el["name"] + (f" ({SPEC[kind]['variant_label']}: {v['id']})" if v and len(el.get(SPEC[kind]["variants_key"], [])) > 1 else "")
         scene = (v or {}).get("scenes", [None])[0] if v and v.get("scenes") else None
         related = [s for s in shotlist["shots"] if shot_uses(s, kind, el["name"])
-                   and variant_for(el, kind, s.get("scene")) is v]
+                   and variant_for(el, kind, s.get("scene"), s) is v]
         elements.append((kind, label, describe(el, kind, scene), ref_stem, related))
     kind_ko = {"character": "인물", "location": "장소", "prop": "소품"}
     report = ["# 엘리먼트별 일관성 체크", "",
@@ -1208,6 +1223,8 @@ def assemble(out_dir: Path, shotlist: dict, still_only: bool = False, name: str 
     still_only면 콘티 정지 화면과 샷 리스트 길이 그대로 애니매틱을 만든다.
     편집 프로그램(DaVinci·Premiere·CapCut)용 편집표 CSV도 함께 쓴다."""
     import edit as edit_mod
+    if cut_version() == "19" and name.endswith(".mp4") and not name.endswith("_19.mp4"):
+        name = name[:-4] + "_19.mp4"  # 19금 마스터는 15세 편집본 파일을 덮어쓰지 않는다
     if not shutil.which("ffmpeg"):
         raise SystemExit("ffmpeg가 필요합니다.")
     ed = {"width": 1280, "height": 720, "fps": 24, "voice_delay": 0.5, **CONFIG.get("edit", {})}
@@ -1318,7 +1335,10 @@ def main() -> None:
     ap.add_argument("--budget", type=float, help="generate: 누적 예상 지출 상한(USD)")
     ap.add_argument("--workers", type=int, default=4, help="generate: 동시 요청 수")
     ap.add_argument("--retake-only", action="store_true", help="review에서 retake 판정된 것만 보완 프롬프트로 다시 생성")
+    ap.add_argument("--cut", choices=["15", "19"], help="assemble·estimate: 편집판 (기본 15세 편집본, 19는 19금 마스터)")
     a = ap.parse_args()
+    if a.cut:
+        os.environ["SF_CUT"] = a.cut
 
     out = Path(a.out_dir)
     shotlist = json.loads((out / "06_샷리스트.json").read_text(encoding="utf-8"))

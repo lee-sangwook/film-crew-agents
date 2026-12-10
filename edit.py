@@ -62,7 +62,7 @@ def needed_seconds(out: Path, shot: dict) -> float:
 def timing(out: Path, sl: dict | None = None) -> tuple[list[dict], str]:
     sl = sl or _shotlist(out)
     rows, scenes = [], {}
-    for s in sl["shots"]:
+    for s in media.cut_shots(sl):
         need = needed_seconds(out, s)
         d = float(s["duration_sec"])
         status = "빠듯 (대사가 잘림)" if need > d + 0.05 else ("여유 큼" if need and d - need > 3 else "OK")
@@ -290,7 +290,7 @@ def timeline_cuts(out: Path, sl: dict, still_only: bool = False) -> tuple[list[d
     plan = {} if still_only else (json.loads(plan_path(out).read_text(encoding="utf-8")) if plan_path(out).exists() else {})
     by_id = {c["shot_id"]: c for c in plan.get("cuts", [])}
     cuts, t = [], 0.0
-    for s in sl["shots"]:
+    for s in media.cut_shots(sl):
         if still_only:
             c = {"shot_id": s["shot_id"], "in_sec": 0.0, "out_sec": float(s["duration_sec"]), "transition": "cut",
                  "transition_sec": 0.0, "audio_offset_sec": 0.0, "drop": False, "reason": ""}
@@ -322,7 +322,7 @@ def edit_input(out: Path, sl: dict) -> str:
     """편집감독이 읽을 표 (클립 길이·대사 길이·장르 편집 관례·기본 편집안·최종 컷 검수 노트)."""
     import genres
     rows = ["| 컷 | 씬 | 등급 | 역할 | 기법 | 샷 길이 | 클립 길이 | 대사 | 감정 | 끝 프레임 | 다음 컷 |", "|---|---|---|---|---|---|---|---|---|---|---|"]
-    shots = sl["shots"]
+    shots = media.cut_shots(sl)
     for i, s in enumerate(shots):
         L = clip_seconds(out, s["shot_id"])
         nxt = shots[i + 1]["shot_id"] if i + 1 < len(shots) else "-"

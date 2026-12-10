@@ -179,7 +179,7 @@ def timeline(out: Path, sl: dict) -> dict[str, tuple[float, float, int]]:
                 mm, ss = r["시작"].split(":")
                 tl[r["shot_id"]] = (int(mm) * 60 + float(ss), float(r["길이(초)"]), int(r["씬"]))
         return tl
-    for s in sl["shots"]:
+    for s in media.cut_shots(sl):
         tl[s["shot_id"]] = (t, float(s["duration_sec"]), s["scene"])
         t += s["duration_sec"]
     return tl

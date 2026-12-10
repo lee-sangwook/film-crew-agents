@@ -226,6 +226,7 @@ PD가 비싼 단계(기준 이미지·콘티, 일반 컷 영상, 핵심 컷 영�
 2. `media/export/manual/`의 `runway.csv`·`kling.csv`·`hailuo.csv`와 `가이드.md` — 컷마다 저장할 파일명, 첫 프레임으로 올릴 콘티 이미지, 서비스별 길이·프롬프트(클링은 제외 요소 칸 포함).
 3. 내려받은 파일을 가져오기: `python media.py import output/내작품 --from ~/Downloads --what video` (파일명에 shot_id가 있으면 자동 매칭, 없으면 `--order`로 컷 순서대로).
 4. `python pipeline.py --out output/내작품 --redo assemble` → 웹에서 만든 컷까지 포함된 러프컷.
+   두 편집판(컷의 `cut`: "19"/"15")이 있으면 기본은 15세판, 19금판은 `python media.py assemble output/내작품 --cut 19` → `rough_cut_19.mp4`.
 
 ## 6단계 이후: 이미지·영상·음성 생성 (`media.py`)
 샷 리스트의 컷마다 `tier`(핵심 `key` / 일반 `general`)가 붙고, `media_config.json`의 `routing`대로 서비스가 배정됩니다.

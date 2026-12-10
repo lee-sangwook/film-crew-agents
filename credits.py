@@ -217,7 +217,7 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
             use = []
             for name, kind, el, v in refs:
                 f = media._find_any(out / "media" / "images", name)
-                if f and shot_uses(s, kind, el["name"]) and variant_for(el, kind, s.get("scene")) is v:
+                if f and shot_uses(s, kind, el["name"]) and variant_for(el, kind, s.get("scene"), s) is v:
                     use.append(f.relative_to(out).as_posix())
                 elif f and v and v.get("_reverse") and shot_uses(s, kind, el["name"]) and \
                         "reverse" in (s.get("camera", "") + " " + s.get("blocking", "")).lower():

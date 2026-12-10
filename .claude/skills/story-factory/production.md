@@ -34,7 +34,7 @@
 | MCP 생성 (묶음) | `python credits.py pending <폴더> --stage <단계>`의 작업마다 `service` 도구로 생성 → `target`에 저장. `start_image`·`reference_images`는 업로드해 참조로, `prompt`에 보완 문구가 이미 붙어 있음 |
 | 1차 QC (MiniMax 불가 시) | handoff에 적힌 파일을 Read로 보고 `media/review.json`(이미지)·`media/review_video.json`(영상)에 `{name, verdict, issues, prompt_fix, emotion_score, by: "claude"}` |
 | 애니매틱 리뷰 (영상 직전) | crew-director(필요하면 crew-editor 의견 먼저)에게 `media/qc/animatic_timing.md`·샷 리스트·콘티를 읽혀 `edit.py` ANIMATIC_SCHEMA JSON → `media/qc/animatic_review.json`(`_by: "claude"`). 다시 실행하면 샷 리스트에 반영(원본 백업 `media/edit/`)·애니매틱 재생성. `ready: false`면 멈춤 |
-| 편집안 (영상이 모두 통과한 뒤) | crew-editor에게 `media/edit/edit_input.md`·`media/frames/`를 읽혀 `edit.py` EDIT_SCHEMA JSON → `media/edit/edit_plan.json`(`_by: "claude"`). 이후 컬러 매칭(`grade.py`)·러프컷·사운드·스파팅은 자동 |
+| 편집안 (영상이 모두 통과한 뒤) | crew-editor에게 `media/edit/edit_input.md`·`media/frames/`를 읽혀 `edit.py` EDIT_SCHEMA JSON → `media/edit/edit_plan.json`(`_by: "claude"`). 이후 컬러 매칭(`grade.py`)·러프컷·사운드·스파팅은 자동. 두 편집판이 있는 작품(컷의 `cut`: "19" 19금판 전용 / "15" 15+ 대체 전용)은 기본이 15세판이고, 19금판은 `SF_CUT=19` 또는 `media.py assemble <폴더> --cut 19` → `rough_cut_19.mp4` |
 | 핵심 컷 추가 테이크 (`takes.key_takes` ≥ 2일 때만) | 추가 크레딧 견적(`python takes.py plan <폴더>`)을 사용자에게 보여 주고 승인 → 같은 프롬프트로 만들어 `media/takes/<컷>/take2.mp4`… (지금 영상은 take1). 승인 안 하면 `key_takes`를 1로 |
 | 테이크 선택 | crew-director에게 샷 리스트와 `media/takes/<컷>/frames/`를 읽혀 `takes.py` TAKE_SCHEMA JSON → `media/takes/choice.json` → `python takes.py apply <폴더> <폴더>/media/takes/choice.json` (사람이 고르면 `takes.py use`) |
 | 재생성 결정 | 1차 QC가 올린 후보만 보고 같은 파일의 항목을 확정(`by: "claude"`). 재생성은 크레딧을 쓰므로 실제로 문제가 될 때만 retake |

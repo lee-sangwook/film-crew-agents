@@ -105,10 +105,17 @@ def elements_of(shotlist: dict, kind: str) -> list[dict]:
     return shotlist.get(SPEC[kind]["list_key"], [])
 
 
-def variant_for(el: dict, kind: str, scene: int | None) -> dict | None:
+def variant_for(el: dict, kind: str, scene: int | None, shot: dict | None = None) -> dict | None:
+    """그 씬의 변형. v0.5.12 컷의 "outfits"({엘리먼트 이름: 변형 id})가 있으면 씬 규칙보다 먼저 따른다
+    (예: 19금 AI판 컷만 bare_torso 시트를 쓰고, 같은 씬의 15+ 컷은 씬 의상 그대로)."""
     variants = el.get(SPEC[kind]["variants_key"], [])
     if not variants:
         return None
+    want = ((shot or {}).get("outfits") or {}).get(el.get("name"))
+    if want:
+        for v in variants:
+            if v.get("id") == want:
+                return v
     if scene is not None:
         for v in variants:
             if scene in v.get("scenes", []):
@@ -130,9 +137,9 @@ def variant_text(v: dict | None, kind: str) -> str:
     return ", ".join(v[k] for k, _, _ in SPEC[kind]["variant_fields"] if v.get(k))
 
 
-def describe(el: dict, kind: str, scene: int | None = None) -> str:
+def describe(el: dict, kind: str, scene: int | None = None, shot: dict | None = None) -> str:
     """프롬프트에 들어갈 완성 묘사 = 고정 요소 + 그 씬의 변형 요소."""
-    v = variant_for(el, kind, scene)
+    v = variant_for(el, kind, scene, shot)
     parts = [fixed_text(el, kind)]
     vt = variant_text(v, kind)
     if vt:
