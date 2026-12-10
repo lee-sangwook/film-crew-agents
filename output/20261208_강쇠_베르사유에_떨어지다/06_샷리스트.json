@@ -180,8 +180,61 @@
    "LT049",
    "LT070",
    "LT062",
-   "LT056"
-  ]
+   "LT056",
+   "CW035",
+   "CW038",
+   "ED105"
+  ],
+  "depth": {
+   "85mm": "shallow depth of field at T1.4 to T2, the point of focus tack sharp (the eyes on any face), everything a hand's depth behind it melting into creamy soft bokeh",
+   "50mm": "shallow depth of field at T2, subject sharp, background softly out of focus but its shapes and colours still readable",
+   "35mm": "moderate depth of field at T2.8, full figure sharp, background gently soft so the space stays readable",
+   "wide": "deep focus at T5.6, the whole space readable from foreground to back wall, only the nearest foreground softly out of focus"
+  },
+  "bokeh": {
+   "REF01": "round soft bokeh of sunlit leaves and flowers in pale green, rose and lavender, gentle dappled highlights",
+   "REF04": "quiet bokeh with few highlights, soft round glints only from window light on brass and glass",
+   "REF02": "large round warm golden bokeh discs from candle flames and crystal, smooth edges, no onion rings",
+   "REF03": "small round cool silver and pale amber bokeh points from moonlight and paper lanterns, deep soft shadows",
+   "default": "round bokeh from spherical lenses, never oval, never busy or swirly"
+  },
+  "foreground": {
+   "재단사 공방": [
+    "hanging bolts of linen and silk",
+    "the edge of the folding screen",
+    "a dressmaker's mannequin shoulder",
+    "the iron candlestick flame"
+   ],
+   "센강변 세탁선": [
+    "white linen sheets on the drying lines",
+    "lime tree leaves"
+   ],
+   "마르키즈 살롱": [
+    "crystal candelabra drops",
+    "a sheer curtain at the east window",
+    "roses in a vase",
+    "the boudoir bed-post drapery"
+   ],
+   "오페라 극장": [
+    "wisteria and roses in the opera garden",
+    "paper lanterns",
+    "the stage curtain edge",
+    "crystal drops of the chandelier"
+   ],
+   "공중목욕선": [
+    "drifting bath steam",
+    "the steam curtain fabric"
+   ],
+   "팔레 루아얄 회랑": [
+    "the wisteria arch",
+    "a passing column of the arcade",
+    "the café window glass"
+   ],
+   "조선 산길": [
+    "pine needles of the twisted pine",
+    "tall grass by the path"
+   ]
+  }
  },
  "characters": [
   {
@@ -2423,7 +2476,13 @@
    "sfx": "fabric rustle",
    "music_cue": "M1-a cold open",
    "skip_video": true,
-   "cut": "15"
+   "cut": "15",
+   "fg": {
+    "element": "the steam curtain fabric",
+    "move": "frame",
+    "side": "right",
+    "reason": "eyes peeking through the curtain gap; already designed with a soft foreground curtain"
+   }
   },
   {
    "shot_id": "E01_2_01",
@@ -2813,11 +2872,17 @@
    "shot_role": "cutaway",
    "onscreen_text": "",
    "image_prompt": "Wide symmetrical view of steaming copper tub with linen curtains both sides, adult ladies behind the curtains holding folded ivory fans, 28mm lens, eye level, shot on 35mm film",
-   "video_prompt": "locked-off, no camera movement",
+   "video_prompt": "the fans behind the curtain gap fold shut all at once.",
    "dialogue": [],
    "sfx": "fans snapping shut together",
    "music_cue": "",
-   "skip_video": true
+   "skip_video": false,
+   "fg": {
+    "element": "drifting bath steam",
+    "move": "out",
+    "side": "right",
+    "reason": "bathhouse to Seine; steam to white linen, same color and brightness"
+   }
   },
   {
    "shot_id": "E01_3_01",
@@ -2850,11 +2915,18 @@
    "shot_role": "establishing",
    "onscreen_text": "",
    "image_prompt": "High wide view down Seine stone embankment stairs, 변강쇠 (25-year-old Korean man) in wet white hanbok climbing, roofed laundry boat with drying racks below, embankment house with upper windows, 24mm lens, deep focus, 5600K overcast daylight, shot on 35mm film",
-   "video_prompt": "locked-off, no camera movement",
+   "video_prompt": "he climbs the stone river steps one step at a time, soaked.",
    "dialogue": [],
    "sfx": "river lapping, paddles in rhythm",
    "music_cue": "M1-a cold open (resumes)",
-   "skip_video": true
+   "skip_video": false,
+   "fg": {
+    "element": "white linen sheets on the drying lines",
+    "move": "in",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "bathhouse to Seine; steam to white linen, same color and brightness"
+   }
   },
   {
    "shot_id": "E01_3_02",
@@ -3549,7 +3621,14 @@
    "dialogue": [],
    "sfx": "night river, lantern creak",
    "music_cue": "M1-d ending bed (low pizzicato)",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "white linen sheets on the drying lines",
+    "move": "frame",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "return from Joseon flashback to Paris night; out side is a still"
+   }
   },
   {
    "shot_id": "E01_5_02",
@@ -7409,7 +7488,14 @@
    "dialogue": [],
    "sfx": "",
    "music_cue": "M1-d ending (enters)",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "hanging bolts of linen and silk",
+    "move": "frame",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "night to next day; hanging fabric slides off to reveal the costume change in the mirror"
+   }
   },
   {
    "shot_id": "E03_5_02",
@@ -7947,7 +8033,14 @@
    "dialogue": [],
    "sfx": "café murmur, porcelain",
    "music_cue": "M1-a",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "the café window glass",
+    "move": "frame",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "arcade to café interior; peeking through the glass"
+   }
   },
   {
    "shot_id": "E04_2_02",
@@ -10612,7 +10705,14 @@
    "dialogue": [],
    "sfx": "night, faint river",
    "music_cue": "M1-d",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "hanging bolts of linen and silk",
+    "move": "frame",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "day to night attic; rhymes with the 1-5 entry; the head-scratch lands on a hard cut"
+   }
   },
   {
    "shot_id": "E05_5_02",
@@ -12379,7 +12479,14 @@
    "dialogue": [],
    "sfx": "night, faint city",
    "music_cue": "M2-d ending (enters)",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "the iron candlestick flame",
+    "move": "frame",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "salon's many candles shrink to one attic flame; loneliness after the high"
+   }
   },
   {
    "shot_id": "E06_5_02",
@@ -13276,7 +13383,7 @@
    "shot_role": "reaction",
    "onscreen_text": "",
    "image_prompt": "마르키즈 오로르 (36-year-old French noblewoman) in profile by a daylight window, lifting her bare hand as an example, medium shot, 50mm lens, shot on 35mm film",
-   "video_prompt": "locked-off, no camera movement",
+   "video_prompt": "the Marquise, in profile, lifts the back of her hand and holds it hovering in the air.",
    "dialogue": [
     {
      "character": "마르키즈 오로르",
@@ -13286,7 +13393,13 @@
    ],
    "sfx": "",
    "music_cue": "",
-   "skip_video": true
+   "skip_video": false,
+   "fg": {
+    "element": "a sheer curtain at the east window",
+    "move": "out",
+    "side": "right",
+    "reason": "season hinge: the Marquise's lesson passes to Louise's workshop; both REF04 pale fabric"
+   }
   },
   {
    "shot_id": "E07_3_01",
@@ -13321,11 +13434,18 @@
    "shot_role": "establishing",
    "onscreen_text": "",
    "image_prompt": "Wide side-on dusk view of a tailor's workshop, tall west window, three-panel gilt fitting mirror, a folded white hanbok jacket on a dark oak cutting table, 변강쇠 (25-year-old Korean man) in a basted linen fitting shirt over white hanbok trousers, long braid with a purple ribbon, 28mm lens, shot on 35mm film",
-   "video_prompt": "locked-off, no camera movement",
+   "video_prompt": "he stands still by the cutting table in the fitting shirt and lets out one slow breath.",
    "dialogue": [],
    "sfx": "fabric, distant street",
    "music_cue": "music empty (Louise scene, 끊지 않음)",
-   "skip_video": true
+   "skip_video": false,
+   "fg": {
+    "element": "hanging bolts of linen and silk",
+    "move": "in",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "season hinge: the Marquise's lesson passes to Louise's workshop; both REF04 pale fabric"
+   }
   },
   {
    "shot_id": "E07_3_02",
@@ -18841,7 +18961,13 @@
    "dialogue": [],
    "sfx": "distant crowd",
    "music_cue": "",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "a passing column of the arcade",
+    "move": "frame",
+    "side": "right",
+    "reason": "audience-only conspiracy insert seen past a column"
+   }
   },
   {
    "shot_id": "E10_3_02",
@@ -19955,7 +20081,14 @@
    "dialogue": [],
    "sfx": "heels on stone, distant chatter",
    "music_cue": "M3-a",
-   "skip_video": false
+   "skip_video": false,
+   "fg": {
+    "element": "a passing column of the arcade",
+    "move": "in",
+    "side": "left",
+    "join": "cut",
+    "reason": "first sight of him in pink silk from a distance, invisible man; out side is a still"
+   }
   },
   {
    "shot_id": "E11_2_02",
@@ -20261,7 +20394,13 @@
    "dialogue": [],
    "sfx": "distant footsteps",
    "music_cue": "",
-   "skip_video": false
+   "skip_video": false,
+   "fg": {
+    "element": "the wisteria arch",
+    "move": "out",
+    "side": "right",
+    "reason": "flowers cover the unnoticed man, leaves open on the indifferent routine; matching REF01 greens"
+   }
   },
   {
    "shot_id": "E11_3_01",
@@ -20297,7 +20436,14 @@
    "dialogue": [],
    "sfx": "steady paddle beats, river",
    "music_cue": "",
-   "skip_video": false
+   "skip_video": false,
+   "fg": {
+    "element": "lime tree leaves",
+    "move": "in",
+    "side": "left",
+    "join": "cut",
+    "reason": "flowers cover the unnoticed man, leaves open on the indifferent routine; matching REF01 greens"
+   }
   },
   {
    "shot_id": "E11_3_02",
@@ -21836,7 +21982,14 @@
    "dialogue": [],
    "sfx": "lantern hiss",
    "music_cue": "",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "the boudoir bed-post drapery",
+    "move": "frame",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "first cut already has a soft bed curtain in front; voyeur entry into the tension"
+   }
   },
   {
    "shot_id": "E12_3_02",
@@ -24205,7 +24358,14 @@
    "dialogue": [],
    "sfx": "distant hooves stamping off screen",
    "music_cue": "M3-c moved here (13-3~13-4 Louise music-empty) → M3-d ending (enters)",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "paper lanterns",
+    "move": "frame",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "quiet ledger insert to the night pact, peeked at through lanterns"
+   }
   },
   {
    "shot_id": "E13_5_02",
@@ -25790,7 +25950,13 @@
    ],
    "sfx": "",
    "music_cue": "",
-   "skip_video": false
+   "skip_video": false,
+   "fg": {
+    "element": "drifting bath steam",
+    "move": "out",
+    "side": "right",
+    "reason": "time passes as steam thickens; the Duke left alone"
+   }
   },
   {
    "shot_id": "E14_5_01",
@@ -25823,7 +25989,14 @@
    "dialogue": [],
    "sfx": "steam, river",
    "music_cue": "M3-d ending (enters)",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "drifting bath steam",
+    "move": "frame",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "time passes as steam thickens; the Duke left alone"
+   }
   },
   {
    "shot_id": "E14_5_02",
@@ -27334,7 +27507,13 @@
    "dialogue": [],
    "sfx": "door shuts, wheels fade",
    "music_cue": "",
-   "skip_video": false
+   "skip_video": false,
+   "fg": {
+    "element": "lime tree leaves",
+    "move": "out",
+    "side": "right",
+    "reason": "carriage leaves, sun lowers, he stands alone; breath before the ending block"
+   }
   },
   {
    "shot_id": "E15_5_01",
@@ -27373,7 +27552,14 @@
    "dialogue": [],
    "sfx": "wind, river",
    "music_cue": "M3-d ending (enters)",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "lime tree leaves",
+    "move": "frame",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "carriage leaves, sun lowers, he stands alone; breath before the ending block"
+   }
   },
   {
    "shot_id": "E15_5_02",
@@ -28124,7 +28310,13 @@
    "dialogue": [],
    "sfx": "street",
    "music_cue": "",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "a passing column of the arcade",
+    "move": "frame",
+    "side": "right",
+    "reason": "the lady still watching his back from beyond a column"
+   }
   },
   {
    "shot_id": "E16_3_01",
@@ -30860,7 +31052,14 @@
    "dialogue": [],
    "sfx": "theatre murmur",
    "music_cue": "M4-d ending (enters)",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "crystal drops of the chandelier",
+    "move": "frame",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "plants the chandelier before the ending line"
+   }
   },
   {
    "shot_id": "E17_5_02",
@@ -31728,7 +31927,14 @@
    "dialogue": [],
    "sfx": "wardrobe door closes",
    "music_cue": "M4-c out",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "the boudoir bed-post drapery",
+    "move": "frame",
+    "side": "right",
+    "reason": "the wardrobe door closes and the drapery closes Gabrielle's arc",
+    "join": "cut"
+   }
   },
   {
    "shot_id": "E18_3_01",
@@ -34172,7 +34378,14 @@
    "dialogue": [],
    "sfx": "garden night, distant sarabande",
    "music_cue": "M4-c (sarabande under, thins out)",
-   "skip_video": true
+   "skip_video": true,
+   "fg": {
+    "element": "wisteria and roses in the opera garden",
+    "move": "frame",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "first cut already has foreground wisteria; REF02 to REF03 as the sarabande thins"
+   }
   },
   {
    "shot_id": "E19_3_02",
@@ -36282,11 +36495,17 @@
    "shot_role": "main",
    "onscreen_text": "",
    "image_prompt": "Wide symmetrical view from behind of 변강쇠 (25-year-old Korean man) in a mended white cotton hanbok with white ankle ties, long black hair tied back with a white cotton cord walking toward a stage with an open glowing backdrop, guests parting on both sides, 28mm lens, shot on 35mm film",
-   "video_prompt": "locked-off, no camera movement",
+   "video_prompt": "he walks away from camera toward the open backdrop as the masked guests step aside.",
    "dialogue": [],
    "sfx": "steps",
    "music_cue": "M4-c out (20-3 music empty)",
-   "skip_video": true
+   "skip_video": false,
+   "fg": {
+    "element": "the stage curtain edge",
+    "move": "out",
+    "side": "right",
+    "reason": "he passes through the curtain into the threshold; the climax crossing"
+   }
   },
   {
    "shot_id": "E20_3_01",
@@ -36321,11 +36540,18 @@
    "shot_role": "establishing",
    "onscreen_text": "",
    "image_prompt": "변강쇠 (25-year-old Korean man) in white hanbok and 루이즈 (23-year-old French woman) in pearl-white silk facing each other one step apart before an open stage backdrop, sky backlight, 35mm lens, shot on 35mm film",
-   "video_prompt": "locked-off, no camera movement",
+   "video_prompt": "the mountain wind lifts the white hanbok sleeves while the two stand still facing each other.",
    "dialogue": [],
    "sfx": "mountain wind, cloth",
    "music_cue": "music empty (Louise scene, 끊지 않음)",
-   "skip_video": true
+   "skip_video": false,
+   "fg": {
+    "element": "the stage curtain edge",
+    "move": "in",
+    "side": "left",
+    "join": "dissolve",
+    "reason": "he passes through the curtain into the threshold; the climax crossing"
+   }
   },
   {
    "shot_id": "E20_3_02",

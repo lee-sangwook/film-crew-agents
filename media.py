@@ -67,10 +67,18 @@ def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
     parts = [shot["video_prompt"] if kind == "video" else cine.strip_motion(shot["image_prompt"])]
     parts += performance_parts(shot, kind)
     if shot.get("camera"):
-        parts.append(f"Camera: {shot['camera']}" if kind == "video" else
+        cam = shot["camera"]
+        if kind == "video" and (shot.get("fg") or {}).get("move") in ("in", "out"):  # 전경 전환 컷은 옆 무빙이 유일한 축
+            cam = re.sub(r",?\s*(locked-off|static camera|no camera movement)[^,]*", "", cam, flags=re.I)
+        parts.append(f"Camera: {cam}" if kind == "video" else
                      "Framing: " + shot["camera"].split(",")[0])
     if shot.get("lighting"):
         parts.append(f"Lighting: {shot['lighting']}")
+    import framing  # v0.5.13 심도·보케(S1)와 전경 프레임(Shooting Through)
+    if kind == "image" and framing.depth_line(shotlist, shot):
+        parts.append("Depth: " + framing.depth_line(shotlist, shot))
+    if framing.fg_line(shot, kind):
+        parts.append(("Foreground: " if kind == "image" else "Camera move: ") + framing.fg_line(shot, kind))
     if shot.get("onscreen_text"):  # v0.4.0 화면 속 글자는 후반 합성 — AI가 그리는 글자는 깨지므로 빈 자리만
         parts.append("Any sign, screen, note or page in frame is blank with no readable letters or writing")
     if shot.get("blocking"):  # 화면 방향을 프롬프트로 고정해 컷 연결(시선·이동 방향, 180도 축)을 지킨다

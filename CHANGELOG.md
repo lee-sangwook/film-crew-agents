@@ -1,5 +1,15 @@
 # 변경 기록
 
+## v0.5.13-beta (2026-12-10) — 얕은 심도·보케와 전경 프레임(Shooting Through) 전환
+- 사용자 요청: 얕은 심도·보케를 촬영 스타일에 넣고, 피사체 앞 흐린 전경 너머로 찍는 기법을 시퀀스가 바뀔 때 장면 전환으로 쓰되 앞뒤 장면을 보고 PD가 고르게.
+  그동안 키프레임 프롬프트에는 `camera`의 첫 구절(샷 크기)만 들어가 컷에 적은 `shallow depth of field`가 실제 생성에 전달되지 않았음
+  → `look_bible.depth`(렌즈별)·`bokeh`(REF 톤별) 문구를 S1 프롬프트에 `Depth:` 줄로 자동으로 붙임(`framing.depth_line`, 컷 `dof`로 덮어쓰기). 두 필드가 없는 예전 작품은 그대로
+- 컷 `fg` 필드(전경 요소·`frame|in|out`·쪽·`join`): S1 `Foreground:`·S2 `Camera move:`(옆으로 흐르는 한 축). `in`+`join: dissolve`면 편집 기본안이 0.4초 디졸브로 들어감, 편집 입력표에 전경 표시
+- 첫 실제 적용(PD 결정 17경계)에서 in/out 컷 24개 중 19개가 정지 컷(`skip_video`)이라 옆 무빙이 불가능한 문제 → `check`가 잡고,
+  결정 JSON의 `convert`(영상으로 바꿈 + `video_action`)·`still_frame`(정지 frame 구도, in이면 0.4초 디졸브)로 처리. 정지 frame 컷도 디졸브 연결 가능
+- 전경 전환 컷의 영상 프롬프트에 컷 `camera`의 `locked-off`가 남아 옆 무빙과 충돌하던 문제 → 그 컷에서만 자동으로 뺌. 딥 포커스 컷의 전경엔 `very close to the lens, fully defocused`
+- 새 `framing.py`: `candidates`(씬 경계마다 앞뒤 컷·톤·장소·정서·음악·+/− 신호 → `media/edit/fg_candidates.md`, PD 판단 자료) · `apply`(PD 결정 JSON → 샷 리스트, 백업) · `check`(화당 경계 수, 다른 카메라 무빙과 충돌, 장소 전경 목록)
+
 ## v0.5.12-beta (2026-12-10) — 한 샷 리스트에 두 편집판(15세판·19금판), 컷별 의상 지정
 - 사용자 결정으로 19금 장면을 실사 대신 생성 모델이 허용하는 범위로 AI 생성하게 되자, 19금판 컷과 〔15+ 대체〕 컷이 같은 타임라인에 함께 들어가는 문제
   → 컷의 `cut` 필드: `"19"` 19금판 전용, `"15"` 15세판 전용, 없으면 공통. `media.cut_shots()`가 편집판에 맞는 컷만 고르고,

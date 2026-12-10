@@ -262,6 +262,11 @@ def auto_cut(out: Path, s: dict, still: bool = False) -> dict:
     head = float(uw[0]) if uw else ED["trim_head_sec"]
     cin = head if L and L - want >= head else (max(0.0, L - want) if (uw and L) else 0.0)
     note = f"usable_window {uw[0]}~{uw[1]}초를 넘음 — 끝 프레임을 늘려 이어 붙임" if uw and len(uw) > 1 and cin + want > float(uw[1]) else ""
+    fg = s.get("fg") or {}
+    if fg.get("join") == "dissolve" and fg.get("move") in ("in", "frame"):  # v0.5.13 전경 흐림 속 짧은 디졸브 (PD 결정)
+        return {"shot_id": s["shot_id"], "in_sec": round(cin, 2), "out_sec": round(cin + want, 2), "transition": "dissolve",
+                "transition_sec": 0.4, "audio_offset_sec": 0.0, "drop": False,
+                "reason": "; ".join(x for x in (note, "전경 프레임 전환 — 흐린 전경 속 디졸브") if x)}
     return {"shot_id": s["shot_id"], "in_sec": round(cin, 2), "out_sec": round(cin + want, 2), "transition": "cut",
             "transition_sec": 0.0, "audio_offset_sec": 0.0, "drop": False, "reason": note}
 
@@ -328,7 +333,7 @@ def edit_input(out: Path, sl: dict) -> str:
         nxt = shots[i + 1]["shot_id"] if i + 1 < len(shots) else "-"
         rows.append(f"| {s['shot_id']} | {s['scene']} | {s['tier']}{' (정지)' if s.get('skip_video') else ''} | {s.get('shot_role', 'main')} | {' '.join(s.get('techniques') or [])} | {s['duration_sec']} | "
                     f"{f'{L:.2f}' if L else '-'} | {voice_seconds(out, s):.1f}초: {' / '.join(d['line'] for d in s.get('dialogue', []))} | "
-                    f"{s.get('emotion', '')} | {s.get('end_frame', '')} | {nxt} |")
+                    f"{s.get('emotion', '')} | {s.get('end_frame', '')}{' · 전경 ' + s['fg']['move'] + '(' + s['fg']['element'] + ')' if s.get('fg') else ''} | {nxt} |")
     text = ["# 편집 입력", "", "프레임: `media/frames/<컷>_a|b|c.jpg` (클립의 시작·중간·끝)", "", *rows, "",
             *([genres.editing_brief(out), ""] if genres.editing_brief(out) else []),
             "## 기본 편집안 (auto)", "```json", json.dumps(auto_plan(out, sl)["cuts"], ensure_ascii=False, indent=1), "```"]
