@@ -55,7 +55,9 @@ SHOT_OWNERS: dict[str, set[str]] = {
     "tier": {"pd"},
     "skip_video": {"ad"}, "order": {"ad"},
     # PR 4 생성 전 거부권 (잠금 직전)
-    "split": {"techsup"},          # 복합 동작 컷 나누기: [{summary, video_prompt, duration_sec}, ...] 2~3개
+    "split": {"techsup"},
+    "negative_exempt": {"techsup"},  # v0.5.15 이 컷에서만 뺄 공통 금지 문구 (예: 조선 회상 컷의 한국인·한복 금지)
+    "same_keyframe_as": {"editor"},  # v0.5.15 같은 키프레임·클립을 다시 쓰는 컷 (콜드오픈 = 본편 컷 등)          # 복합 동작 컷 나누기: [{summary, video_prompt, duration_sec}, ...] 2~3개
     "usable_window": {"techsup"},  # 생성 클립에서 쓸 구간 [시작초, 끝초] → edit.py in_sec 기본값
     "audio_replace": {"sound"},    # 소리로 대신할 설명 컷: {cover: 리액션 컷 shot_id, offscreen_sfx, reason}
     # PR 3 ShotState (컷 끝 상태 — 다음 컷·다음 씬에는 이것만 넘긴다)

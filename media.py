@@ -131,8 +131,14 @@ def performance_parts(shot: dict, kind: str) -> list[str]:
     return out
 
 
-def negative(shotlist: dict) -> str:
-    return shotlist.get("negative_prompt", "text, watermark, logo, distorted face, extra fingers")
+def negative(shotlist: dict, shot: dict | None = None) -> str:
+    """공통 금지 요소. 컷의 `negative_exempt`(문구 목록)에 든 항목은 그 컷에서만 뺀다
+    (v0.5.15 — 예: 조선 회상 컷은 'Korean women'·'hanbok on anyone other than …' 금지를 풀어야 한다)."""
+    neg = shotlist.get("negative_prompt", "text, watermark, logo, distorted face, extra fingers")
+    ex = {e.strip().lower() for e in (shot or {}).get("negative_exempt", []) if e.strip()}
+    if not ex:
+        return neg
+    return ", ".join(t for t in (x.strip() for x in neg.split(",")) if t and t.lower() not in ex)
 
 
 CHARACTER_SHEET_TEMPLATE = Path(__file__).resolve().parent / "library" / "prompts" / "character_sheet.txt"
@@ -175,10 +181,19 @@ def ref_prompt(shotlist: dict, kind: str, el: dict, v: dict | None) -> str:
         # 장면 스타일(style_prompt — 전경·깊이 레이어 등)은 회색 시트와 충돌하므로 붙이지 않는다.
         return character_sheet_prompt(fixed, var, has_reference=False)  # API 경로는 첨부 없음 (MCP는 credits.plan이 첨부)
     if kind == "location":
+        # v0.5.15 작품 스타일이 특정 도시(예: 18세기 파리)를 말하면, 그 도시가 아닌 장소(조선 회상·폭풍의 강)까지
+        # 그 도시로 그려졌다 → 장소 era에 스타일의 도시 이름이 없으면 필름 질감 문구만 붙인다.
+        era = (el.get("attributes") or {}).get("era", "")
+        city = next((c for c in ("Paris", "London", "Seoul", "Rome", "Vienna") if c in style), "")
+        if city and city not in era:
+            style = (f"not {city}: no {city} buildings, bridges or landmarks, nothing European unless described. "
+                     "Shot on 35mm Kodak Vision3 film, fine organic grain and soft halation, 16:9 widescreen")
         return ("establishing wide shot of an empty location, no people, clear view of the whole space and its landmark details. "
                 f"{fixed}{', ' + var if var else ', neutral daylight'}. {style}")
+    # v0.5.15 소품 시트에 장면 스타일(인물·한복·캐스팅 문장)을 붙이면 짧은 소품 설명이 묻혀 인물 장면이 나왔다 → 붙이지 않는다
     return ("product reference shot of a single object, centered, front and three-quarter view, "
-            f"flat even lighting, neutral grey background. {fixed}{', condition: ' + var if var else ''}. {style}")
+            f"flat even lighting, neutral grey background, the object only: no people, no hands, no faces, no room. "
+            f"{fixed}{', condition: ' + var if var else ''}. Photographic, shot on 35mm film, fine grain")
 
 
 def sheet_prompt(shotlist: dict, c: dict) -> str:  # 이전 버전 호환
@@ -242,21 +257,19 @@ def char_voice(c):
 def export(out_dir: Path, shotlist: dict) -> None:
     exp = out_dir / "media" / "export"
     exp.mkdir(parents=True, exist_ok=True)
-    neg = negative(shotlist)
-
     with (exp / "콘티_이미지_프롬프트.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["shot_id", "등급", "감정", "설명", "image_prompt", "negative_prompt"])
         for s in shotlist["shots"]:
             w.writerow([s["shot_id"], s["tier"], s.get("emotion", ""), s["summary"],
-                        build_prompt(shotlist, s, "image"), neg])
+                        build_prompt(shotlist, s, "image"), negative(shotlist, s)])
 
     with (exp / "영상_프롬프트.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["shot_id", "등급", "배정 서비스", "길이(초)", "감정", "연속성 메모", "video_prompt", "negative_prompt"])
         for s in shotlist["shots"]:
             w.writerow([s["shot_id"], s["tier"], video_provider_for(s), s["duration_sec"], s.get("emotion", ""),
-                        s.get("continuity", ""), build_prompt(shotlist, s, "video"), neg])
+                        s.get("continuity", ""), build_prompt(shotlist, s, "video"), negative(shotlist, s)])
 
     with (exp / "대사_녹음대본.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
@@ -517,7 +530,7 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
             else:
                 prompt = build_prompt(shotlist, s, "video")
             jobs.append((s["shot_id"], pname, modelnotes.apply_prompt(fix(s["shot_id"], prompt), pname),
-                         (secs, first, modelnotes.apply_negative(negative(shotlist), pname), prev)))
+                         (secs, first, modelnotes.apply_negative(negative(shotlist, s), pname), prev)))
             cost += secs * p["usd_per_second"]
     elif what == "sfx":
         pname = ROUTING.get("sfx", "elevenlabs_sfx")
@@ -1071,7 +1084,7 @@ def export_manual(out_dir: Path, shotlist: dict) -> None:
                 prompt = _motion_prompt(shotlist, s)[:limit]
                 row = [f"{s['shot_id']}.mp4", s["shot_id"], s["tier"], min(durs, key=lambda d: abs(d - s["duration_sec"])),
                        str(first.relative_to(out_dir)) if first else "(콘티 이미지 없음: 텍스트로 생성)", prompt]
-                w.writerow(row + ([negative(shotlist)] if has_neg else []))
+                w.writerow(row + ([negative(shotlist, s)] if has_neg else []))
     # 음악: 씬 단위 큐시트 (Suno 등). 대사 구간은 믹스에서 자동으로 낮아지므로 보컬 없는 연주곡 권장
     scenes: dict[int, list[dict]] = {}
     for s in shotlist["shots"]:

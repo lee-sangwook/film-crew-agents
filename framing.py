@@ -75,9 +75,18 @@ def is_still_beat(shot: dict) -> bool:
     return bool(shot.get("still_beat")) or "[정지]" in (shot.get("summary") or "")
 
 
+QUIET_COVERAGE = {"empty_trace", "fragment", "concealed"}  # v0.5.16 암시 컷: 인물 연기·떠다니는 카메라 문구를 붙이지 않음
+
+
+def is_quiet(shot: dict) -> bool:
+    """암시 미장센 컷(빈 공간의 흔적·몸/사물 조각·가림) — 고정 카메라, 움직이는 것 하나."""
+    cov = shot.get("coverage")
+    return bool(set([cov] if isinstance(cov, str) else (cov or [])) & QUIET_COVERAGE)
+
+
 def natural_line(sl: dict, shot: dict, kind: str) -> str:
     nat = (sl.get("look_bible") or {}).get("naturalism") or {}
-    if kind == "image" and not is_still_beat(shot):
+    if kind == "image" and not is_still_beat(shot) and not is_quiet(shot):
         return nat.get("image", "")
     return ""
 
@@ -85,7 +94,7 @@ def natural_line(sl: dict, shot: dict, kind: str) -> str:
 def natural_camera(sl: dict, shot: dict, cam: str) -> str:
     """영상 카메라 문구에서 locked-off를 자연스러운 미세 무빙으로 바꾼다(정지 박자 컷 제외)."""
     move = ((sl.get("look_bible") or {}).get("naturalism") or {}).get("video_move")
-    if not move or is_still_beat(shot):
+    if not move or is_still_beat(shot) or is_quiet(shot):
         return cam
     return re.sub(r"(locked-off|static camera|no camera movement)[^,]*", move, cam, flags=re.I)
 
@@ -136,6 +145,10 @@ def angle_of(shot: dict) -> str:
     return "eye"
 
 
+# 암시 미장센 컷(v0.5.16): 보여 주지 않고 말하는 컷. 4컷 이상 씬에 하나도 없으면 variety가 표시
+MISE_COVERAGE = {"empty_trace", "fragment", "concealed", "imply", "cutaway"}
+
+
 def variety(out: Path, episode: str | None = None, write: bool = True) -> list[str]:
     """씬마다 컷 변화 점검: 같은 크기 3연속, 같은 크기+각도 2연속(인서트 제외), 클로즈업·인서트·리액션 없는 씬, 연출 구성 종류 수."""
     sl = _shotlist(out)
@@ -159,6 +172,9 @@ def variety(out: Path, episode: str | None = None, write: bool = True) -> list[s
             covs = {c for s in shots for c in coverage_of(s)} | {"fg" for s in shots if s.get("fg")}
             if len(covs) < 2:
                 notes.append(f"{sc['scene']}: 연출 구성(coverage) 종류 {len(covs)}개 — 초점 이동·관찰·인서트 등 2개 이상 권장")
+            if not covs & MISE_COVERAGE:
+                notes.append(f"{sc['scene']}: 암시 컷 없음 — 빈 공간의 흔적(empty_trace)·몸/사물 조각(fragment)·가림(concealed) 중 하나를 "
+                             "줄거리 컷 사이에 넣을 것 (v0.5.16)")
     if write:
         p = out / "media" / "edit" / "variety.md"
         p.parent.mkdir(parents=True, exist_ok=True)

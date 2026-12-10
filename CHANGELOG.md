@@ -1,5 +1,21 @@
 # 변경 기록
 
+## v0.5.16-beta (2026-12-10) — 암시 미장센 컷, 카메라 감독·PD 연출 보강
+- 사용자 지적 "장면들이 너무 직설적": 레퍼런스(김 오르는 빈 욕조, 발치에 떨어진 드레스와 발만, 나무 둥치 뒤에서 반쯤 내다보는 얼굴)처럼 보여 주지 않고 말하는 컷이 없었음.
+  기존 `imply`·`cutaway`도 줄거리를 그대로 찍는 인서트였음
+  → `roles.py` MISE_NOTES: 카메라 감독(흔적·조각·가림의 미장센, 씬마다 암시 컷 1개 이상, 에피소드의 15~25%, 1~2초·움직이는 것 하나·얼굴은 밖),
+  PD(줄거리 컷과 암시 컷 비율 판단, 길이가 늘면 설명 컷부터 줄임, 썸네일·첫 3초 후보에 암시 컷 한 안), 감독(감정 정점 앞뒤 배치), 미술(씬마다 흔적 소품)
+- 새 coverage `empty_trace`·`fragment`·`concealed`(작품 `look_bible.naturalism.coverage` 문구), shotlist.md 안내.
+  `framing.py variety`가 4컷 이상 씬에 암시 컷(empty_trace·fragment·concealed·imply·cutaway)이 없으면 지적(`MISE_COVERAGE`)
+- 테스트 1개 추가(`test_variety_flags_scene_without_implied_shot`)
+
+## v0.5.15-beta (2026-12-10) — 컷별 금지 요소 예외, 같은 키프레임 재사용 표시
+- 1화 개정(조선 회상 1-2~1-4)에서 공통 금지 요소("강쇠 외 동아시아인·한복", "Korean women", "topknot sangtu")가 조선 컷의 아씨·주인 영감·하인까지 막던 문제
+  → 컷의 `negative_exempt`(문구 목록): `media.negative(shotlist, shot)`가 그 컷에서만 해당 항목을 뺌(내보내기 CSV·영상 작업·수동 서비스 CSV 공통). scene_loop 권한은 생성 기술감독
+- 콜드오픈(1-0)과 본편 1-4가 같은 물보라 얼굴 키프레임·클립을 쓰는데 표시할 필드가 없던 문제 → 컷 `same_keyframe_as`(편집감독 소유, 편집에서 같은 클립 사용 표시)
+- 테스트 1개 추가(`test_negative_exempt_drops_listed_terms_only_for_that_shot`)
+- 기준 이미지에서 조선 장소(폭풍의 강)에 파리 다리·노트르담이, 소품 시트(나들이 부채)에 갓 쓴 남자가 나온 문제 → `media.ref_prompt`: 장소의 era에 없는 도시(Paris 등)가 스타일에 있으면 그 도시 건물·다리·랜드마크를 빼는 문구로 바꾸고, 소품 시트는 작품 style_prompt 없이 "회색 배경, 사물만, 사람·손·얼굴 없음"으로
+
 ## v0.5.14-beta (2026-12-10) — 한 화 샘플 제작, 자연스러운 연출, 리뷰 이미지 크기
 - 사용자 요청 "1화를 기준으로 시나리오대로 샘플 영상": 본편을 건드리지 않고 한 화만 파이프라인 전체를 돌릴 곳이 없던 문제
   → 새 `sample.py make <폴더> --episode N [--cut 15]` → `media/samples/epNN/`. 그 화 컷·장소·소품·의상 변형·사운드 플랜만 걸러 복사하고 스타일·캐스팅 이미지는 링크.

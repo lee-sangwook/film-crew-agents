@@ -1,5 +1,6 @@
 """v0.5.13 심도·보케(Depth 줄)와 전경 프레임(fg) 프롬프트·편집 전환."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -67,3 +68,30 @@ def test_coverage_list_image_video_and_variety(tmp_path):
     (tmp_path / "06_샷리스트.json").write_text(json.dumps(sl, ensure_ascii=False), encoding="utf-8")
     notes = framing.variety(tmp_path, write=False)
     assert any("3연속" in n for n in notes) and any("클로즈업" in n for n in notes) and any("같은 각도" in n for n in notes)
+
+
+def test_negative_exempt_drops_listed_terms_only_for_that_shot():
+    import media
+    sl = {"negative_prompt": "text, Korean women, hanbok on anyone other than Byeon Gangsoe, logos"}
+    assert media.negative(sl) == sl["negative_prompt"]
+    shot = {"negative_exempt": ["Korean women", "hanbok on anyone other than Byeon Gangsoe"]}
+    assert media.negative(sl, shot) == "text, logos"
+
+
+def test_variety_flags_scene_without_implied_shot(tmp_path):
+    shots = [{"shot_id": f"E01_1_0{i}", "scene": "1-1", "camera": c, "coverage": cov}
+             for i, (c, cov) in enumerate([("wide shot", "observe"), ("close-up", "reaction"),
+                                           ("medium shot", "dialogue"), ("close-up, low angle", "low_angle")], 1)]
+    (tmp_path / "06_샷리스트.json").write_text(json.dumps({"shots": shots}), encoding="utf-8")
+    assert any("암시 컷 없음" in n for n in framing.variety(tmp_path, write=False))
+    shots[3]["coverage"] = "empty_trace"
+    (tmp_path / "06_샷리스트.json").write_text(json.dumps({"shots": shots}), encoding="utf-8")
+    assert not any("암시 컷 없음" in n for n in framing.variety(tmp_path, write=False))
+
+
+def test_quiet_shots_skip_naturalism_and_keep_locked_off():
+    sl = {"look_bible": {"naturalism": {"image": "candid figure", "video_move": "floating camera"}}}
+    quiet = {"coverage": "empty_trace", "camera": "wide shot, locked-off"}
+    assert framing.natural_line(sl, quiet, "image") == ""
+    assert framing.natural_camera(sl, quiet, quiet["camera"]) == "wide shot, locked-off"
+    assert framing.natural_line(sl, {"coverage": "observe"}, "image") == "candid figure"
