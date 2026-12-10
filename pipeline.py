@@ -121,6 +121,9 @@ class Pipeline:
         """멈출 때마다 제작 보드에 올릴 '바뀐 문서'를 준비한다 (실제 쓰기는 세션 Claude가 ArtifactData로)."""
         if self.dry_run:
             return ""
+        pj = self.out / "project.json"
+        if pj.exists() and json.loads(pj.read_text(encoding="utf-8")).get("sample_of"):
+            return ""  # v0.5.14 화 단위 샘플 폴더는 제작 보드와 동기화하지 않는다
         try:
             import board
             board.export(self.out, None, None, changed_only=True)

@@ -65,11 +65,17 @@ def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
     things = {x["name"]: x for x in elements_of(shotlist, "prop")}
     import cine  # v0.4.5 Cinematique: S1(이미지)에는 정적 어휘만, 'NNmm'은 렌즈로 명시
     parts = [shot["video_prompt"] if kind == "video" else cine.strip_motion(shot["image_prompt"])]
+    if kind == "video" and (shot.get("fg") or {}).get("move") not in ("in", "out"):
+        import framing
+        parts[0] = framing.natural_camera(shotlist, shot, parts[0])  # v0.5.14 영상 프롬프트 본문의 locked-off도
     parts += performance_parts(shot, kind)
     if shot.get("camera"):
         cam = shot["camera"]
         if kind == "video" and (shot.get("fg") or {}).get("move") in ("in", "out"):  # 전경 전환 컷은 옆 무빙이 유일한 축
             cam = re.sub(r",?\s*(locked-off|static camera|no camera movement)[^,]*", "", cam, flags=re.I)
+        elif kind == "video":
+            import framing
+            cam = framing.natural_camera(shotlist, shot, cam)  # v0.5.14 자연스러운 연출
         parts.append(f"Camera: {cam}" if kind == "video" else
                      "Framing: " + shot["camera"].split(",")[0])
     if shot.get("lighting"):
@@ -77,6 +83,8 @@ def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
     import framing  # v0.5.13 심도·보케(S1)와 전경 프레임(Shooting Through)
     if kind == "image" and framing.depth_line(shotlist, shot):
         parts.append("Depth: " + framing.depth_line(shotlist, shot))
+    if framing.natural_line(shotlist, shot, kind):
+        parts.append("Naturalism: " + framing.natural_line(shotlist, shot, kind))
     if framing.fg_line(shot, kind):
         parts.append(("Foreground: " if kind == "image" else "Camera move: ") + framing.fg_line(shot, kind))
     if shot.get("onscreen_text"):  # v0.4.0 화면 속 글자는 후반 합성 — AI가 그리는 글자는 깨지므로 빈 자리만
@@ -685,6 +693,25 @@ REVIEW_SCHEMA = {
 }
 
 
+def _review_bytes(path: Path, max_side: int = 1600) -> bytes:
+    """v0.5.14 검수용 이미지: 2k PNG(10MB 넘음)가 MiniMax 한도(10MB)에 걸려 검수가 통째로 넘어가던 문제 → 긴 변 1600px JPEG로."""
+    data = path.read_bytes()
+    try:
+        from io import BytesIO
+
+        from PIL import Image
+        im = Image.open(BytesIO(data))
+        if max(im.size) <= max_side and len(data) < 3_000_000:
+            return data
+        im = im.convert("RGB")
+        im.thumbnail((max_side, max_side))
+        buf = BytesIO()
+        im.save(buf, "JPEG", quality=88)
+        return buf.getvalue()
+    except Exception:
+        return data
+
+
 def _media_type(data: bytes) -> str:
     if data[:8] == b"\x89PNG\r\n\x1a\n":
         return "image/png"
@@ -739,12 +766,12 @@ def review(out_dir: Path, shotlist: dict, batch: int = 12, only: set[str] | None
                                    "엘리먼트 정의(고정 요소·변형)와 다른 점, 얼굴·손 왜곡, 배경 잡물, 글자·로고, 조명이 구워진 그림자를 엄격하게 봅니다.")
         # 일관성 비교용으로 캐릭터 시트를 매 묶음 앞에 붙임 (기준 이미지만 검수할 때는 생략)
         for f in sheets[:4] if not all(c.stem in ref_desc for c in chunk) else []:
-            data = f.read_bytes()
+            data = _review_bytes(f)
             content += [{"type": "text", "text": f"[기준 캐릭터 시트] {f.stem}"},
                         {"type": "image", "source": {"type": "base64", "media_type": _media_type(data),
                                                      "data": base64.b64encode(data).decode()}}]
         for f in chunk:
-            data = f.read_bytes()
+            data = _review_bytes(f)
             s = shots.get(f.stem)
             desc = (f"[검수 대상] {f.stem} — {s['summary']} / 등급: {s.get('tier', '')} / 감정: {s.get('emotion', '')} / "
                     f"연기: {s.get('performance', '')} / 첫 프레임: {s.get('start_frame', '')} / "
@@ -835,7 +862,7 @@ CONSISTENCY_SCHEMA = {
 
 def _image_block(path: Path) -> dict:
     import base64
-    data = path.read_bytes()
+    data = _review_bytes(path)
     return {"type": "image", "source": {"type": "base64", "media_type": _media_type(data),
                                         "data": base64.b64encode(data).decode()}}
 

@@ -230,6 +230,8 @@ PD가 비싼 단계(기준 이미지·콘티, 일반 컷 영상, 핵심 컷 영�
 
 심도·전경 프레임 (v0.5.13): 샷 리스트 `look_bible.depth`·`bokeh`가 있으면 콘티 프롬프트에 렌즈·톤별 심도·보케 줄이 붙습니다. 장면 전환용 전경 프레임(흐린 꽃·커튼·증기 너머로 찍기)은 `python framing.py candidates output/내작품`으로 경계별 판단 자료를 만들고, PD 결정을 `framing.py apply`로 컷의 `fg`에 반영합니다.
 
+한 화 샘플 (v0.5.14): `python sample.py make output/내작품 --episode 1`로 그 화만 `media/samples/ep01/`에 떼어 `python pipeline.py --out <샘플 폴더>`로 끝까지 돌려 볼 수 있습니다. 자연스러운 연출은 샷 리스트 `look_bible.naturalism`으로 켭니다.
+
 ## 6단계 이후: 이미지·영상·음성 생성 (`media.py`)
 샷 리스트의 컷마다 `tier`(핵심 `key` / 일반 `general`)가 붙고, `media_config.json`의 `routing`대로 서비스가 배정됩니다.
 기본값: 콘티·캐릭터 시트 = BytePlus Seedream, 일반 컷 = MiniMax Hailuo 2.3 Fast, 핵심 컷 = BytePlus Seedance, 대사 = MiniMax 음성.

@@ -31,6 +31,7 @@
 |---|---|
 | PD 크레딧 검토 (이미지·일반 컷·핵심 컷·사운드 직전) | 잔액·견적 → `python budget.py metrics <폴더> --stage <단계>`를 crew-pd에게 → `budget.py` PD_SCHEMA JSON(첫 3초·감정 정점·마지막 컷은 품질 유지, 설정·전환 컷은 절감) → 사용자 확인 → `media/pd/<단계>.json` |
 | 전경 프레임 전환 (v0.5.13, 샷 리스트 뒤·콘티 생성 전, 크레딧 없음) | 샷 리스트에 `look_bible.foreground`(장소별 전경 요소)가 있으면 `python framing.py candidates <폴더>` → crew-pd가 `media/edit/fg_candidates.md`와 바이블의 전경 프레임 절을 읽고 앞뒤 장면을 보아 경계마다 none/out/in/both·전경 요소·cut/dissolve를 결정(확정/수정 지시/미결 + 결정 JSON) → `00_결정사항.md` 기록 → `python framing.py apply <폴더> <결정.json>` → `python framing.py check <폴더>` |
+| 한 화 샘플 (v0.5.14, 사용자가 "N화 샘플"을 요청할 때) | `python sample.py make <폴더> --episode N [--cut 15]` → 출력된 샘플 폴더로 `python pipeline.py --out <샘플 폴더>`(보드 동기화 없음). 승인된 결과만 `python sample.py harvest <샘플 폴더>`로 본편 media에 되돌림 |
 | 캐릭터 시트 | `hf-character-sheet` 스킬 절차로 만든다 (Higgsfield 나노바나나 3 · 범용 3패널 템플릿 · 기준 이미지 첨부 · `python hfsheet.py requests/save/qc`). 콘티·장소·소품은 아래 MCP 생성 |
 | MCP 생성 (묶음) | `python credits.py pending <폴더> --stage <단계>`의 작업마다 `service` 도구로 생성 → `target`에 저장. `start_image`·`reference_images`는 업로드해 참조로, `prompt`에 보완 문구가 이미 붙어 있음 |
 | 1차 QC (MiniMax 불가 시) | handoff에 적힌 파일을 Read로 보고 `media/review.json`(이미지)·`media/review_video.json`(영상)에 `{name, verdict, issues, prompt_fix, emotion_score, by: "claude"}` |

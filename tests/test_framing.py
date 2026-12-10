@@ -33,3 +33,16 @@ def test_fg_dissolve_join(tmp_path):
     assert c["transition"] == "dissolve" and c["transition_sec"] == 0.4
     s["fg"]["join"] = "cut"
     assert edit.auto_cut(tmp_path, s, still=True)["transition"] == "cut"
+
+
+def test_naturalism_replaces_locked_off_except_still_beats():
+    import media
+    sl = {"look_bible": {"naturalism": {"image": "candid", "video_move": "gentle drift"}}, "style_prompt": ""}
+    moving = {"shot_id": "A", "summary": "걷는다", "video_prompt": "He walks, locked-off", "image_prompt": "He walks",
+              "camera": "medium shot, 50mm lens, locked-off"}
+    still = dict(moving, shot_id="B", summary="[정지] 굳은 사람들")
+    v = media.build_prompt(sl, moving, "video")
+    assert "locked-off" not in v and "gentle drift" in v
+    assert "Naturalism: candid" in media.build_prompt(sl, moving, "image")
+    assert "locked-off" in media.build_prompt(sl, still, "video")
+    assert "Naturalism" not in media.build_prompt(sl, still, "image")

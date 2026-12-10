@@ -68,6 +68,27 @@ def depth_line(sl: dict, shot: dict) -> str:
     return ", ".join(x for x in (base, bk) if x)
 
 
+# v0.5.14 자연스러운 연출: look_bible.naturalism = {"image": S1에 붙는 문구, "video_move": 'locked-off' 대신 쓸 카메라 문구}.
+# [정지]·정지 박자 컷(still_beat true, 요약에 [정지])은 locked-off를 그대로 둔다.
+def is_still_beat(shot: dict) -> bool:
+    return bool(shot.get("still_beat")) or "[정지]" in (shot.get("summary") or "")
+
+
+def natural_line(sl: dict, shot: dict, kind: str) -> str:
+    nat = (sl.get("look_bible") or {}).get("naturalism") or {}
+    if kind == "image" and not is_still_beat(shot):
+        return nat.get("image", "")
+    return ""
+
+
+def natural_camera(sl: dict, shot: dict, cam: str) -> str:
+    """영상 카메라 문구에서 locked-off를 자연스러운 미세 무빙으로 바꾼다(정지 박자 컷 제외)."""
+    move = ((sl.get("look_bible") or {}).get("naturalism") or {}).get("video_move")
+    if not move or is_still_beat(shot):
+        return cam
+    return re.sub(r"(locked-off|static camera|no camera movement)[^,]*", move, cam, flags=re.I)
+
+
 def fg_line(shot: dict, kind: str) -> str:
     """전경 프레임 문구. image = 첫 프레임 상태, video = 카메라 한 축(옆으로 흐름)."""
     fg = shot.get("fg") or {}
