@@ -83,6 +83,8 @@ def build_prompt(shotlist: dict, shot: dict, kind: str) -> str:
     import framing  # v0.5.13 심도·보케(S1)와 전경 프레임(Shooting Through)
     if kind == "image" and framing.depth_line(shotlist, shot):
         parts.append("Depth: " + framing.depth_line(shotlist, shot))
+    if framing.coverage_line(shotlist, shot, kind):
+        parts.append("Coverage: " + framing.coverage_line(shotlist, shot, kind))
     if framing.natural_line(shotlist, shot, kind):
         parts.append("Naturalism: " + framing.natural_line(shotlist, shot, kind))
     if framing.fg_line(shot, kind):

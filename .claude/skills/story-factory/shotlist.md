@@ -20,6 +20,9 @@
 `image_prompt`(영어), `video_prompt`(영어),
 `dialogue[]`(`character`, `line`, `delivery`), `sfx`, `music_cue`
 
+`coverage`(선택, v0.5.14 자연스러운 연출, 문자열 또는 목록) = 화면 구성. 대화 `dialogue`(어깨 너머)·`dirty_single`·`reaction`·`walk_and_talk` / 초점 `rack_focus`(가까운 손·소품 → 얼굴)·`focus_in`·`focus_out`(씬 끝 흐려지며 퇴장) / 시점 `observe`(잎 너머 먼발치)·`pov`·`low_angle`·`high_angle` / 구도 `frame_in_frame`(문·창·거울 틀)·`silhouette`·`reflection` / 친밀 `intimate`(역광 옆얼굴) / 디테일 `imply`(바닥 높이 암시)·`cutaway`·`pull_back`. 문구는 `look_bible.naturalism.coverage`(초점 이동처럼 움직임이 있는 것은 S1 시작 상태와 S2 움직임이 따로). 없으면 `camera`의 OTS만 dialogue.
+**컷 변화:** 같은 크기 3연속·같은 크기+각도 연속(점프컷)을 피하고, 씬마다 클로즈업·인서트·리액션과 연출 구성 2종 이상. 잠금 뒤 `python framing.py variety <폴더> [--episode N]`.
+`still_beat: true` = 의도된 웃음 박자의 정지·대칭 컷(그 컷만 locked-off·대칭 유지). 그 밖의 컷은 포즈 대신 움직이는 순간, 시선은 렌즈 밖, 얼굴은 삼분선(9:16 크롭이 담기는 가운데 절반 안).
 `blocking` = 인물의 화면 좌우 위치, 얼굴·시선 방향, 이동 방향, 카메라가 축의 어느 쪽인지. 예: `MINA screen-left facing right, walks left-to-right; camera on south side of the axis`.
 축을 일부러 넘으면 `crosses the axis on purpose: <이유>`. 시퀀스 검수와 최종 컷 검수가 이 의도와 화면을 비교한다.
 

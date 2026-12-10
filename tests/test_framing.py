@@ -46,3 +46,24 @@ def test_naturalism_replaces_locked_off_except_still_beats():
     assert "Naturalism: candid" in media.build_prompt(sl, moving, "image")
     assert "locked-off" in media.build_prompt(sl, still, "video")
     assert "Naturalism" not in media.build_prompt(sl, still, "image")
+
+
+def test_coverage_line_from_field_or_ots():
+    import framing
+    sl = {"look_bible": {"naturalism": {"coverage": {"dialogue": "OTS soft shoulder", "imply": "low insert"}}}}
+    assert framing.coverage_line(sl, {"camera": "OTS over Gangsoe's shoulder, 50mm"}) == "OTS soft shoulder"
+    assert framing.coverage_line(sl, {"camera": "insert", "coverage": "imply"}) == "low insert"
+    assert framing.coverage_line(sl, {"camera": "wide shot"}) == ""
+
+
+def test_coverage_list_image_video_and_variety(tmp_path):
+    import framing, json
+    sl = {"look_bible": {"naturalism": {"coverage": {"rack_focus": {"image": "near sharp", "video": "pull focus"}, "reaction": "late look"}}},
+          "shots": []}
+    shot = {"camera": "close-up", "coverage": ["rack_focus", "reaction"]}
+    assert framing.coverage_line(sl, shot, "image") == "near sharp; late look"
+    assert framing.coverage_line(sl, shot, "video") == "pull focus; late look"
+    sl["shots"] = [{"shot_id": f"E01_1_0{i}", "scene": "1-1", "camera": "medium shot, 50mm, eye level"} for i in range(1, 5)]
+    (tmp_path / "06_샷리스트.json").write_text(json.dumps(sl, ensure_ascii=False), encoding="utf-8")
+    notes = framing.variety(tmp_path, write=False)
+    assert any("3연속" in n for n in notes) and any("클로즈업" in n for n in notes) and any("같은 각도" in n for n in notes)

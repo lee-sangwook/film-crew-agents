@@ -56,7 +56,7 @@ PD는 리텐션 가설 지점마다 ST 코드(SA-02), 작가·감독은 2·4단�
 2. `python scene_loop.py next <폴더>` → `{role, scene, kind, prompt}`. crew-<role>에게 결과 폴더 경로와 prompt를 주고 OPS JSON만 받아
    `<폴더>/media/scene_loop/ops.json`에 저장 → `python scene_loop.py apply <폴더> --role <role> --ops <폴더>/media/scene_loop/ops.json`
    (권한 밖 변경·우선순위 1·2 위반은 거부되고 기록된다 — 의도적이면 op의 `override_reason`). `{"done": true}`가 나올 때까지 반복. 현황 `python scene_loop.py status <폴더>`.
-3. `python scene_loop.py lock <폴더>` → `06_샷리스트.json` → `python media.py export <폴더>`
+3. `python scene_loop.py lock <폴더>` → `06_샷리스트.json` → `python framing.py variety <폴더>`(컷 변화 점검 — 지적이 있으면 카메라 감독·편집감독이 해당 씬을 고친다) → `python media.py export <폴더>`
 4. PD 핵심 결정(그대로) → `06_비주얼사운드_바이블.md`(감독, 샷 리스트를 반영) → `python sound.py plan <폴더>`
 
 4단계 산출물 직후(선택): `python crosscheck.py script <폴더>` — 종료 코드 4면 건너뜀(Codex 꺼짐). 결과가 있으면 crew-pd가 반영할 것만 골라 4단계 '수정 지시'에 덧붙인다.

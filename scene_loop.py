@@ -43,7 +43,7 @@ VETO = ["sound", "techsup", "ad"]  # 잠금 직전 (PR 4에서 거부권 게이�
 SHOT_OWNERS: dict[str, set[str]] = {
     # 컷 만들기(shot 생성)는 카메라 감독이 제안 — 생성 시 아래 dop 필드와 함께 shot_id·scene·summary·shot_role·characters·location·props·beats
     "summary": {"dop"}, "shot_role": {"dop"}, "characters": {"dop"}, "location": {"dop"}, "props": {"dop"}, "beats": {"dop"},
-    "camera": {"dop"}, "blocking": {"dop"}, "start_frame": {"dop"}, "end_frame": {"dop"}, "continuity": {"dop"},
+    "camera": {"dop"}, "blocking": {"dop"}, "coverage": {"dop", "director"}, "still_beat": {"director", "editor"}, "start_frame": {"dop"}, "end_frame": {"dop"}, "continuity": {"dop"},
     "image_prompt": {"dop", "techsup"}, "video_prompt": {"dop", "techsup"},
     "performance": {"director"}, "emotion": {"director"}, "techniques": {"director", "dop"},
     "dialogue": {"writer"},

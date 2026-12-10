@@ -1,5 +1,5 @@
 {
- "style_prompt": "deadpan period romantic comedy played completely straight, high-end 18th-century Paris costume drama look, natural lived-in staging: people caught mid-movement in an unposed candid moment, glances that never meet the lens, bodies loose and weight shifting, the space busy with quiet life; balanced wide compositions with three-layer depth (soft out-of-focus foreground flowers, curtains or candlesticks, subject in the middle, deep background), strict symmetry kept only for a deliberate comic beat, frame tightens only on human moments, period-accurate fabrics and candlelit interiors, wisteria, roses and lavender in Parisian spaces, white cotton Joseon hanbok always the brightest surface in frame but never pure white, shot on ARRI ALEXA LF with spherical cine prime lenses, shot on 35mm Kodak Vision3 film, fine organic grain and soft halation, 16:9 widescreen with the key face or action inside the central vertical third In every Paris scene Byeon Gangsoe is the only Korean and the only East Asian person; every other person, extras included, is a European of 1780s Paris in French period dress, nobody else wears hanbok.",
+ "style_prompt": "deadpan period romantic comedy played completely straight, high-end 18th-century Paris costume drama look, natural lived-in staging: people caught mid-movement in an unposed candid moment, glances that never meet the lens, bodies loose and weight shifting, the space busy with quiet life; balanced wide compositions with three-layer depth (soft out-of-focus foreground flowers, curtains or candlesticks, subject in the middle, deep background), strict symmetry kept only for a deliberate comic beat, frame tightens only on human moments, period-accurate fabrics and candlelit interiors, wisteria, roses and lavender in Parisian spaces, white cotton Joseon hanbok always the brightest surface in frame but never pure white, shot on ARRI ALEXA LF with spherical cine prime lenses, shot on 35mm Kodak Vision3 film, fine organic grain and soft halation, 16:9 widescreen, faces placed on or just inside a third line with breathing room in the direction of the look, never dead center, yet kept inside the middle half of the frame so a 9:16 crop still holds them In every Paris scene Byeon Gangsoe is the only Korean and the only East Asian person; every other person, extras included, is a European of 1780s Paris in French period dress, nobody else wears hanbok.",
  "negative_prompt": "text, letters, writing, signage, readable book or ledger pages, sheet music notation, roman numerals, logos, watermark, subtitles, baguette, croissant, modern umbrella, iron girder structure, electric lighting, light bulbs, plastic, wristwatch, modern eyeglasses, phone, sneakers, modern wedding dress, blazer, metal-frame chairs, modern chandelier, Regency high-waisted empire dress, empire waistline, topknot sangtu, gat hat, Chinese-style or Japanese-style mixed hanbok, stained or pure-white glowing hanbok, red thread on hanbok, neon light, teal and orange grade, cold desaturated muddy filter, heavy vignette, crushed blacks, plastic sheen, cartoon speed lines, emoji, meme effects, crash zoom, fisheye distortion, handheld shake, childlike or teenage body, school uniform, blood, wounds, extra close-up faces of background extras, lookalike of a real celebrity, deformed hands, extra fingers, duplicate characters, any East Asian or Korean person other than Byeon Gangsoe, hanbok on anyone other than Byeon Gangsoe, Korean women",
  "palette": [
   {
@@ -236,8 +236,43 @@
    ]
   },
   "naturalism": {
-   "image": "a candid moment caught in passing, not a posed tableau: the figure mid-gesture or mid-step, eyes on something in the scene rather than the camera, hair and fabric with a little natural movement, background people going about their business",
-   "video_move": "gentle floating camera with a slight natural drift and breathing, as if an attentive operator is quietly following the action, never a shake"
+   "image": "a candid moment caught in passing, not a posed tableau: the figure mid-gesture or mid-step or absorbed in a small task (reading, fanning, fixing a sleeve), eyes on something or someone in the scene rather than the camera, hair and fabric with a little natural movement, background people going about their business softly out of focus",
+   "video_move": "gentle floating camera with a slight natural drift and breathing, as if an attentive operator is quietly following the action, never a shake",
+   "coverage": {
+    "dialogue": "over-the-shoulder coverage: the near character's shoulder, hair or headpiece soft and dark at the frame edge, the far face on the third line looking past the lens toward them, eye-lines crossing naturally between the two angles",
+    "observe": "seen from a distance through soft leaves, flowers or branches very close to the lens, the subject small-to-medium and off-center, unaware of the camera",
+    "intimate": "tight profile two-shot, the two faces almost touching, warm daylight or candle backlight rimming hair and skin, background melted into soft bright bokeh, no one facing the lens",
+    "imply": "suggestive insert instead of showing: camera low at floor or table level on hands, feet, dropped fabric or a hem, the action read from its edges, faces out of frame",
+    "dirty_single": "single on one face with a sliver of the other character's soft shoulder, cheek or hair at the frame edge, the face on the far third line",
+    "rack_focus": {
+     "image": "focus held on the near element (a hand, a glove, a fan, a cup) with the face behind it soft",
+     "video": "the focus slowly pulls from the near element to the face behind it, nothing else moves"
+    },
+    "focus_in": {
+     "image": "the subject already composed, focus resting slightly off it so the frame reads soft and dreamy",
+     "video": "the frame opens out of focus and gently comes into sharp focus on the subject"
+    },
+    "focus_out": {
+     "image": "the subject sharp in the middle of the frame",
+     "video": "at the end of the shot the focus drifts away and the image dissolves into soft blur, a quiet end to the scene"
+    },
+    "frame_in_frame": "the subject seen through a doorway, window frame, mirror or gap in curtains, the frame edges dark and soft around them",
+    "silhouette": "the figure dark against a bright window, river or sky, shape and gesture readable, face only a rim of light",
+    "reflection": "the subject seen in a mirror, a window pane or still water, the real person soft or partly in frame",
+    "low_angle": "camera low near the ground looking up, sky or ceiling behind, the figure tall in frame",
+    "high_angle": "camera high looking down at the figure and the floor or ground around them, small in the space",
+    "pov": "from one character's point of view, what they see, slightly soft at the edges, no camera-aware glance",
+    "reaction": "a quiet reaction shot: the listener's face or hands catching the line a beat late, partly turned away",
+    "cutaway": "a cutaway to a telling detail of the place (a candle flame, fabric moving, water, a bird), no people in focus",
+    "walk_and_talk": {
+     "image": "two people side by side mid-stride along a path, caught in profile, one half a step ahead",
+     "video": "the camera tracks backward slowly ahead of them as they walk and talk, a natural easy pace"
+    },
+    "pull_back": {
+     "image": "close on a detail or a face",
+     "video": "the camera slowly pulls back to reveal the wider situation around them"
+    }
+   }
   }
  },
  "characters": [

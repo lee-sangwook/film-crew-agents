@@ -14,6 +14,7 @@
   python framing.py candidates <폴더>             씬 경계마다 앞뒤 씬 정보·판단 신호 → media/edit/fg_candidates.md (PD 판단 자료)
   python framing.py apply      <폴더> <결정.json> PD 결정을 샷 리스트 fg 필드에 반영(백업 media/edit/)
   python framing.py check      <폴더>             fg·dof 규칙 검사(화당 개수, 카메라 축 충돌, 장소 요소 목록)
+  python framing.py variety    <폴더> [--episode N]  컷 변화 점검(같은 크기 연속·점프컷·클로즈업 없는 씬·연출 구성 종류) → media/edit/variety.md
 
 PD 결정 파일 형식: {"boundaries": [{"boundary": "1-1>1-2", "use": "none"|"out"|"in"|"both",
   "element_out": "...", "element_in": "...", "side_out": "left", "side_in": "right", "join": "cut"|"dissolve", "reason": "..."}],
@@ -87,6 +88,83 @@ def natural_camera(sl: dict, shot: dict, cam: str) -> str:
     if not move or is_still_beat(shot):
         return cam
     return re.sub(r"(locked-off|static camera|no camera movement)[^,]*", move, cam, flags=re.I)
+
+
+def coverage_of(shot: dict) -> list[str]:
+    """컷의 연출 화면 구성 목록: 컷 "coverage"(문자열 또는 목록) 우선, 없으면 카메라의 OTS로 dialogue 추정."""
+    cov = shot.get("coverage")
+    if cov:
+        return [cov] if isinstance(cov, str) else list(cov)
+    cam = (shot.get("camera") or "").lower()
+    return ["dialogue"] if ("over-the-shoulder" in cam or re.search(r"\bots\b", cam)) else []
+
+
+def coverage_line(sl: dict, shot: dict, kind: str = "image") -> str:
+    """look_bible.naturalism.coverage[종류] — 문자열(S1·S2 공통) 또는 {"image": 시작 상태, "video": 움직임}."""
+    table = ((sl.get("look_bible") or {}).get("naturalism") or {}).get("coverage") or {}
+    out = []
+    for c in coverage_of(shot):
+        v = table.get(c)
+        if isinstance(v, dict):
+            v = v.get(kind) or v.get("image", "")
+        if v:
+            out.append(v)
+    return "; ".join(out)
+
+
+# 컷 변화(v0.5.14): 연속 컷이 같은 크기·같은 각도로 이어지면 화면이 단조롭다 → variety가 표시
+SIZE_RE = [("insert", r"\binsert\b|detail"), ("ecu", r"extreme close"), ("cu", r"close[- ]?up|\bcu\b"),
+           ("mcu", r"medium close"), ("ms", r"medium|two-shot|\bms\b"), ("ews", r"extreme wide|establishing"),
+           ("ws", r"\bwide\b|full shot|long shot")]
+ANGLE_RE = [("ots", r"over-the-shoulder|\bots\b"), ("low", r"low angle|low at|looking up"), ("high", r"high angle|overhead|top[- ]down"),
+            ("profile", r"profile|side-on"), ("pov", r"\bpov\b|point of view")]
+
+
+def size_of(shot: dict) -> str:
+    cam = (shot.get("camera") or "").lower()
+    for k, rx in SIZE_RE:
+        if re.search(rx, cam):
+            return k
+    return "?"
+
+
+def angle_of(shot: dict) -> str:
+    cam = (shot.get("camera") or "").lower()
+    for k, rx in ANGLE_RE:
+        if re.search(rx, cam):
+            return k
+    return "eye"
+
+
+def variety(out: Path, episode: str | None = None, write: bool = True) -> list[str]:
+    """씬마다 컷 변화 점검: 같은 크기 3연속, 같은 크기+각도 2연속(인서트 제외), 클로즈업·인서트·리액션 없는 씬, 연출 구성 종류 수."""
+    sl = _shotlist(out)
+    notes = []
+    for sc in scenes(sl):
+        if episode and not sc["scene"].startswith(f"{episode}-"):
+            continue
+        shots = sc["shots"]
+        sizes = [size_of(s) for s in shots]
+        run = 1
+        for i in range(1, len(shots)):
+            run = run + 1 if sizes[i] == sizes[i - 1] and sizes[i] != "?" else 1
+            if run == 3:
+                notes.append(f"{sc['scene']}: {shots[i-2]['shot_id']}~{shots[i]['shot_id']} 같은 크기({sizes[i]}) 3연속 — 크기나 각도를 바꿀 것")
+            if (sizes[i] == sizes[i - 1] and sizes[i] not in ("insert", "?")
+                    and angle_of(shots[i]) == angle_of(shots[i - 1]) and not shots[i].get("still_beat")):
+                notes.append(f"{sc['scene']}: {shots[i-1]['shot_id']}→{shots[i]['shot_id']} 같은 크기·같은 각도로 붙음(점프컷처럼 보임)")
+        if len(shots) >= 4:
+            if not set(sizes) & {"cu", "ecu", "mcu", "insert"}:
+                notes.append(f"{sc['scene']}: 클로즈업·인서트가 없음")
+            covs = {c for s in shots for c in coverage_of(s)} | {"fg" for s in shots if s.get("fg")}
+            if len(covs) < 2:
+                notes.append(f"{sc['scene']}: 연출 구성(coverage) 종류 {len(covs)}개 — 초점 이동·관찰·인서트 등 2개 이상 권장")
+    if write:
+        p = out / "media" / "edit" / "variety.md"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("# 컷 변화 점검 (framing.py variety)\n\n" + ("\n".join(f"- {n}" for n in notes) or "- 지적 없음") + "\n", encoding="utf-8")
+    print("\n".join(notes) if notes else "컷 변화 점검 통과")
+    return notes
 
 
 def fg_line(shot: dict, kind: str) -> str:
@@ -283,6 +361,9 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     for c in ("candidates", "check"):
         sub.add_parser(c).add_argument("folder")
+    v = sub.add_parser("variety")
+    v.add_argument("folder")
+    v.add_argument("--episode")
     a = sub.add_parser("apply")
     a.add_argument("folder")
     a.add_argument("decision")
@@ -292,6 +373,8 @@ def main() -> None:
         candidates(out)
     elif args.cmd == "apply":
         apply(out, Path(args.decision))
+    elif args.cmd == "variety":
+        variety(out, args.episode)
     else:
         sys.exit(1 if check(out) else 0)
 

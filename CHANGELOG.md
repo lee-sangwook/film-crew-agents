@@ -8,6 +8,8 @@
 - MiniMax 이미지 검수가 2k PNG에서 "media exceeds size limit"으로 실패 → `media._review_bytes`가 1600px JPEG로 줄여 보냄(시트·컷 검수 공통)
 - 사용자 지시 "장면 연출이 경직되지 않게 자연스럽게": 935컷 중 823컷이 locked-off, 공통 스타일이 대칭 와이드 고정이던 문제
   → `look_bible.naturalism`(`image`·`video_move`): S1에 `Naturalism:` 줄, 영상 프롬프트·카메라의 locked-off를 미세 무빙으로 바꿈. `[정지]`·`still_beat` 컷은 그대로(`framing.natural_line`·`natural_camera`)
+- 사용자 연출 예시(어깨 너머 대화·잎 너머 관찰·역광 옆얼굴·바닥 높이 암시 인서트) → 컷 `coverage`(dialogue|observe|intimate|imply, OTS는 자동 dialogue)와 `look_bible.naturalism.coverage` 문구가 S1·S2에 `Coverage:` 줄로 붙음. `still_beat` 필드, scene_loop 권한(카메라 감독·감독), shotlist.md 안내
+- 사용자: 오버더숄더뿐 아니라 포커스 아웃 등 다양한 화면 구성과 컷 변화 → `coverage`를 목록으로, 종류 확대(rack_focus·focus_in·focus_out·frame_in_frame·silhouette·reflection·low/high_angle·pov·reaction·cutaway·walk_and_talk·pull_back·dirty_single), 움직임이 있는 구성은 S1 시작 상태와 S2 움직임 문구를 따로. 새 `framing.py variety`: 같은 크기 3연속·같은 크기+각도 연속(점프컷)·클로즈업 없는 씬·구성 종류 1개 이하를 `media/edit/variety.md`로(본편 현재 지적 230건). 회의 6단계 잠금 뒤 실행
 - 키프레임 검수에서 파리 목욕선 손님으로 한복 입은 동양 여인이 나온 문제(사용자 지적: 파리의 조선인은 강쇠 혼자) → 작품 샷 리스트 스타일·금지 요소에 고정 문구(코드 변경 없음, 작품 데이터)
 
 ## v0.5.13-beta (2026-12-10) — 얕은 심도·보케와 전경 프레임(Shooting Through) 전환
