@@ -39,18 +39,19 @@ STAGES = [
     # ② 이미지 (기준 이미지 → 콘티, 큐레이션 루프) · 음성 · 애니매틱 → 애니매틱 리뷰(영상 크레딧 전 컷 길이 확정)
     "images", "voice", "animatic", "animatic_review",
     # ③ 영상 (파일럿 → 묶음, 큐레이션 루프)
-    "video_general", "video_key", "key_takes",
+    "video_draft", "video_general", "video_key", "key_takes",
     # ④ 편집·색·사운드: 편집안 → 컬러 매칭 → 러프컷 → 사운드(실제 타임라인 기준) → 스파팅 → 마스터
     "edit_plan", "grade", "assemble", "sound", "spotting", "master",
     # ⑤ QC·납품
     "final_review", "tech_qc", "compliance", "deliver", "report",
 ]
-SECTIONS = {"meeting": "① 기획", "images": "② 이미지", "video_general": "③ 영상", "edit_plan": "④ 편집·색·사운드",
+SECTIONS = {"meeting": "① 기획", "images": "② 이미지", "video_draft": "③ 영상", "edit_plan": "④ 편집·색·사운드",
             "final_review": "⑤ QC·납품"}
 OLD_STAGES = {"qc": "images", "video_qc": "video_general"}  # 예전 단계 이름 (--redo·--stop-after 호환)
-PD_CHECKPOINTS = ["images", "video_general", "video_key", "sound"]  # 이 단계 직전에 PD가 크레딧 지출을 검토
+PD_CHECKPOINTS = ["images", "video_draft", "video_general", "video_key", "sound"]  # 이 단계 직전에 PD가 크레딧 지출을 검토
 STAGE_KO = {
     "meeting": "제작 회의 (1~6단계)", "images": "이미지 — 기준 이미지 → 콘티 (큐레이션 루프)",
+    "video_draft": "핵심 컷 드래프트 (Seedance 2.5 480p → 감독·편집 검토)",
     "video_general": "일반 컷 영상 (파일럿 → 묶음, 큐레이션 루프)", "video_key": "핵심 컷 영상 (파일럿 → 묶음, 큐레이션 루프)",
     "voice": "대사 음성", "assemble": "러프컷 편집 (편집안·컬러 매칭 적용)", "report": "PD 크레딧 효율 리포트",
     "animatic_review": "애니매틱 리뷰 (감독·편집감독, 영상 전 컷 길이 확정)", "edit_plan": "편집안 (편집감독: 쓸 구간·전환·J/L컷)",
@@ -241,6 +242,27 @@ class Pipeline:
     # ---------- 이미지·영상: 큐레이션 루프 (curate.py)
     def images(self) -> None:
         self.curate_stage("images")
+
+    def video_draft(self) -> None:
+        """v0.5.6 핵심 컷을 Seedance 2.5 드래프트(480p)로 먼저 만들고, 감독·편집감독이 보고 승인한 것만 최종 해상도로 확정한다.
+        승인은 production.py decide — 승인된 드래프트는 video_key에서 draft_job_id로 확정된다."""
+        import production
+        production.report(self.out)
+        if not self.mcp or not production.cfg()["enabled"] or \
+                not any(production.classify(s) in production.cfg()["draft_modes"] for s in self.shotlist["shots"]):
+            print("  드래프트할 컷이 없습니다 (MCP 모드·production 설정·핵심 컷 확인).")
+            return
+        self.mcp_stage("video_draft")
+        und = production.undecided(self.out, self.shotlist)
+        if und:
+            p = production.draft_sheet(self.out)
+            self.handoff(f"드래프트 검토 — 핵심 컷 {len(und)}개 (crew-director·crew-editor)", f"""
+`{p.relative_to(self.out).as_posix()}`의 컷마다 드래프트(480p)와 추출 프레임(media/frames/<컷>_draft_a|b|c.jpg)을 보고 판단합니다.
+기준: 연기·동선·카메라·대사 립싱크·소리(대사와 동기 효과음만, 음악 없음)·시작/끝 프레임이 다른가(동작이 실제로 일어났는가).
+- 통과: `python production.py decide {self.out} <컷> approve` → 핵심 컷 단계에서 같은 작업을 최종 해상도로 확정 (다시 그리지 않음)
+- 거의 통과 + 작은 수정: `approve --fix "<영어 보완 문구>"` → 드래프트를 확정하지 않고 보완 문구를 붙여 최종 해상도로 새로 생성
+- 다시: `python production.py decide {self.out} <컷> redraft --fix "<영어 보완 문구>"` → 다음 실행에서 드래프트를 다시 만듦
+드래프트는 {production.cfg()["draft_expiry_days"]}일 안에 확정해야 합니다 (지나면 다시 드래프트). 모두 결정한 뒤 다시 실행합니다.""")
 
     def video_general(self) -> None:
         self.curate_stage("video_general")
@@ -735,7 +757,7 @@ title_ko, title_en, description_ko(AI 생성 고지 포함), tags, short_caption
         if self.session and not self.dry_run:
             dp = self.out / "media" / "pd" / f"{stage}.json"
             if not dp.exists():
-                if self.mcp and stage in ("images", "video_general", "video_key", "voice", "sound"):
+                if self.mcp and stage in ("images", "video_draft", "video_general", "video_key", "voice", "sound"):
                     import credits
                     credits.plan(self.out, stage)
                 self.handoff(f"PD 크레딧 검토 — {STAGE_KO[stage]} 직전 (crew-pd)", f"""

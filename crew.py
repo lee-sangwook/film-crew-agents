@@ -137,6 +137,9 @@ PHASES: list[Phase] = [
             ("gaffer", "주요 씬의 조명 콘셉트와 야간·실내 등 조명 난이도, 필요한 조건을 말한다."),
             ("sound", "동시녹음 리스크가 있는 장소, 사운드 디자인 방향을 제안한다."),
             ("composer", "음악 콘셉트를 제안한다: 장르 관례 대비 방향, 테마 선율 아이디어와 주 악기, 음악을 쓸 곳과 비울 곳."),
+            ("techsup", "00_모델점검.md(최신 모델·기능·단가)로 컷 목적별 생성 방식과 모델 배정안을 낸다: 핵심 컷은 드래프트→최종, "
+                        "화면 속 화자의 대사 컷은 소리 포함 생성(립싱크), 동작은 저가 모델, 인서트는 최저가 무음, 정지 컷은 공간 설정·의도한 정점만. "
+                        "바꿀 배정과 이유·5초 단가 차이를 말한다 (문서가 없으면 지금 배정과 확인이 필요한 점만)."),
         ],
         free_turns=5,
         deliverable=(
@@ -386,7 +389,9 @@ class CrewMeeting:
         g = genres.guide_text(self.out_dir)  # 장르 가이드 (작품 폴더의 00_장르가이드.md, 있을 때만)
         c = cine.guide_text(self.out_dir)  # v0.4.5 시네마틱 사전 요약 (00_시네마틱사전.md가 있을 때만 — 6단계부터)
         st = story.guide_text(self.out_dir)  # v0.4.7 스토리 분석 요약 (00_스토리분석.md가 있을 때만 — 1단계부터)
-        return "## 프로젝트 개요\n" + self.brief + ("\n\n" + g if g else "") + ("\n\n" + st if st else "") + ("\n\n" + c if c else "") + "\n\n## 지금까지의 회의록\n" + (
+        import modelcheck
+        mc = modelcheck.guide_text(self.out_dir)  # v0.5.6 모델 점검 요약 (00_모델점검.md가 있을 때만 — 3단계부터)
+        return "## 프로젝트 개요\n" + self.brief + ("\n\n" + g if g else "") + ("\n\n" + st if st else "") + ("\n\n" + c if c else "") + ("\n\n" + mc if mc else "") + "\n\n## 지금까지의 회의록\n" + (
             "\n\n".join(self.transcript) if self.transcript else "(아직 없음)"
         )
 
@@ -515,6 +520,14 @@ class CrewMeeting:
         self.stage = phase.key
         self._log(header, kind="stage", body=f"{phase.title} — {phase.goal}")
 
+        if phase.key == "prepro":  # v0.5.6 모델 점검 체크리스트 (세션 Claude가 MCP 목록·견적 도구로 조회 → import → review)
+            import modelcheck
+            try:
+                modelcheck.brief(self.out_dir)
+                if modelcheck.load_catalog(self.out_dir):
+                    modelcheck.review(self.out_dir)
+            except Exception as e:
+                print(f"모델 점검 건너뜀: {e}")
         if phase.key == "concept":  # v0.4.7 스토리 분석 가이드 (작품 폴더로 복사, 1단계부터 회의 맥락에)
             import story
             try:

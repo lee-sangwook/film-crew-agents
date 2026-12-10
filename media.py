@@ -1195,7 +1195,8 @@ def assemble(out_dir: Path, shotlist: dict, still_only: bool = False, name: str 
     usable = []
     for c in cuts:
         s = c["shot"]
-        c["vid"] = None if (still_only or s.get("skip_video")) else _find_any(media / "video", s["shot_id"])
+        # v0.5.6 reuse_of: 이미 만든 클립의 구간을 다시 쓴다 (in_sec·usable_window로 다른 구간을)
+        c["vid"] = None if (still_only or s.get("skip_video")) else _find_any(media / "video", s.get("reuse_of") or s["shot_id"])
         c["img"] = _find(media / "images", s["shot_id"])
         if not c["vid"] and not c["img"]:
             print(f"  건너뜀 {s['shot_id']}: 영상·콘티 없음")

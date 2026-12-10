@@ -26,7 +26,7 @@ MiniMax 발언이 엉뚱하면 다시 받지 말고 다음 결정의 '수정 지
 |---|---|---|---|---|
 | 1 | 기획 (concept) — 콘셉트·장르·타깃·포맷·로그라인 | pd(기획 의도·타깃·포맷·예산 가정·품질 기준 레퍼런스 3개·리텐션 가설) → writer(로그라인 2~3안) → director(방향·톤) | 4 | `01_기획안_v1.md` (pd): 가제, 장르, 포맷·분량, 타깃, 기획 의도, 로그라인, 콘셉트, 톤앤매너, 인물 개요, 예산 가정, 품질 기준, `## 리텐션 가설` 표, 오프닝 2안, 미결 |
 | 2 | 스토리 (story) | writer(인물·구조) → director(강한/약한 장면) → casting(배우 유형) | 4 | `02_트리트먼트.md` (writer): 로그라인, 인물, 시놉시스, 씬 리스트(번호·장소·시간대·한 줄) |
-| 3 | 프리프로덕션 (prepro) | ad(브레이크다운·리스크) → location → art → dop → gaffer → sound → composer(음악 콘셉트·테마) | 5 | `03_제작검토노트.md` (ad): 부서별 요구사항, 리스크·대응, 대본 수정 요청, 일정 초안 |
+| 3 | 프리프로덕션 (prepro) | ad(브레이크다운·리스크) → location → art → dop → gaffer → sound → composer(음악 콘셉트·테마) → techsup(00_모델점검.md로 컷 목적별 제작 방식·모델 배정안) | 5 | `03_제작검토노트.md` (ad): 부서별 요구사항, 리스크·대응, 대본 수정 요청, 일정 초안 |
 | 4 | 시나리오 (script) | writer(표준 형식 초고, 전 씬) → director(씬별 노트) → ad(제작 가능성) | 3 | `04_시나리오.md` (writer, Claude 담당): 제목, 등장인물표, 전 씬 수정고, 수정 내역 |
 | 5 | 최종 확정 (final) | director(연출 콘셉트) → casting(캐스팅 계획) | 0 | `05_최종기획안.md` (pd) |
 | 6 | 비주얼·사운드 (visual) — 샷 단위로 쪼개고 핵심/일반 등급 | director(바이블·핵심 컷·연기 디렉션) → casting(외형 고정) → art(팔레트 hex·컬러 스크립트·의상·소품·금지 요소·화면 글자) → location(공간 고정·평면도·리버스 앵글) → dop(샷·축·blocking·시작/끝 프레임) → gaffer(씬별 조명 공식·컬러 기준 컷) → sound(목소리·앰비언스·효과음) → composer(테마·큐 시트·히트 포인트·음악 프롬프트) → editor(리듬·핸들·J/L컷·전환) → techsup(모델 배정·위험 컷) → pd(크레딧 배분) → ad(컷 비율·생성 순서) | 3 | `06_비주얼사운드_바이블.md` (director), `06_샷리스트.json` (ad, 형식은 `shotlist.md`) |
@@ -38,6 +38,14 @@ PD는 리텐션 가설 지점마다 ST 코드(SA-02), 작가·감독은 2·4단�
 **1단계 산출물 직후 — 장르 지정**: `python genres.py suggest <폴더>`와 `01_기획안_v1.md`의 장르를 보고 주 장르 하나(+보조 장르·포맷, 예: 숏폼이면 `short_vertical`)를 골라
 `python genres.py set <폴더> <주 장르> --secondary <보조,…>` → `00_장르가이드.md`(부서별 카메라·조명·색·미술·음악·사운드·편집·연기 관례).
 이후 MiniMax 발언·crew-* 서브에이전트·사운드 플랜·편집안·최종 검수가 이 가이드를 함께 읽는다. 장르가 회의에서 바뀌면 다시 `set`. 목록: `python genres.py list`.
+
+**3단계 시작 전 — 모델 점검 (v0.5.6, 크레딧 0)**: 생성 모델은 몇 주 단위로 바뀌므로(새 버전·드래프트 모드·소리 포함 생성·단가) 제작 전에 최신을 확인한다.
+`python modelcheck.py brief <폴더>` → `media/pd/model_check_todo.md`(지금 배정과 서비스별로 부를 도구). 세션 Claude가 서비스마다 목록·견적 도구만 불러
+(higgsfield `models_explore` list/get·`estimate_video_cost`, kling `who_am_i`·도구 설명, runway 도구 설명 — **생성하지 않음**) 항목마다
+`{service, id, type, resolutions, durations, audio, draft, start_frame, end_frame, references, price_5s, notes}`를 JSON으로 적어
+`python modelcheck.py import <폴더> <json>` → `python modelcheck.py review <폴더>` → `00_모델점검.md`(사라진 모델·같은 계열 새 버전·컷 목적별 추천과 5초 단가).
+3단계에서 crew-techsup이 이 문서로 배정안을 내고 PD가 정한다. 바꾸는 것은 **사용자 승인 뒤** `python modelcheck.py apply <폴더> video_hero=higgsfield/<모델> …`(작품 폴더의 credit_policy.json에만).
+조회한 지 14일이 지났으면 제작(② 이미지) 전에 다시 조회한다. 서비스에 연결이 안 되면 '조회 못 함'으로 두고 지금 배정을 쓴다.
 
 **6단계 시작 전 — 모델 노트**: `python modelnotes.py export <폴더>` → `00_모델노트.md`(배정 모델·모델별 요령·약점). 생성 기술감독(crew-techsup)이 읽는다.
 **6단계 시작 전 — 시네마틱 사전**: `python cine.py export <폴더>` → `00_시네마틱사전.md`(Cinematique 3단 파이프라인·Kling 5블록·편집 규칙 EDT·품질 게이트 CHK와

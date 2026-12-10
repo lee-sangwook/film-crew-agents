@@ -4,7 +4,7 @@
 
   python credits.py status   <폴더>                                  # 정책·잔액·이번 작품 사용량·남은 한도
   python credits.py balance  <폴더> higgsfield 4595.84               # MCP balance 결과를 기록
-  python credits.py plan     <폴더> --stage images|video_general|video_key|voice|sound
+  python credits.py plan     <폴더> --stage images|video_draft|video_general|video_key|voice|sound
                                                                      # 생성할 작업 목록 → media/mcp_jobs/<stage>.json
   python credits.py check    <폴더> higgsfield 35 [--stage-total 120] # 이 생성(또는 단계 합계)이 허용되는지 (exit 0 허용 / 2 차단)
   python credits.py record   <폴더> higgsfield <이름> <크레딧> [--balance-after N] [--job-id ID]
@@ -140,6 +140,7 @@ def _fit(durs: list[int], want: int) -> int:
 def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, str] | None = None) -> Path:
     """MCP 작업 목록. only: 이번 웨이브의 이름만(큐레이션 루프), fixes: 이름별 재생성 보완 문구(프롬프트 뒤에 붙음)."""
     import media
+    import production
     from elements import references, shot_uses, variant_for
     pol = policy(out)
     R = pol["mcp_routing"]
@@ -182,7 +183,7 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
                     use.insert(0, f.relative_to(out).as_posix())  # 리버스 컷은 반대 방향 배경을 먼저 참조
             add("storyboard_image", s["shot_id"], f"media/images/{s['shot_id']}.png", media.build_prompt(sl, s, "image"),
                 reference_images=use[:4])
-    elif stage in ("video_general", "video_key"):
+    elif stage in ("video_general", "video_key") and not production.cfg()["enabled"]:
         tier = "general" if stage == "video_general" else "key"
         r = R[stage]
         for s in sl["shots"]:
@@ -192,6 +193,41 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
             prompt = media._motion_prompt(sl, s) if first else media.build_prompt(sl, s, "video")
             add(stage, s["shot_id"], f"media/video/{s['shot_id']}.mp4", prompt,
                 {"duration": _fit(r.get("durations", [5, 10]), s["duration_sec"])}, first)
+    elif stage in ("video_draft", "video_general", "video_key"):
+        # v0.5.6 컷 목적별 제작 방식 (production.py): 핵심 컷은 드래프트 → 승인 → 같은 작업을 최종 해상도로,
+        # 대사 컷은 소리 포함 생성(립싱크), 인서트는 최저가 무음, 정지·재사용·소리 대체 컷은 생성하지 않는다.
+        pc = production.cfg()
+        drafts = production.sync_drafts(out) if stage != "video_general" else {}
+        for s in sl["shots"]:
+            mode, sid = production.classify(s), s["shot_id"]
+            if mode in production.FREE:
+                continue
+            if stage == "video_general" and mode == "hero" or stage != "video_general" and mode != "hero":
+                continue
+            first = f"media/images/{sid}.png" if (out / "media" / "images" / f"{sid}.png").exists() else None
+            prompt = media._motion_prompt(sl, s) if first else media.build_prompt(sl, s, "video")
+            ablock, gen_audio = production.audio_block(sl, s)
+            prompt = f"{prompt} {ablock}"
+            route = production.ROUTE[mode] if production.ROUTE[mode] in R else stage
+            dur = {"duration": _fit(R[route].get("durations", [5, 10]), s["duration_sec"])}
+            audio = {"generate_audio": gen_audio} if R[route]["service"] == "higgsfield" else {}
+            fix = (drafts.get(sid) or {}).get("fix", "")
+            if fix and not fixes.get(sid):
+                fixes[sid] = fix
+            if stage == "video_draft":
+                if "video_hero_draft" in R and production.needs_draft(out, s):
+                    add("video_hero_draft", sid, f"media/video/drafts/{sid}.mp4", prompt, {**dur, **audio}, first)
+                continue
+            if "video_hero_draft" in R and mode in pc["draft_modes"]:
+                job = production.approved_job(out, sid)
+                if job and not fix:
+                    # 승인된 드래프트를 그대로 확정 (duration은 무시되고 드래프트 길이만큼 과금)
+                    add(route, sid, f"media/video/{sid}.mp4", "", {"draft_job_id": job, **audio}, None)
+                    continue
+                if (drafts.get(sid) or {}).get("verdict") != "approve":
+                    continue  # 드래프트 검토 전이거나 다시 드래프트 — 최종을 만들지 않는다
+                # 승인했지만 보완 문구가 있거나 확정 기한(7일)이 지났으면 드래프트를 확정하지 않고 최종 해상도로 새로 만든다
+            add(route, sid, f"media/video/{sid}.mp4", prompt, {**dur, **audio}, first)
     elif stage == "voice":
         import casting  # 음성 오디션으로 확정한 목소리(media/voices.json)가 있으면 함께 넘긴다
         pv = casting.project_voices(out)
@@ -233,7 +269,7 @@ def main() -> None:
         sp = sub.add_parser(c)
         sp.add_argument("out_dir")
         if c in ("plan", "pending"):
-            sp.add_argument("--stage", required=True, choices=["images", "video_general", "video_key", "voice", "sound"])
+            sp.add_argument("--stage", required=True, choices=["images", "video_draft", "video_general", "video_key", "voice", "sound"])
         if c in ("balance", "check", "record"):
             sp.add_argument("service")
         if c == "balance":

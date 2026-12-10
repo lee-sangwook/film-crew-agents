@@ -114,8 +114,13 @@ def waves(out: Path, stage: str) -> list[tuple[str, list[str]]]:
         b = max(1, c["batch_images"])
         return ([("기준 이미지", refs)] if refs else []) + \
                [(f"콘티 {i // b + 1}", boards[i:i + b]) for i in range(0, len(boards), b)]
-    tier = "general" if stage == "video_general" else "key"
-    ids = [s["shot_id"] for s in sl["shots"] if s["tier"] == tier and not s.get("skip_video")]
+    import production  # v0.5.6 컷 목적별 제작 방식: 핵심(hero)은 핵심 컷 단계, 정지·재사용·소리 대체는 만들지 않음
+    if production.cfg()["enabled"]:
+        ids = [s["shot_id"] for s in sl["shots"] if not production.is_free(s)
+               and (production.classify(s) == "hero") == (stage == "video_key")]
+    else:
+        tier = "general" if stage == "video_general" else "key"
+        ids = [s["shot_id"] for s in sl["shots"] if s["tier"] == tier and not s.get("skip_video")]
     pilot = max(1, c[f"pilot_{stage}"])
     b = max(1, c["batch_video"])
     rest = ids[pilot:]

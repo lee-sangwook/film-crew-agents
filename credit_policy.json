@@ -101,6 +101,78 @@
       "tool": "generate_sound_effect",
       "model": "sound-effects",
       "params": {}
+    },
+    "video_hero_draft": {
+      "service": "higgsfield",
+      "tool": "generate_video",
+      "model": "seedance_2_5",
+      "params": {
+        "mode": "omni_reference",
+        "draft": true,
+        "generate_audio": true
+      },
+      "durations": [
+        4,
+        30
+      ],
+      "_note": "v0.5.6 핵심 컷 드래프트 480p (production.py) — 7일 안에 확정"
+    },
+    "video_hero": {
+      "service": "higgsfield",
+      "tool": "generate_video",
+      "model": "seedance_2_5",
+      "params": {
+        "mode": "omni_reference",
+        "resolution": "1080p",
+        "generate_audio": true
+      },
+      "durations": [
+        4,
+        30
+      ],
+      "_note": "드래프트가 승인되면 draft_job_id로 확정(duration 무시, 드래프트 길이 전체 과금)"
+    },
+    "video_dialogue": {
+      "service": "higgsfield",
+      "tool": "generate_video",
+      "model": "seedance_2_0_mini",
+      "params": {
+        "resolution": "720p",
+        "generate_audio": true
+      },
+      "durations": [
+        4,
+        15
+      ],
+      "_note": "화면 속 화자 대사 컷 — 대사·립싱크·동기 효과음을 영상과 함께"
+    },
+    "video_motion": {
+      "service": "higgsfield",
+      "tool": "generate_video",
+      "model": "seedance_2_0_mini",
+      "params": {
+        "resolution": "720p",
+        "generate_audio": true
+      },
+      "durations": [
+        4,
+        15
+      ],
+      "_note": "대사 없는 동작 컷 — 동기 효과음만"
+    },
+    "video_insert": {
+      "service": "higgsfield",
+      "tool": "generate_video",
+      "model": "minimax_hailuo",
+      "params": {
+        "variant": "minimax-2.3-fast",
+        "resolution": "768"
+      },
+      "durations": [
+        6,
+        10
+      ],
+      "_note": "손·소품 인서트 — 무음 최저가"
     }
   },
   "reference_estimates_credits": {
@@ -120,7 +192,10 @@
       "kling3_0_turbo:720p/5s": 7.5,
       "kling3_0:pro:silent/5s": 7.5,
       "seedance_2_5_flash:720p:silent/5s": 25,
-      "seedance_2_5:720p:silent/5s": 35
+      "seedance_2_5:720p:silent/5s": 35,
+      "seedance_2_5:480p:draft/5s": 15,
+      "seedance_2_5:1080p/5s": 80,
+      "seedance_2_0_mini:720p:audio/5s": 5
     },
     "runway": {
       "seedance-2.5:720p/s": 30,
@@ -336,5 +411,15 @@
         ]
       }
     }
+  },
+  "production_prices": {
+    "_note": "5초당 Higgsfield 크레딧, estimate_video_cost 견적(2026-12-10, 9:16). 프리프로덕션 모델 점검(modelcheck.py)에서 갱신",
+    "seedance_2_5_draft_480p": 15,
+    "seedance_2_5_720p": 35,
+    "seedance_2_5_1080p": 80,
+    "seedance_2_5_flash_720p": 25,
+    "seedance_2_5_flash_480p_silent": 10,
+    "seedance_2_0_mini_720p_audio": 5,
+    "hailuo_2_3_fast_768": 4
   }
 }

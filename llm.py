@@ -359,7 +359,10 @@ def _context(out: Path, limit: int = 60000) -> str:
     c = cine.guide_text(out)  # v0.4.5 시네마틱 사전 요약 (6단계부터)
     import story
     st = story.guide_text(out)  # v0.4.7 스토리 분석 요약 (1단계부터)
-    return (g + "\n\n" if g else "") + (st + "\n\n" if st else "") + (c + "\n\n" if c else "") + "## 지금까지의 회의록 (개요 포함)\n" + log
+    import modelcheck
+    mc = modelcheck.guide_text(out)  # v0.5.6 모델 점검 요약 (3단계부터)
+    return (g + "\n\n" if g else "") + (st + "\n\n" if st else "") + (c + "\n\n" if c else "") + (mc + "\n\n" if mc else "") + \
+        "## 지금까지의 회의록 (개요 포함)\n" + log
 
 
 def _append_log(out: Path, phase: str, role: str, kind: str, text: str, model: str) -> None:

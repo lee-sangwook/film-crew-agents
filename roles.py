@@ -687,6 +687,53 @@ for _k, _v in STORY_NOTES.items():
     ROLES[_k]["qc"] += _v["qc"]
 
 
+# v0.5.6 컷 목적별 제작 방식(production.py)과 실제 제작에서 검증된 연출 규칙.
+# 두 작품을 비교해 보니 연출이 자연스러운 쪽은 대사 컷을 소리 포함 영상으로 만들고 컷을 대사 길이에 맞췄고,
+# 부자연스러운 쪽은 무음 영상+후반 더빙, 정지 리액션 컷 다수, 한 클립 재사용, 과장은 편집(줌·효과음)으로 처리했다.
+PRODUCTION_NOTES: dict[str, dict[str, list[str]]] = {
+    "techsup": {
+        "final_video": [
+            "프리프로덕션(3단계)에서 00_모델점검.md(서비스별 최신 모델·기능·단가)로 컷 목적별 배정안을 낸다. 모델 이름·기능을 기억으로 말하지 않고, 바꾸는 것은 사용자 승인 뒤 `modelcheck.py apply`(작품에만).",
+            "컷마다 production 방식을 정한다: hero(드래프트 480p → 검토 → 최종 해상도), dialogue(화면 속 화자 — 소리 포함 생성으로 립싱크), motion(저가, 동기 효과음), insert(최저가 무음), still·reuse·offscreen(크레딧 0). 28_제작방식.md의 경고를 0으로.",
+            "영상 프롬프트 공식: 'Real-time natural speed, no slow motion' → 순서 있는 동작 2~3개(동작 동사, 시작·끝 프레임이 달라지게) → 따옴표 대사(화자·목소리·말투) → 'Audio: only the spoken lines and synchronized on-screen sounds. No music, no background score, no other voices' → 'Keep the exact start frame composition'.",
+        ],
+        "qc": ["화면에 입이 보이는 대사가 무음 생성+후반 더빙이거나 정지 컷이 아닌가 (28_제작방식.md 립싱크·후반 더빙 경고)"],
+    },
+    "dop": {
+        "final_video": [
+            "대화 클로즈업은 'face fills the upper half of the frame'에 상대의 어깨 너머(OTS) 전경을 둔다. 콘티 위아래에 빈 띠가 남지 않게 한다.",
+            "푸시인은 한 화에 한 번, 정점의 얼굴 클로즈업에만. 나머지는 고정·느린 무빙으로 아껴 둔다.",
+            "소품은 컷 시작부터 이미 손에 들려 있게(start_frame) — 집어 드는 동작을 생성시키지 않는다.",
+        ],
+        "qc": ["대화 장면에 리액션·리버스 커버리지가 있고, 정지 리액션 컷으로 때우지 않았는가"],
+    },
+    "director": {
+        "final_video": [
+            "연기는 과장하지 않고 동작 동사로 디렉션한다(돌아선다·내려놓는다·숨을 삼킨다). 과장을 편집(줌·효과음)으로 만드는 방식은 의도한 개그 컷에만.",
+            "핵심 컷 드래프트(29_드래프트검토.md)를 편집감독과 보고 approve / redraft를 정한다 — 연기·립싱크·동작이 실제로 일어났는가를 본다.",
+        ],
+        "qc": ["인물이 말하는 컷에서 입 모양·호흡이 대사와 맞는가"],
+    },
+    "editor": {
+        "final_video": [
+            "컷 길이는 대사 길이에 맞춘다(대사 + 앞뒤 여유). 정점 대사 뒤에는 0.5초 숨을 남긴다.",
+            "정지 컷은 공간 설정·의도한 정점 홀드에만, 화마다 production.max_still_ratio 이하. 한 클립을 여러 편집 컷으로 쪼개 재사용(reuse_of)하는 것은 한 번까지.",
+            "소리와 그림을 두 번에 나눠 렌더하고(그림 먼저 잠금 → 소리), 룸톤은 한 줄로 이어 깐다. 음악은 대사 밑으로.",
+        ],
+        "qc": ["같은 동작이 재사용으로 반복돼 보이지 않는가", "정지 컷이 이어져 움직임이 끊겨 보이지 않는가"],
+    },
+    "pd": {
+        "final_video": [
+            "절감은 컷 목적별 제작 방식(28_제작방식.md)으로 먼저 찾는다: 핵심 컷만 드래프트→최종, 대사·동작은 저가 소리 포함, 인서트는 최저가 무음. 말하는 얼굴이 보이는 컷을 정지 화면으로 바꾸는 절감은 하지 않는다.",
+        ],
+        "qc": [],
+    },
+}
+for _k, _v in PRODUCTION_NOTES.items():
+    ROLES[_k]["final_video"] += _v["final_video"]
+    ROLES[_k]["qc"] += _v["qc"]
+
+
 def roster_text() -> str:
     """시스템 프롬프트에 들어가는 전체 역할표 (짧은 설명)."""
     return "\n".join(f"- [{k}] {v['name']}: {v['desc']}" for k, v in ROLES.items())

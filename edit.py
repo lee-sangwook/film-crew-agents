@@ -296,7 +296,7 @@ def timeline_cuts(out: Path, sl: dict, still_only: bool = False) -> tuple[list[d
                  "transition_sec": 0.0, "audio_offset_sec": 0.0, "drop": False, "reason": ""}
             L = None
         else:
-            L = clip_seconds(out, s["shot_id"]) if not s.get("skip_video") else None
+            L = clip_seconds(out, s.get("reuse_of") or s["shot_id"]) if not s.get("skip_video") else None
             c = _sanitize(by_id.get(s["shot_id"]) or auto_cut(out, s, still=bool(s.get("skip_video"))), L)
         if c["drop"]:
             continue

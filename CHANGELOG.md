@@ -1,5 +1,17 @@
 # 변경 기록
 
+## v0.5.6-beta (2026-12-10) — 컷 목적별 제작 방식·드래프트 → 최종·프리프로덕션 모델 점검
+두 작품의 워크플로를 비교해 연출이 부자연스러워진 원인을 고침: 무음 영상 + 후반 더빙(입 모양·호흡 불일치), 화마다 정지 리액션 컷 12~16개,
+한 클립을 여러 편집 컷으로 재사용, 시나리오의 `## 1-1` 씬 머리를 씬 루프가 못 읽어 씬별 커버리지·블로킹 검토를 건너뜀.
+- `production.py`: 컷마다 `production` 방식(hero·dialogue·motion·insert·still·reuse·offscreen, 없으면 자동 분류)과 견적·자연스러움 경고 → `28_제작방식.md`
+- 핵심 컷 드래프트: 새 단계 `video_draft`(Seedance 2.5 draft 480p) → `29_드래프트검토.md`에서 감독·편집감독 approve/redraft → `video_key`가 `draft_job_id`로 1080p 확정
+- 대사 컷은 소리 포함 생성(Seedance 2.0 Mini 720p, `generate_audio`), 인서트는 최저가 무음 — 새 라우트 `video_hero_draft`·`video_hero`·`video_dialogue`·`video_motion`·`video_insert`, `production_prices`(Higgsfield 견적 2026-12-10)
+- 영상 프롬프트에 실제 제작에서 검증된 문구 자동 추가(실시간 속도·시작 프레임 유지·순서 있는 따옴표 대사·'대사와 동기 효과음만, 음악 없음')
+- `modelcheck.py`: 3단계 전 서비스별 최신 모델·기능·단가 조회(목록·견적 도구만, 크레딧 0) → `00_모델점검.md`, 생성 기술감독이 3단계에서 배정안, 사용자 승인 뒤 `apply`(작품에만)
+- `scene_loop.parse_scenes`: `## 1-1`(화-씬)·`## 씬 3` 머리도 읽음 — 컷에 `episode`·`scene_label`. 필드 권한 `production`(생성 기술감독·PD)·`reuse_of`(편집감독)
+- 역할 노트(생성 기술·카메라·감독·편집·PD): 클로즈업 'face fills the upper half' + OTS, 푸시인 한 화 한 번, 소품은 처음부터 손에, 동작 동사 연기, 컷 = 대사 길이, 정지 컷 상한. PD 절감안은 말하는 얼굴을 정지로 바꾸지 않음
+- `media_config.json` `production`(enabled·draft_modes·draft_expiry_days·max_still_ratio·native_audio·hero_final_resolution·retake_factor) — `tests/test_production.py`
+
 ## v0.5.5-beta (2026-12-07) — 성능 지표 4종 (에이전트 설계 PR 5)
 - `metrics.py`: 렌더 전 차단률·유효 컷당 재생성·씬 확정당 호출(토큰·지연)·사람 개입 사유(basic_break vs taste)를 작품 기록에서 계산 → `media/metrics.json` 스냅샷(6단계 잠금·파이프라인 끝 자동), `17_설계지표.md`
 - `metrics.py compare --scenes N`: 같은 샘플 씬으로 예전 6단계와 지금을 비교 (1씬 입력 −78%·호출 −25%, 3씬 −68%·+40%, 10씬 −45%·+180%, 모의 추정)

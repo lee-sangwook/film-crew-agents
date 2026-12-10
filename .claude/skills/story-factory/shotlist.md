@@ -18,7 +18,8 @@
 `camera`(영어), `lighting`(영어), `continuity`, `blocking`(영어), `performance`(영어), `start_frame`(영어), `end_frame`(영어),
 `chain_from_previous`, `techniques`(기법 코드 2~5개, `00_시네마틱사전.md`), `shot_role`(`establishing`|`main`|`reaction`|`insert`|`cutaway`), `onscreen_text`(화면 속 글자 원문 또는 빈 문자열),
 `image_prompt`(영어), `video_prompt`(영어),
-`dialogue[]`(`character`, `line`, `delivery`), `sfx`, `music_cue`
+`dialogue[]`(`character`, `line`, `delivery`, 화면 밖이면 `offscreen: true`), `sfx`, `music_cue`,
+`production`(v0.5.6 컷 목적별 제작 방식 `hero`|`dialogue`|`motion`|`insert`|`still`|`reuse`|`offscreen`, 없으면 자동 분류 — `production.md`), `reuse_of`(기존 클립 구간을 다시 쓸 때 원본 shot_id)
 
 `blocking` = 인물의 화면 좌우 위치, 얼굴·시선 방향, 이동 방향, 카메라가 축의 어느 쪽인지. 예: `MINA screen-left facing right, walks left-to-right; camera on south side of the axis`.
 축을 일부러 넘으면 `crosses the axis on purpose: <이유>`. 시퀀스 검수와 최종 컷 검수가 이 의도와 화면을 비교한다.
@@ -31,7 +32,10 @@
 ## 쓰기 권한 (씬 루프, `scene_loop.py`의 OWNERS)
 작가 `dialogue`(비트로) · 감독 `performance`·`emotion`·`techniques`·`style_prompt` · 카메라 감독 컷 만들기·`camera`·`blocking`·`start_frame`·`end_frame`·`continuity`·프롬프트·`look_bible` ·
 편집감독 `duration_sec`·`chain_from_previous` · 조명 `lighting` · 음악 `music_cue` · 음향 `sfx`·인물 `voice` · 미술 소품·`palette`·`color_script`·`onscreen_text`·`negative_prompt` ·
-캐스팅 인물 · 로케이션 장소 · PD `tier` · 생성 기술감독 프롬프트 점검·`split`·`usable_window` · 음향 `audio_replace` · 조연출 순서·`skip_video`. 다른 역할 소유 필드를 바꾸면 거부된다.
+캐스팅 인물 · 로케이션 장소 · PD `tier` · 생성 기술감독 프롬프트 점검·`split`·`usable_window` · 음향 `audio_replace` · 조연출 순서·`skip_video` ·
+생성 기술감독·PD `production` · 편집감독 `reuse_of`. 다른 역할 소유 필드를 바꾸면 거부된다.
+**씬 머리 (v0.5.6)**: `04_시나리오.md`의 `S#3.`뿐 아니라 시리즈 형식 `## 1-1 장소`(화-씬)·`## 씬 3`도 씬으로 읽는다. 화-씬 형식은 씬 번호를 1부터 다시 매기고
+컷에 `episode`·`scene_label`(원래 표기)을 남긴다. 머리를 못 읽어 씬 루프를 건너뛰고 화마다 샷 리스트를 따로 쓰지 않는다.
 **컷 끝 상태(ShotState, PR 3)**: `exit_screen_dir`·`exit_gaze`(카메라 감독), `key_light_side`(조명감독 — 같은 조명 셋업 안에서 고정, 안 불린 씬은 앞 씬 값),
 `prop_state`(미술 — 기본값은 작가 scene_facts). 다음 씬에는 앞 컷의 이 값만 넘긴다.
 **우선순위 락**: 인물 고정 요소(머리색·나이대, 정의된 attributes 재정의)와 시퀀스 연속성(같은 셋업의 키 라이트 방향, 앞 컷과 좌우 위치·이동 방향)을
@@ -48,7 +52,10 @@ wide_exposition·reverse_per_line·follow_pan·handheld·slow_motion·insert_sho
 - 인물·장소·소품은 엘리먼트로 한 번만 정의하고 컷에서는 이름으로 참조(변형은 씬 번호로 자동 선택).
 - 컷 길이는 대사·동작보다 1~2초 길게(편집 핸들). 핵심 컷(`key`)은 첫 3초·감정 정점·마지막 컷 위주로 아껴 지정.
 - `sfx`의 시점은 생성 클립 시작 기준. 편집 뒤 스파팅이 화면 움직임에 맞춘다.
-- 커버리지: 대사 씬마다 `reaction`·`insert` 컷을 하나 이상 (정지 화면으로 충분하면 `skip_video`). 편집감독이 길이 조절·대사 사이를 덮는 데 쓴다.
+- 커버리지: 대사 씬마다 `reaction`·`insert` 컷을 하나 이상. 편집감독이 길이 조절·대사 사이를 덮는 데 쓴다. 리액션은 짧은 `motion` 컷(저가)으로 — 정지(`skip_video`)는 공간 설정·의도한 정점 홀드만, 화마다 `production.max_still_ratio`(기본 15%) 이하.
+- (v0.5.6, 실제 제작에서 검증) 말하는 얼굴이 보이는 컷은 소리 포함 생성(`dialogue`) — 무음 생성 + 후반 더빙, 부채·뒷모습으로 입을 가리는 처리는 의도한 개그 컷에만.
+  컷 길이 = 대사 길이 + 앞뒤 여유, 정점 대사 뒤 0.5초 숨. 대화 클로즈업은 `face fills the upper half of the frame` + 상대 어깨 너머(OTS) 전경.
+  푸시인은 한 화에 한 번(정점 얼굴). 소품은 start_frame부터 손에. 연기는 과장 대신 동작 동사로(시작·끝 프레임이 달라야 영상이 움직인다).
 - 화면 속 글자(간판·문자 메시지·편지)는 `onscreen_text`에만. 프롬프트에는 글자를 넣지 않는다(빈 간판) — 마스터링에서 화면 위쪽에 합성.
 - 마주 보는 대화가 있는 장소는 `reverse_angle: true`, 리버스 컷의 `camera`에 `reverse` — 반대 방향 기준 이미지를 참조로 쓴다.
 - 장르 가이드가 있으면 `style_prompt`에 장르 색 어휘, `negative_prompt`에 장르 네거티브 (회의 결정이 우선).

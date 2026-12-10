@@ -79,9 +79,11 @@ DOCS = {
     "23_컬러스크립트.md": ("23", "assemble", False), "24_모델노트후보.md": ("24", "report", False),
     "25_시네마틱점검.md": ("25", "voice", False), "26_품질게이트.md": ("26", "assemble", False),
     "27_스토리점검.md": ("27", "voice", False),
+    "00_모델점검.md": ("00-models", "prepro", False), "28_제작방식.md": ("28", "voice", False),
+    "29_드래프트검토.md": ("29", "video", False),
 }
 PIPE_TO_STAGE = {"meeting": "visual", "rights_check": "rights_check", "images": "images", "qc": "qc",
-                 "voice": "voice", "animatic": "voice", "animatic_review": "voice", "video_general": "video", "video_qc": "video",
+                 "voice": "voice", "animatic": "voice", "animatic_review": "voice", "video_draft": "video", "video_general": "video", "video_qc": "video",
                  "video_key": "video", "key_takes": "video", "sound": "sound", "assemble": "assemble", "master": "master",
                  "edit_plan": "assemble", "grade": "assemble", "spotting": "sound",
                  "final_review": "final_review", "tech_qc": "tech_qc", "compliance": "compliance",

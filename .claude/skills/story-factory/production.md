@@ -20,6 +20,21 @@
 
 결과는 도구가 준 URL로 `curl -L -o <target> "<url>"`(서명 URL은 그대로). 클라우드에서 다운로드 호스트가 막히면 호스트 이름을 알리고 허용 목록 추가를 제안한다.
 
+## 컷 목적별 제작 방식과 드래프트 (v0.5.6, `production.py`)
+컷마다 목적에 맞는 방식으로 만든다 (샷의 `production`, 없으면 자동 분류). 견적·경고: `python production.py report <폴더>` → `28_제작방식.md` (애니매틱·드래프트 단계에서 자동).
+| 방식 | 언제 | 만드는 법 (`mcp_routing`) |
+|---|---|---|
+| hero | 핵심 컷(tier key) | `video_hero_draft` Seedance 2.5 draft 480p → 감독·편집 검토 → 승인되면 같은 작업을 `draft_job_id`로 `video_hero` 1080p 확정 (7일 안, 길이 전체 과금) |
+| dialogue | 화면에 말하는 얼굴이 보임 | `video_dialogue` Seedance 2.0 Mini 720p **소리 포함**(대사·립싱크·동기 효과음) — 후반 더빙하지 않음 |
+| motion | 대사 없는 인물 동작 | `video_motion` 저가, 동기 효과음만 |
+| insert | 손·소품·화면, 인물 없음 | `video_insert` 최저가 무음 |
+| still · reuse · offscreen | 공간 설정·의도한 홀드 / 기존 클립 구간(`reuse_of`) / 소리로 대체(`audio_replace`) | 생성 안 함 (정지는 화마다 `max_still_ratio` 이하, 재사용은 한 번까지) |
+
+영상 프롬프트에는 검증된 문구가 자동으로 붙는다: `Real-time natural speed, no slow motion` · `Keep the exact start frame composition` ·
+순서 있는 따옴표 대사(화자·목소리·말투) · `Audio: only the spoken lines and synchronized on-screen sounds. No music, no background score, no other voices`. 작업의 `generate_audio`를 그대로 넘긴다.
+드래프트 결정: `python production.py decide <폴더> <컷> approve|redraft [--fix "<영어 보완 문구>"]` (approve + fix = 드래프트를 확정하지 않고 보완해 최종 해상도로 새로 생성).
+`media_config.json`의 `production.enabled: false`면 예전처럼 일반·핵심 두 경로만.
+
 ## 큐레이션 루프 (이미지·영상 — 파이프라인이 돌림)
 묶음마다 생성 → ① 기술 검사(자동) → ② 1차 QC(MiniMax) → ③ 재생성 결정(Claude) → ④ 재생성/통과. 기준 이미지가 통과해야 콘티, 영상 파일럿이 통과해야 나머지.
 씬이 다 모이면 시퀀스 검수(화면 방향·컷 연결·씬 구성·연속성)를 콘티와 영상에서 한 번씩. 컷당 최대 3회, 넘으면 에스컬레이션.
@@ -29,7 +44,8 @@
 ## handoff별 할 일
 | 멈춘 곳 | 할 일 |
 |---|---|
-| PD 크레딧 검토 (이미지·일반 컷·핵심 컷·사운드 직전) | 잔액·견적 → `python budget.py metrics <폴더> --stage <단계>`를 crew-pd에게 → `budget.py` PD_SCHEMA JSON(첫 3초·감정 정점·마지막 컷은 품질 유지, 설정·전환 컷은 절감) → 사용자 확인 → `media/pd/<단계>.json` |
+| 드래프트 검토 (v0.5.6, 핵심 컷) | `29_드래프트검토.md`의 컷마다 드래프트와 `media/frames/<컷>_draft_a|b|c.jpg`를 crew-director·crew-editor에게 보이고(연기·립싱크·동작이 실제로 일어났는가·소리) `production.py decide` → 다시 실행. 드래프트 생성은 `video_draft` MCP 작업(작업의 `params.draft: true`), 확정은 `video_key` 작업의 `params.draft_job_id` |
+| PD 크레딧 검토 (이미지·드래프트·일반 컷·핵심 컷·사운드 직전) | 잔액·견적 → `python budget.py metrics <폴더> --stage <단계>`를 crew-pd에게 → `budget.py` PD_SCHEMA JSON(첫 3초·감정 정점·마지막 컷은 품질 유지, 설정·전환 컷은 절감) → 사용자 확인 → `media/pd/<단계>.json` |
 | MCP 생성 (묶음) | `python credits.py pending <폴더> --stage <단계>`의 작업마다 `service` 도구로 생성 → `target`에 저장. `start_image`·`reference_images`는 업로드해 참조로, `prompt`에 보완 문구가 이미 붙어 있음 |
 | 1차 QC (MiniMax 불가 시) | handoff에 적힌 파일을 Read로 보고 `media/review.json`(이미지)·`media/review_video.json`(영상)에 `{name, verdict, issues, prompt_fix, emotion_score, by: "claude"}` |
 | 애니매틱 리뷰 (영상 직전) | crew-director(필요하면 crew-editor 의견 먼저)에게 `media/qc/animatic_timing.md`·샷 리스트·콘티를 읽혀 `edit.py` ANIMATIC_SCHEMA JSON → `media/qc/animatic_review.json`(`_by: "claude"`). 다시 실행하면 샷 리스트에 반영(원본 백업 `media/edit/`)·애니매틱 재생성. `ready: false`면 멈춤 |

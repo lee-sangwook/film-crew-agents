@@ -72,6 +72,20 @@ Cinematique 3단 프로덕션 파이프라인: **S1 키프레임 고정**(구도
 | `python story.py import <파일> [--title 제목]` | 따로 정리한 스토리 분석 자료(.md .txt .csv .xlsx .json — 여러 작품 공통 내용만)를 라이브러리에 붙임 → 이후 작품의 `00_스토리분석.md`와 회의 맥락에 들어감 |
 | `python story.py remove <제목>` | 붙인 자료 빼기 |
 
+### 🎥 컷 목적별 제작 방식·드래프트·모델 점검 (v0.5.6, `production.py`, `modelcheck.py`)
+핵심 컷은 Seedance 2.5 **드래프트(480p)**로 먼저 보고 감독·편집감독이 승인한 것만 같은 작업을 1080p로 확정합니다. 나머지는 목적별로 —
+화면에 말하는 얼굴이 보이는 컷은 **소리 포함 생성**(대사·립싱크·동기 효과음, 후반 더빙 안 함), 대사 없는 동작은 저가 모델, 인서트는 최저가 무음,
+공간 설정·의도한 홀드·재사용·소리 대체 컷은 생성하지 않습니다(정지 컷은 화마다 15% 이하). 프리프로덕션(3단계)에서는 서비스별 최신 모델·기능·단가를 조회해 배정을 다시 맞춥니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `python production.py report <폴더>` | 컷별 방식·견적(모두 최종 해상도로 만들 때와 비교)·자연스러움 경고(립싱크·후반 더빙·정지 비율·재사용 반복) → `28_제작방식.md` |
+| `python production.py drafts <폴더>` | 드래프트 현황·만료일·프레임 → `29_드래프트검토.md` |
+| `python production.py decide <폴더> <컷> approve\|redraft [--fix "..."]` | 드래프트 승인(→ 최종 확정) / 다시 |
+| `python modelcheck.py brief <폴더>` | 모델 조회 체크리스트 (3단계 시작 때 자동) |
+| `python modelcheck.py import <폴더> <json>` → `review <폴더>` | 조회 결과 → `00_모델점검.md`(사라진 모델·새 버전·컷 목적별 추천·5초 단가) |
+| `python modelcheck.py apply <폴더> video_hero=higgsfield/<모델> …` | 사용자 승인 뒤 작품의 `credit_policy.json`에만 반영 |
+
 콘티 프롬프트에서는 동작 어휘를 빼고 룩 바이블을 붙이며, 첫 프레임이 있는 영상 프롬프트에는 움직임만 남깁니다(`media_config.json` `cine`).
 LUT `.cube` 파일을 `library/luts/LUT-03.cube`처럼 두면 룩 바이블의 LUT가 마스터링에 쓰입니다.
 

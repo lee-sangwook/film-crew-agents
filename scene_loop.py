@@ -54,6 +54,9 @@ SHOT_OWNERS: dict[str, set[str]] = {
     "onscreen_text": {"art"},
     "tier": {"pd"},
     "skip_video": {"ad"}, "order": {"ad"},
+    # v0.5.6 컷 목적별 제작 방식 (production.py): hero|dialogue|motion|insert|still|reuse|offscreen
+    "production": {"techsup", "pd"},
+    "reuse_of": {"editor"},        # 이미 만든 클립의 구간을 다시 쓸 때 원본 shot_id (한 번까지)
     # PR 4 생성 전 거부권 (잠금 직전)
     "split": {"techsup"},          # 복합 동작 컷 나누기: [{summary, video_prompt, duration_sec}, ...] 2~3개
     "usable_window": {"techsup"},  # 생성 클립에서 쓸 구간 [시작초, 끝초] → edit.py in_sec 기본값
@@ -153,17 +156,36 @@ def enabled() -> bool:
 
 
 # ---------------------------------------------------------------- 씬 읽기
+SCENE_HEADS = (
+    # 'S#3.' / '## S#3 거실' (기본 형식)
+    re.compile(r"^\s*(?:#+\s*)?S#\s*(\d+)\.?\s*(.*)$", re.M),
+    # v0.5.6 시리즈 형식 '## 1-1 장소' / '### 3-2.' / '## EP1-S2' (화-씬). 이 형식을 못 읽어 씬 루프를 건너뛴 일이 있었다
+    re.compile(r"^\s*#{1,4}\s*(?:EP\.?\s*)?(\d+)\s*[-–]\s*(?:S#?\s*)?(\d+)\b\.?\s*(.*)$", re.M | re.I),
+    # '## 씬 3' / '## Scene 3' / '## 장면 3'
+    re.compile(r"^\s*#{1,4}\s*(?:씬|장면|scene)\s*(\d+)\b\.?\s*(.*)$", re.M | re.I),
+)
+
+
 def parse_scenes(out: Path) -> list[dict]:
-    """04_시나리오.md의 'S#번호.' 머리로 씬을 나눈다. 없으면 시나리오 전체를 한 씬으로."""
+    """04_시나리오.md의 씬 머리로 씬을 나눈다 ('S#번호.', '## 화-씬', '## 씬 n'). 없으면 시나리오 전체를 한 씬으로.
+    화-씬 형식은 씬 번호를 1부터 차례로 다시 매기고 원래 표기는 label, 화 번호는 episode에 남긴다 (scene은 정수여야 한다)."""
     src = out / "04_시나리오.md"
     text = src.read_text(encoding="utf-8") if src.exists() else ""
-    marks = list(re.finditer(r"^\s*(?:#+\s*)?S#\s*(\d+)\.?\s*(.*)$", text, re.M))
-    if not marks:
+    for k, rx in enumerate(SCENE_HEADS):
+        marks = list(rx.finditer(text))
+        if marks:
+            break
+    else:
         return [{"scene": 1, "header": "S#1", "text": text[:12000]}]
     scenes = []
     for i, m in enumerate(marks):
         end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
-        scenes.append({"scene": int(m.group(1)), "header": m.group(0).strip(), "text": text[m.start():end].strip()[:12000]})
+        body = text[m.start():end].strip()[:12000]
+        if k == 1:
+            scenes.append({"scene": i + 1, "label": f"{int(m.group(1))}-{int(m.group(2))}", "episode": int(m.group(1)),
+                           "header": m.group(0).strip(), "text": body})
+        else:
+            scenes.append({"scene": int(m.group(1)), "header": m.group(0).strip(), "text": body})
     return scenes
 
 
@@ -611,10 +633,15 @@ def lock(out: Path, st: dict) -> dict:
     cnt = apply_gates(sl, log)
     ids = {s["shot_id"]: s for s in sl["shots"]}
     g.update(cnt, log=log, fixed=sum(1 for sid in flagged if sid in ids and not ids[sid].get("gate_block")))
+    meta = {sc["scene"]: sc for sc in st["scenes"]}
     for i, s in enumerate(sl["shots"]):
         for k, v in SHOT_DEFAULTS.items():
             s.setdefault(k, v)
         s.setdefault("order", i)
+        sc = meta.get(s.get("scene"), {})
+        if sc.get("episode") is not None:  # 화-씬 시나리오: 원래 표기와 화 번호 (production.py가 화별 정지 컷 비율을 본다)
+            s.setdefault("episode", sc["episode"])
+            s.setdefault("scene_label", sc["label"])
     sl["shots"].sort(key=lambda s: (s["order"], s["scene"]))
     for s in sl["shots"]:
         s.pop("order", None)
