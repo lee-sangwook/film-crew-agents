@@ -40,6 +40,12 @@ from elements import (SPEC, check_attributes, describe, element_book, elements_o
 
 
 # ---------------------------------------------------------------- 프롬프트 조립
+
+def is_b_shot(shot) -> bool:
+    """v0.5.17 A·B 혼합 연출: gen == "B" 인 컷은 b_clip(여러 컷을 묶은 한 클립)으로 따로 생성한다."""
+    return str(shot.get("gen", "")).upper() == "B"
+
+
 def cut_version(version: str | None = None) -> str:
     """편집판: "15"(15세 편집본, 기본) 또는 "19"(19금 마스터). 인자가 없으면 환경변수 SF_CUT."""
     v = str(version or os.environ.get("SF_CUT") or "15")
@@ -227,7 +233,7 @@ def estimate(shotlist: dict, retakes: int | None = None) -> dict:
     for tier in ("general", "key"):
         pname = ROUTING[f"video_{tier}"]
         p = PROVIDERS[pname]
-        tier_shots = [s for s in shots if s["tier"] == tier and not s.get("skip_video")]
+        tier_shots = [s for s in shots if s["tier"] == tier and not s.get("skip_video") and not is_b_shot(s)]
         secs = sum(_clip_seconds(p, s["duration_sec"]) for s in tier_shots)
         rows.append((f"영상 ({'핵심' if tier == 'key' else '일반'} 컷 {len(tier_shots)}개 × 재생성 {retakes}회)",
                      pname, secs * retakes, secs * retakes * p["usd_per_second"]))
@@ -419,11 +425,22 @@ def gen_sfx(pname: str, text: str, seconds: float) -> bytes:
     return r.content
 
 
-def gen_voice(pname: str, text: str, voice_id: str) -> bytes:
+def spoken_line(d: dict) -> tuple[str, str | None]:
+    """v0.5.18 실제로 말할 문장과 언어. line은 자막(한국어), dub은 원어 대사(예: 프랑스어).
+    lang이 없으면 delivery 첫 단어(French·Korean·English)로 짐작한다."""
+    text = (d.get("dub") or d["line"]).replace(" / ", " ").replace("/", " ").strip()
+    lang = d.get("lang")
+    if not lang:
+        first = (d.get("delivery") or "").split(",")[0].strip()
+        lang = first if first in ("French", "Korean", "English") else None
+    return text, lang
+
+
+def gen_voice(pname: str, text: str, voice_id: str, lang: str | None = None) -> bytes:
     p = PROVIDERS[pname]
     h = {"Authorization": f"Bearer {_key(p)}", "Content-Type": "application/json"}
     r = requests.post(f"{p['base_url']}/t2a_v2", headers=h, timeout=120, json={
-        "model": p["model"], "text": text, "stream": False, "language_boost": p["language_boost"],
+        "model": p["model"], "text": text, "stream": False, "language_boost": lang or p["language_boost"],
         "voice_setting": {"voice_id": voice_id, "speed": 1, "vol": 1, "pitch": 0},
         "audio_setting": {"sample_rate": 32000, "bitrate": 128000, "format": "mp3", "channel": 1}})
     r.raise_for_status()
@@ -516,6 +533,8 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
         for s in shots:
             if s.get("skip_video"):  # PD가 콘티 정지 화면으로 처리하기로 한 컷
                 continue
+            if is_b_shot(s):  # v0.5.17 B 방식(연기·대사 묶음 클립)은 여기서 만들지 않는다 — b_clip 단위로 따로 생성
+                continue
             pname = video_provider_for(s)
             p = PROVIDERS[pname]
             secs = _clip_seconds(p, s["duration_sec"])
@@ -542,8 +561,9 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
         p = PROVIDERS[ROUTING["voice"]]
         for s in shots:
             for i, d in enumerate(s["dialogue"], 1):
-                jobs.append((f"{s['shot_id']}_{i:02d}_{d['character']}", ROUTING["voice"], d["line"], d["character"]))
-                cost += len(d["line"]) / 1_000_000 * p["usd_per_million_chars"]
+                text, lang = spoken_line(d)
+                jobs.append((f"{s['shot_id']}_{i:02d}_{d['character']}", ROUTING["voice"], text, (d["character"], lang)))
+                cost += len(text) / 1_000_000 * p["usd_per_million_chars"]
 
     def job_cost(j) -> float:
         name, pname, prompt, extra = j
@@ -610,8 +630,9 @@ def generate(out_dir: Path, shotlist: dict, what: str, tier: str | None, limit: 
                     path.write_bytes(gen_sfx(pname, prompt, extra))
                 else:
                     import casting  # 작품의 media/voices.json > (호환) 공통 설정 > 기본 목소리
-                    vid = casting.voice_for(out_dir, extra, pname)
-                    path.write_bytes(gen_voice(pname, prompt, vid))
+                    who, lang = extra if isinstance(extra, tuple) else (extra, None)
+                    vid = casting.voice_for(out_dir, who, pname)
+                    path.write_bytes(gen_voice(pname, prompt, vid, lang))
                 return job, path, None
             except requests.HTTPError as e:
                 last = e

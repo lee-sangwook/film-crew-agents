@@ -2403,7 +2403,7 @@
       "video_prompt": "He breaks the surface and draws one deep breath, water streaming down his face; single action only; spray is added in post.",
       "dialogue": [],
       "sfx": "storm roar, one gasp — hard cut to silence",
-      "music_cue": "M1-a cold open (none — storm only)",
+      "music_cue": "",
       "skip_video": false,
       "coverage": "intimate"
     },
@@ -2467,7 +2467,7 @@
       "video_prompt": "She lifts her head toward the reeds, needle still raised; strollers drift past out of focus.",
       "dialogue": [],
       "sfx": "needle through leather, birds, distant strollers",
-      "music_cue": "M1-b pizzicato enters",
+      "music_cue": "M1-a",
       "skip_video": false,
       "coverage": "observe"
     },
@@ -2638,7 +2638,9 @@
         {
           "character": "나들이 귀부인",
           "line": "센강이 / 선물을 줬네.",
-          "delivery": "French, gold subtitle, walking, to her companion, back to camera"
+          "delivery": "French, gold subtitle, walking, to her companion, back to camera",
+          "dub": "La Seine nous a fait un cadeau.",
+          "lang": "French"
         }
       ],
       "sfx": "fans snapping open, murmurs",
@@ -2683,7 +2685,7 @@
         }
       ],
       "sfx": "river shimmer, breath",
-      "music_cue": "M1-b melody holds",
+      "music_cue": "",
       "skip_video": false,
       "coverage": "intimate"
     },
@@ -2719,7 +2721,9 @@
         {
           "character": "루이즈",
           "line": "아씨? / 앉고 싶어요?",
-          "delivery": "French, gold subtitle; dub « Assis ? Vous voulez vous asseoir ? », Assis clear, dub 2 frames before subtitle"
+          "delivery": "French, gold subtitle; dub « Assis ? Vous voulez vous asseoir ? », Assis clear, dub 2 frames before subtitle",
+          "dub": "Assis ? Vous voulez vous asseoir ?",
+          "lang": "French"
         }
       ],
       "sfx": "grunt, grass",
@@ -2867,7 +2871,9 @@
         {
           "character": "루이즈",
           "line": "이 솔기… / 누가 지었어요?",
-          "delivery": "French, gold subtitle, head down, absorbed"
+          "delivery": "French, gold subtitle, head down, absorbed",
+          "dub": "Cette couture… Qui l'a faite ?",
+          "lang": "French"
         }
       ],
       "sfx": "",
@@ -2937,14 +2943,15 @@
       "video_prompt": "Her fingertips linger on his hand for a moment.",
       "dialogue": [],
       "sfx": "well bucket, hens",
-      "music_cue": "M1-c Joseon (gayageum single line)",
+      "music_cue": "M1-b",
       "skip_video": false,
       "coverage": "intimate",
       "negative_exempt": [
         "any East Asian or Korean person other than Byeon Gangsoe",
         "hanbok on anyone other than Byeon Gangsoe",
         "Korean women"
-      ]
+      ],
+      "gen": "A"
     },
     {
       "shot_id": "E01_2_02",
@@ -2983,7 +2990,9 @@
         "any East Asian or Korean person other than Byeon Gangsoe",
         "hanbok on anyone other than Byeon Gangsoe",
         "Korean women"
-      ]
+      ],
+      "gen": "B",
+      "b_clip": "B_2a"
     },
     {
       "shot_id": "E01_2_03",
@@ -3015,14 +3024,16 @@
       "dialogue": [],
       "sfx": "door paper creak",
       "music_cue": "",
-      "skip_video": false,
+      "skip_video": true,
       "coverage": "frame_in_frame",
       "negative_exempt": [
         "any East Asian or Korean person other than Byeon Gangsoe",
         "hanbok on anyone other than Byeon Gangsoe",
         "Korean women",
         "topknot sangtu"
-      ]
+      ],
+      "gen": "A",
+      "still_note": "A 우선순위 밖 — 정지+느린 줌 (사용자 승인 시 Hailuo 영상, 컷당 $0.19)"
     },
     {
       "shot_id": "E01_2_04",
@@ -3054,14 +3065,16 @@
       "dialogue": [],
       "sfx": "straw on stone",
       "music_cue": "",
-      "skip_video": false,
+      "skip_video": true,
       "coverage": "imply",
       "negative_exempt": [
         "any East Asian or Korean person other than Byeon Gangsoe",
         "hanbok on anyone other than Byeon Gangsoe",
         "Korean women",
         "topknot sangtu"
-      ]
+      ],
+      "gen": "A",
+      "still_note": "A 우선순위 밖 — 정지+느린 줌 (사용자 승인 시 Hailuo 영상, 컷당 $0.19)"
     },
     {
       "shot_id": "E01_2_05",
@@ -3106,7 +3119,9 @@
         "hanbok on anyone other than Byeon Gangsoe",
         "Korean women",
         "topknot sangtu"
-      ]
+      ],
+      "gen": "B",
+      "b_clip": "B_2a"
     },
     {
       "shot_id": "E01_2_06",
@@ -3149,7 +3164,9 @@
         "any East Asian or Korean person other than Byeon Gangsoe",
         "hanbok on anyone other than Byeon Gangsoe",
         "Korean women"
-      ]
+      ],
+      "gen": "B",
+      "b_clip": "B_2a"
     },
     {
       "shot_id": "E01_2_07",
@@ -3181,13 +3198,15 @@
       "dialogue": [],
       "sfx": "gourd on wood",
       "music_cue": "",
-      "skip_video": false,
+      "skip_video": true,
       "coverage": "cutaway",
       "negative_exempt": [
         "any East Asian or Korean person other than Byeon Gangsoe",
         "hanbok on anyone other than Byeon Gangsoe",
         "Korean women"
-      ]
+      ],
+      "gen": "A",
+      "still_note": "A 우선순위 밖 — 정지+느린 줌 (사용자 승인 시 Hailuo 영상, 컷당 $0.19)"
     },
     {
       "shot_id": "E01_2_07m",
@@ -3226,7 +3245,8 @@
         "any East Asian or Korean person other than Byeon Gangsoe",
         "hanbok on anyone other than Byeon Gangsoe",
         "Korean women"
-      ]
+      ],
+      "gen": "A"
     },
     {
       "shot_id": "E01_2_08",
@@ -3258,13 +3278,15 @@
       "dialogue": [],
       "sfx": "running feet, gate",
       "music_cue": "",
-      "skip_video": false,
+      "skip_video": true,
       "coverage": "observe",
       "negative_exempt": [
         "any East Asian or Korean person other than Byeon Gangsoe",
         "hanbok on anyone other than Byeon Gangsoe",
         "Korean women"
-      ]
+      ],
+      "gen": "A",
+      "still_note": "A 우선순위 밖 — 정지+느린 줌 (사용자 승인 시 Hailuo 영상, 컷당 $0.19)"
     },
     {
       "shot_id": "E01_3_01",
@@ -3302,7 +3324,8 @@
       "fg": {
         "element": "pine needles of the twisted pine",
         "move": "in"
-      }
+      },
+      "gen": "A"
     },
     {
       "shot_id": "E01_3_02",
@@ -3341,7 +3364,9 @@
       "sfx": "two soft pats on wood",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "dirty_single"
+      "coverage": "dirty_single",
+      "gen": "B",
+      "b_clip": "B_3a"
     },
     {
       "shot_id": "E01_3_03",
@@ -3374,7 +3399,9 @@
       "sfx": "earth tearing, wood groan",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "low_angle"
+      "coverage": "low_angle",
+      "gen": "B",
+      "b_clip": "B_3a"
     },
     {
       "shot_id": "E01_3_04",
@@ -3408,7 +3435,9 @@
       "sfx": "rope snap, stake",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "walk_and_talk"
+      "coverage": "walk_and_talk",
+      "gen": "B",
+      "b_clip": "B_3a"
     },
     {
       "shot_id": "E01_3_05",
@@ -3441,13 +3470,15 @@
       "dialogue": [],
       "sfx": "splash, scuffle",
       "music_cue": "",
-      "skip_video": false,
+      "skip_video": true,
       "coverage": "concealed",
       "negative_exempt": [
         "any East Asian or Korean person other than Byeon Gangsoe",
         "hanbok on anyone other than Byeon Gangsoe",
         "Korean women"
-      ]
+      ],
+      "gen": "A",
+      "still_note": "A 우선순위 밖 — 정지+느린 줌 (사용자 승인 시 Hailuo 영상, 컷당 $0.19)"
     },
     {
       "shot_id": "E01_3_06",
@@ -3480,11 +3511,13 @@
       "dialogue": [],
       "sfx": "pole in water — then one thunderclap on the white frames",
       "music_cue": "",
-      "skip_video": false,
+      "skip_video": true,
       "coverage": "high_angle",
       "outfits": {
         "조선 나루터": "midriver_clear"
-      }
+      },
+      "gen": "A",
+      "still_note": "A 우선순위 밖 — 정지+느린 줌 (사용자 승인 시 Hailuo 영상, 컷당 $0.19)"
     },
     {
       "shot_id": "E01_3_07",
@@ -3520,7 +3553,8 @@
       "still_beat": true,
       "outfits": {
         "조선 나루터": "midriver_clear"
-      }
+      },
+      "gen": "A"
     },
     {
       "shot_id": "E01_4_01",
@@ -3552,9 +3586,10 @@
       "video_prompt": "The light dims as a cloud shadow slides across the planks; nothing else moves; locked-off camera, ends with a 0.5-second hold.",
       "dialogue": [],
       "sfx": "wind rising, first rumble",
-      "music_cue": "M1-d storm",
+      "music_cue": "M1-c",
       "skip_video": false,
-      "coverage": "fragment"
+      "coverage": "fragment",
+      "gen": "A"
     },
     {
       "shot_id": "E01_4_02",
@@ -3585,8 +3620,10 @@
       "dialogue": [],
       "sfx": "rain on wood, knot",
       "music_cue": "",
-      "skip_video": false,
-      "coverage": "imply"
+      "skip_video": true,
+      "coverage": "imply",
+      "gen": "A",
+      "still_note": "A 우선순위 밖 — 정지+느린 줌 (사용자 승인 시 Hailuo 영상, 컷당 $0.19)"
     },
     {
       "shot_id": "E01_4_03",
@@ -3620,8 +3657,10 @@
       "dialogue": [],
       "sfx": "wave crash, wind",
       "music_cue": "",
-      "skip_video": false,
-      "coverage": "observe"
+      "skip_video": true,
+      "coverage": "observe",
+      "gen": "A",
+      "still_note": "A 우선순위 밖 — 정지+느린 줌 (사용자 승인 시 Hailuo 영상, 컷당 $0.19)"
     },
     {
       "shot_id": "E01_4_04",
@@ -3652,10 +3691,11 @@
       "video_prompt": "He breaks the surface and draws one deep breath, water streaming down his face; single action only; spray is added in post.",
       "dialogue": [],
       "sfx": "storm — then total silence on the white",
-      "music_cue": "M1-d cut to silence",
+      "music_cue": "",
       "skip_video": true,
       "coverage": "intimate",
-      "same_keyframe_as": "E01_0_01"
+      "same_keyframe_as": "E01_0_01",
+      "gen": "A"
     },
     {
       "shot_id": "E01_5_01",
@@ -3685,9 +3725,11 @@
       "video_prompt": "His forearm flinches under her thumb.",
       "dialogue": [],
       "sfx": "",
-      "music_cue": "M1-b returns",
-      "skip_video": false,
-      "coverage": "intimate"
+      "music_cue": "M1-d",
+      "skip_video": true,
+      "coverage": "intimate",
+      "gen": "A",
+      "still_note": "A 우선순위 밖 — 정지+느린 줌 (사용자 승인 시 Hailuo 영상, 컷당 $0.19)"
     },
     {
       "shot_id": "E01_5_02",
@@ -3718,7 +3760,8 @@
       "sfx": "murmur",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "low_angle"
+      "coverage": "low_angle",
+      "gen": "A"
     },
     {
       "shot_id": "E01_5_03",
@@ -3752,7 +3795,9 @@
       "sfx": "running, grass",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "walk_and_talk"
+      "coverage": "walk_and_talk",
+      "gen": "B",
+      "b_clip": "B_5b"
     },
     {
       "shot_id": "E01_5_03m",
@@ -3783,8 +3828,10 @@
       "dialogue": [],
       "sfx": "running, grass",
       "music_cue": "",
-      "skip_video": false,
-      "coverage": "empty_trace"
+      "skip_video": true,
+      "coverage": "empty_trace",
+      "gen": "A",
+      "still_note": "A 우선순위 밖 — 정지+느린 줌 (사용자 승인 시 Hailuo 영상, 컷당 $0.19)"
     },
     {
       "shot_id": "E01_5_04",
@@ -3817,7 +3864,9 @@
       "sfx": "leaves",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "observe"
+      "coverage": "observe",
+      "gen": "B",
+      "b_clip": "B_5b"
     },
     {
       "shot_id": "E01_5_05",
@@ -3848,13 +3897,17 @@
         {
           "character": "창 목소리",
           "line": "가르 아 로! / 물 조심!",
-          "delivery": "French, gold subtitle, off-screen, everyday shout, no emotion"
+          "delivery": "French, gold subtitle, off-screen, everyday shout, no emotion",
+          "dub": "Gare à l'eau !",
+          "lang": "French"
         }
       ],
       "sfx": "window bang",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "low_angle"
+      "coverage": "low_angle",
+      "gen": "B",
+      "b_clip": "B_5a"
     },
     {
       "shot_id": "E01_5_06",
@@ -3893,7 +3946,8 @@
       "sfx": "",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "pov"
+      "coverage": "pov",
+      "gen": "A"
     },
     {
       "shot_id": "E01_5_08",
@@ -3924,9 +3978,11 @@
       "video_prompt": "He holds the pot level and breathes out, gazing up; one slow blink.",
       "dialogue": [],
       "sfx": "soft ceramic 'tok' as the pot lands in his palm (moved from E01_5_07); river, distant paddles",
-      "music_cue": "M1-e peak (pizzicato lift)",
+      "music_cue": "M1-e",
       "skip_video": false,
-      "coverage": "low_angle"
+      "coverage": "low_angle",
+      "gen": "B",
+      "b_clip": "B_5a"
     },
     {
       "shot_id": "E01_5_09",
@@ -3958,8 +4014,10 @@
       "dialogue": [],
       "sfx": "lid clink",
       "music_cue": "",
-      "skip_video": false,
-      "coverage": "imply"
+      "skip_video": true,
+      "coverage": "imply",
+      "gen": "A",
+      "still_note": "A 우선순위 밖 — 정지+느린 줌 (사용자 승인 시 Hailuo 영상, 컷당 $0.19)"
     },
     {
       "shot_id": "E01_5_10",
@@ -3998,7 +4056,9 @@
       "sfx": "pot on sill, window shutting",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "frame_in_frame"
+      "coverage": "frame_in_frame",
+      "gen": "B",
+      "b_clip": "B_5a"
     },
     {
       "shot_id": "E01_5_11",
@@ -4030,7 +4090,8 @@
       "music_cue": "",
       "skip_video": true,
       "coverage": "reflection",
-      "still_beat": true
+      "still_beat": true,
+      "gen": "A"
     },
     {
       "shot_id": "E01_5_12",
@@ -4063,13 +4124,16 @@
         {
           "character": "마농",
           "line": "저 사람, / 이리 데려와.",
-          "delivery": "French, gold subtitle, chin-jerk to the laundress beside her"
+          "delivery": "French, gold subtitle, chin-jerk to the laundress beside her",
+          "dub": "Celui-là, amène-le-moi.",
+          "lang": "French"
         }
       ],
       "sfx": "paddle on shoulder",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "reaction"
+      "coverage": "reaction",
+      "gen": "A"
     },
     {
       "shot_id": "E01_5_12m",
@@ -4101,7 +4165,8 @@
       "sfx": "paddle on shoulder",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "empty_trace"
+      "coverage": "empty_trace",
+      "gen": "A"
     },
     {
       "shot_id": "E01_6_01",
@@ -4132,9 +4197,10 @@
       "video_prompt": "He wrings his sleeve; the laundresses pass folding linen; the lantern sways.",
       "dialogue": [],
       "sfx": "water lapping, lantern creak",
-      "music_cue": "M1-f night",
+      "music_cue": "",
       "skip_video": false,
-      "coverage": "observe"
+      "coverage": "observe",
+      "gen": "A"
     },
     {
       "shot_id": "E01_6_02",
@@ -4166,13 +4232,17 @@
         {
           "character": "마농",
           "line": "마농.",
-          "delivery": "French, gold subtitle, firm"
+          "delivery": "French, gold subtitle, firm",
+          "dub": "Manon.",
+          "lang": "French"
         }
       ],
       "sfx": "basket down",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "dirty_single"
+      "coverage": "dirty_single",
+      "gen": "B",
+      "b_clip": "B_6a"
     },
     {
       "shot_id": "E01_6_03",
@@ -4203,8 +4273,10 @@
       "dialogue": [],
       "sfx": "fist on wet cloth",
       "music_cue": "",
-      "skip_video": false,
-      "coverage": "cutaway"
+      "skip_video": true,
+      "coverage": "cutaway",
+      "gen": "A",
+      "still_note": "A 우선순위 밖 — 정지+느린 줌 (사용자 승인 시 Hailuo 영상, 컷당 $0.19)"
     },
     {
       "shot_id": "E01_6_04",
@@ -4242,7 +4314,9 @@
       "sfx": "",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "dialogue"
+      "coverage": "dialogue",
+      "gen": "B",
+      "b_clip": "B_6a"
     },
     {
       "shot_id": "E01_6_05",
@@ -4274,13 +4348,17 @@
         {
           "character": "마농",
           "line": "무슈… 변.",
-          "delivery": "French, gold subtitle, tasting the word"
+          "delivery": "French, gold subtitle, tasting the word",
+          "dub": "Monsieur… Byeon.",
+          "lang": "French"
         }
       ],
       "sfx": "",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "dialogue"
+      "coverage": "dialogue",
+      "gen": "B",
+      "b_clip": "B_6a"
     },
     {
       "shot_id": "E01_6_06",
@@ -4319,7 +4397,8 @@
       "sfx": "footsteps on deck",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "pull_back"
+      "coverage": "pull_back",
+      "gen": "A"
     },
     {
       "shot_id": "E01_6_06m",
@@ -4351,7 +4430,8 @@
       "sfx": "footsteps on deck",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "empty_trace"
+      "coverage": "empty_trace",
+      "gen": "A"
     },
     {
       "shot_id": "E01_6_07",
@@ -4383,9 +4463,11 @@
       "video_prompt": "His hands freeze on the knot; warm light seeps out.",
       "dialogue": [],
       "sfx": "",
-      "music_cue": "",
-      "skip_video": false,
-      "coverage": "imply"
+      "music_cue": "M1-f",
+      "skip_video": true,
+      "coverage": "imply",
+      "gen": "A",
+      "still_note": "A 우선순위 밖 — 정지+느린 줌 (사용자 승인 시 Hailuo 영상, 컷당 $0.19)"
     },
     {
       "shot_id": "E01_6_08",
@@ -4421,7 +4503,8 @@
       "sfx": "wood",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "fragment"
+      "coverage": "fragment",
+      "gen": "A"
     },
     {
       "shot_id": "E01_6_09",
@@ -4458,9 +4541,10 @@
         }
       ],
       "sfx": "low wooden resonance",
-      "music_cue": "M1-f drone",
+      "music_cue": "",
       "skip_video": false,
-      "coverage": "observe"
+      "coverage": "observe",
+      "gen": "A"
     },
     {
       "shot_id": "E01_6_10",
@@ -4493,7 +4577,9 @@
       "sfx": "",
       "music_cue": "",
       "skip_video": false,
-      "coverage": "intimate"
+      "coverage": "intimate",
+      "gen": "B",
+      "b_clip": "B_6b"
     },
     {
       "shot_id": "E01_6_11",
@@ -4530,9 +4616,11 @@
         }
       ],
       "sfx": "lantern creak, river",
-      "music_cue": "M1-f out",
+      "music_cue": "",
       "skip_video": false,
-      "coverage": "dirty_single"
+      "coverage": "dirty_single",
+      "gen": "B",
+      "b_clip": "B_6b"
     },
     {
       "shot_id": "E02_1_01",

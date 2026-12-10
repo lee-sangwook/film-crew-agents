@@ -108,8 +108,15 @@ def status(out: Path) -> str:
         lines.append("파이프라인 완료 단계: " + (", ".join(st.get("done", {})) or "없음"))
         if st.get("notes"):
             lines.append(f"최근 메모: {st['notes'][-1]['text'][:160]}")
+    gate = []
+    if (out / "04_시나리오.md").exists():  # v0.5.19 시나리오 Google 문서 확정 → 3×3 스토리보드 확인
+        import review_gate as rg
+        gate = rg.gate_problems(out)
+        lines.append("검수 게이트: " + ("통과" if not gate else "; ".join(gate)))
     h = out / "media" / "handoff.md"
-    if h.exists():
+    if gate and (not todo or todo[0] != "4 시나리오"):  # 제작보다 먼저 (파이프라인도 여기서 멈춤)
+        nxt = "검수 게이트 — 시나리오 Google 문서 검수·확정 → 화별 3×3 스토리보드 확인 (meeting.md '시나리오 검수')"
+    elif h.exists():
         lines.append(f"▶ 멈춘 곳(할 일): {h.read_text(encoding='utf-8').splitlines()[0].lstrip('# ')} → {h}")
         nxt = "media/handoff.md의 할 일을 하고 `python pipeline.py` 다시 실행"
     elif todo:

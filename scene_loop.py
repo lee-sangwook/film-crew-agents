@@ -54,6 +54,8 @@ SHOT_OWNERS: dict[str, set[str]] = {
     "onscreen_text": {"art"},
     "tier": {"pd"},
     "skip_video": {"ad"}, "order": {"ad"},
+    "gen": {"pd", "techsup"},     # v0.5.17 영상 생성 방식 "A"(키프레임 한 컷 i2v) | "B"(연기·대사 묶음 클립)
+    "b_clip": {"pd", "techsup"},  # v0.5.17 gen B 컷이 들어갈 묶음 클립 id (예: B_2a) — 2~3컷, 8초 이하
     # PR 4 생성 전 거부권 (잠금 직전)
     "split": {"techsup"},
     "negative_exempt": {"techsup"},  # v0.5.15 이 컷에서만 뺄 공통 금지 문구 (예: 조선 회상 컷의 한국인·한복 금지)

@@ -33,6 +33,7 @@ STAGES = [
     ("final", "최종 기획 확정", "기획·프리프로덕션"),
     ("visual", "비주얼·사운드 개발", "기획·프리프로덕션"),
     ("rights_check", "권리·정책 사전 점검", "기획·프리프로덕션"),
+    ("review_gate", "시나리오·스토리보드 검수", "기획·프리프로덕션"),
     ("images", "기준 이미지·콘티", "프로덕션"),
     ("qc", "큐레이션 (검수·재생성 루프)", "프로덕션"),
     ("budget", "PD 크레딧 검토", "프로덕션"),
@@ -51,7 +52,8 @@ GOALS = {
     "concept": "콘셉트, 장르, 타깃, 포맷, 로그라인 확정", "story": "인물, 구조, 시놉시스 구체화",
     "prepro": "부서별 제작 검토와 리스크", "script": "시나리오 초고 → 피드백 → 수정고",
     "final": "통합 최종 기획안", "visual": "샷 리스트·엘리먼트·사운드 플랜",
-    "rights_check": "대본·엘리먼트 단계의 권리·정책 위험 신호", "images": "엘리먼트 기준 이미지와 콘티",
+    "rights_check": "대본·엘리먼트 단계의 권리·정책 위험 신호",
+    "review_gate": "시나리오 Google 문서 검수·확정, 화별 3×3 스토리보드(9컷) 흐름 확인", "images": "엘리먼트 기준 이미지와 콘티",
     "qc": "이미지·영상 묶음별 기술 검사·검수·재생성 현황과 엘리먼트별 일관성 점수", "budget": "생성 단계 직전 PD의 지출 판단과 절감안",
     "voice": "대사 음성, 콘티+음성 애니매틱", "video": "일반 컷·핵심 컷 영상, 프레임 일관성",
     "sound": "음악 큐·배경음·효과음, 스파팅(효과음 프레임 싱크)", "assemble": "편집안(쓸 구간·전환·J/L컷), 컬러 매칭, 러프컷, 편집표, 자막", "master": "사운드 믹스·자막·음량 정규화",
@@ -105,7 +107,7 @@ def current_doc(out: Path, fname: str) -> Path | None:
     return max(vers, key=lambda p: int(_VER_RE.match(p.name).group(2))) if vers else None
 
 
-PIPE_TO_STAGE = {"meeting": "visual", "rights_check": "rights_check", "images": "images", "qc": "qc",
+PIPE_TO_STAGE = {"meeting": "visual", "rights_check": "rights_check", "review_gate": "review_gate", "images": "images", "qc": "qc",
                  "voice": "voice", "animatic": "voice", "animatic_review": "voice", "video_general": "video", "video_qc": "video",
                  "video_key": "video", "key_takes": "video", "sound": "sound", "assemble": "assemble", "master": "master",
                  "edit_plan": "assemble", "grade": "assemble", "spotting": "sound",

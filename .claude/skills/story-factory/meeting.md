@@ -27,9 +27,26 @@ MiniMax 발언이 엉뚱하면 다시 받지 말고 다음 결정의 '수정 지
 | 1 | 기획 (concept) — 콘셉트·장르·타깃·포맷·로그라인 | pd(기획 의도·타깃·포맷·예산 가정·품질 기준 레퍼런스 3개·리텐션 가설) → writer(로그라인 2~3안) → director(방향·톤) | 4 | `01_기획안_v1.md` (pd): 가제, 장르, 포맷·분량, 타깃, 기획 의도, 로그라인, 콘셉트, 톤앤매너, 인물 개요, 예산 가정, 품질 기준, `## 리텐션 가설` 표, 오프닝 2안, 미결 |
 | 2 | 스토리 (story) | writer(인물·구조) → director(강한/약한 장면) → casting(배우 유형) | 4 | `02_트리트먼트.md` (writer): 로그라인, 인물, 시놉시스, 씬 리스트(번호·장소·시간대·한 줄) |
 | 3 | 프리프로덕션 (prepro) | ad(브레이크다운·리스크) → location → art → dop → gaffer → sound → composer(음악 콘셉트·테마) | 5 | `03_제작검토노트.md` (ad): 부서별 요구사항, 리스크·대응, 대본 수정 요청, 일정 초안 |
-| 4 | 시나리오 (script) | writer(표준 형식 초고, 전 씬) → director(씬별 노트) → ad(제작 가능성) | 3 | `04_시나리오.md` (writer, Claude 담당): 제목, 등장인물표, 전 씬 수정고, 수정 내역 |
+| 4 | 시나리오 (script) — 끝나면 '시나리오 검수 → 3×3 스토리보드' | writer(표준 형식 초고, 전 씬) → director(씬별 노트) → ad(제작 가능성) | 3 | `04_시나리오.md` (writer, Claude 담당): 제목, 등장인물표, 전 씬 수정고, 수정 내역 |
 | 5 | 최종 확정 (final) | director(연출 콘셉트) → casting(캐스팅 계획) | 0 | `05_최종기획안.md` (pd) |
 | 6 | 비주얼·사운드 (visual) — 샷 단위로 쪼개고 핵심/일반 등급 | director(바이블·핵심 컷·연기 디렉션) → casting(외형 고정) → art(팔레트 hex·컬러 스크립트·의상·소품·금지 요소·화면 글자) → location(공간 고정·평면도·리버스 앵글) → dop(샷·축·blocking·시작/끝 프레임) → gaffer(씬별 조명 공식·컬러 기준 컷) → sound(목소리·앰비언스·효과음) → composer(테마·큐 시트·히트 포인트·음악 프롬프트) → editor(리듬·핸들·J/L컷·전환) → techsup(모델 배정·위험 컷) → pd(크레딧 배분) → ad(컷 비율·생성 순서) | 3 | `06_비주얼사운드_바이블.md` (director), `06_샷리스트.json` (ad, 형식은 `shotlist.md`) |
+
+## 시나리오 검수 → 3×3 스토리보드 (v0.5.19, 4단계 산출물 뒤 · 5단계 전 — 크레딧 쓰는 제작 전 필수)
+사용자가 시나리오를 Google 문서에서 직접 고치고 확정해야, 화마다 9컷 한 장으로 흐름을 확인하고 제작에 들어간다. `pipeline.py`의 `review_gate` 단계도 같은 검사로 멈춘다.
+1. **Google 문서로 올리기**: `python review_gate.py scenario export <폴더>` → Google Drive `create_file`(title = 출력된 제목, `textContent` = `media/review/04_시나리오_검수본.md` 전문,
+   `contentMimeType` = `"text/markdown"`; Google 문서로 변환됨) → `python review_gate.py scenario link <폴더> <파일 id> --url <주소>` → 사용자에게 주소와 "고친 뒤 '시나리오 확정'이라고 알려 달라"를 한 줄로.
+   Google Drive 커넥터가 없으면 검수본 파일을 사용자에게 보내고, 고친 파일을 받아 3으로.
+2. 사용자가 문서 댓글로 질문·수정 요청을 하면 작가(crew-writer)·감독에게 반영안을 받아 Docs `update_doc`(replaceAllText 등)로 문서에 직접 고친다. 4단계 회의를 다시 열 만큼 크면 회의로.
+3. **가져오기**: 사용자가 "확정"하면 Drive `download_file_content`(fileId, `exportMimeType` = `"text/markdown"`)를 파일로 저장 → `python review_gate.py scenario pull <폴더> <파일>`
+   (원본 백업 `media/review/backup/`, 바뀐 화를 회의록에 기록) → 바뀐 화를 한두 줄로 보여 주고 → `python review_gate.py scenario confirm <폴더>`.
+   확정 뒤 04_시나리오.md가 바뀌면(다시 pull·직접 수정) 확정과 스토리보드 확인이 풀린다.
+4. **화별 3×3 스토리보드 (9컷)**: `python review_gate.py storyboard plan <폴더> --episode N` → 9컷 초안(`media/storyboard/E0N_beats.json`, 씬마다 최소 1컷·길이 비율).
+   crew-director에게 그 화의 시나리오와 초안을 읽혀 시작·전개·정점·끝이 9컷에 순서대로 보이게 `beat`(한국어 한 줄)·`shot`·`characters`·`location`·`image_prompt`(영어, 인물 외형·의상·장소·빛)를 채운 JSON을 받아 저장(`_by: "claude"`).
+   → `python review_gate.py storyboard requests <폴더> --episode N` → 잔액·견적(nano_banana_3 9건, 건당 약 0.75 크레딧) → `generate_image_batch` → `media/storyboard/E0N_p1.png`…`p9.png` 저장 → `credits.py record`
+   → `python review_gate.py storyboard tile <폴더> --episode N` → `E0N_storyboard.png`(3×3, 번호·씬·한 줄)를 사용자에게 보낸다.
+   이 9컷은 시나리오 확정 때 사용자가 요청한 검수 단계라 견적을 한 줄 알리고 만든다. 고칠 컷은 beats를 고쳐 그 컷만 다시 만들고 tile.
+   흐름이 어색하면 이미지가 아니라 시나리오를 고친다(1로). 사용자가 "확인"하면 `python review_gate.py storyboard approve <폴더> --episode N`.
+5. 현황 `python review_gate.py status <폴더>`. 확정·확인은 사용자 말이 있을 때만 기록하고, 둘 다 끝나기 전에는 이미지·영상 생성을 시작하지 않는다.
 
 **1단계 시작 전 — 스토리 분석**: `python story.py export <폴더>` → `00_스토리분석.md`(ST110~ST121 분석 질문·심는 곳·회수·편집 연결, SA-01~10 체크리스트, 사용자 자료).
 PD는 리텐션 가설 지점마다 ST 코드(SA-02), 작가·감독은 2·4단계에서 ST 코드로 분석한다. `02_트리트먼트.md`와 `04_시나리오.md` 맨 끝에

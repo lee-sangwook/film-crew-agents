@@ -36,6 +36,8 @@ from crew import PHASES, CrewMeeting
 STAGES = [
     # ① 기획
     "meeting", "rights_check",
+    # v0.5.19 검수 게이트: 시나리오 Google 문서 확정 → 화별 3×3 스토리보드 확인 (크레딧 쓰는 제작 전)
+    "review_gate",
     # ② 이미지 (기준 이미지 → 콘티, 큐레이션 루프) · 음성 · 애니매틱 → 애니매틱 리뷰(영상 크레딧 전 컷 길이 확정)
     "images", "voice", "animatic", "animatic_review",
     # ③ 영상 (파일럿 → 묶음, 큐레이션 루프)
@@ -59,6 +61,7 @@ STAGE_KO = {
     "master": "마스터링 (사운드 믹스·자막·음량)", "final_review": "최종 컷 검수", "tech_qc": "기술 QC",
     "compliance": "컴플라이언스 (완성본)", "deliver": "배급 패키지",
     "key_takes": "핵심 컷 멀티 테이크 (추가 생성·선택, 설정에서 켤 때만)",
+    "review_gate": "검수 게이트 (시나리오 Google 문서 확정 · 3×3 스토리보드 확인)",
 }
 PCFG = media.CONFIG.get("pipeline", {})
 
@@ -520,6 +523,32 @@ MiniMax 1차 점검 결과: `{first}` — 이를 검토해 판정을 확정합�
             return
         self._run_compliance("대본·엘리먼트 단계", "")
 
+    def review_gate(self) -> None:
+        """v0.5.19 사용자 검수 게이트. 시나리오(Google 문서)를 사용자가 확정하고, 화마다 3×3 스토리보드로 흐름을 확인해야
+        크레딧을 쓰는 제작(기준 이미지·콘티·영상)으로 넘어간다."""
+        if self.dry_run:
+            return
+        import review_gate as rg
+        probs = rg.gate_problems(self.out)
+        if not probs:
+            return
+        o = self.out
+        self.handoff("검수 게이트 — 시나리오 Google 문서 확정 · 3×3 스토리보드 확인", f"""
+남은 검수: {'; '.join(probs)}
+
+1. 시나리오 (확정 전이면)
+   - `python review_gate.py scenario export {o}` → 검수본을 Google Drive `create_file`(title은 출력대로, textContent=검수본 전문,
+     contentMimeType="text/markdown")로 Google 문서로 만들고 `python review_gate.py scenario link {o} <문서 id> --url <주소>` → 사용자에게 주소를 준다.
+   - 사용자가 "시나리오 확정"이라고 하면 Drive `download_file_content`(fileId, exportMimeType="text/markdown") 내용을 파일로 저장해
+     `python review_gate.py scenario pull {o} <파일>` → 바뀐 화가 있으면 사용자에게 요약을 보여 주고 → `python review_gate.py scenario confirm {o}`.
+2. 화마다 3×3 스토리보드 (시나리오 확정 뒤)
+   - `python review_gate.py storyboard plan {o} --episode N` → crew-director가 `media/storyboard/E0N_beats.json`의 9컷을 다듬는다
+     (beat·shot·characters·location·image_prompt, `_by: "claude"`).
+   - `python review_gate.py storyboard requests {o} --episode N` → 견적(nano_banana_3 9건) → `generate_image_batch` → `media/storyboard/E0N_pK.png`로 저장 → `credits.py record`.
+   - `python review_gate.py storyboard tile {o} --episode N` → `E0N_storyboard.png`를 사용자에게 보여 준다.
+     고칠 컷은 beats를 고쳐 그 컷만 다시 만들고 tile. 사용자가 흐름을 확인하면 `python review_gate.py storyboard approve {o} --episode N`.
+확정·확인은 사용자 말이 있을 때만 기록한다.""")
+
     def _compliance_gate(self, d: dict | None, where: str) -> None:
         if not d:
             return
@@ -783,6 +812,10 @@ title_ko, title_en, description_ko(AI 생성 고지 포함), tags, short_caption
             old.unlink()
         for st in redo:
             self.state["done"].pop(OLD_STAGES.get(st, st), None)
+        if not self.dry_run and "review_gate" in self.state["done"]:
+            import review_gate as rg  # 통과 뒤 시나리오가 바뀌면 다시 검수
+            if rg.gate_problems(self.out):
+                self.state["done"].pop("review_gate")
         for st in STAGES:
             if st in SECTIONS and st not in self.state["done"]:
                 print(f"\n\033[1m━━ {SECTIONS[st]} ━━\033[0m")

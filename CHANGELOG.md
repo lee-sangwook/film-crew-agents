@@ -1,5 +1,29 @@
 # 변경 기록
 
+## v0.5.19-beta (2026-12-10) — 제작 전 검수 게이트: 시나리오 Google 문서 · 3×3 스토리보드
+- 1화 샘플을 끝까지 만든 뒤에야 "영상이 부자연스럽고 대본이 어색하다"는 판단이 나온 문제(사용자 지적). 사람이 대본과 흐름을 확인하는 지점이
+  제작 전에 없었고, 애니매틱은 기준 이미지·콘티 크레딧을 쓴 뒤였음
+  → 새 `review_gate.py`: ① 시나리오 `scenario export`(검수본) → Google Drive `create_file`(text/markdown → Google 문서) → `link` → 사용자가 문서에서 고침
+  → `pull`(Drive `download_file_content` text/markdown, 원본 백업·바뀐 화 회의록 기록) → `confirm`.
+  ② 화마다 `storyboard plan`(9컷 초안, 씬마다 최소 1컷·길이 비율) → 감독이 다듬음 → `requests`(nano_banana_3 9건, 엘리먼트 참조) → `tile`(3×3 한 장, 번호·씬·한 줄) → `approve`.
+  상태는 작품 폴더 `00_검수.json`. 확정 뒤 04_시나리오.md가 바뀌면 확정·스토리보드 확인이 풀림
+- `pipeline.py` 새 단계 `review_gate`(rights_check 뒤·images 전): 남은 검수가 있으면 handoff로 멈춤. 통과 뒤 시나리오가 바뀌면 다시 검사.
+  `projects.py status`의 "다음 할 일"·제작 보드 단계(`board.py`)에도 반영. 화 샘플 폴더는 그 화만 검사
+- 스킬: meeting.md '시나리오 검수 → 3×3 스토리보드' 절차, SKILL.md 상태표·절대 규칙, production.md handoff 표
+- 테스트 5개 추가(`tests/test_review_gate.py`)
+
+## v0.5.18-beta (2026-12-10) — 외국어 대사 더빙 원문으로 음성 생성
+- 1화 1-2~1-6 제작 중: 프랑스어 대사가 샷 리스트에 한국어 번역(`line`)으로만 있어 TTS가 프랑스 인물 목소리로 한국어를 읽던 문제
+  → 대사의 `dub`(실제로 말하는 원문)·`lang`(언어), `media.spoken_line()`이 `dub`이 있으면 그것을 읽고 `language_boost`를 그 언어로 맞춤
+  (`lang`이 없으면 `delivery` 첫 항목이 French·Korean·English일 때 그 값). 자막은 그대로 `line`(번역)
+- 테스트 1개 추가(`test_spoken_line_uses_dub_and_language`)
+
+## v0.5.17-beta (2026-12-10) — A·B 혼합 영상 생성 표시
+- 1화 A·B 비교 뒤 PD 결정(사용자 확인): 연기·대사·리액션은 B(인물 엘리먼트로 여러 컷을 한 클립), 암시·인서트·실루엣·POV·초점 이동은 A(키프레임 i2v).
+  샷 리스트에 어느 방식인지 적을 곳이 없어 `media.py generate`가 B로 만들 컷까지 A로 다시 만들 수 있었음
+  → 컷 필드 `gen`("A"|"B")·`b_clip`(묶음 id), 소유 PD·생성 기술감독(`scene_loop.SHOT_OWNERS`). `media.is_b_shot()`; 영상 생성·견적에서 gen B 컷 제외. shotlist.md 안내
+- 테스트 2개 추가(`tests/test_gen_ab.py`)
+
 ## v0.5.16-beta (2026-12-10) — 암시 미장센 컷, 카메라 감독·PD 연출 보강
 - 사용자 지적 "장면들이 너무 직설적": 레퍼런스(김 오르는 빈 욕조, 발치에 떨어진 드레스와 발만, 나무 둥치 뒤에서 반쯤 내다보는 얼굴)처럼 보여 주지 않고 말하는 컷이 없었음.
   기존 `imply`·`cutaway`도 줄거리를 그대로 찍는 인서트였음

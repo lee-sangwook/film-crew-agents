@@ -29,6 +29,7 @@
 ## handoff별 할 일
 | 멈춘 곳 | 할 일 |
 |---|---|
+| 검수 게이트 (v0.5.19, 이미지 단계 전) | 시나리오 Google 문서 확정·화별 3×3 스토리보드 확인이 남음 → `meeting.md` '시나리오 검수 → 3×3 스토리보드' 절차. 사용자 확정·확인 없이 넘기지 않는다 |
 | PD 크레딧 검토 (이미지·일반 컷·핵심 컷·사운드 직전) | 잔액·견적 → `python budget.py metrics <폴더> --stage <단계>`를 crew-pd에게 → `budget.py` PD_SCHEMA JSON(첫 3초·감정 정점·마지막 컷은 품질 유지, 설정·전환 컷은 절감) → 사용자 확인 → `media/pd/<단계>.json` |
 | 전경 프레임 전환 (v0.5.13, 샷 리스트 뒤·콘티 생성 전, 크레딧 없음) | 샷 리스트에 `look_bible.foreground`(장소별 전경 요소)가 있으면 `python framing.py candidates <폴더>` → crew-pd가 `media/edit/fg_candidates.md`와 바이블의 전경 프레임 절을 읽고 앞뒤 장면을 보아 경계마다 none/out/in/both·전경 요소·cut/dissolve를 결정(확정/수정 지시/미결 + 결정 JSON) → `00_결정사항.md` 기록 → `python framing.py apply <폴더> <결정.json>` → `python framing.py check <폴더>` |
 | 한 화 샘플 (v0.5.14, 사용자가 "N화 샘플"을 요청할 때) | `python sample.py make <폴더> --episode N [--cut 15]` → 출력된 샘플 폴더로 `python pipeline.py --out <샘플 폴더>`(보드 동기화 없음). 승인된 결과만 `python sample.py harvest <샘플 폴더>`로 본편 media에 되돌림 |
