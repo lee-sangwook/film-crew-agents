@@ -119,6 +119,8 @@ def record(out: Path, service: str, name: str, credits: float, balance_after: fl
             if j["name"] == name and j["status"] != "done":
                 j.update(status="done", credits=credits, job_id=job_id or "")
                 hit = True
+                import production  # v0.5.7 처음 만든 모델을 이 작품에 고정 (스타일 일관성)
+                production.record_lock(out, j)
         if hit:
             p.write_text(json.dumps(jobs, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -151,12 +153,12 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
     fixes = fixes or {}
 
     def add(kind_route: str, name: str, target: str, prompt: str, extra: dict | None = None, start_image: str | None = None,
-            reference_images: list[str] | None = None):
+            reference_images: list[str] | None = None, reference_audio: list[str] | None = None):
         if only is not None and name not in only:
             return
         if fixes.get(name):
             prompt = f"{prompt} {fixes[name]}"
-        r = R[kind_route]
+        r = production.lock_route(out, kind_route, R[kind_route])  # v0.5.7 작품 안에서는 처음 쓴 모델로 (스타일 일관성)
         import modelnotes  # v0.4.0 생성 기술감독의 모델 노트 (승인된 prompt_suffix만)
         prompt = modelnotes.apply_prompt(prompt, r.get("model", ""))
         params = {"model": r["model"], **r.get("params", {}), **(extra or {})}
@@ -164,25 +166,29 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
             params.setdefault("aspect_ratio", ar)
         jobs.append({"name": name, "route": kind_route, "service": r["service"], "tool": r["tool"], "params": params,
                      "prompt": prompt, "start_image": start_image, "reference_images": reference_images or [],
+                     "reference_audio": reference_audio or [],
                      "attempt_fix": fixes.get(name, ""), "target": target,
                      "status": "done" if (out / target).exists() else "todo", "est_credits": None})
+
+    def shot_refs(s: dict) -> list[str]:
+        """통과한 기준 이미지(인물 시트·장소·소품) 중 이 컷이 쓰는 것 — 콘티와 영상 모두 참조로 넘겨 얼굴·의상·공간을 이미지로 잡는다."""
+        use = []
+        for name, kind, el, v in references(sl):
+            f = media._find_any(out / "media" / "images", name)
+            if f and shot_uses(s, kind, el["name"]) and variant_for(el, kind, s.get("scene")) is v:
+                use.append(f.relative_to(out).as_posix())
+            elif f and v and v.get("_reverse") and shot_uses(s, kind, el["name"]) and \
+                    "reverse" in (s.get("camera", "") + " " + s.get("blocking", "")).lower():
+                use.insert(0, f.relative_to(out).as_posix())  # 리버스 컷은 반대 방향 배경을 먼저 참조
+        return use[:4]
 
     if stage == "images":
         for name, kind, el, v in references(sl):
             add("reference_image", name, f"media/images/{name}.png", media.ref_prompt(sl, kind, el, v))
-        refs = references(sl)
         for s in sl["shots"]:
-            # 통과한 기준 이미지(인물 시트·장소·소품)를 참조로 넘겨 콘티의 일관성을 텍스트가 아니라 이미지로 잡는다
-            use = []
-            for name, kind, el, v in refs:
-                f = media._find_any(out / "media" / "images", name)
-                if f and shot_uses(s, kind, el["name"]) and variant_for(el, kind, s.get("scene")) is v:
-                    use.append(f.relative_to(out).as_posix())
-                elif f and v and v.get("_reverse") and shot_uses(s, kind, el["name"]) and \
-                        "reverse" in (s.get("camera", "") + " " + s.get("blocking", "")).lower():
-                    use.insert(0, f.relative_to(out).as_posix())  # 리버스 컷은 반대 방향 배경을 먼저 참조
+            use = shot_refs(s)  # 통과한 기준 이미지를 참조로 넘겨 콘티의 일관성을 텍스트가 아니라 이미지로 잡는다
             add("storyboard_image", s["shot_id"], f"media/images/{s['shot_id']}.png", media.build_prompt(sl, s, "image"),
-                reference_images=use[:4])
+                reference_images=use)
     elif stage in ("video_general", "video_key") and not production.cfg()["enabled"]:
         tier = "general" if stage == "video_general" else "key"
         r = R[stage]
@@ -208,15 +214,17 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
             prompt = media._motion_prompt(sl, s) if first else media.build_prompt(sl, s, "video")
             ablock, gen_audio = production.audio_block(sl, s)
             prompt = f"{prompt} {ablock}"
+            refs = shot_refs(s)  # v0.5.7 인물·장소 기준 이미지를 영상에도 (첫 프레임과 함께 — 얼굴·의상 흔들림 방지)
+            vrefs = production.voice_refs(out, s) if gen_audio else []  # 확정 목소리 샘플 (컷마다 목소리가 바뀌지 않게)
             route = production.ROUTE[mode] if production.ROUTE[mode] in R else stage
             dur = {"duration": _fit(R[route].get("durations", [5, 10]), s["duration_sec"])}
-            audio = {"generate_audio": gen_audio} if R[route]["service"] == "higgsfield" else {}
+            audio = {"generate_audio": gen_audio} if "generate_audio" in R[route].get("params", {}) else {}
             fix = (drafts.get(sid) or {}).get("fix", "")
             if fix and not fixes.get(sid):
                 fixes[sid] = fix
             if stage == "video_draft":
                 if "video_hero_draft" in R and production.needs_draft(out, s):
-                    add("video_hero_draft", sid, f"media/video/drafts/{sid}.mp4", prompt, {**dur, **audio}, first)
+                    add("video_hero_draft", sid, f"media/video/drafts/{sid}.mp4", prompt, {**dur, **audio}, first, refs, vrefs)
                 continue
             if "video_hero_draft" in R and mode in pc["draft_modes"]:
                 job = production.approved_job(out, sid)
@@ -227,7 +235,7 @@ def plan(out: Path, stage: str, only: set[str] | None = None, fixes: dict[str, s
                 if (drafts.get(sid) or {}).get("verdict") != "approve":
                     continue  # 드래프트 검토 전이거나 다시 드래프트 — 최종을 만들지 않는다
                 # 승인했지만 보완 문구가 있거나 확정 기한(7일)이 지났으면 드래프트를 확정하지 않고 최종 해상도로 새로 만든다
-            add(route, sid, f"media/video/{sid}.mp4", prompt, {**dur, **audio}, first)
+            add(route, sid, f"media/video/{sid}.mp4", prompt, {**dur, **audio}, first, refs, vrefs)
     elif stage == "voice":
         import casting  # 음성 오디션으로 확정한 목소리(media/voices.json)가 있으면 함께 넘긴다
         pv = casting.project_voices(out)

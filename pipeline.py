@@ -177,7 +177,8 @@ class Pipeline:
 2. 견적 → 단계 합계로 `python credits.py check {self.out} <서비스> <최대 단가> --stage-total <합계>`
    higgsfield: estimate_*_cost · runway: credit_policy.json의 price_table · kling: price_table 실측값(없으면 첫 1건만 시험 승인)
    exit 2(⛔)면 멈추고 알림, exit 3(✋)이면 합계를 보여 주고 사용자 승인 후 진행
-3. 생성. start_image(첫 프레임)·reference_images(통과한 기준 이미지)는 각 서비스 업로드 도구로 올려 참조로 넣는다.
+3. 생성. start_image(첫 프레임)·reference_images(통과한 기준 이미지)·reference_audio(확정 목소리 샘플)는 각 서비스 업로드 도구로 올려 참조로 넣는다.
+   (Higgsfield Seedance: start_image 역할 = 콘티, image_references = 기준 이미지, audio_references = 목소리 샘플. 모델은 작업의 params.model 그대로 — 작품 스타일 고정)
    prompt에는 재생성 보완 문구(attempt_fix)가 이미 붙어 있다. 유료 구매·충전·플랜 변경은 절대 하지 않는다.
 4. 결과를 `target`으로 내려받고 잔액을 다시 확인해
    `python credits.py record {self.out} <서비스> <name> <실제 차감> --balance-after <잔액> --job-id <id>`

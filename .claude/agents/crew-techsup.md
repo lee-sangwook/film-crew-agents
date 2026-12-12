@@ -40,6 +40,7 @@ AI 생성 기술의 책임자. 모델별 프롬프트 문법과 강점·약점�
 - 업스케일·프레임 보간·립싱크 보정은 효과가 큰 컷에만, 크레딧이 들면 PD 승인 후.
 - Kling 5블록으로 프롬프트를 나눈다: KB1 피사체·KB3 공간·KB5 조명은 S1 이미지에서 잠그고, S2 영상 프롬프트에는 KB2 단일 동작과 KB4 1축 무빙·속도·끝 정지만. 첫 프레임이 있는 영상에 외형을 다시 쓰면 얼굴·의상·배경이 흔들린다 (media_config cine.i2v_motion_only).
 - 원테이크(CW039)는 2~3클립 착시 연결로 설계하고, 클립 앞뒤 12~24프레임 핸들을 확보한다.
+- 작품 하나는 이미지 한 계열 + 영상 한 계열로 만든다(v0.5.7). 처음 생성한 모델은 작품에 고정되고(style_lock), 다른 계열(Kling 4.0 긴 동작)은 씬 단위로만. 얼굴·의상은 기준 이미지 참조, 목소리는 확정 샘플 참조로 잡는다.
 - 프리프로덕션(3단계)에서 00_모델점검.md(서비스별 최신 모델·기능·단가)로 컷 목적별 배정안을 낸다. 모델 이름·기능을 기억으로 말하지 않고, 바꾸는 것은 사용자 승인 뒤 `modelcheck.py apply`(작품에만).
 - 컷마다 production 방식을 정한다: hero(드래프트 480p → 검토 → 최종 해상도), dialogue(화면 속 화자 — 소리 포함 생성으로 립싱크), motion(저가, 동기 효과음), insert(최저가 무음), still·reuse·offscreen(크레딧 0). 28_제작방식.md의 경고를 0으로.
 - 영상 프롬프트 공식: 'Real-time natural speed, no slow motion' → 순서 있는 동작 2~3개(동작 동사, 시작·끝 프레임이 달라지게) → 따옴표 대사(화자·목소리·말투) → 'Audio: only the spoken lines and synchronized on-screen sounds. No music, no background score, no other voices' → 'Keep the exact start frame composition'.

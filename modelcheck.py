@@ -10,6 +10,8 @@
      (사라진 모델, 같은 계열의 새 버전, 새 기능, 컷 목적별 추천과 5초당 단가)
   4. 생성 기술감독(crew-techsup)이 프리프로덕션 회의에서 00_모델점검.md로 배정안을 내고, PD가 결정, 사용자 승인 뒤
      python modelcheck.py apply <폴더> video_hero=seedance_2_5 ...   → 작품의 credit_policy.json(작품 폴더)에만 반영
+  5. 생성을 시작하면 처음 쓴 이미지·영상 모델이 작품에 고정된다(media/pd/style_lock.json, v0.5.7 스타일 일관성).
+     그 뒤 배정을 바꾸려면 사용자 승인 뒤 python modelcheck.py unlock <폴더> <용도> — 이미 만든 컷은 다시 만들어야 질감이 맞는다
 
 조회 결과 JSON (항목마다):
   {"service": "higgsfield", "id": "seedance_2_5", "type": "video", "resolutions": ["480p","720p","1080p"], "durations": [4, 30],
@@ -41,7 +43,8 @@ NEEDS = {
     "video_hero": {"start_frame": True, "min_res": "1080p", "prefer": ["draft", "audio"]},
     "video_dialogue": {"start_frame": True, "audio": True, "min_res": "720p"},
     "video_motion": {"start_frame": True, "min_res": "720p"},
-    "video_insert": {"start_frame": True, "min_res": "480p"},
+    "video_insert": {"start_frame": True, "min_res": "720p"},
+    "video_longtake": {"start_frame": True, "min_res": "1080p", "prefer": ["end_frame"]},
     "storyboard_image": {"type": "image"},
     "reference_image": {"type": "image"},
 }
@@ -220,6 +223,10 @@ def apply(out: Path, pairs: list[str]) -> None:
         if m.get("durations"):
             route["durations"] = m["durations"]
         R[key] = route
+        import production
+        if key in production.style_lock(out):
+            print(f"  ⚠ {key}는 이 작품에서 이미 {production.style_lock(out)[key]['model']}로 만들기 시작해 잠겨 있습니다 — "
+                  f"`python modelcheck.py unlock {out.as_posix()} {key}` 전에는 반영되지 않습니다 (스타일 일관성)")
         print(f"{key} → {svc}/{mid} {json.dumps(params, ensure_ascii=False)} (파라미터는 models_explore get으로 한 번 더 확인)")
     local.setdefault("_note", "작품 전용 덮어쓰기 (modelcheck.py apply). 저장소의 credit_policy.json은 그대로")
     p.write_text(json.dumps(local, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -238,7 +245,7 @@ def guide_text(out: Path) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="프리프로덕션 모델 점검 (최신 모델·기능·단가)")
-    ap.add_argument("cmd", choices=["brief", "import", "review", "apply"])
+    ap.add_argument("cmd", choices=["brief", "import", "review", "apply", "unlock"])
     ap.add_argument("out")
     ap.add_argument("args", nargs="*")
     a = ap.parse_args()
@@ -252,6 +259,10 @@ def main() -> None:
         print(f"{DOC}: 추천 {len(r['recommend'])}건 · 사라진 모델 {len(r['warnings'])}건 · 조회 {r['age_days']}일 전")
         for x in r["recommend"]:
             print(f"  - {x[0]}: {x[1]} → {x[2]} (5초 {x[3]})")
+    elif a.cmd == "unlock":  # 사용자 승인 뒤에만: 이미 만든 컷과 질감이 달라진다
+        import production
+        production.unlock(out, a.args)
+        print(f"잠금 해제: {', '.join(a.args)} — 다음 생성부터 지금 배정으로. 이미 만든 컷은 다시 만들어야 질감이 맞습니다")
     else:
         apply(out, a.args)
 

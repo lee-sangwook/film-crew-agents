@@ -40,14 +40,20 @@
     "reference_image": {
       "service": "higgsfield",
       "tool": "generate_image",
-      "model": "nano_banana_pro",
-      "params": {}
+      "model": "nano_banana_3",
+      "params": {
+        "resolution": "2k"
+      },
+      "_note": "v0.5.7 기준 이미지(인물 시트·장소·소품). 콘티와 같은 모델 계열로 — 한 작품에서 바꾸지 않음(style_lock). 대안: seedream_5_5(인물 시트 전용·편집 보존), nano_banana_pro(이전 기본)"
     },
     "storyboard_image": {
       "service": "higgsfield",
       "tool": "generate_image",
-      "model": "nano_banana_pro",
-      "params": {}
+      "model": "nano_banana_3",
+      "params": {
+        "resolution": "2k"
+      },
+      "_note": "v0.5.7 콘티 = 영상의 첫 프레임. 기준 이미지 최대 14장 참조. 작품의 룩은 이 모델이 정한다"
     },
     "video_general": {
       "service": "higgsfield",
@@ -65,14 +71,15 @@
     "video_key": {
       "service": "kling",
       "tool": "image_to_video",
-      "model": "kling-video-v3_0_turbo",
+      "model": "kling-video-v4_0",
       "params": {
         "resolution": "1080p"
       },
       "durations": [
         3,
-        15
-      ]
+        30
+      ],
+      "_note": "production.enabled=false일 때만 쓰는 예전 핵심 컷 경로. v0.5.7 Kling 3.0 Turbo → 4.0"
     },
     "voice": {
       "service": "runway",
@@ -163,16 +170,30 @@
     "video_insert": {
       "service": "higgsfield",
       "tool": "generate_video",
-      "model": "minimax_hailuo",
+      "model": "seedance_2_0_mini",
       "params": {
-        "variant": "minimax-2.3-fast",
-        "resolution": "768"
+        "resolution": "720p",
+        "generate_audio": false
       },
       "durations": [
-        6,
-        10
+        4,
+        15
       ],
-      "_note": "손·소품 인서트 — 무음 최저가"
+      "_note": "v0.5.7 인서트도 Seedance 계열(무음) — 같은 값(5초 5크레딧)으로 핵심·대사 컷과 질감이 같아짐. 이전: Hailuo 2.3 Fast"
+    },
+    "video_longtake": {
+      "service": "higgsfield",
+      "tool": "generate_video",
+      "model": "kling4_0",
+      "params": {
+        "mode": "image-to-video",
+        "resolution": "1080p"
+      },
+      "durations": [
+        3,
+        30
+      ],
+      "_note": "v0.5.7 선택 경로(production: longtake): 첫·끝·중간 키프레임으로 이어지는 긴 동작·원테이크. 소리 없음 — 대사가 있으면 쓰지 않는다. 씬 안에서 Seedance 컷과 섞으면 질감이 달라지므로 씬 단위로만"
     }
   },
   "reference_estimates_credits": {
@@ -413,13 +434,27 @@
     }
   },
   "production_prices": {
-    "_note": "5초당 Higgsfield 크레딧, estimate_video_cost 견적(2026-12-10, 9:16). 프리프로덕션 모델 점검(modelcheck.py)에서 갱신",
+    "_note": "5초당 Higgsfield 크레딧, estimate_*_cost 견적(2026-12-10·12, 9:16). 프리프로덕션 모델 점검(modelcheck.py)에서 갱신",
     "seedance_2_5_draft_480p": 15,
     "seedance_2_5_720p": 35,
     "seedance_2_5_1080p": 80,
     "seedance_2_5_flash_720p": 25,
     "seedance_2_5_flash_480p_silent": 10,
     "seedance_2_0_mini_720p_audio": 5,
-    "hailuo_2_3_fast_768": 4
+    "hailuo_2_3_fast_768": 5,
+    "seedance_2_0_mini_720p_silent": 5,
+    "kling_4_0_1080p": 18.75,
+    "kling_4_0_flash_720p": 7.5,
+    "minimax_h3_max_768p": 12.5,
+    "cinema_studio_4_0_1080p": 80
+  },
+  "image_prices": {
+    "_note": "1장, Higgsfield 견적 2026-12-12 (9:16 2k)",
+    "nano_banana_3_2k": 0.75,
+    "nano_banana_pro_2k": 2,
+    "nano_banana_2_2k": 2,
+    "seedream_5_5_2k": 1.5,
+    "kling_image_4_0_2k": 2,
+    "gpt_image_2_6_2k_medium": 1.75
   }
 }

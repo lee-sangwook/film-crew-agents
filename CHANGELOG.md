@@ -1,5 +1,15 @@
 # 변경 기록
 
+## v0.5.7-beta (2026-12-12) — 새 모델 반영과 생성 역할 분배 기준 (스타일·일관성 우선)
+Kling 4.0 출시 등 모델 변화를 반영하고, 이미지·영상·오디오 단계의 역할 분배를 스타일·일관성 유지를 전제로 다시 정함 (`production.md` '생성 역할 분배 기준').
+- 이미지: 기준 이미지·콘티 `nano_banana_pro` → `nano_banana_3` 2k (1장 2 → 0.75크레딧, 참조 14장). 두 용도를 같은 모델로 — 작품의 룩을 한 모델이 정함
+- 영상: 인서트 Hailuo 2.3 Fast → Seedance 2.0 Mini 무음 (같은 값, 핵심·대사 컷과 같은 계열 질감). 예전 핵심 컷 경로(`production.enabled=false`) Kling 3.0 Turbo → 4.0
+- 새 선택 경로 `video_longtake`(`production: longtake`): Kling 4.0 1080p 키프레임 이어 붙이기, 대사 없는 긴 동작·원테이크만 — 대사가 있거나 한 씬에 Seedance와 섞이면 `28_제작방식.md` 경고
+- 스타일 고정: 처음 생성한 이미지·영상 모델을 `media/pd/style_lock.json`에 기록(`credits.py record`) — 이후 배정이 바뀌어도 그 작품은 잠근 모델로, 풀기는 `modelcheck.py unlock`(사용자 승인)
+- 영상 작업에도 그 컷의 통과한 기준 이미지(최대 4장)를 `reference_images`로, 소리 포함 영상에는 확정 목소리 샘플을 `reference_audio`로 — 컷마다 얼굴·목소리가 바뀌지 않게
+- 오디오는 배정 유지(Eleven v4·Lyria 3 Clip·Sound Effects) — 화면 속 대사는 영상과 함께 생성되므로 TTS는 화면 밖·임시 음성용으로 역할을 좁힘
+- 견적 `production_prices`·`image_prices` 갱신 (Higgsfield 2026-12-12) — `tests/test_production.py` 스타일 고정·참조·긴 동작 점검
+
 ## v0.5.6-beta (2026-12-10) — 컷 목적별 제작 방식·드래프트 → 최종·프리프로덕션 모델 점검
 두 작품의 워크플로를 비교해 연출이 부자연스러워진 원인을 고침: 무음 영상 + 후반 더빙(입 모양·호흡 불일치), 화마다 정지 리액션 컷 12~16개,
 한 클립을 여러 편집 컷으로 재사용, 시나리오의 `## 1-1` 씬 머리를 씬 루프가 못 읽어 씬별 커버리지·블로킹 검토를 건너뜀.

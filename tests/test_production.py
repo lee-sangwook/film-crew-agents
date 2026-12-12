@@ -165,3 +165,37 @@ def test_curate_waves_follow_modes(tmp_path):
     gen = [n for _, ns in curate.waves(out, "video_general") for n in ns]
     key = [n for _, ns in curate.waves(out, "video_key") for n in ns]
     assert sorted(gen) == ["S01_02", "S01_03", "S01_04"] and key == ["S01_01"]
+
+
+def test_style_lock_keeps_first_model(tmp_path, capsys):
+    out = _project(tmp_path)
+    _jobs(out, "video_general")
+    credits.record(out, "higgsfield", "S01_02", 5, None, "j1")  # 첫 생성 → 그 모델로 고정
+    assert production.style_lock(out)["video_dialogue"]["model"] == "seedance_2_0_mini"
+    (out / "credit_policy.json").write_text(json.dumps({"mcp_routing": {"video_dialogue": {"model": "other_model"}}}), encoding="utf-8")
+    assert _jobs(out, "video_general")["S01_02"]["params"]["model"] == "seedance_2_0_mini"  # 잠금이 배정보다 우선
+    production.unlock(out, ["video_dialogue"])
+    g = _jobs(out, "video_general")
+    assert g["S01_02"]["params"]["model"] == "other_model"  # 잠금 해제 뒤에는 새 배정
+    assert "스타일 고정" in capsys.readouterr().out
+
+
+def test_video_jobs_carry_reference_images_and_voice(tmp_path):
+    out = _project(tmp_path)
+    sl = shotlist()
+    sl["characters"] = [{"name": "JUN", "voice": "dry male", "description": "tall"}]
+    (out / "06_샷리스트.json").write_text(json.dumps(sl, ensure_ascii=False), encoding="utf-8")
+    import casting
+    casting.pick(out, "JUN", "v123")
+    f = out / "media" / "casting" / "voice" / "JUN__v123.mp3"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_bytes(b"x")
+    j = _jobs(out, "video_general")["S01_02"]
+    assert j["reference_audio"] == ["media/casting/voice/JUN__v123.mp3"]
+    assert _jobs(out, "video_general")["S01_04"]["reference_audio"] == []  # 인서트는 무음
+
+
+def test_longtake_lint():
+    sl = {"characters": CHARS, "shots": [shot("A", production="longtake", dialogue=[{"character": "MINA", "line": "hi"}]), shot("B")]}
+    kinds = {b for _, b, _ in production.lint(sl)}
+    assert "긴 동작 + 대사" in kinds and "모델 섞임" in kinds

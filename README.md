@@ -72,7 +72,11 @@ Cinematique 3단 프로덕션 파이프라인: **S1 키프레임 고정**(구도
 | `python story.py import <파일> [--title 제목]` | 따로 정리한 스토리 분석 자료(.md .txt .csv .xlsx .json — 여러 작품 공통 내용만)를 라이브러리에 붙임 → 이후 작품의 `00_스토리분석.md`와 회의 맥락에 들어감 |
 | `python story.py remove <제목>` | 붙인 자료 빼기 |
 
-### 🎥 컷 목적별 제작 방식·드래프트·모델 점검 (v0.5.6, `production.py`, `modelcheck.py`)
+### 🎥 컷 목적별 제작 방식·드래프트·모델 점검 (v0.5.6~0.5.7, `production.py`, `modelcheck.py`)
+v0.5.7: 생성 역할 분배 기준을 스타일·일관성 우선으로 다시 정함 — 이미지는 Nano Banana 3(기준 이미지·콘티 같은 모델), 영상은 Seedance 한 계열(핵심 2.5 드래프트→1080p, 나머지 2.0 Mini — 인서트 포함),
+긴 동작·원테이크만 선택 경로 Kling 4.0(씬 단위). 처음 생성한 모델은 작품에 고정(`media/pd/style_lock.json`, 바꾸려면 `modelcheck.py unlock`),
+영상 작업에도 기준 이미지 참조, 소리 포함 영상에는 확정 목소리 샘플 참조. 표는 스킬의 `production.md` '생성 역할 분배 기준'.
+
 핵심 컷은 Seedance 2.5 **드래프트(480p)**로 먼저 보고 감독·편집감독이 승인한 것만 같은 작업을 1080p로 확정합니다. 나머지는 목적별로 —
 화면에 말하는 얼굴이 보이는 컷은 **소리 포함 생성**(대사·립싱크·동기 효과음, 후반 더빙 안 함), 대사 없는 동작은 저가 모델, 인서트는 최저가 무음,
 공간 설정·의도한 홀드·재사용·소리 대체 컷은 생성하지 않습니다(정지 컷은 화마다 15% 이하). 프리프로덕션(3단계)에서는 서비스별 최신 모델·기능·단가를 조회해 배정을 다시 맞춥니다.
@@ -85,6 +89,7 @@ Cinematique 3단 프로덕션 파이프라인: **S1 키프레임 고정**(구도
 | `python modelcheck.py brief <폴더>` | 모델 조회 체크리스트 (3단계 시작 때 자동) |
 | `python modelcheck.py import <폴더> <json>` → `review <폴더>` | 조회 결과 → `00_모델점검.md`(사라진 모델·새 버전·컷 목적별 추천·5초 단가) |
 | `python modelcheck.py apply <폴더> video_hero=higgsfield/<모델> …` | 사용자 승인 뒤 작품의 `credit_policy.json`에만 반영 |
+| `python modelcheck.py unlock <폴더> <용도>` | 생성을 시작한 작품의 모델 고정 풀기 (사용자 승인 뒤, 이미 만든 컷은 다시) |
 
 콘티 프롬프트에서는 동작 어휘를 빼고 룩 바이블을 붙이며, 첫 프레임이 있는 영상 프롬프트에는 움직임만 남깁니다(`media_config.json` `cine`).
 LUT `.cube` 파일을 `library/luts/LUT-03.cube`처럼 두면 룩 바이블의 LUT가 마스터링에 쓰입니다.

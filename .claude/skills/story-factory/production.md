@@ -14,21 +14,41 @@
 ## 서비스 (기본 배정은 `credit_policy.json`의 `mcp_routing`, 바꾸려면 작품 폴더의 `credit_policy.json`에 덮어씀)
 | | 업로드(첫 프레임·참조) | 생성 | 결과 확인 |
 |---|---|---|---|
-| Higgsfield (기준 이미지·콘티 nano_banana_pro, 일반 컷 minimax_hailuo) | `media_upload` → PUT → `media_confirm` | `generate_image/video/audio` | `jobs_wait` |
-| Kling AI (핵심 컷 kling-video-v3_0_turbo, 먼저 `who_am_i`) | `file_upload` | `text_to_image`, `image_to_video`, `omni_ref_video` | `query_tasks` |
+| Higgsfield (기준 이미지·콘티 nano_banana_3, 영상 Seedance 2.5·2.0 Mini, 선택 경로 긴 동작 Kling 4.0) | `media_upload` → PUT → `media_confirm` | `generate_image/video/audio` | `jobs_wait` |
+| Kling AI (production.enabled=false일 때 핵심 컷 kling-video-v4_0, 먼저 `who_am_i`) | `file_upload` | `text_to_image`, `image_to_video`, `omni_ref_video` | `query_tasks` |
 | Runway (대사 eleven_v4 ko, 음악 lyria-3-clip, 효과음·배경음 sound-effects) | `init_upload` → PUT → `complete_upload` | `generate_speech/music/sound_effect` 등 | `get_task` |
 
 결과는 도구가 준 URL로 `curl -L -o <target> "<url>"`(서명 URL은 그대로). 클라우드에서 다운로드 호스트가 막히면 호스트 이름을 알리고 허용 목록 추가를 제안한다.
 
+## 생성 역할 분배 기준 (v0.5.7 — 스타일·일관성이 먼저, 그다음 비용)
+**원칙**
+1. **한 작품 = 이미지 한 계열 + 영상 한 계열.** 작품의 룩은 콘티 모델이 정하고, 영상은 콘티를 첫 프레임으로 받는다. 처음 생성한 모델은 작품에 고정된다
+   (`media/pd/style_lock.json`, `credits.py record`가 기록). 배정이 바뀌어도 그 작품은 잠근 모델로 만들고, 바꾸려면 사용자 승인 뒤 `python modelcheck.py unlock <폴더> <용도>`(이미 만든 컷은 다시).
+2. **일관성은 텍스트가 아니라 이미지·소리로 잡는다.** 콘티·영상 작업 모두 그 컷이 쓰는 통과한 기준 이미지(인물 시트·장소·소품, 최대 4장)를 `reference_images`로,
+   소리 포함 영상은 화면 속 화자의 확정 목소리 샘플(`media/casting/voice/<인물>__<id>.mp3`)을 `reference_audio`로 함께 넘긴다(Seedance `audio_references`).
+3. **같은 계열 안에서 등급만 나눈다.** 핵심 컷 Seedance 2.5 ↔ 일반 컷 Seedance 2.0 Mini는 같은 계열이라 질감이 이어진다. 다른 계열(Kling 4.0)은 씬 단위로만 (`28_제작방식.md` '모델 섞임' 경고).
+4. **새 모델은 다음 작품부터**: 프리프로덕션 모델 점검(`00_모델점검.md`)에서 정하고, 기준 이미지 파일럿에서 확인한 뒤 잠근다.
+
+| 단계 | 용도 (`mcp_routing`) | 서비스·모델 (기본) | 5초·1장 크레딧 | 왜 |
+|---|---|---|---|---|
+| 이미지 | `reference_image` 인물 시트·장소·소품 | Higgsfield `nano_banana_3` 2k | 0.75 | 최신, 참조 14장, 콘티와 같은 모델 = 같은 룩 (대안: 인물 시트 편집 보존은 `seedream_5_5` 1.5, 이전 기본 `nano_banana_pro` 2) |
+| 이미지 | `storyboard_image` 콘티 = 영상 첫 프레임 | Higgsfield `nano_banana_3` 2k + 기준 이미지 참조 | 0.75 | 작품의 룩을 정함 |
+| 영상 | `video_hero_draft` → `video_hero` 핵심 컷 | Seedance 2.5 480p 드래프트 → 1080p 확정 | 15 → 80 | 정점·얼굴·썸네일만 비싸게, 드래프트로 연기 확인 |
+| 영상 | `video_dialogue` 화면 속 대사 | Seedance 2.0 Mini 720p 소리 포함 + 목소리 참조 | 5 | 립싱크·호흡, 컷마다 같은 목소리 |
+| 영상 | `video_motion` 대사 없는 동작 | Seedance 2.0 Mini 720p 동기 효과음 | 5 | 같은 계열 |
+| 영상 | `video_insert` 손·소품 | Seedance 2.0 Mini 720p 무음 | 5 | v0.5.6의 Hailuo(5초 5)와 같은 값으로 같은 계열 질감 |
+| 영상 | `video_longtake` (명시할 때만, `production: longtake`) | Higgsfield `kling4_0` 1080p, 첫·끝·중간 키프레임 | 18.75 | 대사 없는 긴 동작·원테이크(3~30초). 소리 없음, 씬 단위로만 |
+| 오디오 | `voice` 화면 밖 대사·내레이션·애니매틱 임시 음성 | Runway `eleven_v4` (ko) | 1/건 | 화면 속 대사는 영상과 함께 생성되므로 TTS는 화면 밖·임시용. 목소리는 음성 오디션으로 확정 |
+| 오디오 | `music` | Runway `lyria-3-clip` (메인 테마만 `lyria-3-pro` 검토) | 4 | 음악은 대사 밑, 영상 생성 프롬프트에는 음악 없음 |
+| 오디오 | `sfx`·`ambience` | Runway `sound-effects` | 1/초 | 화면에 붙는 동기음은 영상 생성이 맡고, 여기서는 화면 밖 효과음·룸톤 한 줄 |
+
+비교 견적(Higgsfield, 2026-12-12, 생성 안 함): Kling 4.0 Flash 720p 7.5 · MiniMax H3 Max 768p 12.5 · Cinema Studio 4.0 1080p 80 · Seedance 2.5 Flash 720p 25 ·
+이미지 Nano Banana Pro/2 2 · GPT Image 2.6 1.75 · Kling Image 4.0 2. 값은 `credit_policy.json` `production_prices`·`image_prices`.
+
 ## 컷 목적별 제작 방식과 드래프트 (v0.5.6, `production.py`)
-컷마다 목적에 맞는 방식으로 만든다 (샷의 `production`, 없으면 자동 분류). 견적·경고: `python production.py report <폴더>` → `28_제작방식.md` (애니매틱·드래프트 단계에서 자동).
-| 방식 | 언제 | 만드는 법 (`mcp_routing`) |
-|---|---|---|
-| hero | 핵심 컷(tier key) | `video_hero_draft` Seedance 2.5 draft 480p → 감독·편집 검토 → 승인되면 같은 작업을 `draft_job_id`로 `video_hero` 1080p 확정 (7일 안, 길이 전체 과금) |
-| dialogue | 화면에 말하는 얼굴이 보임 | `video_dialogue` Seedance 2.0 Mini 720p **소리 포함**(대사·립싱크·동기 효과음) — 후반 더빙하지 않음 |
-| motion | 대사 없는 인물 동작 | `video_motion` 저가, 동기 효과음만 |
-| insert | 손·소품·화면, 인물 없음 | `video_insert` 최저가 무음 |
-| still · reuse · offscreen | 공간 설정·의도한 홀드 / 기존 클립 구간(`reuse_of`) / 소리로 대체(`audio_replace`) | 생성 안 함 (정지는 화마다 `max_still_ratio` 이하, 재사용은 한 번까지) |
+컷마다 위 표의 영상 경로 하나로 만든다 (샷의 `production`, 없으면 자동 분류: 핵심 컷 → hero, 화면 속 화자 → dialogue, 인서트·인물 없음 → insert, 나머지 → motion,
+`skip_video`·`still_ok` → still, `reuse_of` → reuse, `audio_replace` → offscreen — 정지·재사용·소리 대체는 생성 안 함, 정지는 화마다 `max_still_ratio` 이하, 재사용은 한 번까지).
+견적·경고: `python production.py report <폴더>` → `28_제작방식.md` (애니매틱·드래프트 단계에서 자동).
 
 영상 프롬프트에는 검증된 문구가 자동으로 붙는다: `Real-time natural speed, no slow motion` · `Keep the exact start frame composition` ·
 순서 있는 따옴표 대사(화자·목소리·말투) · `Audio: only the spoken lines and synchronized on-screen sounds. No music, no background score, no other voices`. 작업의 `generate_audio`를 그대로 넘긴다.
@@ -46,7 +66,7 @@
 |---|---|
 | 드래프트 검토 (v0.5.6, 핵심 컷) | `29_드래프트검토.md`의 컷마다 드래프트와 `media/frames/<컷>_draft_a|b|c.jpg`를 crew-director·crew-editor에게 보이고(연기·립싱크·동작이 실제로 일어났는가·소리) `production.py decide` → 다시 실행. 드래프트 생성은 `video_draft` MCP 작업(작업의 `params.draft: true`), 확정은 `video_key` 작업의 `params.draft_job_id` |
 | PD 크레딧 검토 (이미지·드래프트·일반 컷·핵심 컷·사운드 직전) | 잔액·견적 → `python budget.py metrics <폴더> --stage <단계>`를 crew-pd에게 → `budget.py` PD_SCHEMA JSON(첫 3초·감정 정점·마지막 컷은 품질 유지, 설정·전환 컷은 절감) → 사용자 확인 → `media/pd/<단계>.json` |
-| MCP 생성 (묶음) | `python credits.py pending <폴더> --stage <단계>`의 작업마다 `service` 도구로 생성 → `target`에 저장. `start_image`·`reference_images`는 업로드해 참조로, `prompt`에 보완 문구가 이미 붙어 있음 |
+| MCP 생성 (묶음) | `python credits.py pending <폴더> --stage <단계>`의 작업마다 `service` 도구로 생성 → `target`에 저장. `start_image`·`reference_images`·`reference_audio`는 업로드해 참조로 (Higgsfield Seedance: 콘티 = `start_image` 역할, 기준 이미지 = `image_references`, 목소리 샘플 = `audio_references`), `prompt`에 보완 문구가 이미 붙어 있음 |
 | 1차 QC (MiniMax 불가 시) | handoff에 적힌 파일을 Read로 보고 `media/review.json`(이미지)·`media/review_video.json`(영상)에 `{name, verdict, issues, prompt_fix, emotion_score, by: "claude"}` |
 | 애니매틱 리뷰 (영상 직전) | crew-director(필요하면 crew-editor 의견 먼저)에게 `media/qc/animatic_timing.md`·샷 리스트·콘티를 읽혀 `edit.py` ANIMATIC_SCHEMA JSON → `media/qc/animatic_review.json`(`_by: "claude"`). 다시 실행하면 샷 리스트에 반영(원본 백업 `media/edit/`)·애니매틱 재생성. `ready: false`면 멈춤 |
 | 편집안 (영상이 모두 통과한 뒤) | crew-editor에게 `media/edit/edit_input.md`·`media/frames/`를 읽혀 `edit.py` EDIT_SCHEMA JSON → `media/edit/edit_plan.json`(`_by: "claude"`). 이후 컬러 매칭(`grade.py`)·러프컷·사운드·스파팅은 자동 |

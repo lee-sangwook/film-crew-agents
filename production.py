@@ -8,7 +8,8 @@
   hero      핵심 컷(정점·얼굴·썸네일). Seedance 2.5 드래프트(480p) → 감독·편집 검토 → 같은 작업을 최종 해상도로 확정(draft_job_id)
   dialogue  화면에 말하는 얼굴이 보이는 일반 컷. 소리 포함 생성(대사·립싱크·동기 효과음) — 저가 모델이라 드래프트 없이 바로
   motion    대사 없는 인물 동작 컷. 저가 모델, 동기 효과음만
-  insert    손·소품·화면 인서트. 가장 싼 무음 모델
+  insert    손·소품·화면 인서트. 같은 계열의 무음 생성
+  longtake  (명시할 때만) 첫·끝·중간 키프레임으로 이어지는 긴 동작·원테이크 — Kling 4.0, 소리 없음, 씬 단위로만
   still     공간 설정·의도한 정지. 콘티 이미지 + 후반 푸시(크레딧 0) — 비율 상한(max_still_ratio)
   reuse     이미 만든 클립의 구간 재사용(`reuse_of`) — 크레딧 0
   offscreen 소리로 대신하는 컷(audio_replace, v0.5.2) — 크레딧 0
@@ -27,11 +28,12 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-MODES = ("hero", "dialogue", "motion", "insert", "still", "reuse", "offscreen")
+MODES = ("hero", "dialogue", "motion", "insert", "longtake", "still", "reuse", "offscreen")
 FREE = ("still", "reuse", "offscreen")
-MODE_KO = {"hero": "핵심(드래프트→최종)", "dialogue": "대사·립싱크", "motion": "동작", "insert": "인서트",
+MODE_KO = {"hero": "핵심(드래프트→최종)", "dialogue": "대사·립싱크", "motion": "동작", "insert": "인서트", "longtake": "긴 동작·원테이크",
            "still": "정지+후반 푸시", "reuse": "재사용", "offscreen": "소리로 대체"}
-ROUTE = {"hero": "video_hero", "dialogue": "video_dialogue", "motion": "video_motion", "insert": "video_insert"}
+ROUTE = {"hero": "video_hero", "dialogue": "video_dialogue", "motion": "video_motion", "insert": "video_insert",
+         "longtake": "video_longtake"}  # longtake는 명시할 때만 (v0.5.7, 첫·끝·중간 키프레임으로 이어지는 긴 동작)
 DEFAULTS = {"enabled": True, "draft_modes": ["hero"], "draft_expiry_days": 7, "max_still_ratio": 0.15, "native_audio": True,
             "retake_factor": 1.4}
 
@@ -85,7 +87,7 @@ def audio_block(sl: dict, shot: dict) -> tuple[str, bool]:
     """(프롬프트에 덧붙일 문구, generate_audio). 화면 속 화자의 대사는 영상과 함께 생성해 입 모양·호흡을 맞춘다."""
     mode = classify(shot)
     parts = ["Real-time natural speed, no slow motion", "Keep the exact start frame composition"]
-    if mode == "insert" or not cfg()["native_audio"]:
+    if mode in ("insert", "longtake") or not cfg()["native_audio"]:
         return ". ".join(parts + ["No speech, no music"]) + ".", False
     voices = {c["name"]: c.get("voice", "") for c in sl.get("characters", [])}
     on = set(speakers_on_screen(shot))
@@ -103,6 +105,72 @@ def audio_block(sl: dict, shot: dict) -> tuple[str, bool]:
     else:
         parts += [f"No speech. Audio: only {sync}. No music, no background score"]
     return ". ".join(parts) + ".", True
+
+
+def voice_refs(out: Path, shot: dict) -> list[str]:
+    """v0.5.7 소리 포함 생성의 목소리 일관성: 화면 속 화자마다 음성 오디션에서 확정한 목소리 샘플
+    (media/casting/voice/<인물>__<확정 id>.mp3)을 audio_references로 넘겨 컷마다 목소리가 바뀌지 않게 한다."""
+    import casting
+    picked = casting.project_voices(out)
+    refs = []
+    for name in speakers_on_screen(shot):
+        vid = picked.get(name)
+        f = out / "media" / "casting" / "voice" / f"{name}__{vid}.mp3"
+        if vid and f.exists():
+            refs.append(f.relative_to(out).as_posix())
+    return refs
+
+
+# ---------------------------------------------------------------- 스타일 고정 (v0.5.7)
+# 이미지·영상 모델은 작품 안에서 바꾸지 않는다: 같은 작품에서 모델(계열)이 바뀌면 질감·색·얼굴이 컷마다 튄다.
+# 첫 생성 때 쓴 모델을 media/pd/style_lock.json에 적고, 이후 배정이 바뀌어도 그 작품은 잠근 모델로 만든다.
+LOCK_ROUTES = ("reference_image", "storyboard_image", "video_hero_draft", "video_hero", "video_dialogue", "video_motion",
+               "video_insert", "video_general", "video_key")
+
+
+def lock_path(out: Path) -> Path:
+    return out / "media" / "pd" / "style_lock.json"
+
+
+def style_lock(out: Path) -> dict:
+    p = lock_path(out)
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def record_lock(out: Path, job: dict) -> None:
+    """생성이 처음 기록될 때(credits.py record) 그 라우트의 서비스·모델을 이 작품에 고정한다."""
+    route = job.get("route")
+    if route not in LOCK_ROUTES:
+        return
+    lk = style_lock(out)
+    if route in lk:
+        return
+    lk[route] = {"service": job["service"], "model": job["params"].get("model", ""), "tool": job["tool"],
+                 "at": datetime.now().isoformat(timespec="seconds"), "first": job["name"]}
+    p = lock_path(out)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(lk, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def unlock(out: Path, routes: list[str]) -> None:
+    lk = style_lock(out)
+    for r in routes:
+        lk.pop(r, None)
+    lock_path(out).write_text(json.dumps(lk, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def lock_route(out: Path, route: str, r: dict) -> dict:
+    """route의 배정을 작품 잠금과 맞춘다. 잠긴 뒤 배정이 바뀌었으면 잠근 모델로 되돌리고 경고한다."""
+    have = style_lock(out).get(route) if route in LOCK_ROUTES else None
+    if not have:
+        return r
+    cur = {"service": r["service"], "model": r.get("model", "")}
+    if (have["service"], have["model"]) != (cur["service"], cur["model"]):
+        print(f"  ⚠ 스타일 고정: {route}는 이 작품에서 {have['service']}/{have['model']}로 만들어 왔습니다 — 배정({cur['service']}/{cur['model']}) 대신 그대로 씁니다. "
+              f"바꾸려면 사용자 승인 뒤 `python modelcheck.py unlock {out.as_posix()} {route}` (이미 만든 컷은 다시 만들어야 질감이 맞음)")
+        return {**r, "service": have["service"], "model": have["model"], "tool": have["tool"],
+                "params": {k: v for k, v in r.get("params", {}).items() if k not in ("variant",)} if have["model"] != r.get("model") else r.get("params", {})}
+    return r
 
 
 # ---------------------------------------------------------------- 견적
@@ -130,7 +198,7 @@ def estimate(sl: dict) -> dict:
                 else _cost(f"seedance_2_5_{hero_final}", sec) * rf
         elif m in ROUTE:
             r["credits"] += _cost({"dialogue": "seedance_2_0_mini_720p_audio", "motion": "seedance_2_0_mini_720p_audio",
-                                   "insert": "hailuo_2_3_fast_768"}[m], sec) * rf
+                                   "insert": "seedance_2_0_mini_720p_silent", "longtake": "kling_4_0_1080p"}[m], sec) * rf
         if m not in FREE:
             naive += _cost(f"seedance_2_5_{hero_final}", sec) * rf  # 비교: 모든 생성 컷을 최종 해상도로 바로
     total = round(sum(r["credits"] for r in rows.values()), 1)
@@ -159,8 +227,17 @@ def lint(sl: dict) -> list[tuple[str, str, str]]:
         if on and re.search(r"더빙|dub", json.dumps(s.get("dialogue"), ensure_ascii=False) + (s.get("sfx") or ""), re.I):
             out.append((s["shot_id"], "후반 더빙", "입이 보이는 대사를 후반 더빙하면 입 모양·호흡이 어긋남 — 그 언어로 영상과 함께 생성하거나, "
                                                 "화자를 등지게·부채로 가리게 하는 건 의도한 개그 컷에만"))
+        if m == "longtake" and on:
+            out.append((s["shot_id"], "긴 동작 + 대사", "longtake(Kling 4.0)는 소리 없이 만든다 — 화면 속 대사가 있으면 dialogue로"))
         if m == "still" and (s.get("performance") or "").strip() and s.get("tier") == "key":
             out.append((s["shot_id"], "정지 핵심 컷", "연기 디렉션이 있는 핵심 컷이 정지 컷 — 연기가 사라짐"))
+    by_scene: dict = {}
+    for s in sl["shots"]:
+        if classify(s) not in FREE:
+            by_scene.setdefault(s.get("scene"), set()).add("kling" if classify(s) == "longtake" else "seedance")
+    for sc, fams in by_scene.items():
+        if len(fams) > 1:
+            out.append((f"(씬 {sc})", "모델 섞임", "한 씬에 Kling 긴 동작 컷과 Seedance 컷이 섞임 — 질감·색이 컷마다 달라 보임. 씬 전체를 한 계열로"))
     for g, shots in groups.items():
         n = len(shots)
         st = [s for s in shots if classify(s) == "still"]
@@ -196,7 +273,8 @@ def report(out: Path, write: bool = True) -> dict:
             return f"{r.get('model', '?')} {ps.get('resolution', '')}".strip()
         how = {"hero": f"{mdl('video_hero_draft')} 드래프트 480p → 검토 → {mdl('video_hero')} 확정",
                "dialogue": f"{mdl('video_dialogue')} 소리 포함(대사·립싱크)", "motion": f"{mdl('video_motion')} 동기 효과음",
-               "insert": f"{mdl('video_insert')} 무음", "still": "콘티 + 후반 푸시",
+               "insert": f"{mdl('video_insert')} 무음", "longtake": f"{mdl('video_longtake')} 키프레임 이어 붙임(무음)",
+               "still": "콘티 + 후반 푸시",
                "reuse": "기존 클립 구간", "offscreen": "화면 밖 소리 + 리액션 컷"}
         L += [f"| {MODE_KO[m]} | {r['n']} | {r['sec']:.0f} | {r['credits']:.0f} | {how[m]} |" for m, r in e["rows"].items() if r["n"]]
         L += ["", f"**합계 약 {e['total']:.0f}크레딧** — 비교: 생성 컷 전부를 {e['hero_final']}로 바로 만들면 약 {e['naive_all_final']:.0f}", "",
