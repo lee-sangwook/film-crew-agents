@@ -9,8 +9,14 @@
     "changed_episodes": [
       1
     ],
-    "confirmed_at": "2026-12-15T13:50:49",
-    "sha": "42f861b2bcb1cdde"
+    "confirmed_at": "2026-12-15T14:25:30",
+    "sha": "1fc6677b674ed4e6"
   },
-  "storyboard": {}
+  "storyboard": {
+    "E01": {
+      "approved_at": "2026-12-15T14:25:30",
+      "script_sha": "1fc6677b674ed4e6",
+      "image": "media/storyboard/E01_storyboard.png"
+    }
+  }
 }
