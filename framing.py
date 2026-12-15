@@ -149,6 +149,40 @@ def angle_of(shot: dict) -> str:
 MISE_COVERAGE = {"empty_trace", "fragment", "concealed", "imply", "cutaway"}
 
 
+# 클립 단위 점검(v0.5.20): 1.5초 이하 컷이 많으면 부자연스럽다 (1화 샘플: 60% → 실패)
+SHORT_CUT_SEC = 1.5
+SHORT_CUT_MAX_RATIO = 0.25
+STILL_BEAT_MAX = 1
+
+
+def _short_cut_notes(sl: dict, episode: str | None) -> list[str]:
+    notes = []
+    eps: dict[str, list[dict]] = {}
+    for sc in scenes(sl):
+        ep = str(sc["scene"]).split("-")[0]
+        if episode and ep != str(episode):
+            continue
+        eps.setdefault(ep, []).extend(sc["shots"])
+    for ep, shots in eps.items():
+        durs = [float(s.get("duration_sec") or 0) for s in shots]
+        if not shots:
+            continue
+        short = [i for i, d in enumerate(durs) if 0 < d <= SHORT_CUT_SEC]
+        ratio = len(short) / len(shots)
+        if ratio > SHORT_CUT_MAX_RATIO:
+            notes.append(f"{ep}화: {SHORT_CUT_SEC}초 이하 컷 {len(short)}/{len(shots)}개({ratio:.0%}) — {SHORT_CUT_MAX_RATIO:.0%} 이하로. 연기는 8~12초 클립으로 묶을 것")
+        for i in range(2, len(shots)):
+            if {i - 2, i - 1, i} <= set(short):
+                notes.append(f"{ep}화: {shots[i-2]['shot_id']}~{shots[i]['shot_id']} {SHORT_CUT_SEC}초 이하 컷 3연속")
+        for i in short:
+            if size_of(shots[i]) != "insert" and not shots[i].get("still_beat"):
+                notes.append(f"{shots[i]['shot_id']}: {durs[i]:g}초 컷은 A 인서트만 허용 — 클립에 합치거나 길이를 늘릴 것")
+        stills = [s["shot_id"] for s in shots if s.get("still_beat")]
+        if len(stills) > STILL_BEAT_MAX:
+            notes.append(f"{ep}화: 정지 박자(still_beat) {len(stills)}개 — 화당 {STILL_BEAT_MAX}개 이하 ({', '.join(stills[:4])})")
+    return notes
+
+
 def variety(out: Path, episode: str | None = None, write: bool = True) -> list[str]:
     """씬마다 컷 변화 점검: 같은 크기 3연속, 같은 크기+각도 2연속(인서트 제외), 클로즈업·인서트·리액션 없는 씬, 연출 구성 종류 수."""
     sl = _shotlist(out)
@@ -175,6 +209,7 @@ def variety(out: Path, episode: str | None = None, write: bool = True) -> list[s
             if not covs & MISE_COVERAGE:
                 notes.append(f"{sc['scene']}: 암시 컷 없음 — 빈 공간의 흔적(empty_trace)·몸/사물 조각(fragment)·가림(concealed) 중 하나를 "
                              "줄거리 컷 사이에 넣을 것 (v0.5.16)")
+    notes += _short_cut_notes(sl, episode)
     if write:
         p = out / "media" / "edit" / "variety.md"
         p.parent.mkdir(parents=True, exist_ok=True)
