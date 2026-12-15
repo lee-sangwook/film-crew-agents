@@ -241,7 +241,40 @@ def _scenes(ep_text: str) -> list[dict]:
     return scenes
 
 
-def plan_beats(out: Path, episode: int) -> dict:
+CLIP_RE = re.compile(r"^###\s+(\d+-\d+-[AB]\d+)\s*·\s*([AB])\s*·\s*([\d.]+)초\s*(?:·\s*(.*))?$")
+
+
+def clip_panels(out: Path, episode: int) -> list[dict]:
+    """v0.5.21 클립 단위 시나리오(### 1-3-B1 · B · 10초 …) → 클립마다 한 컷. '…와 같은 컷'은 건너뜀(재사용)."""
+    text = split_episodes(out).get(episode) or ""
+    scene_head = {}
+    cur, heads = None, []
+    for line in text.split("\n"):
+        m = re.match(r"^##\s+(\d+-\d+)\s+(.*)$", line)
+        if m:
+            scene_head[m.group(1)] = re.sub(r"\s*·\s*[\d.]+~[\d.]+초.*$", "", m.group(2)).strip()
+        m = CLIP_RE.match(line.strip())
+        if m:
+            cur = {"id": m.group(1), "kind": m.group(2), "dur": float(m.group(3)), "tag": (m.group(4) or "").strip(), "lines": []}
+            heads.append(cur)
+        elif cur is not None and line.strip() and not line.startswith(("## ", "# ", "---", "> ", "[톤")):
+            cur["lines"].append(line.strip())
+    panels = []
+    for c in heads:
+        body = " ".join(c["lines"])
+        if re.search(r"[와과] 같은 컷", body):
+            continue
+        m = re.match(r"^〔([^〕]*)〕\s*", c["lines"][0]) if c["lines"] else None
+        shot = m.group(1) if m else ""
+        scene = c["id"].rsplit("-", 1)[0]
+        beat = re.sub(r"\s+", " ", re.sub(r"^〔[^〕]*〕\s*", "", body))
+        panels.append({"panel": len(panels) + 1, "scene": scene, "clip": c["id"], "kind": c["kind"], "dur": c["dur"],
+                       "caption": f"{c['id']} {c['kind']} {c['dur']:g}초 {scene_head.get(scene, '')}"[:44],
+                       "beat": beat[:220], "shot": shot, "characters": [], "location": "", "image_prompt": ""})
+    return panels
+
+
+def plan_beats(out: Path, episode: int, per_clip: bool = False) -> dict:
     """9컷 초안: 씬마다 최소 1컷, 남는 컷은 씬 길이 비율로. 감독이 beat·화면 설명을 다듬는다."""
     text = split_episodes(out).get(episode)
     if not text:
@@ -249,6 +282,17 @@ def plan_beats(out: Path, episode: int) -> dict:
     scenes = _scenes(text)
     if not scenes:
         raise SystemExit(f"{episode}화에 '## {episode}-k' 씬 머리가 없습니다.")
+    if per_clip:
+        panels = clip_panels(out, episode)
+        if not panels:
+            raise SystemExit(f"{episode}화에 '### N-k-A1 · A · N초' 클립 머리가 없습니다.")
+        data = {"episode": episode, "script_sha": script_sha(out), "_by": "draft", "per_clip": True,
+                "note": "클립마다 한 컷. 감독이 shot·characters·location·image_prompt(영어)를 채운다.", "panels": panels}
+        p = out / "media" / "storyboard" / f"{ep_key(episode)}_beats.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"클립 단위 {len(panels)}컷 초안(3×3 보드 {-(-len(panels) // PANELS)}장): {p}")
+        return data
     n = [1] * len(scenes) if len(scenes) <= PANELS else [0] * len(scenes)
     if len(scenes) > PANELS:  # 씬이 9개보다 많으면 긴 씬 9개
         for i in sorted(range(len(scenes)), key=lambda i: -scenes[i]["dur"])[:PANELS]:
@@ -309,7 +353,7 @@ def build_requests(out: Path, episode: int) -> dict:
             rid = refs.get(nm) or refs.get(f"sheet_{nm}") or refs.get(f"loc_{nm}")
             if nm and rid and len(medias) < 4:
                 medias.append({"role": "image_references", "value": rid})
-        prompt = (f"Storyboard frame {b['panel']} of 9, cinematic film still. {b['image_prompt'].strip()} "
+        prompt = (f"Storyboard frame {b['panel']} of {len(beats['panels'])}, cinematic film still. {b['image_prompt'].strip()} "
                   f"{('Shot: ' + b['shot'] + '. ') if b.get('shot') else ''}{style}").strip()
         params = {"model": "nano_banana_3", "aspect_ratio": aspect, "resolution": "1k", "use_unlim": False, "prompt": prompt}
         if medias:
@@ -337,8 +381,24 @@ def tile(out: Path, episode: int) -> Path:
     H = 3 * (CELL_H + CAPTION_H) + 4 * GAP + 56
     sheet = Image.new("RGB", (W, H), (18, 18, 20))
     dr = ImageDraw.Draw(sheet)
-    dr.text((GAP, 14), f"{_title(out)} — {episode}화 스토리보드 (9컷)", fill=(235, 235, 235), font=font)
-    for i, b in enumerate(beats[:PANELS]):
+    allb = beats
+    nb = -(-len(allb) // PANELS)
+    dst = sd / f"{ep_key(episode)}_storyboard.png"
+    for k in range(nb):
+        _tile_board(out, episode, allb[k * PANELS:(k + 1) * PANELS], k + 1, nb, sd, dst if k == 0 else sd / f"{ep_key(episode)}_storyboard_b{k + 1}.png")
+    return dst
+
+
+def _tile_board(out, episode, beats, k, nb, sd, dst):
+    from PIL import Image, ImageDraw, ImageFont
+    font = _font(ImageFont, 22)
+    small = _font(ImageFont, 18)
+    W = 3 * CELL_W + 4 * GAP
+    H = 3 * (CELL_H + CAPTION_H) + 4 * GAP + 56
+    sheet = Image.new("RGB", (W, H), (18, 18, 20))
+    dr = ImageDraw.Draw(sheet)
+    dr.text((GAP, 14), f"{_title(out)} — {episode}화 스토리보드 (보드 {k}/{nb} · {len(beats)}컷)", fill=(235, 235, 235), font=font)
+    for i, b in enumerate(beats):
         r, c = divmod(i, 3)
         x = GAP + c * (CELL_W + GAP)
         y = 56 + GAP + r * (CELL_H + CAPTION_H + GAP)
@@ -350,10 +410,8 @@ def tile(out: Path, episode: int) -> Path:
         dr.text((x, y + CELL_H + 6), b.get("caption", "")[:40], fill=(255, 214, 90), font=small)
         for k, ln in enumerate(_wrap(dr, b.get("beat", ""), small, CELL_W, 2)):
             dr.text((x, y + CELL_H + 30 + k * 24), ln, fill=(220, 220, 220), font=small)
-    dst = sd / f"{ep_key(episode)}_storyboard.png"
     sheet.save(dst)
     print(f"3×3 스토리보드: {dst}")
-    return dst
 
 
 def _cover(im, w: int, h: int):
@@ -429,6 +487,7 @@ def main() -> None:
     b.add_argument("action", choices=["plan", "requests", "tile", "approve"])
     b.add_argument("out_dir")
     b.add_argument("--episode", type=int, required=True)
+    b.add_argument("--per-clip", action="store_true", help="plan: 클립 단위 시나리오면 클립마다 한 컷(9컷씩 보드 여러 장)")
     st = sub.add_parser("status")
     st.add_argument("out_dir")
     a = ap.parse_args()
@@ -441,7 +500,7 @@ def main() -> None:
         {"export": lambda: scenario_export(out), "link": lambda: scenario_link(out, a.arg, a.url),
          "pull": lambda: scenario_pull(out, Path(a.arg)), "confirm": lambda: scenario_confirm(out)}[a.action]()
     else:
-        {"plan": plan_beats, "requests": build_requests, "tile": tile, "approve": approve}[a.action](out, a.episode)
+        (plan_beats(out, a.episode, a.per_clip) if a.action == "plan" else {"requests": build_requests, "tile": tile, "approve": approve}[a.action](out, a.episode))
 
 
 if __name__ == "__main__":

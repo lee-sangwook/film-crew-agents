@@ -1,10 +1,16 @@
 {
   "scenario": {
-    "exported_at": "2026-12-15T13:30:39",
-    "export_sha": "b163dfb939d40141",
-    "doc_id": "1L3s5Fn6VXndFg5sRyjPVR1tugKKBz4RWBtqq2ztJLdw",
-    "url": "https://docs.google.com/document/d/1L3s5Fn6VXndFg5sRyjPVR1tugKKBz4RWBtqq2ztJLdw/edit",
-    "linked_at": "2026-12-15T13:30:49"
+    "exported_at": "2026-12-15T13:41:15",
+    "export_sha": "adc865e7fb7d4ba0",
+    "doc_id": "1kSff2kX330gZ5tb3KXWFfhWh4z5eGIt1PN8zCd_ZmqQ",
+    "url": "https://docs.google.com/document/d/1kSff2kX330gZ5tb3KXWFfhWh4z5eGIt1PN8zCd_ZmqQ/edit",
+    "linked_at": "2026-12-15T13:41:28",
+    "pulled_at": "2026-12-15T13:40:42",
+    "changed_episodes": [
+      1
+    ],
+    "confirmed_at": "2026-12-15T13:50:49",
+    "sha": "42f861b2bcb1cdde"
   },
   "storyboard": {}
 }
