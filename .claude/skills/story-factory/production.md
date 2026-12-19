@@ -11,6 +11,10 @@
 4. 생성 후 → 잔액 재확인 → `python credits.py record <폴더> <서비스> <name> <실제 차감> --balance-after <잔액> --job-id <id>`
 - 구매·충전·플랜 변경 도구는 부르지 않는다(`.claude/settings.json`이 요금제 도구 차단, 생성 도구는 매번 확인). "out of credits"면 멈추고 알린다.
 
+## 작품 경계 (서비스 계정)
+Higgsfield·Runway·Kling 기록은 계정 단위라 작품이 섞여 보일 수 있다. 작품마다 서비스 쪽 프로젝트·폴더를 따로 만들고(이름은 `project.json`의 `board_id`),
+업로드·재사용하는 에셋 ID는 현재 작품 폴더(`media/`)에 적힌 것만 쓴다. 세션 시작 때 `python projects.py guard`로 현재 프로젝트를 확인한다.
+
 ## 서비스 (기본 배정은 `credit_policy.json`의 `mcp_routing`, 바꾸려면 작품 폴더의 `credit_policy.json`에 덮어씀)
 | | 업로드(첫 프레임·참조) | 생성 | 결과 확인 |
 |---|---|---|---|

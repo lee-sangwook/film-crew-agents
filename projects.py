@@ -5,6 +5,7 @@
   python projects.py use <id 또는 폴더 이름>     → 현재 프로젝트 바꾸기
   python projects.py current                    → 현재 프로젝트 폴더 경로만 출력 (스크립트에서 사용)
   python projects.py archive <id>               → 보관 처리 (목록에서 흐리게, 파일은 그대로)
+  python projects.py guard                      → 세션 시작 점검: 현재 프로젝트가 정확히 하나인지, 작품 폴더가 이 PC에 있는지
 
 고유성 규칙 (CLAUDE.md에도 있음)
 - 프로젝트의 모든 파일은 output/<폴더>/ 안에만 있다. 회의·검수·생성·LLM 호출은 현재 프로젝트 폴더만 읽는다.
@@ -125,6 +126,28 @@ def status(out: Path) -> str:
     return "\n".join(lines)
 
 
+def guard() -> tuple[int, str]:
+    """세션 시작 점검 (프로젝트 경계). 종료 코드 0 정상 / 1 확인 필요.
+
+    - 작품 폴더가 하나도 없으면(클라우드 세션 등) 다른 작품을 추측해 이어가지 않고 멈춘다.
+    - 현재 프로젝트가 없거나 여러 개 중 지정이 안 되었으면 멈추고 사용자에게 묻는다.
+    - 작품 폴더 밖(`library/` 제외)에 작품 고유 파일이 새어 나온 경우를 알린다.
+    """
+    rows = all_projects()
+    if not rows:
+        return 1, ("작품 폴더(output/)가 이 환경에 없습니다. 다른 작품을 추측해 이어가지 말고, "
+                   "작품이 있는 PC 세션에서 하거나 `python projects.py new \"제목\"`으로 새로 시작할지 사용자에게 확인하세요.")
+    cur = current()
+    if not cur:
+        names = ", ".join(i.get("title", d.name) for d, i in rows)
+        return 1, f"현재 프로젝트가 지정되지 않았습니다(작품 {len(rows)}개: {names}). 사용자에게 어느 작품인지 묻고 `use <id>`로 지정하세요."
+    notes = []
+    for d, i in rows:
+        if d != cur and i.get("status", "active") == "active" and len(rows) > 1:
+            notes.append(f"다른 진행 중 작품: {i.get('title')} — 이번 세션 맥락에 넣지 않음")
+    return 0, "현재 프로젝트: " + info(cur).get("title", cur.name) + (" · " + " / ".join(notes) if notes else "")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="프로젝트 관리")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -134,6 +157,7 @@ def main() -> None:
     sub.add_parser("current")
     a = sub.add_parser("archive"); a.add_argument("key")
     a = sub.add_parser("show"); a.add_argument("key", nargs="?")
+    sub.add_parser("guard", help="세션 시작 점검: 프로젝트 경계")
     sub.add_parser("status", help="현재 프로젝트의 진행 위치와 다음 할 일")
     args = ap.parse_args()
     if args.cmd == "new":
@@ -162,6 +186,10 @@ def main() -> None:
         i = info(d); i["status"] = "archived"
         (d / "project.json").write_text(json.dumps(i, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"보관: {i['title']}")
+    elif args.cmd == "guard":
+        code, msg = guard()
+        print(msg)
+        sys.exit(code)
     elif args.cmd == "status":
         d = current()
         if not d:

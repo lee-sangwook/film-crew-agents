@@ -199,3 +199,16 @@ def test_longtake_lint():
     sl = {"characters": CHARS, "shots": [shot("A", production="longtake", dialogue=[{"character": "MINA", "line": "hi"}]), shot("B")]}
     kinds = {b for _, b, _ in production.lint(sl)}
     assert "긴 동작 + 대사" in kinds and "모델 섞임" in kinds
+
+
+def test_projects_guard(tmp_path, monkeypatch):
+    import projects
+    monkeypatch.setattr(projects, "OUT", tmp_path / "output")
+    monkeypatch.setattr(projects, "ACTIVE", tmp_path / "output" / ".active")
+    assert projects.guard()[0] == 1          # 작품 폴더 없음
+    projects.new("가")
+    assert projects.guard()[0] == 0
+    projects.new("나")
+    (tmp_path / "output" / ".active").unlink()
+    code, msg = projects.guard()
+    assert code == 1 and "2개" in msg        # 지정 없는 여러 작품
